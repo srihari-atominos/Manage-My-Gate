@@ -1,21 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CFormInput,
-  CRow,
-  CCol,
-  CAlert,
-  CToast,
-  CToastBody,
-  CToastHeader,
-  CToaster,
-  CButton,
-  CCard,
-  CCardBody,
-  CBadge,
-} from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilBank, cilSettings, cilCheckCircle, cilWarning } from '@coreui/icons'
+import { CFormInput, CAlert, CToast, CToastBody, CToastHeader, CToaster } from '@coreui/react'
+import CIcon from '../../../components/common/CIcon'
+import { cilSearch } from '../../../components/common/coreIcons'
+import CloseButton from '../../../components/common/CloseButton'
 import PageHeader from '../../../components/common/PageHeader'
 import useIntegrationHub from '../hooks/useIntegrationHub.js'
 import ProviderCard from '../components/ProviderCard.jsx'
@@ -144,7 +132,10 @@ export const IntegrationHubView = () => {
   const handleConnectionDelete = async (id) => {
     if (
       !window.confirm(
-        t('integrationHub.confirm.delete', 'Are you sure you want to disconnect this account? Disabling or removing this integration will immediately stop voice assistant and related platform services for active users.'),
+        t(
+          'integrationHub.confirm.delete',
+          'Are you sure you want to disconnect this account? Disabling or removing this integration will immediately stop voice assistant and related platform services for active users.',
+        ),
       )
     ) {
       return
@@ -182,7 +173,7 @@ export const IntegrationHubView = () => {
   }
 
   return (
-    <div className="p-4" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="integration-hub">
       {/* Page Header */}
       <PageHeader
         title={t('integrationHub.title', 'Integration Hub')}
@@ -199,28 +190,28 @@ export const IntegrationHubView = () => {
       )}
 
       {/* Search Input */}
-      <div className="relative w-full md:max-w-md lg:max-w-lg mb-4">
+      <div className="integration-hub__search">
+        <CIcon icon={cilSearch} />
         <CFormInput
           type="text"
           placeholder={t('integrationHub.searchPlaceholder', 'Search providers...')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
+        {searchQuery && <CloseButton onClick={() => setSearchQuery('')} label="Clear search" />}
       </div>
 
       {/* Catalog Grid */}
       {filteredCatalog.length === 0 ? (
-        <div className="text-center py-5 text-muted">
+        <div className="integration-hub__empty">
           {t('integrationHub.catalogEmpty', 'No matching providers found.')}
         </div>
       ) : (
-        <CRow className="g-4">
+        <div className="integration-hub__grid">
           {filteredCatalog.map((provider) => (
-            <CCol xs={12} sm={6} lg={4} key={provider.id}>
-              <ProviderCard provider={provider} onClick={handleSelectProvider} />
-            </CCol>
+            <ProviderCard key={provider.id} provider={provider} onClick={handleSelectProvider} />
           ))}
-        </CRow>
+        </div>
       )}
 
       {/* Connections List Modal */}

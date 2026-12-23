@@ -1,8 +1,15 @@
 import React, { useState, useCallback, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { useSelector, useDispatch } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { CModal, CModalHeader, CModalTitle, CModalBody, CModalFooter, CButton } from '@coreui/react'
+import { Plus, AlertTriangle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
+import Button from '../../../components/common/Button'
+import Modal from '../../../components/common/Modal'
+import Card from '../../../components/common/Card'
+
 import BillingTopNav from '../components/BillingTopNav.jsx'
 import AssessmentList from '../components/AssessmentList.jsx'
 import AssessmentDetail from '../components/AssessmentDetail.jsx'
@@ -15,13 +22,22 @@ import { useBillingSocket } from '../hooks/useBillingSocket.js'
 import usePermission from '../../../hooks/usePermission'
 import '../styles/_billing.scss'
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.3 },
+  },
+}
+
 /**
  * BillingView — Parent container / entry point for the entire Billing module.
  *
  * Acts as the orchestrator that renders the correct tab panel based on the
- * active nav selection.
+ * active nav selection. Manages modal state, permissions, and assessment CRUD.
  */
 export const BillingView = () => {
+  const { t } = useTranslation()
   const dispatch = useDispatch()
   const user = useSelector((state) => state.auth?.user)
   const activeOrgId = useSelector((state) => state.workspace?.activeOrganizationId)
@@ -77,12 +93,18 @@ export const BillingView = () => {
     async (assessment) => {
       try {
         await triggerBilling(assessment._id).unwrap()
-        toast.success(`Successfully generated invoices for "${assessment.name}"!`)
+        toast.success(
+          t('billing.invoicesGenerated', 'Successfully generated invoices for "{{name}}"!', {
+            name: assessment.name,
+          }),
+        )
       } catch (err) {
-        toast.error(`Failed to run billing cycle: ${err}`)
+        toast.error(
+          t('billing.failedToBilling', 'Failed to run billing cycle: {{error}}', { error: err }),
+        )
       }
     },
-    [triggerBilling],
+    [triggerBilling, t],
   )
 
   useEffect(() => {
@@ -114,16 +136,23 @@ export const BillingView = () => {
     if (!deleteTargetTemplate) return
     try {
       await deleteTemplate(deleteTargetTemplate._id)
-      toast.success('Assessment template deleted successfully.')
+      toast.success(t('billing.assessmentDeleted', 'Assessment template deleted successfully.'))
     } catch (err) {
-      toast.error('Failed to delete template: ' + err.message)
+      toast.error(
+        t('billing.deleteError', 'Failed to delete template: {{error}}', { error: err.message }),
+      )
     } finally {
       setDeleteTargetTemplate(null)
     }
   }
 
   return (
-    <div className="billing-module-wrapper billing-os-theme">
+    <motion.div
+      className="billing-module-wrapper billing-os-theme"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       {/* ── Assessment Form Modal ─────────────────────────────────────── */}
       <AssessmentFormModal
         visible={isModalOpen}
@@ -135,82 +164,162 @@ export const BillingView = () => {
         assessment={editingAssessment}
       />
 
+      {/* ── Billing Top Navigation ────────────────────────────────────── */}
       <BillingTopNav activeTab={activeTab} onTabChange={setActiveTab} />
 
+      {/* ── Main Content Area ─────────────────────────────────────────── */}
       <div className="view-container">
         <div className="view active" id="view-billing">
           {/* ── Tab: Dashboard ─────────────────────────────────────────── */}
           {activeTab === 'dashboard' && hasDashboard && (
-            <BillingDashboardView onRunBillingClick={() => setActiveTab('assessment-manager')} />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <BillingDashboardView onRunBillingClick={() => setActiveTab('assessment-manager')} />
+            </motion.div>
           )}
 
           {/* ── Tab: Action Center ─────────────────────────────────────── */}
-          {activeTab === 'action-center' && hasActionCenter && <ResidentActionCenterView />}
+          {activeTab === 'action-center' && hasActionCenter && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ResidentActionCenterView />
+            </motion.div>
+          )}
 
           {/* ── Tab: Assessment Manager ────────────────────────────────── */}
           {activeTab === 'assessment-manager' && hasAssessmentManager && (
-            <>
-              {/* ── Toolbar: Create Button ────────────────────────────── */}
-              <div className="billing-section-toolbar justify-content-end">
-                <button
-                  className="btn btn-primary billing-create-btn"
-                  onClick={() => setIsModalOpen(true)}
-                >
-                  <i className="fa-solid fa-plus" />
-                  Create New Assessment
-                </button>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Create Button Toolbar */}
+              <div
+                style={{
+                  padding: 'var(--nahom-space-6)',
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                }}
+              >
+                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                  <Button
+                    variant="primary"
+                    size="default"
+                    icon={<Plus size={18} />}
+                    onClick={() => setIsModalOpen(true)}
+                  >
+                    {t('billing.createAssessment', 'Create New Assessment')}
+                  </Button>
+                </motion.div>
               </div>
 
-              {/* ── Two-column panel grid ─────────────────────────────── */}
-              <div className="dashboard-grid">
+              {/* Two-column Assessment Manager Grid */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))',
+                  gap: 'var(--nahom-space-6)',
+                  padding: 'var(--nahom-space-6)',
+                  paddingTop: 0,
+                }}
+              >
                 {/* Left panel — Assessment templates list */}
-                <AssessmentList
-                  assessments={assessments}
-                  selectedAssessment={selectedAssessment}
-                  onSelectAssessment={setSelectedAssessment}
-                  loading={loading}
-                  pagination={pagination}
-                  onPageChange={handlePageChange}
-                  onEdit={handleOpenEditModal}
-                  onDelete={handleDeleteAssessment}
-                />
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <AssessmentList
+                    assessments={assessments}
+                    selectedAssessment={selectedAssessment}
+                    onSelectAssessment={setSelectedAssessment}
+                    loading={loading}
+                    pagination={pagination}
+                    onPageChange={handlePageChange}
+                    onEdit={handleOpenEditModal}
+                    onDelete={handleDeleteAssessment}
+                  />
+                </motion.div>
 
                 {/* Right panel — Configured residents for selected assessment */}
-                <AssessmentDetail
-                  assessment={selectedAssessment}
-                  onEdit={handleOpenEditModal}
-                  onRunBilling={handleRunBilling}
-                />
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <AssessmentDetail
+                    assessment={selectedAssessment}
+                    onEdit={handleOpenEditModal}
+                    onRunBilling={handleRunBilling}
+                  />
+                </motion.div>
               </div>
-            </>
+            </motion.div>
           )}
         </div>
       </div>
 
       {/* ── Confirm Delete Template Modal ─────────────────────────────── */}
-      <CModal
-        visible={!!deleteTargetTemplate}
+      <Modal
+        isOpen={!!deleteTargetTemplate}
+        title={t('billing.deleteAssessment', 'Delete Assessment Template')}
         onClose={() => setDeleteTargetTemplate(null)}
-        alignment="center"
+        footer={
+          <div style={{ display: 'flex', gap: 'var(--nahom-space-3)', justifyContent: 'flex-end' }}>
+            <Button variant="ghost" onClick={() => setDeleteTargetTemplate(null)}>
+              {t('common.cancel', 'Cancel')}
+            </Button>
+            <Button variant="danger" onClick={handleConfirmDelete}>
+              {t('common.delete', 'Delete')}
+            </Button>
+          </div>
+        }
       >
-        <CModalHeader>
-          <CModalTitle className="fw-semibold text-danger">Delete Assessment Template</CModalTitle>
-        </CModalHeader>
-        <CModalBody>
-          Are you sure you want to delete the template{' '}
-          <strong>"{deleteTargetTemplate?.name}"</strong>? This action will archive or delete the
-          template based on associated invoices history.
-        </CModalBody>
-        <CModalFooter>
-          <CButton color="secondary" size="sm" onClick={() => setDeleteTargetTemplate(null)}>
-            Cancel
-          </CButton>
-          <CButton color="danger" size="sm" className="text-white" onClick={handleConfirmDelete}>
-            Delete
-          </CButton>
-        </CModalFooter>
-      </CModal>
-    </div>
+        <Card
+          variant="outlined"
+          style={{
+            borderLeftWidth: '4px',
+            borderLeftStyle: 'solid',
+            borderLeftColor: 'var(--nahom-warning)',
+            backgroundColor: 'rgba(245, 158, 11, 0.05)',
+            padding: 'var(--nahom-space-4)',
+            marginBottom: 'var(--nahom-space-4)',
+          }}
+        >
+          <div style={{ display: 'flex', gap: 'var(--nahom-space-3)', alignItems: 'flex-start' }}>
+            <AlertTriangle
+              size={20}
+              style={{
+                color: 'var(--nahom-warning)',
+                flexShrink: 0,
+                marginTop: '2px',
+              }}
+            />
+            <div
+              style={{
+                fontSize: 'var(--nahom-font-sm)',
+                color: 'var(--nahom-warning)',
+                lineHeight: '1.6',
+              }}
+            >
+              {t(
+                'billing.deleteWarning',
+                'Are you sure you want to delete the template {{name}}? This action will archive or delete the template based on associated invoices history.',
+                {
+                  name: `"${deleteTargetTemplate?.name}"`,
+                },
+              )}
+            </div>
+          </div>
+        </Card>
+      </Modal>
+    </motion.div>
   )
 }
 

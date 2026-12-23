@@ -2,28 +2,12 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
-import {
-  CTable,
-  CTableHead,
-  CTableRow,
-  CTableHeaderCell,
-  CTableBody,
-  CTableDataCell,
-  CBadge,
-  CButton,
-} from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilSearch, cilPaperclip } from '@coreui/icons'
+import { ChevronRight, Paperclip } from 'lucide-react'
 import { REPORT_TYPES, FEATURE_MODULES } from '../constants/issueReport.constants.js'
 import AppLoader from '../../../components/common/AppLoader'
 
 export const IssueReportTable = ({ reports, loading, onViewDetails }) => {
   const { t } = useTranslation()
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '—'
-    return dayjs(dateString).format('MMM DD, YYYY • hh:mm A')
-  }
 
   if (loading && (!reports || reports.length === 0)) {
     return (
@@ -38,7 +22,7 @@ export const IssueReportTable = ({ reports, loading, onViewDetails }) => {
 
   if (!reports || reports.length === 0) {
     return (
-      <div className="text-center py-5 border rounded bg-light my-3">
+      <div className="issue-list__empty">
         <h5 className="text-muted mb-1">
           {t('issueReport.noReportsTitle', { defaultValue: 'No issue reports found.' })}
         </h5>
@@ -52,144 +36,75 @@ export const IssueReportTable = ({ reports, loading, onViewDetails }) => {
   }
 
   return (
-    <div className="table-responsive">
-      <CTable hover align="middle" className="issue-report-table mb-0 border">
-        <CTableHead color="light">
-          <CTableRow>
-            <CTableHeaderCell scope="col" className="col-number">
-              {t('issueReport.colNumber', { defaultValue: 'Report #' })}
-            </CTableHeaderCell>
-            <CTableHeaderCell scope="col" className="col-type">
-              {t('issueReport.colType', { defaultValue: 'Type' })}
-            </CTableHeaderCell>
-            <CTableHeaderCell scope="col" className="col-feature">
-              {t('issueReport.colFeature', { defaultValue: 'Feature' })}
-            </CTableHeaderCell>
-            <CTableHeaderCell scope="col" className="col-title">
-              {t('issueReport.colTitle', { defaultValue: 'Title' })}
-            </CTableHeaderCell>
-            <CTableHeaderCell scope="col" className="col-reporter">
-              {t('issueReport.colReporter', { defaultValue: 'Reporter' })}
-            </CTableHeaderCell>
-            <CTableHeaderCell scope="col" className="col-org">
-              {t('issueReport.colOrg', { defaultValue: 'Community' })}
-            </CTableHeaderCell>
-            <CTableHeaderCell scope="col" className="col-created">
-              {t('issueReport.colCreated', { defaultValue: 'Submitted' })}
-            </CTableHeaderCell>
-            <CTableHeaderCell scope="col" className="col-actions text-end">
-              {t('common.actions', { defaultValue: 'Actions' })}
-            </CTableHeaderCell>
-          </CTableRow>
-        </CTableHead>
+    <div className="issue-list" role="table" aria-busy={loading}>
+      <div className="issue-list__head" role="row">
+        <span role="columnheader">{t('issueReport.colNumber', { defaultValue: 'Report #' })}</span>
+        <span role="columnheader">{t('issueReport.colTitle', { defaultValue: 'Title' })}</span>
+        <span role="columnheader">{t('issueReport.colType', { defaultValue: 'Type' })}</span>
+        <span role="columnheader">
+          {t('issueReport.colReporter', { defaultValue: 'Reporter' })}
+        </span>
+        <span role="columnheader">{t('issueReport.colOrg', { defaultValue: 'Community' })}</span>
+        <span role="columnheader">
+          {t('issueReport.colCreated', { defaultValue: 'Submitted' })}
+        </span>
+        <span role="columnheader" aria-label={t('common.actions', { defaultValue: 'Actions' })} />
+      </div>
 
-        <CTableBody>
-          {reports.map((report) => {
-            const typeConfig = REPORT_TYPES[report.reportType] || {
-              label: report.reportType,
-              color: 'secondary',
-            }
-            const featureLabel = FEATURE_MODULES[report.feature] || report.feature
-            const hasAttachments = report.attachments && report.attachments.length > 0
+      {reports.map((report) => {
+        const id = report._id || report.id
+        const typeConfig = REPORT_TYPES[report.reportType] || {
+          label: report.reportType,
+          color: 'secondary',
+        }
+        const featureLabel = FEATURE_MODULES[report.feature] || report.feature
+        const submitted = report.createdAt ? dayjs(report.createdAt) : null
+        const open = () => onViewDetails(id, report)
 
-            return (
-              <CTableRow key={report._id || report.id} className="align-middle">
-                {/* Report Number */}
-                <CTableDataCell className="align-middle">
-                  <span className="font-monospace fw-bold text-primary">{report.reportNumber}</span>
-                </CTableDataCell>
-
-                {/* Report Type */}
-                <CTableDataCell className="align-middle">
-                  <CBadge color={typeConfig.color} className="text-uppercase py-1 px-2 text-nowrap">
-                    {typeConfig.label}
-                  </CBadge>
-                </CTableDataCell>
-
-                {/* Feature Module */}
-                <CTableDataCell className="align-middle">
-                  <span
-                    className="fw-semibold text-dark text-truncate d-inline-block"
-                    title={featureLabel}
-                  >
-                    {featureLabel}
-                  </span>
-                </CTableDataCell>
-
-                {/* Title & Attachment Indicator */}
-                <CTableDataCell className="align-middle">
-                  <div className="d-flex align-items-center">
-                    <span className="text-truncate fw-medium table-title-text" title={report.title}>
-                      {report.title}
-                    </span>
-                    {hasAttachments && (
-                      <span
-                        className="badge bg-secondary-subtle text-secondary ms-2 flex-shrink-0"
-                        title="Has screenshot"
-                      >
-                        <CIcon icon={cilPaperclip} size="sm" />
-                      </span>
-                    )}
-                  </div>
-                </CTableDataCell>
-
-                {/* Reporter Snapshot */}
-                <CTableDataCell className="align-middle">
-                  <div className="small">
-                    <div
-                      className="fw-semibold text-dark text-truncate reporter-name"
-                      title={report.reporter?.name || ''}
-                    >
-                      {report.reporter?.name || '—'}
-                    </div>
-                    <div
-                      className="text-muted text-truncate reporter-email"
-                      title={report.reporter?.email || ''}
-                    >
-                      {report.reporter?.email || ''}
-                    </div>
-                  </div>
-                </CTableDataCell>
-
-                {/* Organisation Snapshot */}
-                <CTableDataCell className="align-middle">
-                  <span
-                    className="small text-dark fw-medium text-truncate d-inline-block org-name"
-                    title={report.organisation?.name || ''}
-                  >
-                    {report.organisation?.name || '—'}
-                  </span>
-                </CTableDataCell>
-
-                {/* Submitted Timestamp (Stacked for compactness) */}
-                <CTableDataCell className="align-middle">
-                  <div className="small text-dark fw-medium text-nowrap">
-                    {dayjs(report.createdAt).format('MMM DD, YYYY')}
-                  </div>
-                  <div className="text-muted small text-nowrap">
-                    {dayjs(report.createdAt).format('hh:mm A')}
-                  </div>
-                </CTableDataCell>
-
-                {/* Action */}
-                <CTableDataCell className="text-end align-middle">
-                  <CButton
-                    color="primary"
-                    variant="outline"
-                    size="sm"
-                    className="py-1 px-2 text-nowrap"
-                    onClick={() => onViewDetails(report._id || report.id, report)}
-                    title={t('issueReport.inspectTooltip', { defaultValue: 'Inspect Report' })}
-                  >
-                    <CIcon icon={cilSearch} className="me-1" size="sm" />
-                    {t('issueReport.viewBtn', { defaultValue: 'View' })}
-                  </CButton>
-                </CTableDataCell>
-              </CTableRow>
-            )
-          })}
-        </CTableBody>
-      </CTable>
+        return (
+          <div key={id} className="issue-list__row" role="row" onClick={open}>
+            <span className="issue-list__number" role="cell">
+              {report.reportNumber}
+            </span>
+            <span className="issue-list__title" role="cell">
+              <strong title={report.title}>{report.title}</strong>
+              {report.attachments?.length > 0 && (
+                <Paperclip size={13} strokeWidth={1.75} aria-label="Has screenshot" />
+              )}
+              <small title={featureLabel}>{featureLabel}</small>
+            </span>
+            <span role="cell" className={`issue-list__type issue-list__type--${typeConfig.color}`}>
+              {typeConfig.label}
+            </span>
+            <span role="cell" className="issue-list__reporter" title={report.reporter?.email || ''}>
+              {report.reporter?.name || '—'}
+            </span>
+            <span role="cell" className="issue-list__org" title={report.organisation?.name || ''}>
+              {report.organisation?.name || '—'}
+            </span>
+            <time
+              role="cell"
+              dateTime={report.createdAt}
+              title={submitted?.format('MMM DD, YYYY • hh:mm A')}
+            >
+              {submitted ? submitted.format('DD MMM, hh:mm A') : '—'}
+            </time>
+            <span role="cell" className="issue-list__action">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  open()
+                }}
+                title={t('issueReport.inspectTooltip', { defaultValue: 'Inspect Report' })}
+              >
+                {t('issueReport.viewBtn', { defaultValue: 'View' })}
+                <ChevronRight size={15} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }

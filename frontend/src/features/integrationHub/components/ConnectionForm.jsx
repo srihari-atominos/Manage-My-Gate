@@ -31,10 +31,7 @@ export const ConnectionForm = ({ selectedProvider, onSubmit, isSubmitting, submi
   }
 
   return (
-    <CForm
-      onSubmit={handleSubmit(onFormSubmit)}
-      className="connection-form p-3 border rounded bg-body-secondary-subtle"
-    >
+    <CForm onSubmit={handleSubmit(onFormSubmit)} className="connection-form">
       <h6 className="mb-3 fw-bold">{t('integrationHub.form.title', 'New Connection Details')}</h6>
 
       {submitError && (
@@ -125,7 +122,7 @@ export const ConnectionForm = ({ selectedProvider, onSubmit, isSubmitting, submi
       })}
 
       <div className="d-flex justify-content-end mt-4">
-        <CButton type="submit" color="primary" disabled={isSubmitting} className="px-4">
+        <CButton type="submit" color="primary" disabled={isSubmitting}>
           {isSubmitting
             ? t('integrationHub.form.submitting', 'Connecting...')
             : t('integrationHub.form.submit', 'Connect')}

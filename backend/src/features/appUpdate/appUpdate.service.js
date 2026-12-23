@@ -5,29 +5,9 @@ import appUpdateEvents, { APP_UPDATE_EVENT_NAMES } from './appUpdate.events.js';
 import HttpError from '../../utils/httpError.utils.js';
 import logger from '../../utils/logger.utils.js';
 
-/**
- * Compare two dotted version strings (semver-like: "1.2.0" vs "1.10.0").
- * Negative if a < b, 0 if equal, positive if a > b.
- */
-export const compareVersions = (a = '0.0.0', b = '0.0.0') => {
-  const parse = (v) =>
-    String(v || '0')
-      .split('-')[0]
-      .split('.')
-      .map((n) => parseInt(n, 10) || 0);
+import { compareVersions } from './appUpdate.utils.js';
 
-  const pa = parse(a);
-  const pb = parse(b);
-  const len = Math.max(pa.length, pb.length);
-
-  for (let i = 0; i < len; i += 1) {
-    const na = pa[i] || 0;
-    const nb = pb[i] || 0;
-    if (na < nb) return -1;
-    if (na > nb) return 1;
-  }
-  return 0;
-};
+export { compareVersions };
 
 export class AppUpdateService {
   /**
@@ -76,15 +56,17 @@ export class AppUpdateService {
     // Check if build ordering says an update exists
     // On iOS, prioritize semantic versioning (1.0.9 vs 1.1.0) because Apple buildNumbers (CFBundleVersion)
     // differ from Android integer versionCodes (e.g. iOS build 26 vs Android code 31).
+    // Automatic iOS releases carry a made-up build number, so it must never be compared with the phone's.
+    const buildNumbersComparable = !(latestRelease.platform === 'ios' && latestRelease.source === 'STORE_WATCH');
     let hasBuildUpdate = false;
     if (installedSemver && latestRelease.version) {
       const semverDiff = compareVersions(installedSemver, latestRelease.version);
       if (semverDiff < 0) {
         hasBuildUpdate = true;
-      } else if (semverDiff === 0 && platform === latestRelease.platform && numericInstalledCode > 0) {
+      } else if (semverDiff === 0 && platform === latestRelease.platform && numericInstalledCode > 0 && buildNumbersComparable) {
         hasBuildUpdate = numericInstalledCode < latestRelease.versionCode;
       }
-    } else if (numericInstalledCode > 0) {
+    } else if (numericInstalledCode > 0 && buildNumbersComparable) {
       hasBuildUpdate = numericInstalledCode < latestRelease.versionCode;
     }
 
@@ -166,7 +148,7 @@ export class AppUpdateService {
   /**
    * Create a new draft release configuration.
    */
-  async createRelease(payload, adminUserId) {
+  async createRelease(payload, adminUserId, { source = 'MANUAL' } = {}) {
     const {
       platform = 'android',
       applicationId = 'com.atominosconsulting.nahom',
@@ -203,6 +185,7 @@ export class AppUpdateService {
         ? releaseNotes.map((n) => String(n).trim()).filter(Boolean)
         : (typeof releaseNotes === 'string' ? [releaseNotes.trim()] : []),
       status: RELEASE_STATUSES.DRAFT,
+      source,
       announcementStatus: ANNOUNCEMENT_STATUSES.NOT_ANNOUNCED,
       storeUrl: storeUrl?.trim() || undefined,
       createdBy: adminUserId,

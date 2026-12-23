@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { useForm, Controller, useFieldArray } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const schema = yup
   .object()
@@ -211,9 +213,7 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
           <h4 style={{ margin: 0 }} className="fs-4">
             {initialData ? 'Edit Amenity' : 'Add New Amenity'}
           </h4>
-          <button type="button" className="modal-close" onClick={handleClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={handleClose} />
         </div>
         <div className="modal-body">
           <form id="amenity-form" onSubmit={handleSubmit(onSubmit)}>
@@ -350,7 +350,8 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
                         {...field}
                         disabled={pricingType === 'daily'}
                         style={{
-                          backgroundColor: pricingType === 'daily' ? '#f1f5f9' : '',
+                          backgroundColor:
+                            pricingType === 'daily' ? 'var(--nahom-surface-muted)' : '',
                           cursor: pricingType === 'daily' ? 'not-allowed' : 'auto',
                         }}
                       />
@@ -435,7 +436,7 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
               </div>
             </div>
 
-            <div className="form-group" style={{ marginTop: '16px', marginBottom: '24px' }}>
+            <div className="form-group" style={{ marginTop: '16px', marginBottom: '16px' }}>
               <label className="form-label text-uppercase">Security Deposit Description</label>
               <Controller
                 name="pricing.securityDepositDescription"
@@ -486,10 +487,10 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
                   />
                 ) : (
                   <>
-                    <i
+                    <Glyph
                       className="fa-solid fa-cloud-arrow-up fa-3x"
                       style={{ marginBottom: '16px', color: 'var(--primary)' }}
-                    ></i>
+                    />
                     <div id="drop-zone-text" className="fw-medium">
                       Drag & drop an image here or{' '}
                       <span style={{ color: 'var(--primary)' }} className="fw-bold">
@@ -573,7 +574,8 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
                         {...field}
                         disabled={pricingType === 'daily'}
                         style={{
-                          backgroundColor: pricingType === 'daily' ? '#f1f5f9' : '',
+                          backgroundColor:
+                            pricingType === 'daily' ? 'var(--nahom-surface-muted)' : '',
                           cursor: pricingType === 'daily' ? 'not-allowed' : 'auto',
                         }}
                       />
@@ -650,7 +652,7 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
                       className="btn btn-sm btn-primary"
                       onClick={() => appendRule({ cancelBeforeHours: 24, refundPercentage: 100 })}
                     >
-                      <i className="fa-solid fa-plus me-1"></i> Add Rule
+                      <Glyph className="fa-solid fa-plus me-1" /> Add Rule
                     </button>
                   </div>
 
@@ -658,7 +660,7 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
                     <div
                       className="text-center p-3 text-muted"
                       style={{
-                        backgroundColor: '#fff',
+                        backgroundColor: 'var(--nahom-surface)',
                         borderRadius: '4px',
                         border: '1px dashed #ccc',
                       }}
@@ -737,8 +739,8 @@ const AmenityFormModal = ({ visible, onClose, onSave, initialData }) => {
                     </div>
                   )}
                   <div className="small mt-2 text-muted">
-                    <i className="fa-solid fa-circle-info me-1"></i> Rules are automatically sorted
-                    by hours (Highest → Lowest) when saved.
+                    <Glyph className="fa-solid fa-circle-info me-1" /> Rules are automatically
+                    sorted by hours (Highest → Lowest) when saved.
                   </div>
                 </div>
               )}

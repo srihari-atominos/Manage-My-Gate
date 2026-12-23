@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { useComplaints } from '../hooks/useComplaints'
 import toast from 'react-hot-toast'
 import AssignComplaint from './AssignComplaint'
 import { getImageUrl } from '../../../utils/imageUrl'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -30,7 +34,7 @@ class ErrorBoundary extends React.Component {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'rgba(15,23,42,0.7)',
+            backgroundColor: 'rgba(16, 29, 53,0.7)',
             position: 'fixed',
             top: 0,
             bottom: 0,
@@ -40,8 +44,8 @@ class ErrorBoundary extends React.Component {
         >
           <div
             style={{
-              background: '#fff',
-              padding: '30px',
+              background: 'var(--nahom-surface)',
+              padding: '20px',
               borderRadius: '8px',
               maxWidth: '800px',
               width: '90%',
@@ -51,7 +55,10 @@ class ErrorBoundary extends React.Component {
           >
             <h2 style={{ color: 'red' }}>Something went wrong.</h2>
             <p className="fw-bold">{this.state.error && this.state.error.toString()}</p>
-            <pre style={{ background: '#f5f5f5', padding: '10px' }} className="small">
+            <pre
+              style={{ background: 'var(--nahom-surface-muted)', padding: '10px' }}
+              className="small"
+            >
               {this.state.errorInfo && this.state.errorInfo.componentStack}
             </pre>
             <button className="btn btn-primary" onClick={() => this.props.onClose()}>
@@ -66,6 +73,7 @@ class ErrorBoundary extends React.Component {
 }
 
 const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
+  const { t } = useTranslation()
   const {
     currentComplaint: complaint,
     isDetailsLoading,
@@ -165,13 +173,13 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: 'rgba(15,23,42,0.7)',
+          backgroundColor: 'rgba(16, 29, 53,0.7)',
         }}
       >
         <div
           style={{
             background: 'var(--surface)',
-            padding: '40px',
+            padding: '24px',
             borderRadius: '12px',
             textAlign: 'center',
             minWidth: '300px',
@@ -200,13 +208,13 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: 'rgba(15,23,42,0.7)',
+          backgroundColor: 'rgba(16, 29, 53,0.7)',
         }}
       >
         <div
           style={{
             background: 'var(--surface)',
-            padding: '40px',
+            padding: '24px',
             borderRadius: '12px',
             textAlign: 'center',
             minWidth: '300px',
@@ -216,15 +224,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
           <h3 style={{ color: 'var(--ink)', margin: '0 0 12px 0' }} className="fw-semibold fs-5">
             Ticket Not Found
           </h3>
-          <p style={{ color: '#475569', margin: '0 0 24px 0' }}>
+          <p style={{ color: 'var(--nahom-text-muted)', margin: '0 0 16px 0' }}>
             We couldn't find the details for this ticket.
           </p>
           <button
             style={{
-              background: '#2F6FED',
+              background: 'var(--nahom-primary)',
               color: '#fff',
               border: 'none',
-              padding: '10px 20px',
+              padding: '10px 14px',
               borderRadius: '6px',
               cursor: 'pointer',
             }}
@@ -316,7 +324,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
             if (step.isError) {
               circleBg = 'var(--critical)'
               circleColor = '#fff'
-              circleBorder = '2px solid #B91C1C'
+              circleBorder = '2px solid var(--nahom-error)'
             } else {
               circleBg = 'var(--primary)'
               circleColor = '#fff'
@@ -366,7 +374,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                 }}
                 className="fw-bold small"
               >
-                {step.isCompleted ? <i className="small fa-solid fa-check"></i> : idx + 1}
+                {step.isCompleted ? <Glyph className="small fa-solid fa-check" /> : idx + 1}
               </div>
 
               {/* Step Details */}
@@ -466,11 +474,20 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
 
   return (
     <ErrorBoundary onClose={onClose}>
-      <div className="complaints-os-theme complaint-modal-overlay active" onClick={onClose}>
-        <div
+      <motion.div
+        className="complaints-os-theme complaint-modal-overlay active"
+        onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
+        <motion.div
           className="complaint-modal"
           style={{ maxWidth: '1000px', display: 'flex', flexDirection: 'column', padding: 0 }}
           onClick={(e) => e.stopPropagation()}
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.3 }}
         >
           <div className="complaint-modal-header">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -500,7 +517,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                     </>
                   )}
                   <button className="btn btn-ghost" onClick={handlePrint}>
-                    <i className="fa-solid fa-print"></i> Print / PDF
+                    <Glyph className="fa-solid fa-print" /> Print / PDF
                   </button>
                   {!['Cancelled', 'Closed', 'Resolved'].includes(complaint.status) && (
                     <button className="btn btn-primary" onClick={() => setShowAssignModal(true)}>
@@ -515,7 +532,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                   ['Submitted', 'Open', 'Assigned'].includes(complaint.status))) && (
                 <button
                   className="btn btn-ghost"
-                  style={{ color: '#DC2626' }}
+                  style={{ color: 'var(--nahom-error)' }}
                   onClick={() => {
                     const reason = prompt('Reason for cancellation:')
                     if (reason) {
@@ -559,22 +576,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                     </button>
                   </>
                 )}
-              <button
-                type="button"
-                className="complaint-modal-close"
-                onClick={onClose}
-                style={{ marginLeft: '12px' }}
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
+              <CloseButton onClick={onClose} />
             </div>
           </div>
 
-          <div className="complaint-modal-body" style={{ padding: '24px 32px' }}>
+          <div className="complaint-modal-body" style={{ padding: '16px 20px' }}>
             <div className="grid" style={{ gridTemplateColumns: '2fr 1fr', alignItems: 'start' }}>
               {/* Left Column */}
               <div>
-                <div className="card" style={{ marginBottom: '20px' }}>
+                <div className="card" style={{ marginBottom: '14px' }}>
                   <h2
                     style={{ color: 'var(--ink)', margin: '0 0 16px 0' }}
                     className="fw-bold fs-5"
@@ -586,7 +596,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                   </p>
 
                   {complaint.attachments && complaint.attachments.length > 0 && (
-                    <div style={{ marginTop: '24px' }}>
+                    <div style={{ marginTop: '16px' }}>
                       <h4 style={{ color: 'var(--ink)', marginBottom: '12px' }} className="small">
                         Attached Files
                       </h4>
@@ -631,10 +641,10 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                                     color: 'var(--ink-soft)',
                                   }}
                                 >
-                                  <i
+                                  <Glyph
                                     className="fa-solid fa-file-pdf fa-lg"
                                     style={{ marginBottom: '8px' }}
-                                  ></i>
+                                  />
                                   <a
                                     href={fileUrl}
                                     target="_blank"
@@ -655,7 +665,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                 </div>
 
                 {/* Assignment Summary */}
-                <div className="card" style={{ marginBottom: '20px' }}>
+                <div className="card" style={{ marginBottom: '14px' }}>
                   <h3
                     style={{ color: 'var(--ink)', marginBottom: '16px' }}
                     className="fw-bold fs-6"
@@ -692,7 +702,10 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                         {complaint?.assignedTechnicianName || 'Unassigned'}{' '}
                         {(complaint?.assignedTechnicianName ||
                           complaint?.vendor === 'Temporary Vendor') && (
-                          <span style={{ color: '#2563eb' }} className="fw-medium small">
+                          <span
+                            style={{ color: 'var(--nahom-primary)' }}
+                            className="fw-medium small"
+                          >
                             (
                             {complaint?.vendor === 'Temporary Vendor'
                               ? 'Temp Vendor'
@@ -738,7 +751,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                 {/* Activity Timeline */}
                 <div className="card">
                   <h3
-                    style={{ color: 'var(--ink)', marginBottom: '24px' }}
+                    style={{ color: 'var(--ink)', marginBottom: '16px' }}
                     className="fw-bold fs-6"
                   >
                     Activity & Updates
@@ -752,11 +765,14 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             className="tl-node"
                             style={
                               evt.isInternal
-                                ? { background: '#F59E0B', borderColor: '#F59E0B' }
+                                ? {
+                                    background: 'var(--nahom-warning)',
+                                    borderColor: 'var(--nahom-warning)',
+                                  }
                                 : {}
                             }
                           >
-                            <i className="fa-solid fa-check"></i>
+                            <Glyph className="fa-solid fa-check" />
                           </div>
                           <div className="tl-content">
                             <b>
@@ -767,9 +783,9 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                                   style={{
                                     padding: '2px 6px',
                                     marginLeft: '8px',
-                                    background: '#FEF3C7',
-                                    color: '#D97706',
-                                    border: '1px solid #FDE68A',
+                                    background: 'var(--nahom-warning-light)',
+                                    color: 'var(--nahom-warning)',
+                                    border: '1px solid var(--nahom-warning-line)',
                                   }}
                                 >
                                   Internal
@@ -785,10 +801,14 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                                 style={{
                                   color: 'var(--ink-soft)',
                                   marginTop: '8px',
-                                  background: evt.isInternal ? '#FFFBEB' : 'var(--bg)',
+                                  background: evt.isInternal
+                                    ? 'var(--nahom-warning-light)'
+                                    : 'var(--bg)',
                                   padding: '12px',
                                   borderRadius: 'var(--radius-md)',
-                                  border: evt.isInternal ? '1px dashed #FDE68A' : 'none',
+                                  border: evt.isInternal
+                                    ? '1px dashed var(--nahom-warning-line)'
+                                    : 'none',
                                 }}
                               >
                                 {evt.remarks}
@@ -801,9 +821,9 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
 
                   <div
                     style={{
-                      marginTop: '32px',
+                      marginTop: '20px',
                       borderTop: '1px solid var(--border)',
-                      paddingTop: '24px',
+                      paddingTop: '16px',
                     }}
                   >
                     <textarea
@@ -830,7 +850,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
               </div>
 
               {/* Right Column */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div className="card">
                   <h3
                     style={{
@@ -855,7 +875,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                         style={{
                           display: 'block',
                           color: 'var(--ink-faint)',
-                          textTransform: 'uppercase',
+                          textTransform: 'none',
                           marginBottom: '8px',
                         }}
                         className="fw-semibold small"
@@ -879,7 +899,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                           style={{
                             display: 'block',
                             color: 'var(--ink-faint)',
-                            textTransform: 'uppercase',
+                            textTransform: 'none',
                             marginBottom: '4px',
                           }}
                           className="fw-semibold small"
@@ -896,7 +916,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             style={{
                               display: 'block',
                               color: 'var(--ink-faint)',
-                              textTransform: 'uppercase',
+                              textTransform: 'none',
                               marginBottom: '4px',
                             }}
                             className="fw-semibold small"
@@ -914,7 +934,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             style={{
                               display: 'block',
                               color: 'var(--ink-faint)',
-                              textTransform: 'uppercase',
+                              textTransform: 'none',
                               marginBottom: '4px',
                             }}
                             className="fw-semibold small"
@@ -979,7 +999,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                           style={{
                             display: 'block',
                             color: 'var(--ink-faint)',
-                            textTransform: 'uppercase',
+                            textTransform: 'none',
                             marginBottom: '4px',
                           }}
                           className="fw-semibold small"
@@ -996,7 +1016,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             style={{
                               display: 'block',
                               color: 'var(--ink-faint)',
-                              textTransform: 'uppercase',
+                              textTransform: 'none',
                               marginBottom: '4px',
                             }}
                             className="fw-semibold small"
@@ -1042,12 +1062,18 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                     complaint.technicianRemarks ||
                     (complaint.workNotes && complaint.workNotes.length > 0) ||
                     (complaint.workAttachments && complaint.workAttachments.length > 0)) && (
-                    <div className="card" style={{ background: '#F0FDF4', borderColor: '#BBF7D0' }}>
+                    <div
+                      className="card"
+                      style={{
+                        background: 'var(--nahom-success-light)',
+                        borderColor: 'var(--nahom-success-line)',
+                      }}
+                    >
                       <h3
                         style={{
-                          color: '#166534',
+                          color: 'var(--nahom-success)',
                           marginBottom: '16px',
-                          borderBottom: '1px solid #BBF7D0',
+                          borderBottom: '1px solid var(--nahom-success-line)',
                           paddingBottom: '12px',
                         }}
                         className="fw-bold"
@@ -1060,15 +1086,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             <span
                               style={{
                                 display: 'block',
-                                color: '#166534',
+                                color: 'var(--nahom-success)',
                                 opacity: 0.8,
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                               }}
                               className="fw-semibold small"
                             >
                               Resolution Summary
                             </span>
-                            <div style={{ color: '#14532D' }} className="small">
+                            <div style={{ color: 'var(--nahom-success)' }} className="small">
                               {complaint.resolutionSummary}
                             </div>
                           </div>
@@ -1078,15 +1104,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             <span
                               style={{
                                 display: 'block',
-                                color: '#166534',
+                                color: 'var(--nahom-success)',
                                 opacity: 0.8,
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                               }}
                               className="fw-semibold small"
                             >
                               Resolution Notes
                             </span>
-                            <div style={{ color: '#14532D' }} className="small">
+                            <div style={{ color: 'var(--nahom-success)' }} className="small">
                               {complaint.resolutionNotes}
                             </div>
                           </div>
@@ -1096,15 +1122,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             <span
                               style={{
                                 display: 'block',
-                                color: '#166534',
+                                color: 'var(--nahom-success)',
                                 opacity: 0.8,
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                               }}
                               className="fw-semibold small"
                             >
                               Work Done
                             </span>
-                            <div style={{ color: '#14532D' }} className="small">
+                            <div style={{ color: 'var(--nahom-success)' }} className="small">
                               {complaint.workDone}
                             </div>
                           </div>
@@ -1114,15 +1140,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             <span
                               style={{
                                 display: 'block',
-                                color: '#166534',
+                                color: 'var(--nahom-success)',
                                 opacity: 0.8,
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                               }}
                               className="fw-semibold small"
                             >
                               Technician Remarks
                             </span>
-                            <div style={{ color: '#14532D' }} className="small">
+                            <div style={{ color: 'var(--nahom-success)' }} className="small">
                               {complaint.technicianRemarks}
                             </div>
                           </div>
@@ -1132,16 +1158,20 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             <span
                               style={{
                                 display: 'block',
-                                color: '#166534',
+                                color: 'var(--nahom-success)',
                                 opacity: 0.8,
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                               }}
                               className="fw-semibold small"
                             >
                               Work Notes
                             </span>
                             <ul
-                              style={{ color: '#14532D', margin: 0, paddingLeft: '20px' }}
+                              style={{
+                                color: 'var(--nahom-success)',
+                                margin: 0,
+                                paddingLeft: '14px',
+                              }}
                               className="small"
                             >
                               {complaint.workNotes.map((note, idx) => (
@@ -1158,9 +1188,9 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             <span
                               style={{
                                 display: 'block',
-                                color: '#166534',
+                                color: 'var(--nahom-success)',
                                 opacity: 0.8,
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                                 marginBottom: '8px',
                               }}
                               className="fw-semibold small"
@@ -1176,7 +1206,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                                     height: '60px',
                                     borderRadius: '4px',
                                     overflow: 'hidden',
-                                    border: '1px solid #BBF7D0',
+                                    border: '1px solid var(--nahom-success-line)',
                                     cursor: 'pointer',
                                   }}
                                   onClick={() => setEnlargedImage(url)}
@@ -1196,15 +1226,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                             <span
                               style={{
                                 display: 'block',
-                                color: '#166534',
+                                color: 'var(--nahom-success)',
                                 opacity: 0.8,
-                                textTransform: 'uppercase',
+                                textTransform: 'none',
                               }}
                               className="fw-semibold small"
                             >
                               Completion Date
                             </span>
-                            <div style={{ color: '#14532D' }} className="small">
+                            <div style={{ color: 'var(--nahom-success)' }} className="small">
                               {formatDate(complaint.completionDate)}
                             </div>
                           </div>
@@ -1217,7 +1247,10 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                   complaint.feedback && (
                     <div
                       className="card"
-                      style={{ background: 'var(--primary-light)', borderColor: '#C7D2FE' }}
+                      style={{
+                        background: 'var(--primary-light)',
+                        borderColor: 'var(--nahom-navy-line)',
+                      }}
                     >
                       <h3
                         style={{ color: 'var(--primary-dark)', marginBottom: '12px' }}
@@ -1227,7 +1260,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                       </h3>
                       <div className="fs-6 feedback-stars" style={{ marginBottom: '12px' }}>
                         {[1, 2, 3, 4, 5].map((star) => (
-                          <i
+                          <Glyph
                             key={star}
                             className={
                               star <=
@@ -1235,7 +1268,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                                 ? 'fa-solid fa-star'
                                 : 'fa-regular fa-star'
                             }
-                          ></i>
+                          />
                         ))}
                       </div>
                       <p
@@ -1275,7 +1308,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                         }}
                         onClick={() => onProvideFeedback(complaint._id)}
                       >
-                        <i className="fa-solid fa-star"></i> Provide Feedback
+                        <Glyph className="fa-solid fa-star" /> Provide Feedback
                       </button>
                     </div>
                   )}
@@ -1299,10 +1332,10 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
               <div className="complaint-modal" style={{ display: 'block' }}>
                 <div className="complaint-modal-header">
                   <h3 className="complaint-modal-title">Update Status</h3>
-                  <i
+                  <Glyph
                     className="fa-solid fa-xmark complaint-modal-close"
                     onClick={() => setShowUpdateModal(false)}
-                  ></i>
+                  />
                 </div>
                 <div className="form-group">
                   <label>New Status</label>
@@ -1362,26 +1395,15 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '20px',
+                padding: '14px',
               }}
               onClick={() => setEnlargedImage(null)}
             >
               <div style={{ position: 'relative', maxWidth: '90%', maxHeight: '90%' }}>
-                <button
+                <CloseButton
+                  className="close-button--light close-button--above"
                   onClick={() => setEnlargedImage(null)}
-                  style={{
-                    position: 'absolute',
-                    top: '-40px',
-                    right: 0,
-                    background: 'none',
-                    border: 'none',
-                    color: '#fff',
-                    fontSize: '24px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <i className="fa-solid fa-xmark"></i>
-                </button>
+                />
                 <img
                   src={enlargedImage}
                   alt="Enlarged Attachment"
@@ -1404,9 +1426,9 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      background: '#2563eb',
+                      background: 'var(--nahom-primary)',
                       color: '#fff',
-                      padding: '10px 20px',
+                      padding: '10px 14px',
                       borderRadius: '6px',
                       textDecoration: 'none',
                       fontWeight: 600,
@@ -1414,8 +1436,8 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                       border: 'none',
                     }}
                   >
-                    <i className="fa-solid fa-download" style={{ marginRight: '8px' }}></i> Download
-                    Image
+                    <Glyph className="fa-solid fa-download" style={{ marginRight: '8px' }} />{' '}
+                    Download Image
                   </a>
                 </div>
               </div>
@@ -1430,13 +1452,13 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: 'rgba(15, 23, 42, 0.6)',
+                backgroundColor: 'rgba(16, 29, 53, 0.6)',
                 position: 'fixed',
                 top: 0,
                 left: 0,
                 right: 0,
                 bottom: 0,
-                padding: '20px',
+                padding: '14px',
               }}
             >
               <div
@@ -1456,7 +1478,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '20px 24px',
+                    padding: '14px 16px',
                     borderBottom: '1px solid var(--border)',
                     background: 'var(--bg)',
                   }}
@@ -1464,20 +1486,9 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                   <h4 style={{ margin: 0, color: 'var(--ink)' }} className="fw-semibold fs-5">
                     Provide Feedback
                   </h4>
-                  <button
-                    onClick={() => setShowFeedbackModal(false)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontSize: '18px',
-                      color: '#64748b',
-                    }}
-                  >
-                    <i className="fa-solid fa-xmark"></i>
-                  </button>
+                  <CloseButton onClick={() => setShowFeedbackModal(false)} />
                 </div>
-                <div className="complaint-modal-body" style={{ padding: '24px' }}>
+                <div className="complaint-modal-body" style={{ padding: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     {[
                       { label: 'Overall Rating', key: 'overallRating' },
@@ -1494,20 +1505,23 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                           alignItems: 'center',
                         }}
                       >
-                        <span style={{ color: '#334155' }} className="fw-medium">
+                        <span style={{ color: 'var(--nahom-text)' }} className="fw-medium">
                           {item.label}
                         </span>
                         <div style={{ display: 'flex', gap: '4px' }}>
                           {[1, 2, 3, 4, 5].map((star) => (
-                            <i
+                            <Glyph
                               key={star}
                               className="fs-4 fa-solid fa-star"
                               style={{
-                                color: star <= feedbackForm[item.key] ? '#f59e0b' : '#cbd5e1',
+                                color:
+                                  star <= feedbackForm[item.key]
+                                    ? 'var(--nahom-warning)'
+                                    : 'var(--nahom-border-strong)',
                                 cursor: 'pointer',
                               }}
                               onClick={() => setFeedbackForm({ ...feedbackForm, [item.key]: star })}
-                            ></i>
+                            />
                           ))}
                         </div>
                       </div>
@@ -1515,7 +1529,11 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
 
                     <div style={{ marginTop: '12px' }}>
                       <label
-                        style={{ display: 'block', color: '#334155', marginBottom: '8px' }}
+                        style={{
+                          display: 'block',
+                          color: 'var(--nahom-text)',
+                          marginBottom: '8px',
+                        }}
                         className="fw-semibold small"
                       >
                         Additional Remarks
@@ -1532,7 +1550,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                           width: '100%',
                           padding: '12px',
                           borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid var(--nahom-border)',
                           fontSize: '14px',
                           outline: 'none',
                           resize: 'vertical',
@@ -1544,7 +1562,7 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
                 <div
                   className="modal-footer d-flex align-items-center justify-content-end gap-3"
                   style={{
-                    padding: '16px 24px',
+                    padding: '16px 16px',
                     borderTop: '1px solid var(--border)',
                     background: 'var(--bg)',
                   }}
@@ -1567,8 +1585,8 @@ const ComplaintDetails = ({ complaintId, onClose, onProvideFeedback }) => {
               </div>
             </div>
           )}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </ErrorBoundary>
   )
 }

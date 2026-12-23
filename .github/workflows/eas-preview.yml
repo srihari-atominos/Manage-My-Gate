@@ -1,0 +1,35 @@
+name: EAS Preview Build
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'mobile/mobile-app/**'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform
+        type: choice
+        options: [all, android, ios]
+        default: all
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/mobile-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/mobile-app/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      # Queues the build on EAS cloud and returns immediately; nothing is compiled on this runner.
+      - run: eas build --profile preview --platform ${{ inputs.platform || 'all' }} --non-interactive --no-wait

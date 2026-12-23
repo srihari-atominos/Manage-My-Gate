@@ -1,5 +1,6 @@
 import React, { memo } from 'react'
 import PropTypes from 'prop-types'
+import Glyph from '../../../components/common/Glyph'
 
 const STATUS_CONFIG = {
   PAID: {
@@ -33,7 +34,7 @@ const StatusBadge = memo(({ status, paymentMethod }) => {
       data-bs-toggle={tooltipText ? 'tooltip' : undefined}
       data-bs-title={tooltipText}
     >
-      <i className={`fa-solid ${cfg.icon} me-1`} />
+      <Glyph className={`fa-solid ${cfg.icon} me-1`} />
       {cfg.label}
     </span>
   )
@@ -75,7 +76,7 @@ export const BillingLedgerRow = memo(({ invoice, onMarkPaid, onOfflineSettle, on
         disabled={invoice.status === 'PAID'}
         title="Mark as Paid"
       >
-        <i className="fa-solid fa-check me-1" />
+        <Glyph className="fa-solid fa-check me-1" />
         Mark Paid
       </button>
       <button
@@ -84,7 +85,7 @@ export const BillingLedgerRow = memo(({ invoice, onMarkPaid, onOfflineSettle, on
         onClick={() => onOfflineSettle(invoice._id)}
         title="Settle offline"
       >
-        <i className="fa-solid fa-handshake me-1" />
+        <Glyph className="fa-solid fa-handshake me-1" />
         Settle
       </button>
       {invoice.status !== 'PAID' && onSendReminder && (
@@ -94,7 +95,7 @@ export const BillingLedgerRow = memo(({ invoice, onMarkPaid, onOfflineSettle, on
           onClick={() => onSendReminder(invoice._id)}
           title="Send Reminder Notification"
         >
-          <i className="fa-solid fa-bell me-1 text-warning" />
+          <Glyph className="fa-solid fa-bell me-1 text-warning" />
           Remind
         </button>
       )}

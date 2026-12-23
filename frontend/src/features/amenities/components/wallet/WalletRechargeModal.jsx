@@ -12,8 +12,8 @@ import {
   CInputGroupText,
   CFormInput,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCreditCard, cilWallet } from '@coreui/icons'
+import CIcon from '../../../../components/common/CIcon'
+import { cilCreditCard, cilWallet } from '../../../../components/common/coreIcons'
 import useWalletPayment from '../../hooks/useWalletPayment.js'
 import AppLoader from '../../../../components/common/AppLoader'
 
@@ -108,7 +108,10 @@ export const WalletRechargeModal = memo(
                     {t('wallet.recharge.balanceLabel', 'Current Balance')}
                   </span>
                   <span className="fw-bold text-success">
-                    ₹{Number(walletBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    ₹
+                    {Number(walletBalance || 0).toLocaleString('en-IN', {
+                      minimumFractionDigits: 2,
+                    })}
                   </span>
                 </div>
               </div>
@@ -169,7 +172,9 @@ export const WalletRechargeModal = memo(
               {/* Razorpay Option */}
               <div
                 className={`p-3 border rounded mb-4 cursor-pointer text-start transition-all ${
-                  paymentMethod === 'RAZORPAY' ? 'border-primary bg-primary bg-opacity-10' : 'bg-body'
+                  paymentMethod === 'RAZORPAY'
+                    ? 'border-primary bg-primary bg-opacity-10'
+                    : 'bg-body'
                 }`}
                 onClick={() => setPaymentMethod('RAZORPAY')}
               >

@@ -6,6 +6,8 @@ import {
   fetchImpactPreview,
   scheduleV2Maintenance,
 } from '../../store/amenitySlice.js'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const V2MaintenanceFormModal = ({ visible, onClose, onSuccess, onConflictsDetected }) => {
   const dispatch = useDispatch()
@@ -226,9 +228,7 @@ const V2MaintenanceFormModal = ({ visible, onClose, onSuccess, onConflictsDetect
           <h4 style={{ margin: 0 }} className="fs-4">
             Schedule Maintenance Block
           </h4>
-          <button type="button" className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -324,7 +324,7 @@ const V2MaintenanceFormModal = ({ visible, onClose, onSuccess, onConflictsDetect
             <div className="mb-3">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <label className="form-label m-0 fw-bold">
-                  <i className="fa-solid fa-calendar-days me-1 text-primary"></i> Maintenance
+                  <Glyph className="fa-solid fa-calendar-days me-1 text-primary" /> Maintenance
                   Windows ({windows.length})
                 </label>
                 <button
@@ -332,7 +332,7 @@ const V2MaintenanceFormModal = ({ visible, onClose, onSuccess, onConflictsDetect
                   className="btn btn-sm btn-outline-primary"
                   onClick={handleAddWindow}
                 >
-                  <i className="fa-solid fa-plus me-1"></i> Add Another Window
+                  <Glyph className="fa-solid fa-plus me-1" /> Add Another Window
                 </button>
               </div>
 
@@ -348,7 +348,7 @@ const V2MaintenanceFormModal = ({ visible, onClose, onSuccess, onConflictsDetect
                         onClick={() => handleRemoveWindow(w.id)}
                         title="Remove this window"
                       >
-                        <i className="fa-solid fa-trash me-1"></i> Remove
+                        <Glyph className="fa-solid fa-trash me-1" /> Remove
                       </button>
                     )}
                   </div>
@@ -457,15 +457,15 @@ const V2MaintenanceFormModal = ({ visible, onClose, onSuccess, onConflictsDetect
             <button type="submit" className="btn btn-primary" disabled={loading || previewing}>
               {previewing ? (
                 <>
-                  <i className="fa-solid fa-spinner fa-spin me-1"></i> Checking Conflicts...
+                  <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Checking Conflicts...
                 </>
               ) : loading ? (
                 <>
-                  <i className="fa-solid fa-spinner fa-spin me-1"></i> Scheduling...
+                  <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Scheduling...
                 </>
               ) : (
                 <>
-                  <i className="fa-solid fa-calendar-plus me-1"></i>{' '}
+                  <Glyph className="fa-solid fa-calendar-plus me-1" />{' '}
                   {windows.length > 1
                     ? `Schedule ${windows.length} Maintenance Blocks`
                     : 'Schedule Block'}

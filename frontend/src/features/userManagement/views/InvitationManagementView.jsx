@@ -1,10 +1,14 @@
 import React, { useState, useMemo } from 'react'
-import { CBadge, CButton, CSpinner, CAlert } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilSend, cilBan, cilUserPlus } from '@coreui/icons'
+import PersonName from '../../../components/common/PersonName'
+import { motion } from 'framer-motion'
 import { toast } from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { Send, Ban, RotateCw, AlertCircle } from 'lucide-react'
 
+import Button from '../../../components/common/Button'
+import Badge from '../../../components/common/Badge'
+import Card from '../../../components/common/Card'
+import AppLoader from '../../../components/common/AppLoader'
 import PageHeader from '../../../components/common/PageHeader'
 import DataTable from '../../../components/common/DataTable'
 import InvitationToolbar from '../components/InvitationToolbar'
@@ -13,6 +17,26 @@ import RevokeInvitationModal from '../components/RevokeInvitationModal'
 import { useInvitationList } from '../hooks/useInvitationList'
 
 import '../styles/_userManagement.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+}
 
 /**
  * InvitationManagementView Component
@@ -45,7 +69,15 @@ const InvitationManagementView = () => {
   } = useInvitationList()
 
   const [selectedForRevoke, setSelectedForRevoke] = useState(null)
-  
+
+  // Status to badge variant mapping
+  const statusVariantMap = {
+    ACCEPTED: 'success',
+    PENDING: 'warning',
+    EXPIRED: 'info',
+    REVOKED: 'error',
+    REJECTED: 'error',
+  }
 
   // Resend action handler
   const onResendClick = async (invitation) => {
@@ -78,8 +110,6 @@ const InvitationManagementView = () => {
     toast.success(t('invitations.revokeSuccess', 'Invitation successfully revoked'))
   }
 
-  
-
   // Table Columns
   const columns = useMemo(
     () => [
@@ -87,80 +117,121 @@ const InvitationManagementView = () => {
         key: 'recipient',
         label: t('invitations.columns.recipient', 'Recipient'),
         render: (_, row) => (
-          <div>
-            <div className="fw-semibold text-body">
-              {row.recipient?.name || row.recipient?.username || t('common.na', '—')}
-            </div>
-            <div className="small text-muted">{row.recipient?.email || t('common.na', '—')}</div>
-            {row.recipient?.phone && <div className="small text-muted">{row.recipient.phone}</div>}
-          </div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            <PersonName name={row.recipient?.name || row.recipient?.username}>
+              <div style={{ fontWeight: 600, color: 'var(--nahom-heading)' }}>
+                {row.recipient?.name || row.recipient?.username || t('common.na', '—')}
+              </div>
+              <div style={{ fontSize: 'var(--nahom-font-xs)', color: 'var(--nahom-gray-600)' }}>
+                {row.recipient?.email || t('common.na', '—')}
+              </div>
+              {row.recipient?.phone && (
+                <div style={{ fontSize: 'var(--nahom-font-xs)', color: 'var(--nahom-gray-600)' }}>
+                  {row.recipient.phone}
+                </div>
+              )}
+            </PersonName>
+          </motion.div>
         ),
       },
       {
         key: 'role',
         label: t('invitations.columns.role', 'Role & Residency'),
         render: (_, row) => (
-          <div>
-            <div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            <div style={{ marginBottom: 'var(--nahom-space-2)' }}>
               {row.role?.name ? (
-                <CBadge color="info" shape="rounded-pill" className="px-2 py-1">
-                  {row.role.name}
-                </CBadge>
+                <Badge variant="primary">{row.role.name}</Badge>
               ) : (
-                <span className="text-muted small">{t('common.na', '—')}</span>
+                <span style={{ color: 'var(--nahom-gray-400)', fontSize: 'var(--nahom-font-sm)' }}>
+                  {t('common.na', '—')}
+                </span>
               )}
             </div>
             {row.residencyType && row.residencyType !== 'None' && (
-              <small className="text-muted d-block mt-1">{row.residencyType}</small>
+              <div style={{ fontSize: 'var(--nahom-font-xs)', color: 'var(--nahom-gray-600)' }}>
+                {row.residencyType}
+              </div>
             )}
-          </div>
+          </motion.div>
         ),
       },
       {
         key: 'inviter',
         label: t('invitations.columns.inviter', 'Inviter'),
         render: (_, row) => (
-          <div>
-            <div className="text-body small">
-              {row.inviter?.name || row.inviter?.email || t('invitations.system', 'System')}
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              fontSize: 'var(--nahom-font-sm)',
+              color: 'var(--nahom-heading)',
+            }}
+          >
+            {row.inviter?.name || row.inviter?.email || t('invitations.system', 'System')}
+          </motion.div>
         ),
       },
       {
         key: 'createdAt',
         label: t('invitations.columns.sentDate', 'Sent Date'),
         render: (val) => (
-          <span className="small text-muted">
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              fontSize: 'var(--nahom-font-sm)',
+              color: 'var(--nahom-gray-600)',
+            }}
+          >
             {val ? new Date(val).toLocaleDateString() : t('common.na', '—')}
-          </span>
+          </motion.span>
         ),
       },
       {
         key: 'expiresAt',
         label: t('invitations.columns.expiresDate', 'Expires'),
         render: (val) => (
-          <span className="small text-muted">
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              fontSize: 'var(--nahom-font-sm)',
+              color: 'var(--nahom-gray-600)',
+            }}
+          >
             {val ? new Date(val).toLocaleDateString() : t('common.na', '—')}
-          </span>
+          </motion.span>
         ),
       },
       {
         key: 'status',
         label: t('invitations.columns.status', 'Status'),
         render: (val) => {
-          let badgeColor = 'secondary'
           const status = val ? String(val).toUpperCase() : 'PENDING'
-          if (status === 'ACCEPTED') badgeColor = 'success'
-          else if (status === 'PENDING') badgeColor = 'warning'
-          else if (status === 'EXPIRED') badgeColor = 'secondary'
-          else if (status === 'REVOKED') badgeColor = 'danger'
-          else if (status === 'REJECTED') badgeColor = 'dark'
+          const variant = statusVariantMap[status] || 'info'
 
           return (
-            <CBadge color={badgeColor} className="px-2 py-1 fw-bold">
-              {t(`invitations.status.${status.toLowerCase()}`, status)}
-            </CBadge>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Badge variant={variant}>
+                {t(`invitations.status.${status.toLowerCase()}`, status)}
+              </Badge>
+            </motion.div>
           )
         },
       },
@@ -174,85 +245,143 @@ const InvitationManagementView = () => {
     const isActionLoading = actionLoadingId === row._id
 
     return (
-      <div className="d-flex align-items-center gap-1 justify-content-end">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--nahom-space-2)',
+          justifyContent: 'flex-end',
+        }}
+      >
         {/* Resend Action: Eligible for PENDING or EXPIRED */}
         {(status === 'PENDING' || status === 'EXPIRED') && (
-          <CButton
-            color="primary"
-            variant="outline"
-            size="sm"
-            onClick={() => onResendClick(row)}
-            disabled={isActionLoading}
-            title={t('invitations.resendTooltip', 'Resend invitation with new expiration')}
-            className="d-inline-flex align-items-center gap-1 px-2 py-1"
-          >
-            {isActionLoading ? <CSpinner size="sm" /> : <CIcon icon={cilSend} size="sm" />}
-            <span className="small">{t('invitations.resend', 'Resend')}</span>
-          </CButton>
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button
+              variant="outline"
+              size="default"
+              disabled={isActionLoading}
+              onClick={() => onResendClick(row)}
+              icon={isActionLoading ? undefined : <Send size={16} />}
+              title={t('invitations.resendTooltip', 'Resend invitation with new expiration')}
+            >
+              {isActionLoading ? 'Sending...' : t('invitations.resend', 'Resend')}
+            </Button>
+          </motion.div>
         )}
 
         {/* Revoke Action: Eligible for PENDING only */}
         {status === 'PENDING' && (
-          <CButton
-            color="danger"
-            variant="ghost"
-            size="sm"
-            onClick={() => setSelectedForRevoke(row)}
-            disabled={isActionLoading}
-            title={t('invitations.revokeTooltip', 'Revoke invitation')}
-            className="d-inline-flex align-items-center gap-1 px-2 py-1 text-danger"
-          >
-            <CIcon icon={cilBan} size="sm" />
-            <span className="small">{t('invitations.revoke', 'Revoke')}</span>
-          </CButton>
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button
+              variant="danger"
+              size="default"
+              disabled={isActionLoading}
+              onClick={() => setSelectedForRevoke(row)}
+              icon={<Ban size={16} />}
+              title={t('invitations.revokeTooltip', 'Revoke invitation')}
+            >
+              {t('invitations.revoke', 'Revoke')}
+            </Button>
+          </motion.div>
         )}
 
+        {/* No actions for other statuses */}
         {status !== 'PENDING' && status !== 'EXPIRED' && (
-          <span className="text-muted small px-2">—</span>
+          <span style={{ color: 'var(--nahom-gray-400)', fontSize: 'var(--nahom-font-sm)' }}>
+            —
+          </span>
         )}
-      </div>
+      </motion.div>
     )
   }
 
-  return (
-    <div className="invitation-management-view">
-      <PageHeader
-        title={t('invitations.pageTitle', 'Invitation Management')}
-        breadcrumbs={[
-          { label: t('nav.users', 'Users'), to: '/users' },
-          { label: t('nav.invitations', 'Invitations') },
-        ]}
-      />
+  if (loading && !invitations.length) {
+    return <AppLoader variant="page" label="Loading invitations..." />
+  }
 
+  return (
+    <motion.div
+      className="invitation-management-view"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      {/* Page Header */}
+      <motion.div variants={itemVariants}>
+        <PageHeader
+          title={t('invitations.pageTitle', 'Invitation Management')}
+          breadcrumbs={[
+            { label: t('nav.users', 'Users'), to: '/users' },
+            { label: t('nav.invitations', 'Invitations') },
+          ]}
+        />
+      </motion.div>
+
+      {/* Error Alert */}
       {error && (
-        <CAlert color="danger" dismissible className="mb-3">
-          {error}
-        </CAlert>
+        <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+          <Card
+            variant="outlined"
+            style={{
+              borderLeftWidth: '4px',
+              borderLeftStyle: 'solid',
+              borderLeftColor: 'var(--nahom-error)',
+              backgroundColor: 'rgba(239, 68, 68, 0.05)',
+              padding: 'var(--nahom-space-4)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                gap: 'var(--nahom-space-3)',
+                alignItems: 'flex-start',
+              }}
+            >
+              <AlertCircle
+                size={20}
+                style={{ color: 'var(--nahom-error)', flexShrink: 0, marginTop: '2px' }}
+              />
+              <div style={{ color: 'var(--nahom-error)', fontSize: 'var(--nahom-font-sm)' }}>
+                {error}
+              </div>
+            </div>
+          </Card>
+        </motion.div>
       )}
 
-      <DataTable
-        columns={columns}
-        data={invitations}
-        toolbar={
-          <InvitationToolbar
-            search={searchQuery}
-            onSearchChange={handleSearchChange}
-            status={statusFilter}
-            onStatusChange={handleStatusChange}
-            statusOptions={STATUS_OPTIONS}
-            onRefresh={refreshInvitations}
-            loading={loading}
-          />
-        }
-        renderRowActions={renderRowActions}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        rowsPerPage={rowsPerPage}
-        rowsPerPageOptions={[10, 20, 50]}
-        onPageChange={handlePageChange}
-        onRowsPerPageChange={handleRowsPerPageChange}
-        loading={loading}
-      />
+      {/* Data Table Card */}
+      <motion.div variants={itemVariants}>
+        <Card variant="glass">
+          <div>
+            <DataTable
+              columns={columns}
+              data={invitations}
+              toolbar={
+                <InvitationToolbar
+                  search={searchQuery}
+                  onSearchChange={handleSearchChange}
+                  status={statusFilter}
+                  onStatusChange={handleStatusChange}
+                  statusOptions={STATUS_OPTIONS}
+                  onRefresh={refreshInvitations}
+                  loading={loading}
+                />
+              }
+              renderRowActions={renderRowActions}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              rowsPerPage={rowsPerPage}
+              rowsPerPageOptions={[10, 20, 50]}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              loading={loading}
+            />
+          </div>
+        </Card>
+      </motion.div>
 
       {/* Confirmation Modal for Revoking */}
       <RevokeInvitationModal
@@ -261,9 +390,7 @@ const InvitationManagementView = () => {
         onConfirm={onConfirmRevoke}
         invitation={selectedForRevoke}
       />
-
-      
-    </div>
+    </motion.div>
   )
 }
 

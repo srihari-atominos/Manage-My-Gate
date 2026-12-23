@@ -1,85 +1,74 @@
 import React from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { CNav, CNavItem, CNavLink } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import {
-  cilSpeedometer,
-  cilCalendar,
-  cilList,
-  cilBuilding,
-  cilLayers,
-  cilWallet,
-  cilSearch,
-} from '@coreui/icons'
+import { CalendarDays, Gauge, Layers, ScrollText, Search, Wallet, Wrench } from 'lucide-react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
 import { useAuth } from '../../auth/hooks/useAuth'
 
 const navItems = [
   {
     name: 'Dashboard',
     to: '/admin/amenities/dashboard',
-    icon: cilSpeedometer,
+    icon: Gauge,
     requiredPermission: 'amenities:dashboard',
   },
   {
     name: 'Admin Calendar',
     to: '/admin/amenities/calendar',
-    icon: cilCalendar,
+    icon: CalendarDays,
     requiredPermission: 'amenities:admin_calander',
   },
   {
     name: 'Ledgers',
     to: '/admin/amenities/ledgers',
-    icon: cilList,
+    icon: ScrollText,
     requiredPermission: 'amenities:ledgers',
   },
   {
     name: 'Amenities',
     to: '/admin/amenities/master',
-    icon: cilLayers,
+    icon: Layers,
     requiredPermission: 'amenities:amenities',
   },
   {
     name: 'Maintenance',
     to: '/admin/amenities/maintenance',
-    icon: cilBuilding,
+    icon: Wrench,
     requiredPermission: 'amenities:maintenance',
   },
 
   {
     name: 'Discover',
     to: '/resident/amenities/discover',
-    icon: cilSearch,
+    icon: Search,
     requiredPermission: 'amenities:discover',
   },
   {
     name: 'My Bookings',
     to: '/resident/amenities/calendar',
-    icon: cilCalendar,
+    icon: CalendarDays,
     requiredPermission: 'amenities:my_booking',
   },
   {
     name: 'Wallet',
     to: '/resident/amenities/wallet',
-    icon: cilWallet,
+    icon: Wallet,
     requiredPermission: 'amenities:wallet',
   },
   {
     name: 'Scanner',
     to: '/admin/amenities/scanner',
-    icon: cilSpeedometer,
+    icon: Gauge,
     requiredPermission: 'amenities:scanner',
   },
   {
     name: 'Amenity Security Logs',
     to: '/admin/amenities/security-logs',
-    icon: cilList,
+    icon: ScrollText,
     requiredPermission: 'amenities:security_logs',
   },
 ]
 
 const AmenitiesTopNav = () => {
-  const location = useLocation()
   const { checkPermission } = useAuth()
   const allowedFeatures = useSelector((state) => state.workspace?.allowedFeatures || [])
   const isAmenitiesAllowed =
@@ -90,59 +79,7 @@ const AmenitiesTopNav = () => {
 
   const filteredNavItems = navItems.filter((item) => checkPermission(item.requiredPermission))
 
-  return (
-    <div
-      style={{
-        marginBottom: '16px',
-        background: 'var(--nahom-glass-bg, var(--surface))',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid var(--nahom-glass-border, var(--border-light))',
-        borderRadius: '14px',
-        padding: '6px 14px',
-        boxShadow: 'var(--nahom-glass-shadow, 0 2px 4px rgba(0,0,0,0.05))',
-      }}
-    >
-      <CNav
-        variant="underline"
-        style={{
-          borderBottom: 'none',
-          gap: '6px',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
-        {filteredNavItems.map((item) => {
-          const isActive = location.pathname.startsWith(item.to)
-          return (
-            <CNavItem key={item.name}>
-              <CNavLink
-                to={item.to}
-                as={NavLink}
-                active={isActive}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  fontSize: '0.8125rem',
-                  color: isActive ? 'var(--nahom-primary, var(--primary))' : 'var(--text-muted)',
-                  fontWeight: isActive ? '700' : '600',
-                  padding: '8px 12px',
-                  borderBottom: isActive
-                    ? '2px solid var(--nahom-primary, var(--primary))'
-                    : '2px solid transparent',
-                  transition: 'color 0.2s ease-in-out, border-color 0.2s ease-in-out',
-                }}
-              >
-                <CIcon icon={item.icon} size="sm" />
-                {item.name}
-              </CNavLink>
-            </CNavItem>
-          )
-        })}
-      </CNav>
-    </div>
-  )
+  return <FeatureTabs items={filteredNavItems} label="Amenities" />
 }
 
 export default AmenitiesTopNav

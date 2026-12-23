@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import apiClient from '../../../services/apiClient.js'
 import { useRazorpayCheckout } from '../../../features/platformPayment/hooks/useRazorpayCheckout.js'
 import { toast } from 'react-hot-toast'
+import CloseButton from '../../../components/common/CloseButton'
 
 const PublicCheckoutPage = () => {
   const { id } = useParams()
@@ -296,11 +297,11 @@ const PublicCheckoutPage = () => {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#f1f5f9',
+        backgroundColor: 'var(--nahom-surface-muted)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '32px 16px',
+        padding: '20px 16px',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
@@ -313,18 +314,17 @@ const PublicCheckoutPage = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.8)',
-            backdropFilter: 'blur(5px)',
+            backgroundColor: 'rgba(16, 29, 53, 0.8)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 9999,
-            padding: '20px',
+            padding: '14px',
           }}
         >
           <div
             style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--nahom-surface)',
               borderRadius: '16px',
               maxWidth: '840px',
               width: '100%',
@@ -337,9 +337,9 @@ const PublicCheckoutPage = () => {
           >
             <div
               style={{
-                backgroundColor: '#1e3a8a',
+                backgroundColor: 'var(--nahom-navy-2)',
                 color: '#ffffff',
-                padding: '18px 24px',
+                padding: '14px 16px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -348,26 +348,27 @@ const PublicCheckoutPage = () => {
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 Official Tax Invoice Document — {checkoutData?.invoiceNumber || 'INV-2026'}
               </h3>
-              <button
+              <CloseButton
+                className="close-button--light"
                 onClick={() => setViewInvoiceModal(false)}
-                style={{
-                  backgroundColor: 'rgba(255,255,255,0.2)',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
-                  cursor: 'pointer',
-                  fontSize: '16px',
-                  fontWeight: 'bold',
-                }}
-              >
-
-              </button>
+              />
             </div>
-            <div style={{ flex: 1, padding: 0, overflowY: 'auto', backgroundColor: '#ffffff' }}>
+            <div
+              style={{
+                flex: 1,
+                padding: 0,
+                overflowY: 'auto',
+                backgroundColor: 'var(--nahom-surface)',
+              }}
+            >
               {invoiceLoading ? (
-                <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '32px 0',
+                    color: 'var(--nahom-text-muted)',
+                  }}
+                >
                   <p style={{ fontSize: '16px' }}>Generating Tax Invoice document...</p>
                 </div>
               ) : (
@@ -378,16 +379,16 @@ const PublicCheckoutPage = () => {
                     width: '100%',
                     height: '600px',
                     border: 'none',
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--nahom-surface)',
                   }}
                 />
               )}
             </div>
             <div
               style={{
-                padding: '16px 24px',
-                backgroundColor: '#ffffff',
-                borderTop: '1px solid #e2e8f0',
+                padding: '16px 16px',
+                backgroundColor: 'var(--nahom-surface)',
+                borderTop: '1px solid var(--nahom-border)',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px',
@@ -396,9 +397,9 @@ const PublicCheckoutPage = () => {
               <button
                 onClick={() => setViewInvoiceModal(false)}
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
-                  padding: '10px 20px',
+                  backgroundColor: 'var(--nahom-surface)',
+                  border: '1px solid var(--nahom-border)',
+                  padding: '10px 14px',
                   borderRadius: '8px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -409,16 +410,16 @@ const PublicCheckoutPage = () => {
               <button
                 onClick={handleDownloadInvoice}
                 style={{
-                  backgroundColor: '#2563eb',
+                  backgroundColor: 'var(--nahom-primary)',
                   color: '#ffffff',
                   border: 'none',
-                  padding: '10px 20px',
+                  padding: '10px 14px',
                   borderRadius: '8px',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
-Download Invoice PDF / HTML
+                Download Invoice PDF / HTML
               </button>
             </div>
           </div>
@@ -434,20 +435,19 @@ Download Invoice PDF / HTML
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(16, 29, 53, 0.75)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 9999,
-            padding: '20px',
+            padding: '14px',
           }}
         >
           <div
             style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--nahom-surface)',
               borderRadius: '16px',
-              padding: '28px',
+              padding: '18px',
               maxWidth: '500px',
               width: '100%',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
@@ -461,13 +461,15 @@ Download Invoice PDF / HTML
                 marginBottom: '16px',
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 800, color: '#0f172a' }}>
+              <h3
+                style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--nahom-text)' }}
+              >
                 {selectedFeatureModal.name}
               </h3>
               <span
                 style={{
-                  backgroundColor: '#d1fae5',
-                  color: '#047857',
+                  backgroundColor: 'var(--nahom-success-light)',
+                  color: 'var(--nahom-success)',
                   padding: '4px 12px',
                   borderRadius: '12px',
                   fontSize: '12px',
@@ -478,25 +480,30 @@ Download Invoice PDF / HTML
               </span>
             </div>
             <p
-              style={{ color: '#475569', fontSize: '14px', lineHeight: 1.5, marginBottom: '20px' }}
+              style={{
+                color: 'var(--nahom-text-muted)',
+                fontSize: '14px',
+                lineHeight: 1.5,
+                marginBottom: '14px',
+              }}
             >
               {selectedFeatureModal.description}
             </p>
 
             <div
               style={{
-                backgroundColor: '#f8fafc',
+                backgroundColor: 'var(--nahom-surface-muted)',
                 padding: '16px',
                 borderRadius: '10px',
-                border: '1px solid #e2e8f0',
-                marginBottom: '20px',
+                border: '1px solid var(--nahom-border)',
+                marginBottom: '14px',
               }}
             >
               <div
                 style={{
                   fontWeight: 700,
                   fontSize: '13px',
-                  color: '#1e293b',
+                  color: 'var(--nahom-text)',
                   marginBottom: '10px',
                 }}
               >
@@ -510,12 +517,12 @@ Download Invoice PDF / HTML
                       display: 'flex',
                       alignItems: 'center',
                       gap: '8px',
-                      color: '#334155',
+                      color: 'var(--nahom-text)',
                       fontSize: '13px',
                       marginBottom: '6px',
                     }}
                   >
-                    <span style={{ color: '#10b981' }}></span>
+                    <span style={{ color: 'var(--nahom-success)' }}></span>
                     <span>{cap}</span>
                   </div>
                 ))}
@@ -526,9 +533,9 @@ Download Invoice PDF / HTML
                 display: 'flex',
                 justifyContent: 'space-between',
                 fontSize: '12px',
-                color: '#64748b',
-                marginBottom: '20px',
-                backgroundColor: '#f1f5f9',
+                color: 'var(--nahom-text-muted)',
+                marginBottom: '14px',
+                backgroundColor: 'var(--nahom-surface-muted)',
                 padding: '10px 14px',
                 borderRadius: '8px',
               }}
@@ -545,7 +552,7 @@ Download Invoice PDF / HTML
               onClick={() => setSelectedFeatureModal(null)}
               style={{
                 width: '100%',
-                backgroundColor: '#2563eb',
+                backgroundColor: 'var(--nahom-primary)',
                 color: '#ffffff',
                 border: 'none',
                 padding: '12px',
@@ -569,20 +576,19 @@ Download Invoice PDF / HTML
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(16, 29, 53, 0.75)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 9999,
-            padding: '20px',
+            padding: '14px',
           }}
         >
           <div
             style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--nahom-surface)',
               borderRadius: '16px',
-              padding: '36px',
+              padding: '24px',
               maxWidth: '440px',
               width: '100%',
               textAlign: 'center',
@@ -594,20 +600,25 @@ Download Invoice PDF / HTML
                 width: '64px',
                 height: '64px',
                 borderRadius: '50%',
-                backgroundColor: '#eff6ff',
-                border: '3px solid #2563eb',
+                backgroundColor: 'var(--nahom-primary-tint)',
+                border: '3px solid var(--nahom-primary)',
                 borderTopColor: 'transparent',
                 animation: 'spin 1s linear infinite',
-                margin: '0 auto 20px auto',
+                margin: '0 auto 14px auto',
               }}
             />
             <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
             <h3
-              style={{ margin: '0 0 10px 0', color: '#1e293b', fontSize: '20px', fontWeight: 700 }}
+              style={{
+                margin: '0 0 10px 0',
+                color: 'var(--nahom-text)',
+                fontSize: '20px',
+                fontWeight: 700,
+              }}
             >
               Processing Payment
             </h3>
-            <p style={{ margin: '0 0 20px 0', color: '#64748b', fontSize: '14px' }}>
+            <p style={{ margin: '0 0 14px 0', color: 'var(--nahom-text-muted)', fontSize: '14px' }}>
               Connecting to <strong>{getGatewayLabel(selectedMethod)}</strong>...
             </p>
           </div>
@@ -618,34 +629,34 @@ Download Invoice PDF / HTML
         style={{
           maxWidth: '840px',
           width: '100%',
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--nahom-surface)',
           borderRadius: '20px',
           boxShadow: '0 25px 50px -12px rgba(0,0,0,0.09)',
           overflow: 'hidden',
-          border: '1px solid #cbd5e1',
+          border: '1px solid var(--nahom-border)',
         }}
       >
         {/* Top Header Banner */}
         <div
           style={{
-            backgroundColor: '#1e3a8a',
+            backgroundColor: 'var(--nahom-navy-2)',
             color: '#ffffff',
-            padding: '28px 32px',
+            padding: '18px 20px',
             textAlign: 'center',
-            background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
+            background: 'var(--nahom-hero)',
           }}
         >
-          <h2 style={{ margin: 0, fontWeight: 800, fontSize: '28px', letterSpacing: '-0.5px' }}>
-            Nahom
-          </h2>
+          <h2 style={{ margin: 0, color: '#fff', fontWeight: 600, fontSize: '22px' }}>Nahom</h2>
           <p style={{ margin: '6px 0 0 0', opacity: 0.9, fontSize: '15px' }}>
             Gated Community & Property Management Platform
           </p>
         </div>
 
-        <div style={{ padding: '32px' }}>
+        <div style={{ padding: '20px' }}>
           {fetching ? (
-            <div style={{ textAlign: 'center', padding: '50px 0', color: '#6b7280' }}>
+            <div
+              style={{ textAlign: 'center', padding: '32px 0', color: 'var(--nahom-text-muted)' }}
+            >
               <p style={{ fontSize: '16px' }}>Loading payment & contract details...</p>
             </div>
           ) : (
@@ -654,11 +665,11 @@ Download Invoice PDF / HTML
               {isPaidOrSuccess && (
                 <div
                   style={{
-                    backgroundColor: '#ecfdf5',
+                    backgroundColor: 'var(--nahom-success-light)',
                     border: '1px solid #6ee7b7',
                     borderRadius: '16px',
-                    padding: '24px',
-                    marginBottom: '28px',
+                    padding: '16px',
+                    marginBottom: '18px',
                   }}
                 >
                   <div
@@ -669,14 +680,25 @@ Download Invoice PDF / HTML
                       marginBottom: '16px',
                     }}
                   >
-                    <span style={{ fontSize: '36px' }}></span>
+                    <span style={{ fontSize: '28px' }}></span>
                     <div>
                       <h3
-                        style={{ margin: 0, color: '#065f46', fontSize: '22px', fontWeight: 800 }}
+                        style={{
+                          margin: 0,
+                          color: 'var(--nahom-success)',
+                          fontSize: '20px',
+                          fontWeight: 700,
+                        }}
                       >
                         Payment Completed & Workspace Active!
                       </h3>
-                      <p style={{ margin: '4px 0 0 0', color: '#047857', fontSize: '14px' }}>
+                      <p
+                        style={{
+                          margin: '4px 0 0 0',
+                          color: 'var(--nahom-success)',
+                          fontSize: '14px',
+                        }}
+                      >
                         Thank you! Payment of{' '}
                         <strong>₹{(checkoutData?.amount || 0).toLocaleString('en-IN')} INR</strong>{' '}
                         for organization <strong>{checkoutData?.organizationName}</strong> has been
@@ -690,40 +712,70 @@ Download Invoice PDF / HTML
                       display: 'grid',
                       gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
                       gap: '12px',
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--nahom-surface)',
                       padding: '16px',
                       borderRadius: '12px',
-                      border: '1px solid #a7f3d0',
+                      border: '1px solid var(--nahom-success-line)',
                       fontSize: '13px',
                     }}
                   >
                     <div>
-                      <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                      <span
+                        style={{
+                          color: 'var(--nahom-text-muted)',
+                          fontSize: '12px',
+                          display: 'block',
+                        }}
+                      >
                         Amount Paid
                       </span>
-                      <strong style={{ color: '#059669', fontSize: '16px' }}>
+                      <strong style={{ color: 'var(--nahom-success)', fontSize: '16px' }}>
                         ₹{(checkoutData?.amount || 0).toLocaleString('en-IN')} INR
                       </strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                      <span
+                        style={{
+                          color: 'var(--nahom-text-muted)',
+                          fontSize: '12px',
+                          display: 'block',
+                        }}
+                      >
                         Payment Status
                       </span>
-                      <strong style={{ color: '#047857' }}>PAID / CAPTURED</strong>
+                      <strong style={{ color: 'var(--nahom-success)' }}>PAID / CAPTURED</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                      <span
+                        style={{
+                          color: 'var(--nahom-text-muted)',
+                          fontSize: '12px',
+                          display: 'block',
+                        }}
+                      >
                         Transaction ID
                       </span>
-                      <span style={{ fontFamily: 'monospace', color: '#1e293b', fontWeight: 600 }}>
+                      <span
+                        style={{
+                          fontFamily: 'monospace',
+                          color: 'var(--nahom-text)',
+                          fontWeight: 600,
+                        }}
+                      >
                         {pay?.transactionId || transactionRef || `TXN_${Date.now()}`}
                       </span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                      <span
+                        style={{
+                          color: 'var(--nahom-text-muted)',
+                          fontSize: '12px',
+                          display: 'block',
+                        }}
+                      >
                         Payment Date
                       </span>
-                      <span style={{ color: '#1e293b', fontWeight: 600 }}>
+                      <span style={{ color: 'var(--nahom-text)', fontWeight: 600 }}>
                         {new Date().toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
@@ -732,18 +784,30 @@ Download Invoice PDF / HTML
                       </span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                      <span
+                        style={{
+                          color: 'var(--nahom-text-muted)',
+                          fontSize: '12px',
+                          display: 'block',
+                        }}
+                      >
                         Payment Method
                       </span>
-                      <span style={{ color: '#1e293b', fontWeight: 600 }}>
+                      <span style={{ color: 'var(--nahom-text)', fontWeight: 600 }}>
                         {getGatewayLabel(selectedMethod)}
                       </span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                      <span
+                        style={{
+                          color: 'var(--nahom-text-muted)',
+                          fontSize: '12px',
+                          display: 'block',
+                        }}
+                      >
                         Invoice Status
                       </span>
-                      <strong style={{ color: '#047857' }}>PAID</strong>
+                      <strong style={{ color: 'var(--nahom-success)' }}>PAID</strong>
                     </div>
                   </div>
                 </div>
@@ -752,11 +816,11 @@ Download Invoice PDF / HTML
               {/* COMMERCIAL CONTRACT & INVOICE SUMMARY CARD */}
               <div
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
+                  backgroundColor: 'var(--nahom-surface)',
+                  border: '1px solid var(--nahom-border)',
                   borderRadius: '16px',
-                  padding: '24px',
-                  marginBottom: '28px',
+                  padding: '16px',
+                  marginBottom: '18px',
                 }}
               >
                 <div
@@ -766,16 +830,29 @@ Download Invoice PDF / HTML
                     alignItems: 'flex-start',
                     flexWrap: 'wrap',
                     gap: '16px',
-                    marginBottom: '20px',
+                    marginBottom: '14px',
                   }}
                 >
                   <div>
-                    <h3 style={{ margin: 0, color: '#0f172a', fontSize: '20px', fontWeight: 800 }}>
+                    <h3
+                      style={{
+                        margin: 0,
+                        color: 'var(--nahom-text)',
+                        fontSize: '20px',
+                        fontWeight: 700,
+                      }}
+                    >
                       Commercial Contract & Invoice Summary
                     </h3>
-                    <p style={{ margin: '4px 0 0 0', color: '#64748b', fontSize: '13px' }}>
+                    <p
+                      style={{
+                        margin: '4px 0 0 0',
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '13px',
+                      }}
+                    >
                       Invoice #:{' '}
-                      <strong style={{ color: '#2563eb' }}>
+                      <strong style={{ color: 'var(--nahom-primary)' }}>
                         {checkoutData?.invoiceNumber || 'INV-2026'}
                       </strong>{' '}
                       • Ref: {checkoutData?.quoteNumber || 'Q-6431-V1'}
@@ -785,10 +862,10 @@ Download Invoice PDF / HTML
                     <button
                       onClick={handleOpenViewInvoice}
                       style={{
-                        backgroundColor: '#ffffff',
-                        color: '#2563eb',
-                        border: '1px solid #2563eb',
-                        padding: '10px 18px',
+                        backgroundColor: 'var(--nahom-surface)',
+                        color: 'var(--nahom-primary)',
+                        border: '1px solid var(--nahom-primary)',
+                        padding: '10px 14px',
                         borderRadius: '10px',
                         fontWeight: 700,
                         fontSize: '14px',
@@ -798,15 +875,15 @@ Download Invoice PDF / HTML
                         gap: '6px',
                       }}
                     >
-View Invoice
+                      View Invoice
                     </button>
                     <button
                       onClick={handleDownloadInvoice}
                       style={{
-                        backgroundColor: '#2563eb',
+                        backgroundColor: 'var(--nahom-primary)',
                         color: '#ffffff',
                         border: 'none',
-                        padding: '10px 18px',
+                        padding: '10px 14px',
                         borderRadius: '10px',
                         fontWeight: 700,
                         fontSize: '14px',
@@ -814,10 +891,10 @@ View Invoice
                         display: 'flex',
                         alignItems: 'center',
                         gap: '6px',
-                        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.2)',
+                        boxShadow: '0 4px 12px rgba(214, 107, 50, 0.2)',
                       }}
                     >
-Download Invoice
+                      Download Invoice
                     </button>
                   </div>
                 </div>
@@ -827,28 +904,42 @@ Download Invoice
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                     gap: '16px',
-                    marginBottom: '20px',
-                    backgroundColor: '#f8fafc',
+                    marginBottom: '14px',
+                    backgroundColor: 'var(--nahom-surface-muted)',
                     padding: '16px',
                     borderRadius: '12px',
                   }}
                 >
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Registered Community
                     </span>
-                    <strong style={{ color: '#0f172a', fontSize: '16px' }}>
+                    <strong style={{ color: 'var(--nahom-text)', fontSize: '16px' }}>
                       {checkoutData?.organizationName}
                     </strong>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Customer Contact & Email
                     </span>
-                    <strong style={{ color: '#0f172a', fontSize: '15px' }}>
+                    <strong style={{ color: 'var(--nahom-text)', fontSize: '15px' }}>
                       {checkoutData?.contactName}
                     </strong>
-                    <div style={{ color: '#2563eb', fontSize: '13px' }}>{checkoutData?.email}</div>
+                    <div style={{ color: 'var(--nahom-primary)', fontSize: '13px' }}>
+                      {checkoutData?.email}
+                    </div>
                   </div>
                 </div>
 
@@ -857,14 +948,18 @@ Download Invoice
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    borderTop: '1px solid #e2e8f0',
+                    borderTop: '1px solid var(--nahom-border)',
                     paddingTop: '16px',
                   }}
                 >
-                  <span style={{ color: '#475569', fontSize: '15px', fontWeight: 600 }}>
+                  <span
+                    style={{ color: 'var(--nahom-text-muted)', fontSize: '15px', fontWeight: 600 }}
+                  >
                     Total Contract Amount:
                   </span>
-                  <span style={{ color: '#2563eb', fontSize: '24px', fontWeight: 800 }}>
+                  <span
+                    style={{ color: 'var(--nahom-primary)', fontSize: '20px', fontWeight: 700 }}
+                  >
                     ₹{(checkoutData?.amount || 0).toLocaleString('en-IN')} INR
                   </span>
                 </div>
@@ -873,29 +968,29 @@ Download Invoice
               {/* ITEMIZED PAYMENT BREAKDOWN */}
               <div
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
+                  backgroundColor: 'var(--nahom-surface)',
+                  border: '1px solid var(--nahom-border)',
                   borderRadius: '16px',
-                  padding: '24px',
-                  marginBottom: '28px',
+                  padding: '16px',
+                  marginBottom: '18px',
                 }}
               >
                 <h4
                   style={{
                     margin: '0 0 16px 0',
                     fontSize: '17px',
-                    fontWeight: 800,
-                    color: '#0f172a',
+                    fontWeight: 700,
+                    color: 'var(--nahom-text)',
                   }}
                 >
                   Payment Breakdown
                 </h4>
                 <div
                   style={{
-                    backgroundColor: '#f8fafc',
-                    padding: '20px',
+                    backgroundColor: 'var(--nahom-surface-muted)',
+                    padding: '14px',
                     borderRadius: '12px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid var(--nahom-border)',
                   }}
                 >
                   <div
@@ -903,12 +998,14 @@ Download Invoice
                       display: 'flex',
                       justifyContent: 'space-between',
                       padding: '8px 0',
-                      borderBottom: '1px dashed #cbd5e1',
+                      borderBottom: '1px dashed var(--nahom-border)',
                       fontSize: '14px',
                     }}
                   >
-                    <span style={{ color: '#475569' }}>Enterprise Base SaaS Subscription Plan</span>
-                    <strong style={{ color: '#0f172a' }}>
+                    <span style={{ color: 'var(--nahom-text-muted)' }}>
+                      Enterprise Base SaaS Subscription Plan
+                    </span>
+                    <strong style={{ color: 'var(--nahom-text)' }}>
                       ₹{(bd.basePrice || 50000).toLocaleString('en-IN')}
                     </strong>
                   </div>
@@ -917,15 +1014,15 @@ Download Invoice
                       display: 'flex',
                       justifyContent: 'space-between',
                       padding: '8px 0',
-                      borderBottom: '1px dashed #cbd5e1',
+                      borderBottom: '1px dashed var(--nahom-border)',
                       fontSize: '14px',
                     }}
                   >
-                    <span style={{ color: '#475569' }}>
+                    <span style={{ color: 'var(--nahom-text-muted)' }}>
                       Per-Unit Villa Subscriptions ({bd.unitCount || 250} Units × ₹
                       {bd.perUnitRate || 500})
                     </span>
-                    <strong style={{ color: '#0f172a' }}>
+                    <strong style={{ color: 'var(--nahom-text)' }}>
                       ₹{((bd.unitCount || 250) * (bd.perUnitRate || 500)).toLocaleString('en-IN')}
                     </strong>
                   </div>
@@ -935,12 +1032,14 @@ Download Invoice
                         display: 'flex',
                         justifyContent: 'space-between',
                         padding: '8px 0',
-                        borderBottom: '1px dashed #cbd5e1',
+                        borderBottom: '1px dashed var(--nahom-border)',
                         fontSize: '14px',
                       }}
                     >
-                      <span style={{ color: '#475569' }}>Setup & Onboarding Fee</span>
-                      <strong style={{ color: '#0f172a' }}>
+                      <span style={{ color: 'var(--nahom-text-muted)' }}>
+                        Setup & Onboarding Fee
+                      </span>
+                      <strong style={{ color: 'var(--nahom-text)' }}>
                         ₹{bd.setupFee.toLocaleString('en-IN')}
                       </strong>
                     </div>
@@ -951,9 +1050,9 @@ Download Invoice
                         display: 'flex',
                         justifyContent: 'space-between',
                         padding: '8px 0',
-                        borderBottom: '1px dashed #cbd5e1',
+                        borderBottom: '1px dashed var(--nahom-border)',
                         fontSize: '14px',
-                        color: '#16a34a',
+                        color: 'var(--nahom-success)',
                       }}
                     >
                       <span>Commercial Discount Applied</span>
@@ -965,12 +1064,14 @@ Download Invoice
                       display: 'flex',
                       justifyContent: 'space-between',
                       padding: '8px 0',
-                      borderBottom: '1px solid #94a3b8',
+                      borderBottom: '1px solid var(--nahom-gray-400)',
                       fontSize: '14px',
                     }}
                   >
-                    <span style={{ color: '#475569' }}>Applicable GST / Taxes (15%)</span>
-                    <strong style={{ color: '#0f172a' }}>
+                    <span style={{ color: 'var(--nahom-text-muted)' }}>
+                      Applicable GST / Taxes (15%)
+                    </span>
+                    <strong style={{ color: 'var(--nahom-text)' }}>
                       ₹
                       {(
                         bd.vatAmount ||
@@ -984,11 +1085,11 @@ Download Invoice
                       justifyContent: 'space-between',
                       padding: '12px 0 4px 0',
                       fontSize: '18px',
-                      fontWeight: 800,
+                      fontWeight: 700,
                     }}
                   >
-                    <span style={{ color: '#0f172a' }}>Total Amount</span>
-                    <span style={{ color: '#2563eb' }}>
+                    <span style={{ color: 'var(--nahom-text)' }}>Total Amount</span>
+                    <span style={{ color: 'var(--nahom-primary)' }}>
                       ₹{(checkoutData?.amount || 0).toLocaleString('en-IN')} INR
                     </span>
                   </div>
@@ -998,19 +1099,19 @@ Download Invoice
               {/* PLAN & CONTRACT DETAILS */}
               <div
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
+                  backgroundColor: 'var(--nahom-surface)',
+                  border: '1px solid var(--nahom-border)',
                   borderRadius: '16px',
-                  padding: '24px',
-                  marginBottom: '28px',
+                  padding: '16px',
+                  marginBottom: '18px',
                 }}
               >
                 <h4
                   style={{
                     margin: '0 0 16px 0',
                     fontSize: '17px',
-                    fontWeight: 800,
-                    color: '#0f172a',
+                    fontWeight: 700,
+                    color: 'var(--nahom-text)',
                   }}
                 >
                   Plan & Contract Details
@@ -1024,47 +1125,101 @@ Download Invoice
                   }}
                 >
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Plan Name
                     </span>
-                    <strong style={{ color: '#0f172a' }}>Enterprise SaaS</strong>
+                    <strong style={{ color: 'var(--nahom-text)' }}>Enterprise SaaS</strong>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Billing Cycle
                     </span>
-                    <strong style={{ color: '#0f172a' }}>Annual (Yearly)</strong>
+                    <strong style={{ color: 'var(--nahom-text)' }}>Annual (Yearly)</strong>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Contract Period
                     </span>
-                    <strong style={{ color: '#0f172a' }}>
+                    <strong style={{ color: 'var(--nahom-text)' }}>
                       {new Date().toLocaleDateString('en-IN')} –{' '}
                       {new Date(Date.now() + 365 * 24 * 3600 * 1000).toLocaleDateString('en-IN')}
                     </strong>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Order ID
                     </span>
-                    <span style={{ fontFamily: 'monospace', color: '#2563eb', fontWeight: 600 }}>
+                    <span
+                      style={{
+                        fontFamily: 'monospace',
+                        color: 'var(--nahom-primary)',
+                        fontWeight: 600,
+                      }}
+                    >
                       {checkoutData?.orderNumber || 'ORD-2026-000123'}
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Quote ID
                     </span>
-                    <span style={{ fontFamily: 'monospace', color: '#475569', fontWeight: 600 }}>
+                    <span
+                      style={{
+                        fontFamily: 'monospace',
+                        color: 'var(--nahom-text-muted)',
+                        fontWeight: 600,
+                      }}
+                    >
                       {checkoutData?.quoteNumber || 'Q-6431-V1'}
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
+                    <span
+                      style={{
+                        color: 'var(--nahom-text-muted)',
+                        fontSize: '12px',
+                        display: 'block',
+                      }}
+                    >
                       Subscription ID
                     </span>
-                    <span style={{ fontFamily: 'monospace', color: '#475569', fontWeight: 600 }}>
+                    <span
+                      style={{
+                        fontFamily: 'monospace',
+                        color: 'var(--nahom-text-muted)',
+                        fontWeight: 600,
+                      }}
+                    >
                       {sub?.subscriptionId || 'SUB-2026-000123'}
                     </span>
                   </div>
@@ -1074,11 +1229,11 @@ Download Invoice
               {/* FEATURES INCLUDED GRID */}
               <div
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
+                  backgroundColor: 'var(--nahom-surface)',
+                  border: '1px solid var(--nahom-border)',
                   borderRadius: '16px',
-                  padding: '24px',
-                  marginBottom: '28px',
+                  padding: '16px',
+                  marginBottom: '18px',
                 }}
               >
                 <div
@@ -1089,20 +1244,27 @@ Download Invoice
                     marginBottom: '16px',
                   }}
                 >
-                  <h4 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#0f172a' }}>
+                  <h4
+                    style={{
+                      margin: 0,
+                      fontSize: '17px',
+                      fontWeight: 700,
+                      color: 'var(--nahom-text)',
+                    }}
+                  >
                     Features Included ({features.length} Active Modules)
                   </h4>
                   <span
                     style={{
-                      backgroundColor: '#d1fae5',
-                      color: '#047857',
+                      backgroundColor: 'var(--nahom-success-light)',
+                      color: 'var(--nahom-success)',
                       padding: '4px 12px',
                       borderRadius: '12px',
                       fontSize: '12px',
                       fontWeight: 700,
                     }}
                   >
-Full Enterprise Suite
+                    Full Enterprise Suite
                   </span>
                 </div>
                 <div
@@ -1116,29 +1278,41 @@ Full Enterprise Suite
                     <div
                       key={i}
                       style={{
-                        border: '1px solid #e2e8f0',
+                        border: '1px solid var(--nahom-border)',
                         borderRadius: '10px',
                         padding: '14px',
-                        backgroundColor: '#f8fafc',
+                        backgroundColor: 'var(--nahom-surface-muted)',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>
-{feat.name}
+                        <div
+                          style={{
+                            fontWeight: 700,
+                            fontSize: '13.5px',
+                            color: 'var(--nahom-text)',
+                          }}
+                        >
+                          {feat.name}
                         </div>
-                        <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '2px' }}>
+                        <div
+                          style={{
+                            fontSize: '11.5px',
+                            color: 'var(--nahom-text-muted)',
+                            marginTop: '2px',
+                          }}
+                        >
                           {feat.limits || 'Active Module'}
                         </div>
                       </div>
                       <button
                         onClick={() => setSelectedFeatureModal(feat)}
                         style={{
-                          backgroundColor: '#ffffff',
-                          border: '1px solid #cbd5e1',
-                          color: '#2563eb',
+                          backgroundColor: 'var(--nahom-surface)',
+                          border: '1px solid var(--nahom-border)',
+                          color: 'var(--nahom-primary)',
                           padding: '4px 10px',
                           borderRadius: '6px',
                           fontSize: '11px',
@@ -1156,19 +1330,19 @@ Full Enterprise Suite
               {/* CUSTOMER & COMMUNITY DETAILS */}
               <div
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
+                  backgroundColor: 'var(--nahom-surface)',
+                  border: '1px solid var(--nahom-border)',
                   borderRadius: '16px',
-                  padding: '24px',
-                  marginBottom: '28px',
+                  padding: '16px',
+                  marginBottom: '18px',
                 }}
               >
                 <h4
                   style={{
                     margin: '0 0 16px 0',
                     fontSize: '17px',
-                    fontWeight: 800,
-                    color: '#0f172a',
+                    fontWeight: 700,
+                    color: 'var(--nahom-text)',
                   }}
                 >
                   Customer & Organization Details
@@ -1182,15 +1356,21 @@ Full Enterprise Suite
                 >
                   <div
                     style={{
-                      backgroundColor: '#f8fafc',
+                      backgroundColor: 'var(--nahom-surface-muted)',
                       padding: '16px',
                       borderRadius: '12px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--nahom-border)',
                       fontSize: '13px',
                     }}
                   >
-                    <div style={{ fontWeight: 700, color: '#1e3a8a', marginBottom: '8px' }}>
-Customer Profile
+                    <div
+                      style={{
+                        fontWeight: 700,
+                        color: 'var(--nahom-navy-ink)',
+                        marginBottom: '8px',
+                      }}
+                    >
+                      Customer Profile
                     </div>
                     <p style={{ margin: '4px 0' }}>
                       <strong>Name:</strong> {checkoutData?.contactName}
@@ -1203,20 +1383,26 @@ Customer Profile
                     </p>
                     <p style={{ margin: '4px 0' }}>
                       <strong>Account Status:</strong>{' '}
-                      <span style={{ color: '#059669', fontWeight: 700 }}>ACTIVE</span>
+                      <span style={{ color: 'var(--nahom-success)', fontWeight: 700 }}>ACTIVE</span>
                     </p>
                   </div>
                   <div
                     style={{
-                      backgroundColor: '#f8fafc',
+                      backgroundColor: 'var(--nahom-surface-muted)',
                       padding: '16px',
                       borderRadius: '12px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--nahom-border)',
                       fontSize: '13px',
                     }}
                   >
-                    <div style={{ fontWeight: 700, color: '#1e3a8a', marginBottom: '8px' }}>
-Community Profile
+                    <div
+                      style={{
+                        fontWeight: 700,
+                        color: 'var(--nahom-navy-ink)',
+                        marginBottom: '8px',
+                      }}
+                    >
+                      Community Profile
                     </div>
                     <p style={{ margin: '4px 0' }}>
                       <strong>Organization:</strong> {checkoutData?.organizationName}
@@ -1243,15 +1429,15 @@ Community Profile
                       display: 'grid',
                       gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
                       gap: '16px',
-                      marginBottom: '28px',
+                      marginBottom: '18px',
                     }}
                   >
                     <div
                       style={{
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #cbd5e1',
+                        backgroundColor: 'var(--nahom-surface)',
+                        border: '1px solid var(--nahom-border)',
                         borderRadius: '14px',
-                        padding: '20px',
+                        padding: '14px',
                         fontSize: '13px',
                       }}
                     >
@@ -1259,15 +1445,17 @@ Community Profile
                         style={{
                           margin: '0 0 12px 0',
                           fontSize: '16px',
-                          fontWeight: 800,
-                          color: '#0f172a',
+                          fontWeight: 700,
+                          color: 'var(--nahom-text)',
                         }}
                       >
                         Subscription Details
                       </h4>
                       <p style={{ margin: '6px 0' }}>
                         <strong>Status:</strong>{' '}
-                        <span style={{ color: '#059669', fontWeight: 700 }}>ACTIVE</span>
+                        <span style={{ color: 'var(--nahom-success)', fontWeight: 700 }}>
+                          ACTIVE
+                        </span>
                       </p>
                       <p style={{ margin: '6px 0' }}>
                         <strong>Subscription ID:</strong>{' '}
@@ -1286,10 +1474,10 @@ Community Profile
 
                     <div
                       style={{
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #cbd5e1',
+                        backgroundColor: 'var(--nahom-surface)',
+                        border: '1px solid var(--nahom-border)',
                         borderRadius: '14px',
-                        padding: '20px',
+                        padding: '14px',
                         fontSize: '13px',
                       }}
                     >
@@ -1297,8 +1485,8 @@ Community Profile
                         style={{
                           margin: '0 0 12px 0',
                           fontSize: '16px',
-                          fontWeight: 800,
-                          color: '#0f172a',
+                          fontWeight: 700,
+                          color: 'var(--nahom-text)',
                         }}
                       >
                         Need Help? Contact Support
@@ -1310,7 +1498,7 @@ Community Profile
                         <strong>Support Email:</strong>{' '}
                         <a
                           href={`mailto:${support?.email || 'support@nahom.com'}`}
-                          style={{ color: '#2563eb' }}
+                          style={{ color: 'var(--nahom-primary)' }}
                         >
                           {support?.email || 'support@nahom.com'}
                         </a>
@@ -1322,7 +1510,7 @@ Community Profile
                     </div>
                   </div>
 
-                  <div style={{ marginBottom: '24px' }}>
+                  <div style={{ marginBottom: '16px' }}>
                     {isAccountConfigured ? (
                       <>
                         <button
@@ -1330,24 +1518,24 @@ Community Profile
                             navigate(`/login?email=${encodeURIComponent(checkoutData?.email)}`)
                           }
                           style={{
-                            backgroundColor: '#2563eb',
+                            backgroundColor: 'var(--nahom-primary)',
                             color: '#ffffff',
                             border: 'none',
-                            padding: '16px 28px',
+                            padding: '16px 18px',
                             borderRadius: '12px',
                             fontWeight: 700,
                             fontSize: '16px',
                             cursor: 'pointer',
                             width: '100%',
                             marginBottom: '12px',
-                            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.25)',
+                            boxShadow: '0 4px 14px rgba(214, 107, 50, 0.25)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: '8px',
                           }}
                         >
-Password Configured! Click Here to Sign In
+                          Password Configured! Click Here to Sign In
                         </button>
                         <button
                           onClick={() =>
@@ -1356,10 +1544,10 @@ Password Configured! Click Here to Sign In
                             )
                           }
                           style={{
-                            backgroundColor: '#f8fafc',
-                            color: '#64748b',
-                            border: '1px solid #cbd5e1',
-                            padding: '12px 28px',
+                            backgroundColor: 'var(--nahom-surface-muted)',
+                            color: 'var(--nahom-text-muted)',
+                            border: '1px solid var(--nahom-border)',
+                            padding: '12px 18px',
                             borderRadius: '10px',
                             fontWeight: 600,
                             fontSize: '14px',
@@ -1367,7 +1555,7 @@ Password Configured! Click Here to Sign In
                             width: '100%',
                           }}
                         >
-Change Account Password
+                          Change Account Password
                         </button>
                       </>
                     ) : (
@@ -1379,24 +1567,24 @@ Change Account Password
                             )
                           }
                           style={{
-                            backgroundColor: '#2563eb',
+                            backgroundColor: 'var(--nahom-primary)',
                             color: '#ffffff',
                             border: 'none',
-                            padding: '16px 28px',
+                            padding: '16px 18px',
                             borderRadius: '12px',
                             fontWeight: 700,
                             fontSize: '16px',
                             cursor: 'pointer',
                             width: '100%',
                             marginBottom: '12px',
-                            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.25)',
+                            boxShadow: '0 4px 14px rgba(214, 107, 50, 0.25)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: '8px',
                           }}
                         >
-Click Here to Set Password & Access Workspace
+                          Click Here to Set Password & Access Workspace
                         </button>
 
                         <button
@@ -1404,10 +1592,10 @@ Click Here to Set Password & Access Workspace
                             navigate(`/login?email=${encodeURIComponent(checkoutData?.email)}`)
                           }
                           style={{
-                            backgroundColor: '#f8fafc',
-                            color: '#334155',
-                            border: '1px solid #cbd5e1',
-                            padding: '14px 28px',
+                            backgroundColor: 'var(--nahom-surface-muted)',
+                            color: 'var(--nahom-text)',
+                            border: '1px solid var(--nahom-border)',
+                            padding: '14px 18px',
                             borderRadius: '10px',
                             fontWeight: 600,
                             fontSize: '15px',
@@ -1423,11 +1611,11 @@ Click Here to Set Password & Access Workspace
                 </div>
               ) : (
                 /* IF UNPAID: SHOW PAYMENT METHOD SELECTOR & PROCEED TO PAY BUTTON */
-                <div style={{ marginTop: '28px' }}>
+                <div style={{ marginTop: '18px' }}>
                   <h3
                     style={{
                       margin: '0 0 16px 0',
-                      color: '#0f172a',
+                      color: 'var(--nahom-text)',
                       fontSize: '17px',
                       fontWeight: 700,
                     }}
@@ -1440,7 +1628,7 @@ Click Here to Set Password & Access Workspace
                       display: 'grid',
                       gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
                       gap: '12px',
-                      marginBottom: '24px',
+                      marginBottom: '16px',
                     }}
                   >
                     <div
@@ -1448,15 +1636,20 @@ Click Here to Set Password & Access Workspace
                       style={{
                         border:
                           selectedMethod === 'razorpay' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                        backgroundColor: selectedMethod === 'razorpay' ? '#eff6ff' : '#ffffff',
+                        backgroundColor:
+                          selectedMethod === 'razorpay'
+                            ? 'var(--nahom-primary-tint)'
+                            : 'var(--nahom-surface)',
                         borderRadius: '10px',
                         padding: '14px 10px',
                         textAlign: 'center',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
-                      <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                      <div style={{ fontSize: '20px', marginBottom: '4px' }}></div>
+                      <div
+                        style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}
+                      >
                         Razorpay
                       </div>
                     </div>
@@ -1466,15 +1659,20 @@ Click Here to Set Password & Access Workspace
                       style={{
                         border:
                           selectedMethod === 'gpay' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                        backgroundColor: selectedMethod === 'gpay' ? '#eff6ff' : '#ffffff',
+                        backgroundColor:
+                          selectedMethod === 'gpay'
+                            ? 'var(--nahom-primary-tint)'
+                            : 'var(--nahom-surface)',
                         borderRadius: '10px',
                         padding: '14px 10px',
                         textAlign: 'center',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
-                      <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                      <div style={{ fontSize: '20px', marginBottom: '4px' }}></div>
+                      <div
+                        style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}
+                      >
                         Google Pay
                       </div>
                     </div>
@@ -1484,15 +1682,20 @@ Click Here to Set Password & Access Workspace
                       style={{
                         border:
                           selectedMethod === 'phonepe' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                        backgroundColor: selectedMethod === 'phonepe' ? '#eff6ff' : '#ffffff',
+                        backgroundColor:
+                          selectedMethod === 'phonepe'
+                            ? 'var(--nahom-primary-tint)'
+                            : 'var(--nahom-surface)',
                         borderRadius: '10px',
                         padding: '14px 10px',
                         textAlign: 'center',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
-                      <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                      <div style={{ fontSize: '20px', marginBottom: '4px' }}></div>
+                      <div
+                        style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}
+                      >
                         PhonePe
                       </div>
                     </div>
@@ -1502,15 +1705,20 @@ Click Here to Set Password & Access Workspace
                       style={{
                         border:
                           selectedMethod === 'upi' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                        backgroundColor: selectedMethod === 'upi' ? '#eff6ff' : '#ffffff',
+                        backgroundColor:
+                          selectedMethod === 'upi'
+                            ? 'var(--nahom-primary-tint)'
+                            : 'var(--nahom-surface)',
                         borderRadius: '10px',
                         padding: '14px 10px',
                         textAlign: 'center',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
-                      <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                      <div style={{ fontSize: '20px', marginBottom: '4px' }}></div>
+                      <div
+                        style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}
+                      >
                         UPI / Paytm
                       </div>
                     </div>
@@ -1520,15 +1728,20 @@ Click Here to Set Password & Access Workspace
                       style={{
                         border:
                           selectedMethod === 'card' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                        backgroundColor: selectedMethod === 'card' ? '#eff6ff' : '#ffffff',
+                        backgroundColor:
+                          selectedMethod === 'card'
+                            ? 'var(--nahom-primary-tint)'
+                            : 'var(--nahom-surface)',
                         borderRadius: '10px',
                         padding: '14px 10px',
                         textAlign: 'center',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
-                      <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                      <div style={{ fontSize: '20px', marginBottom: '4px' }}></div>
+                      <div
+                        style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}
+                      >
                         Cards
                       </div>
                     </div>
@@ -1540,15 +1753,20 @@ Click Here to Set Password & Access Workspace
                           selectedMethod === 'netbanking'
                             ? '2px solid #2563eb'
                             : '1px solid #cbd5e1',
-                        backgroundColor: selectedMethod === 'netbanking' ? '#eff6ff' : '#ffffff',
+                        backgroundColor:
+                          selectedMethod === 'netbanking'
+                            ? 'var(--nahom-primary-tint)'
+                            : 'var(--nahom-surface)',
                         borderRadius: '10px',
                         padding: '14px 10px',
                         textAlign: 'center',
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
-                      <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                      <div style={{ fontSize: '20px', marginBottom: '4px' }}></div>
+                      <div
+                        style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}
+                      >
                         NetBanking
                       </div>
                     </div>
@@ -1558,7 +1776,7 @@ Click Here to Set Password & Access Workspace
                     onClick={handleProceedPayment}
                     disabled={loading || isRazorpayLoading}
                     style={{
-                      backgroundColor: '#2563eb',
+                      backgroundColor: 'var(--nahom-primary)',
                       color: '#ffffff',
                       border: 'none',
                       padding: '16px',
@@ -1567,7 +1785,7 @@ Click Here to Set Password & Access Workspace
                       fontSize: '17px',
                       cursor: 'pointer',
                       width: '100%',
-                      boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+                      boxShadow: '0 4px 14px rgba(214, 107, 50, 0.3)',
                     }}
                   >
                     {isRazorpayLoading

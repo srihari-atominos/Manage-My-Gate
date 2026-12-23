@@ -1,11 +1,12 @@
 import React, { memo } from 'react'
 import CalendarEventCard from './CalendarEventCard.jsx'
+import Glyph from '../../../../components/common/Glyph'
 
 const AgendaRenderer = memo(({ events, onEventClick, onDateSelect }) => {
   if (!events || events.length === 0) {
     return (
       <div className="text-center p-5 border rounded bg-body-secondary">
-        <i className="fa-solid fa-calendar-xmark fs-1 text-muted mb-3"></i>
+        <Glyph className="fa-solid fa-calendar-xmark fs-1 text-muted mb-3" />
         <h5 className="text-muted">No events scheduled</h5>
       </div>
     )

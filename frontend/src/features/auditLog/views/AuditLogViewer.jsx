@@ -4,15 +4,6 @@ import {
   CContainer,
   CRow,
   CCol,
-  CCard,
-  CCardHeader,
-  CCardBody,
-  CTable,
-  CTableHead,
-  CTableRow,
-  CTableHeaderCell,
-  CTableBody,
-  CTableDataCell,
   CAlert,
   CPagination,
   CPaginationItem,
@@ -28,11 +19,24 @@ import {
   CFormSelect,
   CSpinner,
 } from '@coreui/react'
+import {
+  Activity,
+  Check,
+  Copy,
+  Download,
+  History,
+  Pencil,
+  RefreshCw,
+  SquareTerminal,
+  X,
+} from 'lucide-react'
 import useAuditLog from '../hooks/useAuditLog.js'
 import '../styles/_auditLog.scss'
 import AppLoader from '../../../components/common/AppLoader'
 import ServerHealthDials from '../../serverHealth/components/ServerHealthDials.jsx'
 import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
+
+const TONE_ICONS = { success: Check, danger: X, warning: Pencil, info: Activity }
 
 /**
  * Super Admin View container rendering system-wide event logs in a clean, modern layout.
@@ -91,7 +95,9 @@ export const AuditLogViewer = () => {
   useEffect(() => {
     if (settings) {
       setTempDays(settings.retentionDays || 30)
-      setTempAutoDelete(settings.autoDeleteEnabled !== undefined ? settings.autoDeleteEnabled : true)
+      setTempAutoDelete(
+        settings.autoDeleteEnabled !== undefined ? settings.autoDeleteEnabled : true,
+      )
     }
   }, [settings])
 
@@ -188,6 +194,7 @@ export const AuditLogViewer = () => {
     try {
       const d = new Date(dateString)
       const datePart = d.toLocaleDateString(undefined, {
+        weekday: 'long',
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -259,7 +266,8 @@ export const AuditLogViewer = () => {
         firebase: 'Firebase Cloud Messaging',
       }
       const rawProv = (metadata.provider || '').toLowerCase()
-      const providerLabel = providerMap[rawProv] || (rawProv ? rawProv.toUpperCase() : 'Integration')
+      const providerLabel =
+        providerMap[rawProv] || (rawProv ? rawProv.toUpperCase() : 'Integration')
       const accountText = metadata.accountLabel ? ` for "${metadata.accountLabel}" account` : ''
 
       if (actionLower.includes('connected') || actionLower.includes('upsert')) {
@@ -343,7 +351,10 @@ export const AuditLogViewer = () => {
     // 9. Module Toggles
     if (actionLower.includes('module') && (metadata.module || metadata.moduleName)) {
       const mod = metadata.module || metadata.moduleName
-      const state = actionLower.includes('enabled') || actionLower.includes('activated') ? 'Enabled' : 'Disabled'
+      const state =
+        actionLower.includes('enabled') || actionLower.includes('activated')
+          ? 'Enabled'
+          : 'Disabled'
       return `${state} module "${mod}" in community workspace.`
     }
 
@@ -399,6 +410,15 @@ export const AuditLogViewer = () => {
     return 'info'
   }
 
+  // Consecutive events of one day share a single date heading.
+  const days = logs.reduce((list, log) => {
+    const { datePart } = formatTimestamp(log.createdAt)
+    const last = list[list.length - 1]
+    if (last?.date === datePart) last.logs.push(log)
+    else list.push({ date: datePart, logs: [log] })
+    return list
+  }, [])
+
   return (
     <div className="audit-log-container">
       <CContainer fluid>
@@ -409,237 +429,182 @@ export const AuditLogViewer = () => {
           subtitle="Monitor system-wide governance events, container logs, and real-time server health."
         />
         <ServerHealthDials />
-        <CRow>
-          <CCol xs={12}>
-            <CCard className="audit-log-card">
-              <CCardHeader className="card-header py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div>
-                  <h4 className="mb-0 fw-bold">Audit Logs</h4>
-                  <p className="mb-0 text-muted small">
-                    System governance trail and administrative security events.
-                  </p>
-                </div>
-                <div className="d-flex align-items-center gap-2">
-                  <span className="badge bg-light text-dark border px-3 py-2 fw-normal d-none d-sm-inline-flex align-items-center gap-1">
-                    <span className="text-muted">Retention:</span>
-                    <span className="fw-semibold text-primary">{activeDays} Days</span>
-                  </span>
-                  <CButton
-                    color="primary"
-                    variant="outline"
-                    size="sm"
-                    className="d-flex align-items-center gap-1"
-                    onClick={() => setShowSettingsModal(true)}
-                  >
-                    <span></span> Retention Policy
-                  </CButton>
-                  <CButton
-                    color="dark"
-                    variant="outline"
-                    size="sm"
-                    className="d-flex align-items-center gap-1"
-                    onClick={handleOpenDockerMonitor}
-                  >
-                    <span></span> Container Logs
-                  </CButton>
-                </div>
-              </CCardHeader>
+        <section className="audit-trail" aria-labelledby="audit-trail-title">
+          <header className="audit-trail__head">
+            <div>
+              <h2 id="audit-trail-title">Audit Logs</h2>
+              <p>System governance trail and administrative security events.</p>
+            </div>
+            <div className="audit-trail__actions">
+              <span className="status-note status-note--on">Retention: {activeDays} Days</span>
+              <CButton
+                color="primary"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowSettingsModal(true)}
+              >
+                <History strokeWidth={1.75} aria-hidden="true" />
+                Retention Policy
+              </CButton>
+              <CButton color="dark" variant="outline" size="sm" onClick={handleOpenDockerMonitor}>
+                <SquareTerminal strokeWidth={1.75} aria-hidden="true" />
+                Container Logs
+              </CButton>
+            </div>
+          </header>
 
-              <CCardBody className="p-0">
-                {error && (
-                  <div className="p-3 pb-0">
-                    <CAlert color="danger" dismissible className="mb-0">
-                      {error}
-                    </CAlert>
+          {error && (
+            <div className="p-3 pb-0">
+              <CAlert color="danger" dismissible className="mb-0">
+                {error}
+              </CAlert>
+            </div>
+          )}
+
+          {purgeMessage && (
+            <div className="p-3 pb-0">
+              <CAlert color="success" dismissible onClose={clearPurgeMsg} className="mb-0">
+                {purgeMessage}
+              </CAlert>
+            </div>
+          )}
+
+          {loading && logs.length === 0 ? (
+            <div className="text-center py-5">
+              <AppLoader variant="block" />
+              <span className="text-muted small mt-2 d-block">Loading audit logs...</span>
+            </div>
+          ) : (
+            <>
+              {logs.length === 0 ? (
+                <p className="audit-trail__empty">
+                  No administrative audit events recorded in the last {activeDays} days.
+                </p>
+              ) : (
+                days.map((day) => (
+                  <div key={day.date} className="audit-day">
+                    <h3 className="audit-day__title">{day.date}</h3>
+                    <ol className="audit-day__events">
+                      {day.logs.map((log) => {
+                        const { timePart } = formatTimestamp(log.createdAt)
+                        const tone = getActionBadgeColor(log.action)
+                        const ToneIcon = TONE_ICONS[tone]
+                        const sentence = formatMetadataSentence(log.metadata, log.action)
+                        const actorName =
+                          log.actor?.username || log.actor?.name || (log.actor && 'Admin')
+
+                        return (
+                          <li key={log._id} className={`audit-event audit-event--${tone}`}>
+                            <time className="audit-event__time" dateTime={log.createdAt}>
+                              {timePart}
+                            </time>
+                            <span className="audit-event__node" aria-hidden="true">
+                              <ToneIcon size={14} strokeWidth={2.25} />
+                            </span>
+                            <div className="audit-event__body">
+                              <p className="audit-event__action">
+                                {formatActionLabel(log.action)}
+                                {log.targetOrg?.name ? (
+                                  <span title={`Community ID: ${log.targetId}`}>
+                                    {log.targetOrg.name}
+                                  </span>
+                                ) : log.targetId ? (
+                                  <span title={`Target ID: ${log.targetId}`}>
+                                    ID: {String(log.targetId).slice(0, 10)}...
+                                  </span>
+                                ) : (
+                                  <span>Global</span>
+                                )}
+                              </p>
+                              {sentence && <p className="audit-event__summary">{sentence}</p>}
+                            </div>
+                            <div className="audit-event__actor">
+                              <span className="audit-event__avatar" aria-hidden="true">
+                                {(actorName || 'S').charAt(0).toUpperCase()}
+                              </span>
+                              <span className="audit-event__person">
+                                <strong>{actorName || 'System Platform'}</strong>
+                                {log.actor?.email && (
+                                  <small title={log.actor.email}>{log.actor.email}</small>
+                                )}
+                              </span>
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ol>
                   </div>
+                ))
+              )}
+
+              <div className="audit-trail__foot">
+                <span className="text-muted small">
+                  Showing {total > 0 ? (page - 1) * limit + 1 : 0} to{' '}
+                  {Math.min(page * limit, total)} of {total} records
+                </span>
+
+                {totalPages > 1 && (
+                  <CPagination aria-label="Page navigation" className="mb-0">
+                    <CPaginationItem
+                      aria-label="Previous"
+                      disabled={page === 1}
+                      onClick={() => handlePageChange(page - 1)}
+                      style={{ cursor: page === 1 ? 'default' : 'pointer' }}
+                    >
+                      &laquo;
+                    </CPaginationItem>
+                    {[...Array(totalPages)].map((_, i) => (
+                      <CPaginationItem
+                        key={i + 1}
+                        active={page === i + 1}
+                        onClick={() => handlePageChange(i + 1)}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {i + 1}
+                      </CPaginationItem>
+                    ))}
+                    <CPaginationItem
+                      aria-label="Next"
+                      disabled={page === totalPages}
+                      onClick={() => handlePageChange(page + 1)}
+                      style={{ cursor: page === totalPages ? 'default' : 'pointer' }}
+                    >
+                      &raquo;
+                    </CPaginationItem>
+                  </CPagination>
                 )}
-
-                {purgeMessage && (
-                  <div className="p-3 pb-0">
-                    <CAlert color="success" dismissible onClose={clearPurgeMsg} className="mb-0">
-                      {purgeMessage}
-                    </CAlert>
-                  </div>
-                )}
-
-                {loading && logs.length === 0 ? (
-                  <div className="text-center py-5">
-                    <AppLoader variant="block" />
-                    <span className="text-muted small mt-2 d-block">
-                      Loading audit logs...
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="table-responsive">
-                      <CTable hover align="middle" className="mb-0">
-                        <CTableHead>
-                          <CTableRow>
-                            <CTableHeaderCell scope="col" style={{ width: '150px' }}>
-                              TIMESTAMP
-                            </CTableHeaderCell>
-                            <CTableHeaderCell scope="col" style={{ width: '180px' }}>
-                              PERFORMED BY
-                            </CTableHeaderCell>
-                            <CTableHeaderCell scope="col" style={{ width: '170px' }}>
-                              ACTION
-                            </CTableHeaderCell>
-                            <CTableHeaderCell scope="col" style={{ width: '180px' }}>
-                              COMMUNITY / TARGET
-                            </CTableHeaderCell>
-                            <CTableHeaderCell scope="col">
-                              DETAILS & SUMMARY
-                            </CTableHeaderCell>
-                          </CTableRow>
-                        </CTableHead>
-                        <CTableBody>
-                          {logs.length === 0 ? (
-                            <CTableRow>
-                              <CTableDataCell colSpan={5} className="text-center py-5 text-muted">
-                                <div className="py-3">
-                                  <span className="fs-3 d-block mb-2"></span>
-                                  No administrative audit events recorded in the last {activeDays} days.
-                                </div>
-                              </CTableDataCell>
-                            </CTableRow>
-                          ) : (
-                            logs.map((log) => {
-                              const { datePart, timePart } = formatTimestamp(log.createdAt)
-                              const actionBadgeColor = getActionBadgeColor(log.action)
-                              const sentence = formatMetadataSentence(log.metadata, log.action)
-
-                              return (
-                                <CTableRow key={log._id}>
-                                  <CTableDataCell>
-                                    <span className="fw-medium text-dark d-block">{datePart}</span>
-                                    <span className="text-muted small font-monospace">{timePart}</span>
-                                  </CTableDataCell>
-
-                                  <CTableDataCell>
-                                    {log.actor ? (
-                                      <div>
-                                        <span className="fw-medium text-dark d-block">
-                                          {log.actor.username || log.actor.name || 'Admin'}
-                                        </span>
-                                        <span
-                                          className="text-muted small d-block text-truncate"
-                                          style={{ maxWidth: '160px' }}
-                                          title={log.actor.email}
-                                        >
-                                          {log.actor.email}
-                                        </span>
-                                      </div>
-                                    ) : (
-                                      <span className="badge bg-light text-secondary border">
-                                        System Platform
-                                      </span>
-                                    )}
-                                  </CTableDataCell>
-
-                                  <CTableDataCell>
-                                    <CBadge color={actionBadgeColor} className="px-2 py-1 fw-normal">
-                                      {formatActionLabel(log.action)}
-                                    </CBadge>
-                                  </CTableDataCell>
-
-                                  <CTableDataCell>
-                                    {log.targetOrg?.name ? (
-                                      <div>
-                                        <span className="fw-semibold text-primary d-block text-truncate" style={{ maxWidth: '170px' }}>
-                                          {log.targetOrg.name}
-                                        </span>
-                                        <small
-                                          className="text-muted font-monospace"
-                                          title={`Community ID: ${log.targetId}`}
-                                        >
-                                          ID: {String(log.targetId).slice(0, 8)}...
-                                        </small>
-                                      </div>
-                                    ) : log.targetId ? (
-                                      <small
-                                        className="text-muted font-monospace"
-                                        title={`Target ID: ${log.targetId}`}
-                                      >
-                                        ID: {String(log.targetId).slice(0, 10)}...
-                                      </small>
-                                    ) : (
-                                      <span className="badge bg-light text-secondary border">Global</span>
-                                    )}
-                                  </CTableDataCell>
-
-                                  <CTableDataCell>
-                                    {sentence ? (
-                                      <span className="text-dark small lh-base">{sentence}</span>
-                                    ) : (
-                                      <span className="text-muted small">—</span>
-                                    )}
-                                  </CTableDataCell>
-                                </CTableRow>
-                              )
-                            })
-                          )}
-                        </CTableBody>
-                      </CTable>
-                    </div>
-
-                    <div className="py-3 px-4 d-flex flex-wrap align-items-center justify-content-between border-top gap-2">
-                      <span className="text-muted small">
-                        Showing {total > 0 ? (page - 1) * limit + 1 : 0} to {Math.min(page * limit, total)} of {total} records
-                      </span>
-
-                      {totalPages > 1 && (
-                        <CPagination aria-label="Page navigation" className="mb-0">
-                          <CPaginationItem
-                            aria-label="Previous"
-                            disabled={page === 1}
-                            onClick={() => handlePageChange(page - 1)}
-                            style={{ cursor: page === 1 ? 'default' : 'pointer' }}
-                          >
-                            &laquo;
-                          </CPaginationItem>
-                          {[...Array(totalPages)].map((_, i) => (
-                            <CPaginationItem
-                              key={i + 1}
-                              active={page === i + 1}
-                              onClick={() => handlePageChange(i + 1)}
-                              style={{ cursor: 'pointer' }}
-                            >
-                              {i + 1}
-                            </CPaginationItem>
-                          ))}
-                          <CPaginationItem
-                            aria-label="Next"
-                            disabled={page === totalPages}
-                            onClick={() => handlePageChange(page + 1)}
-                            style={{ cursor: page === totalPages ? 'default' : 'pointer' }}
-                          >
-                            &raquo;
-                          </CPaginationItem>
-                        </CPagination>
-                      )}
-                    </div>
-                  </>
-                )}
-              </CCardBody>
-            </CCard>
-          </CCol>
-        </CRow>
+              </div>
+            </>
+          )}
+        </section>
       </CContainer>
 
       {/* Clean & Balanced Retention Settings Modal */}
-      <CModal visible={showSettingsModal} onClose={() => setShowSettingsModal(false)} size="md" alignment="center">
+      <CModal
+        visible={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
+        size="md"
+        alignment="center"
+      >
         <CModalHeader closeButton className="pb-2">
           <CModalTitle className="fs-5 fw-bold">Audit Log Retention Policy</CModalTitle>
         </CModalHeader>
         <CModalBody className="py-3">
-          {saveSuccessMsg && <CAlert color="success" className="py-2 mb-3">{saveSuccessMsg}</CAlert>}
+          {saveSuccessMsg && (
+            <CAlert color="success" className="py-2 mb-3">
+              {saveSuccessMsg}
+            </CAlert>
+          )}
 
           <p className="text-muted small mb-3">
-            Configure how long administrative audit logs are retained before being automatically deleted.
+            Configure how long administrative audit logs are retained before being automatically
+            deleted.
           </p>
 
           <div className="mb-3">
-            <label className="form-label small fw-semibold text-secondary mb-2">Preset Timeframe</label>
+            <label className="form-label small fw-semibold text-secondary mb-2">
+              Preset Timeframe
+            </label>
             <div className="preset-grid">
               {PRESET_DAYS.map((preset) => {
                 const isSelected = parseInt(tempDays, 10) === preset.value
@@ -659,7 +624,9 @@ export const AuditLogViewer = () => {
           </div>
 
           <div className="mb-3">
-            <label className="form-label small fw-semibold text-secondary mb-1">Custom Retention Days</label>
+            <label className="form-label small fw-semibold text-secondary mb-1">
+              Custom Retention Days
+            </label>
             <CFormInput
               type="number"
               min={1}
@@ -670,7 +637,8 @@ export const AuditLogViewer = () => {
               placeholder="e.g. 30"
             />
             <small className="text-muted d-block mt-1">
-              Logs older than <strong>{tempDays || 0} days</strong> will be excluded and permanently purged.
+              Logs older than <strong>{tempDays || 0} days</strong> will be excluded and permanently
+              purged.
             </small>
           </div>
 
@@ -683,7 +651,8 @@ export const AuditLogViewer = () => {
               className="fw-medium small"
             />
             <small className="text-muted d-block ms-4 mt-1">
-              MongoDB TTL and nightly scheduler permanently remove logs exceeding {tempDays || 30} days.
+              MongoDB TTL and nightly scheduler permanently remove logs exceeding {tempDays || 30}{' '}
+              days.
             </small>
           </div>
 
@@ -714,7 +683,12 @@ export const AuditLogViewer = () => {
           </div>
         </CModalBody>
         <CModalFooter className="pt-2">
-          <CButton color="secondary" variant="ghost" size="sm" onClick={() => setShowSettingsModal(false)}>
+          <CButton
+            color="secondary"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowSettingsModal(false)}
+          >
             Cancel
           </CButton>
           <CButton color="primary" size="sm" onClick={handleSaveSettings} disabled={savingSettings}>
@@ -731,12 +705,18 @@ export const AuditLogViewer = () => {
       </CModal>
 
       {/* Decoupled Docker Container Log Monitor Modal */}
-      <CModal visible={showDockerModal} onClose={() => setShowDockerModal(false)} size="xl" alignment="center">
+      <CModal
+        visible={showDockerModal}
+        onClose={() => setShowDockerModal(false)}
+        size="xl"
+        alignment="center"
+      >
         <CModalHeader closeButton className="pb-2">
           <div className="d-flex align-items-center gap-2">
-            <span className="fs-5"></span>
             <CModalTitle className="fs-5 fw-bold">Docker Container Log Monitor</CModalTitle>
-            <CBadge color="secondary" className="ms-2 fw-normal">Decoupled from Audit Log</CBadge>
+            <CBadge color="secondary" className="ms-2 fw-normal">
+              Decoupled from Audit Log
+            </CBadge>
           </div>
         </CModalHeader>
         <CModalBody className="py-3">
@@ -751,7 +731,8 @@ export const AuditLogViewer = () => {
             <div>
               <span className="fw-semibold text-dark">Container Retention Policy: </span>
               <span className="text-muted">
-                json-file driver (max 10MB per file, 5 rotated backups). Older logs (&gt;30 days) automatically truncated daily by <code>nahom-log-cleaner</code>.
+                json-file driver (max 10MB per file, 5 rotated backups). Older logs (&gt;30 days)
+                automatically truncated daily by <code>nahom-log-cleaner</code>.
               </span>
             </div>
             <CBadge color="success">Auto-Retention Active (30 Days)</CBadge>
@@ -761,11 +742,7 @@ export const AuditLogViewer = () => {
           <CRow className="g-2 mb-3 align-items-center">
             <CCol sm={4}>
               <label className="form-label small fw-semibold mb-1">Target Container</label>
-              <CFormSelect
-                size="sm"
-                value={selectedContainer}
-                onChange={handleContainerChange}
-              >
+              <CFormSelect size="sm" value={selectedContainer} onChange={handleContainerChange}>
                 {dockerContainers.length > 0 ? (
                   dockerContainers.map((c) => (
                     <option key={c.name} value={c.name}>
@@ -786,11 +763,7 @@ export const AuditLogViewer = () => {
 
             <CCol sm={2}>
               <label className="form-label small fw-semibold mb-1">Tail Lines</label>
-              <CFormSelect
-                size="sm"
-                value={dockerLines}
-                onChange={handleLinesChange}
-              >
+              <CFormSelect size="sm" value={dockerLines} onChange={handleLinesChange}>
                 <option value={50}>50 lines</option>
                 <option value={100}>100 lines</option>
                 <option value={250}>250 lines</option>
@@ -837,15 +810,15 @@ export const AuditLogViewer = () => {
 
             {filteredDockerLogs.length === 0 ? (
               <div className="text-secondary py-4 text-center">
-                {dockerLogsLoading ? 'Fetching container output...' : 'No container log lines found matching query.'}
+                {dockerLogsLoading
+                  ? 'Fetching container output...'
+                  : 'No container log lines found matching query.'}
               </div>
             ) : (
               filteredDockerLogs.map((line, idx) => (
                 <div key={idx} className="log-line">
                   <span className="line-num">{idx + 1}</span>
-                  <span className={`line-content ${getLogLineClass(line)}`}>
-                    {line}
-                  </span>
+                  <span className={`line-content ${getLogLineClass(line)}`}>{line}</span>
                 </div>
               ))
             )}
@@ -854,24 +827,17 @@ export const AuditLogViewer = () => {
 
           <div className="d-flex justify-content-between align-items-center mt-2 text-muted small">
             <span>
-              Showing {filteredDockerLogs.length} of {dockerLogs.length} lines for <code>{selectedContainer}</code>
+              Showing {filteredDockerLogs.length} of {dockerLogs.length} lines for{' '}
+              <code>{selectedContainer}</code>
             </span>
             <div className="d-flex gap-2">
-              <CButton
-                color="secondary"
-                variant="outline"
-                size="sm"
-                onClick={handleCopyLogs}
-              >
+              <CButton color="secondary" variant="outline" size="sm" onClick={handleCopyLogs}>
+                {copiedLogs ? <Check strokeWidth={1.75} /> : <Copy strokeWidth={1.75} />}
                 {copiedLogs ? 'Copied' : 'Copy All'}
               </CButton>
-              <CButton
-                color="secondary"
-                variant="outline"
-                size="sm"
-                onClick={handleDownloadLogs}
-              >
-                ⬇ Download (.log)
+              <CButton color="secondary" variant="outline" size="sm" onClick={handleDownloadLogs}>
+                <Download strokeWidth={1.75} />
+                Download (.log)
               </CButton>
               <CButton
                 color="primary"
@@ -879,13 +845,19 @@ export const AuditLogViewer = () => {
                 onClick={() => fetchContainerLogs(selectedContainer, dockerLines)}
                 disabled={dockerLogsLoading}
               >
-                {dockerLogsLoading ? <CSpinner size="sm" /> : '↻ Refresh'}
+                {dockerLogsLoading ? <CSpinner size="sm" /> : <RefreshCw strokeWidth={1.75} />}
+                Refresh
               </CButton>
             </div>
           </div>
         </CModalBody>
         <CModalFooter className="pt-2">
-          <CButton color="secondary" variant="ghost" size="sm" onClick={() => setShowDockerModal(false)}>
+          <CButton
+            color="secondary"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowDockerModal(false)}
+          >
             Close
           </CButton>
         </CModalFooter>

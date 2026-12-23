@@ -1,9 +1,16 @@
 import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
-import CIcon from '@coreui/icons-react'
-import { cilInfo, cilCheckCircle, cilWarning, cilXCircle, cilCheck, cilTrash } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilInfo,
+  cilCheckCircle,
+  cilWarning,
+  cilXCircle,
+  cilCheck,
+  cilTrash,
+} from '../../../components/common/coreIcons'
 import '../styles/_notification.scss'
 
 /**
@@ -62,6 +69,40 @@ const getNotificationIcon = (type) => {
   }
 }
 
+/** Maps the link stored on a notification to a route in this app. */
+const resolveActionUrl = (actionUrl) => {
+  let finalActionUrl = actionUrl
+
+  // Handle invitation link routing
+  if (finalActionUrl.includes('/invite/web/')) {
+    finalActionUrl = '/invite/' + finalActionUrl.split('/invite/web/')[1]
+  } else if (finalActionUrl.includes('/invite/app/')) {
+    finalActionUrl = '/invite/' + finalActionUrl.split('/invite/app/')[1]
+  } else if (finalActionUrl.includes('/invite/')) {
+    finalActionUrl = '/invite/' + finalActionUrl.split('/invite/')[1]
+  } else if (finalActionUrl.startsWith('/complaints/')) {
+    finalActionUrl = '/complaints'
+  } else if (finalActionUrl === '/assignee') {
+    finalActionUrl = '/admin/complaints/assignee'
+  } else if (
+    finalActionUrl.startsWith('/admin/complaints') &&
+    finalActionUrl !== '/admin/complaints/assignee'
+  ) {
+    finalActionUrl = '/complaints'
+  } else if (
+    finalActionUrl === '/tenant/platform-crm/enquiries' ||
+    finalActionUrl.includes('platform-crm/enquiries')
+  ) {
+    finalActionUrl = '/super-admin/crm'
+  } else if (finalActionUrl.includes('billing')) {
+    finalActionUrl = '/billing?tab=action-center'
+  } else if (finalActionUrl.startsWith('#/')) {
+    finalActionUrl = finalActionUrl.replace('#', '')
+  }
+
+  return finalActionUrl
+}
+
 /**
  * Renders a single notification item.
  *
@@ -70,118 +111,90 @@ const getNotificationIcon = (type) => {
  * @param {Object} props.notification - The notification data object
  * @param {Function} props.onMarkAsRead - Callback when mark as read is clicked
  * @param {Function} props.onDelete - Callback when delete/clear is clicked
+ * @param {boolean} props.selected - Whether the row is ticked for a bulk delete
+ * @param {Function} props.onSelect - Callback when the tick box changes
  */
-export const NotificationItem = ({ notification, onMarkAsRead, onDelete, onClose }) => {
+export const NotificationItem = ({
+  notification,
+  onMarkAsRead,
+  onDelete,
+  onClose,
+  selected = false,
+  onSelect,
+}) => {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { _id, id, title, body, type, isRead, createdAt, actionUrl } = notification
   const notificationId = id || _id
 
-  const handleMarkAsReadClick = (e) => {
-    e.stopPropagation()
-    e.preventDefault()
+  const handleMarkAsReadClick = () => {
     if (onMarkAsRead && !isRead) {
       onMarkAsRead(notificationId)
     }
   }
 
-  const handleDeleteClick = (e) => {
-    e.stopPropagation()
-    e.preventDefault()
+  const handleDeleteClick = () => {
     if (onDelete) {
       onDelete(notificationId)
     }
   }
 
-  const itemClassNames = `notification-item ${isRead ? 'read' : 'unread'} type-${type}`
+  const itemClassNames = `notification-item ${isRead ? 'read' : 'unread'} type-${type}${selected ? ' is-selected' : ''}`
 
-  const renderedContent = (
-    <>
-      {!isRead && <span className="unread-blue-dot" aria-hidden="true" />}
-      <div className={`notification-icon-wrapper ${type}`}>
-        <CIcon icon={getNotificationIcon(type)} size="md" />
-      </div>
-      <div className="notification-content">
-        <h6 className="notification-title">{title}</h6>
-        <p className="notification-body">{body}</p>
-        <span className="notification-time">{formatRelativeTime(createdAt, i18n.language)}</span>
-      </div>
-      <div className="notification-actions">
-        {!isRead && (
-          <button
-            type="button"
-            className="mark-read-btn"
-            onClick={handleMarkAsReadClick}
-            title={t('notification.markAsRead')}
-            aria-label={t('notification.markAsRead')}
-          >
-            <CIcon icon={cilCheck} size="sm" />
-          </button>
-        )}
-        <button
-          type="button"
-          className="clear-btn"
-          onClick={handleDeleteClick}
-          title={t('notification.clear')}
-          aria-label={t('notification.clear')}
-        >
-          <CIcon icon={cilTrash} size="sm" />
-        </button>
-      </div>
-    </>
-  )
-
-  if (actionUrl) {
-    let finalActionUrl = actionUrl
-
-    // Handle invitation link routing
-    if (finalActionUrl.includes('/invite/web/')) {
-      finalActionUrl = '/invite/' + finalActionUrl.split('/invite/web/')[1]
-    } else if (finalActionUrl.includes('/invite/app/')) {
-      finalActionUrl = '/invite/' + finalActionUrl.split('/invite/app/')[1]
-    } else if (finalActionUrl.includes('/invite/')) {
-      finalActionUrl = '/invite/' + finalActionUrl.split('/invite/')[1]
-    } else if (finalActionUrl.startsWith('/complaints/')) {
-      finalActionUrl = '/complaints'
-    } else if (finalActionUrl === '/assignee') {
-      finalActionUrl = '/admin/complaints/assignee'
-    } else if (
-      finalActionUrl.startsWith('/admin/complaints') &&
-      finalActionUrl !== '/admin/complaints/assignee'
-    ) {
-      finalActionUrl = '/complaints'
-    } else if (
-      finalActionUrl === '/tenant/platform-crm/enquiries' ||
-      finalActionUrl.includes('platform-crm/enquiries')
-    ) {
-      finalActionUrl = '/super-admin/crm'
-    } else if (finalActionUrl.includes('billing')) {
-      finalActionUrl = '/billing?tab=action-center'
-    } else if (finalActionUrl.startsWith('#/')) {
-      finalActionUrl = finalActionUrl.replace('#', '')
-    }
-
-    // Use programmatic navigation to ensure HashRouter works correctly
-    // navigate defined at component level
-    const handleClick = () => {
-      if (onClose) onClose()
-      navigate(finalActionUrl)
-    }
-    return (
-      <div className={itemClassNames} onClick={handleClick}>
-        {renderedContent}
-      </div>
-    )
+  const handleOpen = () => {
+    handleMarkAsReadClick()
+    if (!actionUrl) return
+    if (onClose) onClose()
+    navigate(resolveActionUrl(actionUrl))
   }
 
   return (
-    <div
-      className={itemClassNames}
-      onClick={() => {
-        if (onClose) onClose()
-      }}
-    >
-      {renderedContent}
+    <div className={itemClassNames}>
+      {onSelect && (
+        <label className="notification-check">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            checked={selected}
+            onChange={() => onSelect(notificationId)}
+            aria-label={t('notification.selectOne', { title })}
+          />
+        </label>
+      )}
+      <button type="button" className="notification-main" onClick={handleOpen}>
+        <span className={`notification-icon-wrapper ${type}`}>
+          <CIcon icon={getNotificationIcon(type)} size="md" />
+        </span>
+        <span className="notification-content">
+          <span className="notification-title">{title}</span>
+          <span className="notification-body">{body}</span>
+        </span>
+      </button>
+      <div className="notification-side">
+        <span className="notification-time">{formatRelativeTime(createdAt, i18n.language)}</span>
+        <div className="notification-actions">
+          {!isRead && (
+            <button
+              type="button"
+              className="mark-read-btn"
+              onClick={handleMarkAsReadClick}
+              title={t('notification.markAsRead')}
+              aria-label={t('notification.markAsRead')}
+            >
+              <CIcon icon={cilCheck} size="sm" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="clear-btn"
+            onClick={handleDeleteClick}
+            title={t('notification.deleteOne')}
+            aria-label={t('notification.deleteOne')}
+          >
+            <CIcon icon={cilTrash} size="sm" />
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -198,6 +211,9 @@ NotificationItem.propTypes = {
     actionUrl: PropTypes.string,
   }).isRequired,
   onMarkAsRead: PropTypes.func.isRequired,
+  onDelete: PropTypes.func,
+  selected: PropTypes.bool,
+  onSelect: PropTypes.func,
   onClose: PropTypes.func,
 }
 

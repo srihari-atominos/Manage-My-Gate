@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
+import { motion } from 'framer-motion'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import V2MaintenanceFormModal from '../components/admin/V2MaintenanceFormModal.jsx'
 import DeclareEmergencyModal from '../components/admin/DeclareEmergencyModal.jsx'
@@ -18,6 +20,7 @@ import {
 } from '../store/amenitySlice.js'
 import amenityManagementApi from '../services/amenityManagementApi.js'
 import '../styles/_amenities.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const AdminMaintenanceView = () => {
   const dispatch = useDispatch()
@@ -111,7 +114,7 @@ const AdminMaintenanceView = () => {
     if (isEmergency && (status === 'IN_PROGRESS' || status === 'ACTIVE')) {
       return (
         <span className="badge badge-danger">
-          <i className="fa-solid fa-bolt me-1"></i> EMERGENCY
+          <Glyph className="fa-solid fa-bolt me-1" /> EMERGENCY
         </span>
       )
     }
@@ -126,7 +129,10 @@ const AdminMaintenanceView = () => {
       case 'SCHEDULED':
       default:
         return (
-          <span className="badge badge-primary" style={{ background: '#e0e7ff', color: '#4338ca' }}>
+          <span
+            className="badge badge-primary"
+            style={{ background: 'var(--nahom-navy-tint)', color: 'var(--nahom-navy-ink)' }}
+          >
             Scheduled
           </span>
         )
@@ -191,8 +197,15 @@ const AdminMaintenanceView = () => {
   const totalItems = maintenancePagination?.total || blocksList?.length || 0
   const totalPages = maintenancePagination?.pages || Math.ceil(totalItems / itemsPerPage) || 1
 
+  const { t } = useTranslation()
+
   return (
-    <div className="amenities-module-wrapper amenity-os-theme">
+    <motion.div
+      className="amenities-module-wrapper amenity-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <AmenitiesTopNav />
       <div className="view-container">
         <div className="view active" id="view-admin-maintenance">
@@ -202,7 +215,7 @@ const AdminMaintenanceView = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '24px',
+              marginBottom: '16px',
               flexWrap: 'wrap',
               gap: '16px',
             }}
@@ -221,19 +234,19 @@ const AdminMaintenanceView = () => {
                 className="btn btn-outline-danger d-flex align-items-center gap-1"
                 onClick={() => setEmergencyModalVisible(true)}
               >
-                <i className="fa-solid fa-bolt"></i> Declare Emergency
+                <Glyph className="fa-solid fa-bolt" /> Declare Emergency
               </button>
               <button
                 className="btn btn-outline-primary d-flex align-items-center gap-1"
                 onClick={() => setRecurringModalVisible(true)}
               >
-                <i className="fa-solid fa-arrows-rotate"></i> Recurring Series
+                <Glyph className="fa-solid fa-arrows-rotate" /> Recurring Series
               </button>
               <button
                 className="btn btn-primary d-flex align-items-center gap-1"
                 onClick={() => setScheduleModalVisible(true)}
               >
-                <i className="fa-solid fa-plus"></i> Schedule Maintenance
+                <Glyph className="fa-solid fa-plus" /> Schedule Maintenance
               </button>
             </div>
           </div>
@@ -243,10 +256,10 @@ const AdminMaintenanceView = () => {
             <div
               className="alert alert-danger"
               style={{
-                marginBottom: '20px',
+                marginBottom: '14px',
                 padding: '12px 16px',
-                background: '#ffebee',
-                color: '#c62828',
+                background: 'var(--nahom-error-light)',
+                color: 'var(--nahom-error)',
                 borderRadius: '8px',
               }}
             >
@@ -257,10 +270,10 @@ const AdminMaintenanceView = () => {
             <div
               className="alert alert-success"
               style={{
-                marginBottom: '20px',
+                marginBottom: '14px',
                 padding: '12px 16px',
-                background: '#e8f5e9',
-                color: '#2e7d32',
+                background: 'var(--nahom-success-light)',
+                color: 'var(--nahom-success)',
                 borderRadius: '8px',
               }}
             >
@@ -276,7 +289,7 @@ const AdminMaintenanceView = () => {
             <div className="d-flex gap-3 flex-wrap align-items-center">
               <div style={{ minWidth: '200px' }}>
                 <select
-                  className="form-control form-control-sm"
+                  className="form-select form-select-sm"
                   value={selectedFacility}
                   onChange={(e) => {
                     setSelectedFacility(e.target.value)
@@ -294,7 +307,7 @@ const AdminMaintenanceView = () => {
 
               <div style={{ minWidth: '160px' }}>
                 <select
-                  className="form-control form-control-sm"
+                  className="form-select form-select-sm"
                   value={selectedStatus}
                   onChange={(e) => {
                     setSelectedStatus(e.target.value)
@@ -341,14 +354,14 @@ const AdminMaintenanceView = () => {
                 <tbody>
                   {loading && blocksList.length === 0 ? (
                     <tr>
-                      <td colSpan="6" style={{ textAlign: 'center', padding: '30px' }}>
-                        <i className="fa-solid fa-spinner fa-spin me-2"></i> Loading maintenance
+                      <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                        <Glyph className="fa-solid fa-spinner fa-spin me-2" /> Loading maintenance
                         schedules...
                       </td>
                     </tr>
                   ) : blocksList.length === 0 ? (
                     <tr>
-                      <td colSpan="6" style={{ textAlign: 'center', padding: '30px' }}>
+                      <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
                         No maintenance blocks match the selected criteria.
                       </td>
                     </tr>
@@ -417,7 +430,7 @@ const AdminMaintenanceView = () => {
                                   setDetailModalVisible(true)
                                 }}
                               >
-                                <i className="fa-solid fa-eye"></i>
+                                <Glyph className="fa-solid fa-eye" />
                               </button>
 
                               {block.status !== 'COMPLETED' && block.status !== 'CANCELLED' && (
@@ -430,7 +443,7 @@ const AdminMaintenanceView = () => {
                                       setExtensionModalVisible(true)
                                     }}
                                   >
-                                    <i className="fa-solid fa-clock-rotate-left"></i>
+                                    <Glyph className="fa-solid fa-clock-rotate-left" />
                                   </button>
 
                                   <button
@@ -438,7 +451,7 @@ const AdminMaintenanceView = () => {
                                     title="Mark Completed"
                                     onClick={() => handleComplete(block)}
                                   >
-                                    <i className="fa-solid fa-check"></i>
+                                    <Glyph className="fa-solid fa-check" />
                                   </button>
 
                                   <button
@@ -446,7 +459,7 @@ const AdminMaintenanceView = () => {
                                     title="Cancel Maintenance"
                                     onClick={() => handleCancel(block)}
                                   >
-                                    <i className="fa-solid fa-ban"></i>
+                                    <Glyph className="fa-solid fa-ban" />
                                   </button>
                                 </>
                               )}
@@ -472,14 +485,14 @@ const AdminMaintenanceView = () => {
                     disabled={currentPage <= 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   >
-                    <i className="fa-solid fa-chevron-left"></i> Prev
+                    <Glyph className="fa-solid fa-chevron-left" /> Prev
                   </button>
                   <button
                     className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
                     disabled={currentPage >= totalPages}
                     onClick={() => setCurrentPage((p) => p + 1)}
                   >
-                    Next <i className="fa-solid fa-chevron-right"></i>
+                    Next <Glyph className="fa-solid fa-chevron-right" />
                   </button>
                 </div>
               </div>
@@ -562,7 +575,7 @@ const AdminMaintenanceView = () => {
         conflicts={activeConflicts}
         onResolved={handleResolutionsConfirmed}
       />
-    </div>
+    </motion.div>
   )
 }
 

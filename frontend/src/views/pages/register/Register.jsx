@@ -6,7 +6,7 @@ const Register = () => {
   return (
     <div
       className="bg-body-tertiary min-vh-100 d-flex flex-row align-items-center"
-      style={{ backgroundColor: '#0b0f19' }}
+      style={{ backgroundColor: 'var(--nahom-heading)' }}
     >
       <CContainer>
         <CRow className="justify-content-center">

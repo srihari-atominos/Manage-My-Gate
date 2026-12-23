@@ -268,9 +268,15 @@ export const SearchableLanguageSelect = ({ label, value, onChange, disabled }) =
               <div
                 key={lang.code}
                 className="p-2 cursor-pointer"
-                style={{ cursor: 'pointer', transition: 'background-color 0.2s', color: 'var(--cui-body-color)' }}
+                style={{
+                  cursor: 'pointer',
+                  transition: 'background-color 0.2s',
+                  color: 'var(--cui-body-color)',
+                }}
                 onClick={() => handleSelectLanguage(lang.code)}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--cui-tertiary-bg, #f1f5f9)')}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.backgroundColor = 'var(--cui-tertiary-bg, #f1f5f9)')
+                }
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
               >
                 {lang.name} <span className="text-muted small">({lang.code})</span>

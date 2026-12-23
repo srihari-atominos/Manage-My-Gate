@@ -1,6 +1,7 @@
 ﻿import React, { memo } from 'react'
 import { CCard, CCardBody, CButton } from '@coreui/react'
 import { useNavigate } from 'react-router-dom'
+import Glyph from '../../../../components/common/Glyph'
 
 const BookingSuccess = memo(({ amenity, draft, onComplete }) => {
   const navigate = useNavigate()
@@ -13,7 +14,7 @@ const BookingSuccess = memo(({ amenity, draft, onComplete }) => {
             className="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center"
             style={{ width: '80px', height: '80px' }}
           >
-            <i className="fa-solid fa-check fs-1"></i>
+            <Glyph className="fa-solid fa-check fs-1" />
           </div>
         </div>
 

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import {
   CCard,
   CCardBody,
@@ -6,6 +8,10 @@ import {
   CCol,
   CRow,
   CButton,
+  CDropdown,
+  CDropdownItem,
+  CDropdownMenu,
+  CDropdownToggle,
   CFormInput,
   CFormSelect,
   CBadge,
@@ -22,7 +28,7 @@ import {
   CModalBody,
   CModalFooter,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilPeople,
   cilCloudDownload,
@@ -31,7 +37,8 @@ import {
   cilCheckCircle,
   cilClock,
   cilWarning,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
+import StatBand from '../../../components/common/StatBand'
 import ComplaintTopNav from '../components/ComplaintTopNav'
 import { staffAttendanceService } from '../services/staffAttendance.service'
 import { technicianService } from '../services/technician.service'
@@ -39,14 +46,7 @@ import { useStaffAttendanceSocket } from '../hooks/useStaffAttendanceSocket'
 import { toast } from 'react-hot-toast'
 import '../styles/_complaints.scss'
 
-const DEPARTMENTS = [
-  'Electrical',
-  'Plumbing',
-  'Housekeeping',
-  'Security',
-  'Carpentry',
-  'Others',
-]
+const DEPARTMENTS = ['Electrical', 'Plumbing', 'Housekeeping', 'Security', 'Carpentry', 'Others']
 
 const GATES = ['Main Gate', 'North Gate', 'South Gate', 'Service Gate']
 
@@ -81,10 +81,13 @@ export const StaffAttendanceView = () => {
 
   // Fetch Technicians for dropdown
   useEffect(() => {
-    technicianService.getAll().then((res) => {
-      const list = res?.data?.data || res?.data || []
-      if (Array.isArray(list)) setTechnicians(list)
-    }).catch(() => {})
+    technicianService
+      .getAll()
+      .then((res) => {
+        const list = res?.data?.data || res?.data || []
+        if (Array.isArray(list)) setTechnicians(list)
+      })
+      .catch(() => {})
   }, [])
 
   // Fetch Attendance Data
@@ -125,7 +128,17 @@ export const StaffAttendanceView = () => {
     } finally {
       setLoading(false)
     }
-  }, [page, statusFilter, roleFilter, gateFilter, departmentFilter, staffFilter, startDate, endDate, search])
+  }, [
+    page,
+    statusFilter,
+    roleFilter,
+    gateFilter,
+    departmentFilter,
+    staffFilter,
+    startDate,
+    endDate,
+    search,
+  ])
 
   // Real-time WebSocket synchronization
   useStaffAttendanceSocket(
@@ -210,7 +223,10 @@ export const StaffAttendanceView = () => {
   const downloadReport = async (format) => {
     try {
       setExporting(true)
-      const { blob, fileName, rows } = await staffAttendanceService.exportReport(buildExportQuery(), format)
+      const { blob, fileName, rows } = await staffAttendanceService.exportReport(
+        buildExportQuery(),
+        format,
+      )
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -219,7 +235,9 @@ export const StaffAttendanceView = () => {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      toast.success(`Downloaded ${rows} attendance ${rows === 1 ? 'row' : 'rows'} as ${format === 'csv' ? 'CSV' : 'Excel'}`)
+      toast.success(
+        `Downloaded ${rows} attendance ${rows === 1 ? 'row' : 'rows'} as ${format === 'csv' ? 'CSV' : 'Excel'}`,
+      )
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Could not export attendance')
     } finally {
@@ -235,8 +253,15 @@ export const StaffAttendanceView = () => {
     setDetailModalOpen(true)
   }
 
+  const { t } = useTranslation()
+
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
       <div className="view-container">
         <div className="view active" id="staff-attendance">
@@ -249,71 +274,57 @@ export const StaffAttendanceView = () => {
               </p>
             </div>
             <div className="d-flex gap-2">
-              <CButton
-                color="secondary"
-                variant="outline"
-                onClick={handleExportCSV}
-                disabled={exporting}
-              >
-                <CIcon icon={cilCloudDownload} className="me-1" /> Export CSV
-              </CButton>
-              <CButton
-                color="success"
-                variant="outline"
-                onClick={handleExportExcel}
-                disabled={exporting}
-              >
-                <CIcon icon={cilCloudDownload} className="me-1" /> Export Excel
-              </CButton>
+              <CDropdown>
+                <CDropdownToggle color="secondary" variant="outline" disabled={exporting}>
+                  <CIcon icon={cilCloudDownload} /> Export
+                </CDropdownToggle>
+                <CDropdownMenu>
+                  <CDropdownItem as="button" type="button" onClick={handleExportCSV}>
+                    Export CSV
+                  </CDropdownItem>
+                  <CDropdownItem as="button" type="button" onClick={handleExportExcel}>
+                    Export Excel
+                  </CDropdownItem>
+                </CDropdownMenu>
+              </CDropdown>
               <CButton color="primary" onClick={loadData} disabled={loading}>
-                <CIcon icon={cilReload} className={`me-1 ${loading ? 'animate-spin' : ''}`} /> Refresh
+                <CIcon icon={cilReload} className={`me-1 ${loading ? 'animate-spin' : ''}`} />{' '}
+                Refresh
               </CButton>
             </div>
           </div>
 
-          {/* Summary Metric Cards */}
-          <CRow className="g-3 mb-4">
-            <CCol xs={12} sm={6} md={3}>
-              <CCard className="h-100 border-0 shadow-sm bg-body">
-                <CCardBody className="p-3">
-                  <div className="text-muted text-uppercase fw-semibold fs-7 mb-1">Total Sessions</div>
-                  <div className="fs-3 fw-bold text-body">{stats.totalSessions}</div>
-                  <div className="fs-8 text-muted mt-1">{stats.distinctStaffCount} distinct staff members</div>
-                </CCardBody>
-              </CCard>
-            </CCol>
-            <CCol xs={12} sm={6} md={3}>
-              <CCard className="h-100 border-0 shadow-sm bg-body">
-                <CCardBody className="p-3">
-                  <div className="text-muted text-uppercase fw-semibold fs-7 mb-1">Currently On-Site</div>
-                  <div className="fs-3 fw-bold text-warning">{stats.openSessions}</div>
-                  <div className="fs-8 text-muted mt-1">Active in community</div>
-                </CCardBody>
-              </CCard>
-            </CCol>
-            <CCol xs={12} sm={6} md={3}>
-              <CCard className="h-100 border-0 shadow-sm bg-body">
-                <CCardBody className="p-3">
-                  <div className="text-muted text-uppercase fw-semibold fs-7 mb-1">Completed Shifts</div>
-                  <div className="fs-3 fw-bold text-success">{stats.closedSessions}</div>
-                  <div className="fs-8 text-muted mt-1">Exited via gate scan</div>
-                </CCardBody>
-              </CCard>
-            </CCol>
-            <CCol xs={12} sm={6} md={3}>
-              <CCard
-                className={`h-100 border-0 shadow-sm ${
-                  stats.missingCheckoutExceptions > 0 ? 'bg-danger-subtle text-danger' : 'bg-body'
-                }`}
-              >
-                <CCardBody className="p-3">
-                  <div className="text-uppercase fw-semibold fs-7 mb-1">Missing Checkouts</div>
-                  <div className="fs-3 fw-bold text-danger">{stats.missingCheckoutExceptions}</div>
-                  <div className="fs-8 mt-1 text-muted">Open sessions &gt; 12 hours</div>
-                </CCardBody>
-              </CCard>
-            </CCol>
-          </CRow>
+          <StatBand
+            items={[
+              {
+                icon: cilPeople,
+                label: 'Total Sessions',
+                value: stats.totalSessions,
+                note: `${stats.distinctStaffCount} distinct staff members`,
+              },
+              {
+                icon: cilClock,
+                label: 'Currently On-Site',
+                value: stats.openSessions,
+                note: 'Active in community',
+                tone: 'warning',
+              },
+              {
+                icon: cilCheckCircle,
+                label: 'Completed Shifts',
+                value: stats.closedSessions,
+                note: 'Exited via gate scan',
+                tone: 'success',
+              },
+              {
+                icon: cilWarning,
+                label: 'Missing Checkouts',
+                value: stats.missingCheckoutExceptions,
+                note: 'Open sessions > 12 hours',
+                tone: 'danger',
+              },
+            ]}
+          />
 
           {/* Filters Bar */}
           <CCard className="border-0 shadow-sm mb-4">
@@ -334,13 +345,26 @@ export const StaffAttendanceView = () => {
                   <CButton size="sm" variant="ghost" onClick={() => handleApplyPreset('week')}>
                     This Week
                   </CButton>
-                  <CButton size="sm" variant="ghost" onClick={() => handleApplyPreset('this_month')}>
+                  <CButton
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleApplyPreset('this_month')}
+                  >
                     This Month
                   </CButton>
-                  <CButton size="sm" variant="ghost" onClick={() => handleApplyPreset('last_month')}>
+                  <CButton
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleApplyPreset('last_month')}
+                  >
                     Last Month
                   </CButton>
-                  <CButton size="sm" color="secondary" variant="outline" onClick={handleResetFilters}>
+                  <CButton
+                    size="sm"
+                    color="secondary"
+                    variant="outline"
+                    onClick={handleResetFilters}
+                  >
                     Clear Filters
                   </CButton>
                 </div>
@@ -357,7 +381,9 @@ export const StaffAttendanceView = () => {
                   />
                 </CCol>
                 <CCol xs={12} sm={6} md={2}>
-                  <label className="form-label fs-7 fw-semibold text-muted">Role / Classification</label>
+                  <label className="form-label fs-7 fw-semibold text-muted">
+                    Role / Classification
+                  </label>
                   <CFormSelect value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
                     <option value="ALL">All Roles</option>
                     <option value="In-House Staff">In-House Staff</option>
@@ -366,7 +392,10 @@ export const StaffAttendanceView = () => {
                 </CCol>
                 <CCol xs={12} sm={6} md={2}>
                   <label className="form-label fs-7 fw-semibold text-muted">Status</label>
-                  <CFormSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <CFormSelect
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
                     <option value="ALL">All Statuses</option>
                     <option value="Open">Currently On-Site</option>
                     <option value="Closed">Completed</option>
@@ -400,7 +429,9 @@ export const StaffAttendanceView = () => {
                   </CFormSelect>
                 </CCol>
                 <CCol xs={12} sm={6} md={3}>
-                  <label className="form-label fs-7 fw-semibold text-muted">Specific Staff Member</label>
+                  <label className="form-label fs-7 fw-semibold text-muted">
+                    Specific Staff Member
+                  </label>
                   <CFormSelect value={staffFilter} onChange={(e) => setStaffFilter(e.target.value)}>
                     <option value="ALL">All Staff Members</option>
                     {technicians.map((t) => (
@@ -442,10 +473,9 @@ export const StaffAttendanceView = () => {
                 <div className="text-center py-5">
                   <CIcon icon={cilClock} size="xxl" className="text-muted mb-2" />
                   <h5 className="text-body fw-bold">No Attendance Records Found</h5>
-                  <p className="text-muted fs-7">No gate attendance records matched the active filter criteria.</p>
-                  <CButton color="primary" variant="outline" size="sm" onClick={handleResetFilters}>
-                    Reset Filter Criteria
-                  </CButton>
+                  <p className="text-muted fs-7">
+                    No gate attendance records matched the active filter criteria.
+                  </p>
                 </div>
               ) : (
                 <div className="table-responsive">
@@ -466,20 +496,31 @@ export const StaffAttendanceView = () => {
                     <CTableBody>
                       {records.map((r) => {
                         const staffObj =
-                          r.technician || (typeof r.technicianId === 'object' ? r.technicianId : null)
+                          r.technician ||
+                          (typeof r.technicianId === 'object' ? r.technicianId : null)
                         const isOpen = r.status === 'Open'
                         const isExc = Boolean(r.isMissingCheckout)
 
                         return (
-                          <CTableRow key={r._id} style={{ cursor: 'pointer' }} onClick={() => handleOpenDetail(r)}>
+                          <CTableRow
+                            key={r._id}
+                            style={{ cursor: 'pointer' }}
+                            onClick={() => handleOpenDetail(r)}
+                          >
                             <CTableDataCell>
                               <div className="fw-bold text-body">
                                 {staffObj?.name || r.staffCode || 'Staff Member'}
                               </div>
-                              <div className="fs-8 text-muted">{r.staffCode || staffObj?.staffCode || 'N/A'}</div>
+                              <div className="fs-8 text-muted">
+                                {r.staffCode || staffObj?.staffCode || 'N/A'}
+                              </div>
                             </CTableDataCell>
                             <CTableDataCell>
-                              <CBadge color={staffObj?.type === 'External Vendor' ? 'warning' : 'secondary'}>
+                              <CBadge
+                                color={
+                                  staffObj?.type === 'External Vendor' ? 'warning' : 'secondary'
+                                }
+                              >
                                 {staffObj?.type || 'In-House Staff'}
                               </CBadge>
                             </CTableDataCell>
@@ -490,12 +531,19 @@ export const StaffAttendanceView = () => {
                             </CTableDataCell>
                             <CTableDataCell>
                               <div className="fs-7">
-                                {r.checkInTime ? new Date(r.checkInTime).toLocaleDateString() : 'N/A'}
+                                {r.checkInTime
+                                  ? new Date(r.checkInTime).toLocaleDateString()
+                                  : 'N/A'}
                               </div>
                             </CTableDataCell>
                             <CTableDataCell>
                               <div className="fw-semibold fs-7">
-                                {r.checkInTime ? new Date(r.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--'}
+                                {r.checkInTime
+                                  ? new Date(r.checkInTime).toLocaleTimeString([], {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })
+                                  : '--:--'}
                               </div>
                               <div className="fs-8 text-muted">{r.checkInGate || 'Main Gate'}</div>
                             </CTableDataCell>
@@ -504,18 +552,23 @@ export const StaffAttendanceView = () => {
                                 {isOpen
                                   ? 'In Progress'
                                   : r.checkOutTime
-                                  ? new Date(r.checkOutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                                  : '--:--'}
+                                    ? new Date(r.checkOutTime).toLocaleTimeString([], {
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                      })
+                                    : '--:--'}
                               </div>
-                              <div className="fs-8 text-muted">{isOpen ? 'On-Site' : r.exitGate || 'Main Gate'}</div>
+                              <div className="fs-8 text-muted">
+                                {isOpen ? 'On-Site' : r.exitGate || 'Main Gate'}
+                              </div>
                             </CTableDataCell>
                             <CTableDataCell>
                               <div className="fw-bold fs-7">
                                 {r.durationMinutes !== null && r.durationMinutes !== undefined
                                   ? `${Math.floor(r.durationMinutes / 60)}h ${r.durationMinutes % 60}m`
                                   : isOpen
-                                  ? 'Active'
-                                  : '0m'}
+                                    ? 'Active'
+                                    : '0m'}
                               </div>
                             </CTableDataCell>
                             <CTableDataCell>
@@ -585,9 +638,13 @@ export const StaffAttendanceView = () => {
                 <CCol xs={6}>
                   <div className="fs-8 text-muted text-uppercase">Check-In Time</div>
                   <div className="fw-bold fs-6">
-                    {selectedRecord.checkInTime ? new Date(selectedRecord.checkInTime).toLocaleString() : 'N/A'}
+                    {selectedRecord.checkInTime
+                      ? new Date(selectedRecord.checkInTime).toLocaleString()
+                      : 'N/A'}
                   </div>
-                  <div className="fs-7 text-muted">Gate: {selectedRecord.checkInGate || 'Main Gate'}</div>
+                  <div className="fs-7 text-muted">
+                    Gate: {selectedRecord.checkInGate || 'Main Gate'}
+                  </div>
                 </CCol>
                 <CCol xs={6}>
                   <div className="fs-8 text-muted text-uppercase">Check-Out Time</div>
@@ -595,21 +652,25 @@ export const StaffAttendanceView = () => {
                     {selectedRecord.status === 'Open'
                       ? 'In Progress (Active)'
                       : selectedRecord.checkOutTime
-                      ? new Date(selectedRecord.checkOutTime).toLocaleString()
-                      : 'N/A'}
+                        ? new Date(selectedRecord.checkOutTime).toLocaleString()
+                        : 'N/A'}
                   </div>
                   <div className="fs-7 text-muted">
-                    Gate: {selectedRecord.status === 'Open' ? 'On-Site' : selectedRecord.exitGate || 'Main Gate'}
+                    Gate:{' '}
+                    {selectedRecord.status === 'Open'
+                      ? 'On-Site'
+                      : selectedRecord.exitGate || 'Main Gate'}
                   </div>
                 </CCol>
                 <CCol xs={6}>
                   <div className="fs-8 text-muted text-uppercase">Duration</div>
                   <div className="fw-bold fs-6">
-                    {selectedRecord.durationMinutes !== null && selectedRecord.durationMinutes !== undefined
+                    {selectedRecord.durationMinutes !== null &&
+                    selectedRecord.durationMinutes !== undefined
                       ? `${selectedRecord.durationMinutes} minutes (${(selectedRecord.durationMinutes / 60).toFixed(1)} hrs)`
                       : selectedRecord.status === 'Open'
-                      ? 'Currently In Progress'
-                      : '0 minutes'}
+                        ? 'Currently In Progress'
+                        : '0 minutes'}
                   </div>
                 </CCol>
                 <CCol xs={6}>
@@ -626,7 +687,7 @@ export const StaffAttendanceView = () => {
           </CButton>
         </CModalFooter>
       </CModal>
-    </div>
+    </motion.div>
   )
 }
 

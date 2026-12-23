@@ -1,13 +1,14 @@
 import React, { memo } from 'react'
 import { CCard, CCardBody } from '@coreui/react'
 import AmenityStatusBadge from '../AmenityStatusBadge.jsx'
+import Glyph from '../../../../components/common/Glyph'
 
 const UpcomingBookingsWidget = memo(({ upcomingEvents, onEventClick }) => {
   if (!upcomingEvents || upcomingEvents.length === 0) {
     return (
       <CCard className="border-0 shadow-sm mb-4 bg-body-secondary text-center">
         <CCardBody className="p-4">
-          <i className="fa-solid fa-calendar-check fs-2 text-muted mb-2"></i>
+          <Glyph className="fa-solid fa-calendar-check fs-2 text-muted mb-2" />
           <p className="text-muted mb-0 small">No upcoming bookings</p>
         </CCardBody>
       </CCard>
@@ -49,7 +50,7 @@ const UpcomingBookingsWidget = memo(({ upcomingEvents, onEventClick }) => {
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="fw-bold text-truncate mb-1">{event.amenityName}</div>
                 <div className="small text-muted mb-2">
-                  <i className="fa-regular fa-calendar me-1"></i>
+                  <Glyph className="fa-regular fa-calendar me-1" />
                   {new Date(event.date).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',

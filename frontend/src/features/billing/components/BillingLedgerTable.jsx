@@ -1,4 +1,5 @@
 import React, { useState, memo, useCallback, useEffect } from 'react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
 import PropTypes from 'prop-types'
 import toast from 'react-hot-toast'
 import { useDispatch } from 'react-redux'
@@ -6,6 +7,7 @@ import { CModal, CModalHeader, CModalTitle, CModalBody, CModalFooter, CButton } 
 import BillingLedgerRow from './BillingLedgerRow.jsx'
 import OfflineSettleModal from './OfflineSettleModal.jsx'
 import { triggerInvoiceGenerationThunk, sendInvoiceReminderThunk } from '../store/billingSlice.js'
+import Glyph from '../../../components/common/Glyph'
 
 /**
  * BillingLedgerTable
@@ -131,7 +133,7 @@ const BillingLedgerTable = memo(
         {/* ── KPI strip ─────────────────────────────────────────────────── */}
         <div className="billing-ledger__kpi-strip">
           <div className="billing-ledger__kpi-card">
-            <i className="fa-solid fa-file-invoice billing-ledger__kpi-icon" />
+            <Glyph className="fa-solid fa-file-invoice billing-ledger__kpi-icon" />
             <div>
               <div className="billing-ledger__kpi-value">
                 {loading ? '…' : kpis.grossDemandCount || 0}
@@ -140,14 +142,14 @@ const BillingLedgerTable = memo(
             </div>
           </div>
           <div className="billing-ledger__kpi-card billing-ledger__kpi-card--success">
-            <i className="fa-solid fa-circle-check billing-ledger__kpi-icon" />
+            <Glyph className="fa-solid fa-circle-check billing-ledger__kpi-icon" />
             <div>
               <div className="billing-ledger__kpi-value">{loading ? '…' : kpis.totalCollected}</div>
               <div className="billing-ledger__kpi-label">Paid</div>
             </div>
           </div>
           <div className="billing-ledger__kpi-card billing-ledger__kpi-card--danger">
-            <i className="fa-solid fa-circle-xmark billing-ledger__kpi-icon" />
+            <Glyph className="fa-solid fa-circle-xmark billing-ledger__kpi-icon" />
             <div>
               <div className="billing-ledger__kpi-value">
                 {loading ? '…' : kpis.totalUnpaidArrears}
@@ -156,7 +158,7 @@ const BillingLedgerTable = memo(
             </div>
           </div>
           <div className="billing-ledger__kpi-card billing-ledger__kpi-card--info">
-            <i className="fa-solid fa-clock-rotate-left billing-ledger__kpi-icon" />
+            <Glyph className="fa-solid fa-clock-rotate-left billing-ledger__kpi-icon" />
             <div>
               <div className="billing-ledger__kpi-value">
                 {loading ? '…' : kpis.inTransitGateway}
@@ -165,7 +167,7 @@ const BillingLedgerTable = memo(
             </div>
           </div>
           <div className="billing-ledger__kpi-card billing-ledger__kpi-card--primary">
-            <i className="fa-solid fa-indian-rupee-sign billing-ledger__kpi-icon" />
+            <Glyph className="fa-solid fa-indian-rupee-sign billing-ledger__kpi-icon" />
             <div>
               <div className="billing-ledger__kpi-value">
                 ₹{loading ? '…' : (kpis.grossDemand || 0).toLocaleString('en-IN')}
@@ -178,7 +180,7 @@ const BillingLedgerTable = memo(
         {/* ── Table header / toolbar ────────────────────────────────────── */}
         <div className="billing-ledger__toolbar">
           <div className="billing-ledger__search-wrap">
-            <i className="fa-solid fa-magnifying-glass billing-ledger__search-icon" />
+            <Glyph className="fa-solid fa-magnifying-glass billing-ledger__search-icon" />
             <input
               type="text"
               className="billing-ledger__search"
@@ -189,22 +191,18 @@ const BillingLedgerTable = memo(
             />
           </div>
 
-          <div className="billing-ledger__filter-pills" role="group" aria-label="Filter by status">
-            {['ALL', 'PAID', 'UNPAID', 'VERIFICATION_PENDING'].map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={`billing-ledger__filter-pill${statusFilter === s ? ' billing-ledger__filter-pill--active' : ''}`}
-                onClick={() => handleStatusFilterChange(s)}
-              >
-                {s === 'ALL'
-                  ? 'All'
-                  : s === 'VERIFICATION_PENDING'
-                    ? 'Pending'
-                    : s.charAt(0) + s.slice(1).toLowerCase()}
-              </button>
-            ))}
-          </div>
+          <FeatureTabs
+            size="sm"
+            label="Filter by status"
+            items={[
+              { id: 'ALL', name: 'All' },
+              { id: 'PAID', name: 'Paid' },
+              { id: 'UNPAID', name: 'Unpaid' },
+              { id: 'VERIFICATION_PENDING', name: 'Pending' },
+            ]}
+            activeId={statusFilter}
+            onSelect={handleStatusFilterChange}
+          />
         </div>
 
         {/* ── Table ─────────────────────────────────────────────────────── */}
@@ -232,7 +230,7 @@ const BillingLedgerTable = memo(
               {invoices.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="billing-ledger__empty text-center p-4">
-                    <i className="fa-solid fa-inbox text-muted opacity-25 fs-2" />
+                    <Glyph className="fa-solid fa-inbox text-muted opacity-25 fs-2" />
                     <p className="mt-2 mb-0 text-muted">No invoices match your search.</p>
                   </td>
                 </tr>

@@ -2,6 +2,8 @@ import React, { memo } from 'react'
 import PropTypes from 'prop-types'
 import { useAssessmentForm } from '../hooks/useAssessmentForm'
 import ScopeSelectorTable from './ScopeSelectorTable.jsx'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 const UNIT_TYPES = ['Studio', '1BHK', '2BHK', '3BHK', '4BHK', 'Penthouse', 'Duplex']
 
@@ -31,7 +33,7 @@ FadePanel.displayName = 'FadePanel'
 const FieldError = memo(({ msg }) =>
   msg ? (
     <p className="text-danger small fw-semibold d-flex align-items-center gap-1 mt-1 mb-0">
-      <i className="fa-solid fa-circle-exclamation me-1" />
+      <Glyph className="fa-solid fa-circle-exclamation me-1" />
       {msg}
     </p>
   ) : null,
@@ -44,7 +46,7 @@ const SectionLabel = memo(({ icon, title, step }) => (
       {step}
     </div>
     <div className="d-flex align-items-center gap-2">
-      <i className={`fa-solid ${icon} text-primary me-1`} />
+      <Glyph className={`fa-solid ${icon} text-primary me-1`} />
       <span className="fw-bold text-dark fs-6">{title}</span>
     </div>
     <div className="flex-fill border-top border-light ms-2" />
@@ -160,7 +162,7 @@ const TriggerModeSection = memo(
       />
       {triggerMode === 'SCHEDULED' && (
         <div className="mt-3 position-relative">
-          <i
+          <Glyph
             className={`fa-solid fa-calendar-days position-absolute top-50 start-0 translate-middle-y ms-3 ${hasDateError ? 'text-danger' : 'text-muted'} small`}
           />
           <input
@@ -297,7 +299,7 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
         <div className="billing-modal-header">
           <div className="d-flex align-items-center gap-3">
             <div className="billing-modal-header__icon">
-              <i className="fa-solid fa-file-invoice" />
+              <Glyph className="fa-solid fa-file-invoice" />
             </div>
             <div>
               <h3 className="billing-modal-header__title">
@@ -310,14 +312,7 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            className="billing-modal-close"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <i className="fa-solid fa-xmark" />
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         {/* ── Body ───────────────────────────────────────────────────── */}
@@ -585,7 +580,7 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
             </div>
             {checkedRoles.length === 0 && (
               <p className="text-danger small fw-semibold mt-2 d-flex align-items-center gap-1">
-                <i className="fa-solid fa-circle-exclamation me-1" />
+                <Glyph className="fa-solid fa-circle-exclamation me-1" />
                 Please select at least one role.
               </p>
             )}
@@ -593,7 +588,7 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
 
           {scopeType === 'ALL_COMMUNITY' && (
             <div className="d-flex align-items-center gap-3 p-3 bg-success-subtle border border-success rounded-3">
-              <i className="fa-solid fa-circle-check text-success fs-5 me-1" />
+              <Glyph className="fa-solid fa-circle-check text-success fs-5 me-1" />
               <div>
                 <div className="fw-bold text-success-emphasis small">Applies to everyone</div>
                 <div className="text-success-emphasis extra-small opacity-75">
@@ -616,7 +611,7 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
                       onClick={() => handleToggleUType(t)}
                       className={`btn btn-sm rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1 ${isSelected ? 'btn-primary text-white' : 'btn-outline-secondary text-muted'}`}
                     >
-                      {isSelected && <i className="fa-solid fa-check me-1 small" />}
+                      {isSelected && <Glyph className="fa-solid fa-check me-1 small" />}
                       {t}
                     </button>
                   )
@@ -676,7 +671,7 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
         <div className="billing-modal-footer">
           {hasErrors && (
             <div className="flex-fill d-flex align-items-center gap-2 p-2 px-3 rounded-2 bg-danger-subtle text-danger small fw-semibold me-2">
-              <i className="fa-solid fa-triangle-exclamation me-1" />
+              <Glyph className="fa-solid fa-triangle-exclamation me-1" />
               Please fix the highlighted fields before saving.
             </div>
           )}
@@ -692,7 +687,7 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
             className="btn btn-primary billing-modal-footer__save"
             onClick={handleSave}
           >
-            <i className="fa-solid fa-check me-1" /> Save Assessment
+            <Glyph className="fa-solid fa-check me-1" /> Save Assessment
           </button>
         </div>
       </div>

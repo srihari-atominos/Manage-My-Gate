@@ -1,19 +1,19 @@
-import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { getCurrentServerHealth } from '../store/serverHealthSlice.js';
-import useServerHealthSocket from './useServerHealthSocket.js';
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { getCurrentServerHealth } from '../store/serverHealthSlice.js'
+import useServerHealthSocket from './useServerHealthSocket.js'
 
 export const useServerHealth = () => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch()
   const { cpuPercent, ram, disk, lastUpdated, loading, error } = useSelector(
-    (state) => state.serverHealth
-  );
+    (state) => state.serverHealth,
+  )
 
-  useServerHealthSocket();
+  useServerHealthSocket()
 
   useEffect(() => {
-    dispatch(getCurrentServerHealth());
-  }, [dispatch]);
+    dispatch(getCurrentServerHealth())
+  }, [dispatch])
 
   return {
     cpuPercent,
@@ -22,7 +22,7 @@ export const useServerHealth = () => {
     lastUpdated,
     loading,
     error,
-  };
-};
+  }
+}
 
-export default useServerHealth;
+export default useServerHealth

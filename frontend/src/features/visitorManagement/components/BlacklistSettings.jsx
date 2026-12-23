@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import BlacklistAPI from '../services/blacklistApi.js'
 import { getImageUrl } from '../../../utils/imageUrl.js'
+import Glyph from '../../../components/common/Glyph'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -98,8 +99,8 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
       <div>
         <div className="card blacklist-card">
           <h3 className="d-flex align-items-center mb-3" style={{ fontSize: '18px' }}>
-            <i className="fa-solid fa-user-slash card-title-icon-muted text-danger"></i> Add Banned
-            Profile
+            <Glyph className="fa-solid fa-user-slash card-title-icon-muted text-danger" /> Add
+            Banned Profile
           </h3>
 
           <form onSubmit={handleAddBlacklist}>
@@ -159,7 +160,7 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
                       height: '72px',
                       borderRadius: '12px',
                       objectFit: 'cover',
-                      border: '2px solid var(--danger, #dc3545)',
+                      border: '2px solid var(--nahom-error)',
                     }}
                   />
                 ) : (
@@ -174,7 +175,7 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
                       justifyContent: 'center',
                     }}
                   >
-                    <i className="fa-solid fa-user text-muted"></i>
+                    <Glyph className="fa-solid fa-user text-muted" />
                   </div>
                 )}
                 <div className="d-flex flex-column gap-2">
@@ -214,13 +215,13 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
       <div>
         <div className="card">
           <h3 className="d-flex align-items-center mb-3" style={{ fontSize: '18px' }}>
-            <i className="fa-solid fa-database card-title-icon-muted"></i> Active Blacklist Database
-            ({blacklist.length})
+            <Glyph className="fa-solid fa-database card-title-icon-muted" /> Active Blacklist
+            Database ({blacklist.length})
           </h3>
 
           {blacklist.length === 0 ? (
             <div className="empty-state-container">
-              <i className="fa-solid fa-circle-check empty-state-icon"></i>
+              <Glyph className="fa-solid fa-circle-check empty-state-icon" />
               <span className="empty-state-text-main">Blacklist is empty</span>
               <span className="empty-state-text-sub">
                 No profiles or vehicles are currently banned.
@@ -252,7 +253,7 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
                             borderRadius: '10px',
                             objectFit: 'cover',
                             marginRight: '12px',
-                            border: '2px solid var(--danger, #dc3545)',
+                            border: '2px solid var(--nahom-error)',
                           }}
                         />
                       </a>
@@ -266,10 +267,10 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
                         <strong>Reason:</strong> {record.reason}
                       </div>
                       <div className="blacklist-item-meta">
-                        <i className="fa-solid fa-car-side me-1"></i> Plate: {record.plate || '—'}{' '}
-                        &bull; <i className="fa-solid fa-phone ms-2 me-1"></i> Phone:{' '}
+                        <Glyph className="fa-solid fa-car-side me-1" /> Plate: {record.plate || '—'}{' '}
+                        &bull; <Glyph className="fa-solid fa-phone ms-2 me-1" /> Phone:{' '}
                         {record.phone || '—'} &bull;{' '}
-                        <i className="fa-solid fa-calendar-days ms-2 me-1"></i> Banned on:{' '}
+                        <Glyph className="fa-solid fa-calendar-days ms-2 me-1" /> Banned on:{' '}
                         {recordDate}
                       </div>
                     </div>
@@ -279,7 +280,7 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
                       onClick={() => handleRemoveBlacklist(recordId)}
                       title="Remove rule / Unban"
                     >
-                      <i className="fa-solid fa-trash-can me-1"></i> Unban
+                      <Glyph className="fa-solid fa-trash-can me-1" /> Unban
                     </button>
                   </div>
                 )

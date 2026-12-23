@@ -2,6 +2,7 @@ import React, { memo } from 'react'
 import { CCard, CCardBody, CCardImage, CButton } from '@coreui/react'
 import AvailabilityBadge from './AvailabilityBadge.jsx'
 import PriceDisplay from './PriceDisplay.jsx'
+import Glyph from '../../../../components/common/Glyph'
 
 const ResidentAmenityCard = memo(({ amenity, onBook }) => {
   return (
@@ -45,11 +46,12 @@ const ResidentAmenityCard = memo(({ amenity, onBook }) => {
 
         <div className="d-flex align-items-center text-muted small mb-4 gap-3">
           <div>
-            <i className="fa-solid fa-location-dot me-2 text-primary"></i>
+            <Glyph className="fa-solid fa-location-dot me-2 text-primary" />
             {amenity.location || 'N/A'}
           </div>
           <div>
-            <i className="fa-solid fa-users me-2 text-primary"></i>Up to {amenity.capacity || 'N/A'}
+            <Glyph className="fa-solid fa-users me-2 text-primary" />
+            Up to {amenity.capacity || 'N/A'}
           </div>
         </div>
 

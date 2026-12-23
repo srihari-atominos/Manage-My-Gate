@@ -1,8 +1,8 @@
 import React, { memo } from 'react'
 import { CCard, CCardBody, CButton } from '@coreui/react'
 import { useNavigate } from 'react-router-dom'
-import CIcon from '@coreui/icons-react'
-import { cilQrCode } from '@coreui/icons'
+import CIcon from '../../../../components/common/CIcon'
+import { cilQrCode } from '../../../../components/common/coreIcons'
 
 const WalletEmptyState = memo(() => {
   const navigate = useNavigate()

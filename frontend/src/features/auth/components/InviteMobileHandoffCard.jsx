@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { CCard, CCardBody, CSpinner } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCheckCircle } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilCheckCircle } from '../../../components/common/coreIcons'
 
 /**
  * InviteMobileHandoffCard Component

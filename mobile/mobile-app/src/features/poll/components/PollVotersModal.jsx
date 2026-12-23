@@ -19,9 +19,7 @@ export function PollVotersModal({
   loading = false,
 }) {
   const { colors } = useTheme();
-  if (!poll) return null;
-
-  const isAnonymous = Boolean(poll.isAnonymous);
+  const isAnonymous = Boolean(poll?.isAnonymous);
 
   const votersList = useMemo(() => {
     if (!voters) return [];
@@ -66,6 +64,9 @@ export function PollVotersModal({
 
     return [];
   }, [voters, poll]);
+
+  // After the hooks: returning earlier would change the hook order when `poll` arrives.
+  if (!poll) return null;
 
   return (
     <BottomSheet

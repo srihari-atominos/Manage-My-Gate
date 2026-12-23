@@ -1,0 +1,67 @@
+// Each time a dashboard loads, light passes over the figures, then the numbers roll in.
+// Mark the area that loads with data-refresh="busy", then "done".
+
+$figures: '.pad-kpi, .pad-pipeline, .dash-stat, .dash-ring';
+$values: '.pad-kpi__value, .pad-pipeline__value, .dash-stat__value, .dash-ring__dial strong';
+
+[data-refresh] :is(#{$figures}) {
+  --turn: 0ms;
+  position: relative;
+
+  @for $i from 2 through 5 {
+    &:nth-child(#{$i}) {
+      --turn: #{($i - 1) * 70}ms;
+    }
+  }
+}
+
+[data-refresh='busy'] {
+  :is(#{$figures})::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 38%, var(--refresh-light) 50%, transparent 62%)
+      no-repeat 130% 0 / 260% 100%;
+    content: '';
+    pointer-events: none;
+    animation: refresh-sweep 1000ms var(--turn) ease-in-out infinite;
+  }
+
+  :is(#{$values}) {
+    opacity: 0.45;
+    transition: opacity 240ms var(--nahom-ease);
+  }
+}
+
+[data-refresh='done'] :is(#{$values}) {
+  animation: refresh-roll 560ms var(--turn) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+:root,
+[data-coreui-theme='light'] {
+  --refresh-light: rgba(214, 107, 50, 0.16);
+}
+
+[data-coreui-theme='dark'] {
+  --refresh-light: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes refresh-sweep {
+  to {
+    background-position: -30% 0;
+  }
+}
+
+@keyframes refresh-roll {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-refresh] :is(#{$figures})::after,
+  [data-refresh] :is(#{$values}) {
+    animation: none !important;
+  }
+}

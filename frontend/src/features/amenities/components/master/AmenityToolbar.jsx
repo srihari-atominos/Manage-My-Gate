@@ -1,6 +1,7 @@
 import React from 'react'
 import SearchBarApp from '../common/SearchBarApp.jsx'
 import { memo } from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const AmenityToolbar = memo(
   ({
@@ -20,8 +21,8 @@ const AmenityToolbar = memo(
   }) => {
     return (
       <div className="mb-4">
-        <SearchBarApp style={{ marginBottom: '24px' }}>
-          <i className="fa-solid fa-magnifying-glass"></i>
+        <SearchBarApp style={{ marginBottom: '16px' }}>
+          <Glyph className="fa-solid fa-magnifying-glass" />
           <input
             type="text"
             placeholder="Search by name or location..."
@@ -91,7 +92,7 @@ const AmenityToolbar = memo(
           </select>
 
           <button className="search-btn">
-            <i className="fa-solid fa-filter"></i> Filter
+            <Glyph className="fa-solid fa-filter" /> Filter
           </button>
         </SearchBarApp>
 
@@ -101,14 +102,14 @@ const AmenityToolbar = memo(
             onClick={() => onViewModeChange('grid')}
             style={{ padding: '8px 16px' }}
           >
-            <i className="fa-solid fa-grid-2"></i> Grid
+            <Glyph className="fa-solid fa-grid-2" /> Grid
           </button>
           <button
             className={`btn ${viewMode === 'table' ? 'btn-primary' : 'btn-outline'}`}
             onClick={() => onViewModeChange('table')}
             style={{ padding: '8px 16px' }}
           >
-            <i className="fa-solid fa-list"></i> List
+            <Glyph className="fa-solid fa-list" /> List
           </button>
         </div>
       </div>

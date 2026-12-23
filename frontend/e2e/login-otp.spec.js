@@ -23,6 +23,7 @@ test.describe('Login OTP flow', () => {
 
   test('validates email, shows masked target, accepts pasted code, surfaces errors', async ({ page }) => {
     await page.goto('/login')
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.getByRole('tab', { name: 'Email' }).click()
     await page.getByLabel('Email address').fill('bad')
     await page.getByRole('button', { name: /Send OTP/ }).click()

@@ -134,7 +134,7 @@ export const useWalletPayment = () => {
             userId: user?.id || user?._id || '',
           },
           theme: {
-            color: '#321fdb',
+            color: '#D66B32',
           },
           modal: {
             ondismiss: function () {

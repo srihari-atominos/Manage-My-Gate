@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { usePlatformBilling } from '../../hooks/usePlatformBilling.js'
 import { renewSubscription } from '../../services/platformBillingService.js'
 import { toast } from 'react-hot-toast'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const ALL_AVAILABLE_FEATURES = [
   { code: 'visitor', name: 'Visitor Management', isBase: true },
@@ -204,9 +205,9 @@ const SubscriptionManagerView = () => {
                     <span
                       className="badge"
                       style={{
-                        backgroundColor: '#f1f5f9',
-                        color: '#1e293b',
-                        border: '1px solid #cbd5e1',
+                        backgroundColor: 'var(--nahom-surface-muted)',
+                        color: 'var(--nahom-text)',
+                        border: '1px solid var(--nahom-border)',
                       }}
                     >
                       {item.planName || item.tier || 'COMMUNITY_STARTER'} (
@@ -234,9 +235,9 @@ const SubscriptionManagerView = () => {
                       <button
                         className="btn small"
                         style={{
-                          border: '1px solid #cbd5e1',
-                          backgroundColor: '#ffffff',
-                          color: '#334155',
+                          border: '1px solid var(--nahom-border)',
+                          backgroundColor: 'var(--nahom-surface)',
+                          color: 'var(--nahom-text)',
                         }}
                         onClick={() => setSelectedSub(item)}
                       >
@@ -244,10 +245,14 @@ const SubscriptionManagerView = () => {
                       </button>
                       <button
                         className="btn small primary"
-                        style={{ backgroundColor: '#2563eb', color: '#ffffff', border: 'none' }}
+                        style={{
+                          backgroundColor: 'var(--nahom-primary)',
+                          color: '#ffffff',
+                          border: 'none',
+                        }}
                         onClick={() => handleOpenRenewModal(item)}
                       >
-Renew Plan
+                        Renew Plan
                       </button>
                     </div>
                   </td>
@@ -256,7 +261,7 @@ Renew Plan
             })}
             {subscriptions.length === 0 && (
               <tr>
-                <td colSpan="8" style={{ textAlign: 'center', padding: '20px' }}>
+                <td colSpan="8" style={{ textAlign: 'center', padding: '14px' }}>
                   No subscriptions found.
                 </td>
               </tr>
@@ -275,7 +280,7 @@ Renew Plan
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'rgba(16, 29, 53, 0.65)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -286,9 +291,9 @@ Renew Plan
             className="panel"
             style={{
               width: '580px',
-              backgroundColor: '#fff',
+              backgroundColor: 'var(--nahom-surface)',
               borderRadius: '12px',
-              padding: '28px',
+              padding: '18px',
               boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)',
             }}
           >
@@ -298,27 +303,23 @@ Renew Plan
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 marginBottom: '16px',
-                borderBottom: '1px solid #e2e8f0',
+                borderBottom: '1px solid var(--nahom-border)',
                 paddingBottom: '12px',
               }}
             >
-              <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#0f172a' }}>
-                Subscription Details & Entitlements
-              </h2>
-              <button
-                onClick={() => setSelectedSub(null)}
+              <h2
                 style={{
-                  border: 'none',
-                  background: 'transparent',
-                  fontSize: '20px',
-                  cursor: 'pointer',
-                  color: '#64748b',
+                  margin: 0,
+                  fontSize: '18px',
+                  fontWeight: 'bold',
+                  color: 'var(--nahom-text)',
                 }}
               >
-
-              </button>
+                Subscription Details & Entitlements
+              </h2>
+              <CloseButton onClick={() => setSelectedSub(null)} />
             </div>
-            <div style={{ fontSize: '14px', lineHeight: '1.8', color: '#334155' }}>
+            <div style={{ fontSize: '14px', lineHeight: '1.8', color: 'var(--nahom-text)' }}>
               <div>
                 <strong>Community Name:</strong>{' '}
                 {selectedSub.organizationId?.name ||
@@ -360,7 +361,11 @@ Renew Plan
               </div>
 
               <div
-                style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}
+                style={{
+                  marginTop: '14px',
+                  paddingTop: '14px',
+                  borderTop: '1px solid var(--nahom-border)',
+                }}
               >
                 <strong>Enabled Module Entitlements:</strong>
               </div>
@@ -383,13 +388,13 @@ Renew Plan
                       className="badge green"
                       style={{ padding: '4px 10px', fontSize: '12px' }}
                     >
-{label}
+                      {label}
                     </span>
                   )
                 })}
               </div>
             </div>
-            <div style={{ marginTop: '24px', textAlign: 'right' }}>
+            <div style={{ marginTop: '16px', textAlign: 'right' }}>
               <button className="btn primary" onClick={() => setSelectedSub(null)}>
                 Close Details
               </button>
@@ -408,22 +413,22 @@ Renew Plan
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backgroundColor: 'rgba(16, 29, 53, 0.75)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 9999,
             overflowY: 'auto',
-            padding: '20px',
+            padding: '14px',
           }}
         >
           <div
             className="panel"
             style={{
               width: '620px',
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--nahom-surface)',
               borderRadius: '16px',
-              padding: '28px',
+              padding: '18px',
               boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
               maxHeight: '90vh',
               overflowY: 'auto',
@@ -434,69 +439,65 @@ Renew Plan
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                marginBottom: '20px',
-                borderBottom: '1px solid #e2e8f0',
+                marginBottom: '14px',
+                borderBottom: '1px solid var(--nahom-border)',
                 paddingBottom: '14px',
               }}
             >
-              <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800, color: '#1e3a8a' }}>
-Renew Subscription & Update Features
-              </h2>
-              <button
-                onClick={() => setRenewSub(null)}
+              <h2
                 style={{
-                  border: 'none',
-                  background: 'transparent',
+                  margin: 0,
                   fontSize: '20px',
-                  cursor: 'pointer',
-                  color: '#64748b',
+                  fontWeight: 700,
+                  color: 'var(--nahom-navy-ink)',
                 }}
               >
-
-              </button>
+                Renew Subscription & Update Features
+              </h2>
+              <CloseButton onClick={() => setRenewSub(null)} />
             </div>
 
             {/* Organization Meta Banner */}
             <div
               style={{
-                backgroundColor: '#f8fafc',
-                padding: '16px 20px',
+                backgroundColor: 'var(--nahom-surface-muted)',
+                padding: '16px 14px',
                 borderRadius: '10px',
-                border: '1px solid #e2e8f0',
-                marginBottom: '20px',
+                border: '1px solid var(--nahom-border)',
+                marginBottom: '14px',
               }}
             >
-              <div style={{ fontSize: '14px', color: '#334155', marginBottom: '6px' }}>
+              <div style={{ fontSize: '14px', color: 'var(--nahom-text)', marginBottom: '6px' }}>
                 Organization:{' '}
-                <strong style={{ color: '#0f172a' }}>
+                <strong style={{ color: 'var(--nahom-text)' }}>
                   {renewSub.organizationId?.name ||
                     renewSub.organizationName ||
                     renewSub.communitySnapshot?.organizationName ||
                     'Your Community'}
                 </strong>
               </div>
-              <div style={{ fontSize: '14px', color: '#334155', marginBottom: '6px' }}>
+              <div style={{ fontSize: '14px', color: 'var(--nahom-text)', marginBottom: '6px' }}>
                 Current Subscription #:{' '}
                 <strong style={{ fontFamily: 'monospace' }}>
                   {renewSub.subscriptionNumber || renewSub._id}
                 </strong>
               </div>
-              <div style={{ fontSize: '14px', color: '#334155' }}>
+              <div style={{ fontSize: '14px', color: 'var(--nahom-text)' }}>
                 Current Expiry Date:{' '}
-                <strong style={{ color: '#dc2626' }}>
+                <strong style={{ color: 'var(--nahom-error)' }}>
                   {formatDate(renewSub.endDate || renewSub.renewalDate)}
                 </strong>
               </div>
             </div>
 
             {/* 1. Subscription Renewal Cycle Selection */}
-            <div style={{ marginBottom: '20px' }}>
+            <div style={{ marginBottom: '14px' }}>
               <label
                 style={{
                   display: 'block',
                   fontWeight: 700,
                   fontSize: '14px',
-                  color: '#0f172a',
+                  color: 'var(--nahom-text)',
                   marginBottom: '10px',
                 }}
               >
@@ -520,11 +521,11 @@ Renew Subscription & Update Features
                   style={{
                     border:
                       renewalCycle === 'MONTHLY' && !customMonths && !customYears
-                        ? '2px solid #2563eb'
-                        : '1px solid #cbd5e1',
+                        ? '2px solid var(--nahom-primary)'
+                        : '1px solid var(--nahom-border-strong)',
                     backgroundColor:
                       renewalCycle === 'MONTHLY' && !customMonths && !customYears
-                        ? '#eff6ff'
+                        ? 'var(--nahom-primary-tint)'
                         : '#ffffff',
                     borderRadius: '10px',
                     padding: '12px 8px',
@@ -532,11 +533,13 @@ Renew Subscription & Update Features
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#1e293b' }}>Monthly</div>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}>
+                    Monthly
+                  </div>
                   <div
                     style={{
                       fontSize: '11px',
-                      color: '#2563eb',
+                      color: 'var(--nahom-primary)',
                       fontWeight: 600,
                       marginTop: '2px',
                     }}
@@ -554,11 +557,11 @@ Renew Subscription & Update Features
                   style={{
                     border:
                       renewalCycle === 'SIX_MONTHS' && !customMonths && !customYears
-                        ? '2px solid #2563eb'
-                        : '1px solid #cbd5e1',
+                        ? '2px solid var(--nahom-primary)'
+                        : '1px solid var(--nahom-border-strong)',
                     backgroundColor:
                       renewalCycle === 'SIX_MONTHS' && !customMonths && !customYears
-                        ? '#eff6ff'
+                        ? 'var(--nahom-primary-tint)'
                         : '#ffffff',
                     borderRadius: '10px',
                     padding: '12px 8px',
@@ -566,13 +569,13 @@ Renew Subscription & Update Features
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#1e293b' }}>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}>
                     6 Months
                   </div>
                   <div
                     style={{
                       fontSize: '11px',
-                      color: '#2563eb',
+                      color: 'var(--nahom-primary)',
                       fontWeight: 600,
                       marginTop: '2px',
                     }}
@@ -590,11 +593,11 @@ Renew Subscription & Update Features
                   style={{
                     border:
                       renewalCycle === 'YEARLY' && !customMonths && !customYears
-                        ? '2px solid #2563eb'
-                        : '1px solid #cbd5e1',
+                        ? '2px solid var(--nahom-primary)'
+                        : '1px solid var(--nahom-border-strong)',
                     backgroundColor:
                       renewalCycle === 'YEARLY' && !customMonths && !customYears
-                        ? '#eff6ff'
+                        ? 'var(--nahom-primary-tint)'
                         : '#ffffff',
                     borderRadius: '10px',
                     padding: '12px 8px',
@@ -602,13 +605,13 @@ Renew Subscription & Update Features
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#1e293b' }}>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}>
                     Annual (Yearly)
                   </div>
                   <div
                     style={{
                       fontSize: '11px',
-                      color: '#16a34a',
+                      color: 'var(--nahom-success)',
                       fontWeight: 700,
                       marginTop: '2px',
                     }}
@@ -622,11 +625,11 @@ Renew Subscription & Update Features
                   style={{
                     border:
                       renewalCycle === 'CUSTOM' || customMonths || customYears
-                        ? '2px solid #2563eb'
-                        : '1px solid #cbd5e1',
+                        ? '2px solid var(--nahom-primary)'
+                        : '1px solid var(--nahom-border-strong)',
                     backgroundColor:
                       renewalCycle === 'CUSTOM' || customMonths || customYears
-                        ? '#eff6ff'
+                        ? 'var(--nahom-primary-tint)'
                         : '#ffffff',
                     borderRadius: '10px',
                     padding: '12px 8px',
@@ -634,10 +637,12 @@ Renew Subscription & Update Features
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#1e293b' }}>
+                  <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--nahom-text)' }}>
                     Custom Term
                   </div>
-                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                  <div
+                    style={{ fontSize: '11px', color: 'var(--nahom-text-muted)', marginTop: '2px' }}
+                  >
                     Manual Inputs
                   </div>
                 </div>
@@ -646,10 +651,10 @@ Renew Subscription & Update Features
               {/* Manual Month / Year Inputs */}
               <div
                 style={{
-                  backgroundColor: '#f1f5f9',
+                  backgroundColor: 'var(--nahom-surface-muted)',
                   padding: '14px',
                   borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid var(--nahom-border)',
                   display: 'flex',
                   gap: '16px',
                   alignItems: 'center',
@@ -661,11 +666,11 @@ Renew Subscription & Update Features
                       display: 'block',
                       fontSize: '12px',
                       fontWeight: 700,
-                      color: '#334155',
+                      color: 'var(--nahom-text)',
                       marginBottom: '4px',
                     }}
                   >
-Manual Duration (Months):
+                    Manual Duration (Months):
                   </label>
                   <input
                     type="number"
@@ -681,7 +686,7 @@ Manual Duration (Months):
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--nahom-border)',
                       fontSize: '13px',
                     }}
                   />
@@ -692,11 +697,11 @@ Manual Duration (Months):
                       display: 'block',
                       fontSize: '12px',
                       fontWeight: 700,
-                      color: '#334155',
+                      color: 'var(--nahom-text)',
                       marginBottom: '4px',
                     }}
                   >
-Manual Duration (Years):
+                    Manual Duration (Years):
                   </label>
                   <input
                     type="number"
@@ -712,7 +717,7 @@ Manual Duration (Years):
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--nahom-border)',
                       fontSize: '13px',
                     }}
                   />
@@ -721,13 +726,13 @@ Manual Duration (Years):
             </div>
 
             {/* 2. Feature Add-ons Configurator (Select / Deselect) */}
-            <div style={{ marginBottom: '20px' }}>
+            <div style={{ marginBottom: '14px' }}>
               <label
                 style={{
                   display: 'block',
                   fontWeight: 700,
                   fontSize: '14px',
-                  color: '#0f172a',
+                  color: 'var(--nahom-text)',
                   marginBottom: '10px',
                 }}
               >
@@ -739,10 +744,10 @@ Manual Duration (Years):
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr',
                   gap: '10px',
-                  backgroundColor: '#f8fafc',
+                  backgroundColor: 'var(--nahom-surface-muted)',
                   padding: '16px',
                   borderRadius: '10px',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid var(--nahom-border)',
                 }}
               >
                 {ALL_AVAILABLE_FEATURES.map((feat) => {
@@ -755,13 +760,13 @@ Manual Duration (Years):
                         alignItems: 'center',
                         gap: '8px',
                         fontSize: '13px',
-                        color: isChecked ? '#0f172a' : '#64748b',
+                        color: isChecked ? 'var(--nahom-text)' : 'var(--nahom-text-muted)',
                         fontWeight: isChecked ? 600 : 400,
                         cursor: 'pointer',
                         padding: '6px 8px',
                         borderRadius: '6px',
-                        backgroundColor: isChecked ? '#ffffff' : 'transparent',
-                        border: isChecked ? '1px solid #bfdbfe' : '1px transparent',
+                        backgroundColor: isChecked ? 'var(--nahom-surface)' : 'transparent',
+                        border: isChecked ? '1px solid var(--nahom-navy-line)' : '1px transparent',
                       }}
                     >
                       <input
@@ -775,8 +780,8 @@ Manual Duration (Years):
                         <span
                           style={{
                             fontSize: '10px',
-                            backgroundColor: '#e2e8f0',
-                            color: '#475569',
+                            backgroundColor: 'var(--nahom-gray-200)',
+                            color: 'var(--nahom-text-muted)',
                             padding: '2px 6px',
                             borderRadius: '4px',
                             marginLeft: 'auto',
@@ -794,20 +799,20 @@ Manual Duration (Years):
             {/* Calculated New Extended Expiry Date */}
             <div
               style={{
-                backgroundColor: '#ecfdf5',
-                border: '1px solid #a7f3d0',
+                backgroundColor: 'var(--nahom-success-light)',
+                border: '1px solid var(--nahom-success-line)',
                 padding: '16px',
                 borderRadius: '10px',
-                marginBottom: '24px',
+                marginBottom: '16px',
               }}
             >
               <div
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
               >
-                <span style={{ fontSize: '14px', color: '#065f46', fontWeight: 600 }}>
+                <span style={{ fontSize: '14px', color: 'var(--nahom-success)', fontWeight: 600 }}>
                   New Extended Expiry Date:
                 </span>
-                <strong style={{ fontSize: '16px', color: '#047857' }}>
+                <strong style={{ fontSize: '16px', color: 'var(--nahom-success)' }}>
                   {calculateNewExpiryDate(
                     renewSub.endDate || renewSub.renewalDate,
                     renewalCycle,
@@ -823,10 +828,10 @@ Manual Duration (Years):
               <button
                 className="btn"
                 style={{
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
-                  color: '#334155',
-                  padding: '10px 18px',
+                  border: '1px solid var(--nahom-border)',
+                  backgroundColor: 'var(--nahom-surface)',
+                  color: 'var(--nahom-text)',
+                  padding: '10px 14px',
                   borderRadius: '8px',
                 }}
                 onClick={() => setRenewSub(null)}
@@ -837,10 +842,10 @@ Manual Duration (Years):
               <button
                 className="btn primary"
                 style={{
-                  backgroundColor: '#2563eb',
+                  backgroundColor: 'var(--nahom-primary)',
                   color: '#ffffff',
                   border: 'none',
-                  padding: '10px 20px',
+                  padding: '10px 14px',
                   borderRadius: '8px',
                   fontWeight: 700,
                 }}

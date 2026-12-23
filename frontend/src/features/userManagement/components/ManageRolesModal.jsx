@@ -74,7 +74,10 @@ const ManageRolesModal = ({ visible, user, unit, onClose, onSave, availableRoles
           )}
 
           {(unit?.residentType || user?.residentType || user?.staffType) && (
-            <div className="mb-3 p-2 rounded bg-light border d-flex align-items-center justify-content-between" style={{ fontSize: '0.85rem' }}>
+            <div
+              className="mb-3 p-2 rounded bg-light border d-flex align-items-center justify-content-between"
+              style={{ fontSize: '0.85rem' }}
+            >
               <span className="text-muted fw-semibold">Type:</span>
               <span className="fw-bold text-dark" id="manage-roles-user-type">
                 {unit?.residentType && unit.residentType !== 'None'
@@ -100,7 +103,7 @@ const ManageRolesModal = ({ visible, user, unit, onClose, onSave, availableRoles
                   className="form-check p-2 rounded"
                   style={{
                     transition: 'background-color 0.2s',
-                    backgroundColor: isChecked ? '#f3f4f6' : 'transparent',
+                    backgroundColor: isChecked ? 'var(--nahom-surface-muted)' : 'transparent',
                   }}
                 >
                   <input

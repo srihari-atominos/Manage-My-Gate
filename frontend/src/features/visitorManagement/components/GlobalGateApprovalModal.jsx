@@ -72,7 +72,7 @@ export const GlobalGateApprovalModal = () => {
               height: '80px',
               borderRadius: '50%',
               objectFit: 'cover',
-              border: '3px solid var(--primary, #0084FF)',
+              border: '3px solid var(--nahom-primary)',
             }}
           />
           <div>
@@ -108,7 +108,7 @@ export const GlobalGateApprovalModal = () => {
           onClick={() => handleAction('REJECT')}
           style={{ minWidth: '120px' }}
         >
-Deny Entry
+          Deny Entry
         </CButton>
         <CButton
           color="success"
@@ -116,7 +116,7 @@ Deny Entry
           onClick={() => handleAction('APPROVE')}
           style={{ minWidth: '120px' }}
         >
-Approve Entry
+          Approve Entry
         </CButton>
       </CModalFooter>
     </CModal>

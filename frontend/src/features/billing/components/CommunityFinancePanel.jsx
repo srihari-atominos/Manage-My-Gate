@@ -51,7 +51,7 @@ export default function CommunityFinancePanel() {
   const runway = data?.runway || o?.runway || null
 
   return (
-    <section className="mt-4" aria-label="Community finance overview">
+    <section aria-label="Community finance overview">
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h5 className="mb-1">Community Finance Overview</h5>

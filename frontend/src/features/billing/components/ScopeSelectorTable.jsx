@@ -1,5 +1,6 @@
 import React, { memo, useState, useMemo } from 'react'
 import PropTypes from 'prop-types'
+import Glyph from '../../../components/common/Glyph'
 
 export const ScopeSelectorTable = memo(
   ({
@@ -35,7 +36,7 @@ export const ScopeSelectorTable = memo(
       <div className="scope-table-wrap">
         <div className="scope-table-header">
           <div className="position-relative flex-fill">
-            <i className="fa-solid fa-magnifying-glass scope-table-search-icon" />
+            <Glyph className="fa-solid fa-magnifying-glass scope-table-search-icon" />
             <input
               type="text"
               className="form-control form-control-sm ps-4 rounded-2 fs-7"
@@ -65,7 +66,7 @@ export const ScopeSelectorTable = memo(
         <div className="scope-table-body">
           {filtered.length === 0 ? (
             <div className="d-flex flex-column align-items-center justify-content-center p-4 text-muted gap-2">
-              <i className="fa-solid fa-magnifying-glass fs-5" />
+              <Glyph className="fa-solid fa-magnifying-glass fs-5" />
               <span className="small">No results for "{currentSearch}"</span>
             </div>
           ) : (

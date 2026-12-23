@@ -18,18 +18,10 @@ function centerOf(el) {
 
 /**
  * useEstateEffects — orchestrates subtle gated-community ambient particles &
- * keystroke/click pulse rings over the estate hero photo, celebration sparks,
- * and scroll-reveal IntersectionObserver for the feature showcase.
+ * keystroke/click pulse rings over the hero photo, celebration sparks, and pointer
+ * parallax (--px / --py on the root).
  */
-export function useEstateEffects({
-  rootRef,
-  bgPhotoRef,
-  bgCanvasRef,
-  fxCanvasRef,
-  cardRef,
-  submitRef,
-  theme,
-}) {
+export function useEstateEffects({ rootRef, bgCanvasRef, fxCanvasRef, cardRef, submitRef, theme }) {
   const calmRef = useRef(
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -174,6 +166,8 @@ export function useEstateEffects({
       bctx.clearRect(0, 0, width, height)
 
       for (const b of bgSim.beacons) {
+        // fireflies belong to the dusk photo
+        if (!isDark) break
         if (!calmRef.current) {
           b.x += b.vx
           b.y += b.vy
@@ -187,11 +181,11 @@ export function useEstateEffects({
         const twinkle = 0.45 + 0.45 * Math.sin(now / 1100 + b.phase)
         const col = b.warm
           ? isDark
-            ? `rgba(255, 148, 56, ${(0.42 * twinkle).toFixed(3)})`
-            : `rgba(255, 118, 20, ${(0.3 * twinkle).toFixed(3)})`
+            ? `rgba(255, 170, 112, ${(0.42 * twinkle).toFixed(3)})`
+            : `rgba(214, 107, 50, ${(0.3 * twinkle).toFixed(3)})`
           : isDark
-            ? `rgba(147, 197, 253, ${(0.3 * twinkle).toFixed(3)})`
-            : `rgba(30, 58, 138, ${(0.2 * twinkle).toFixed(3)})`
+            ? `rgba(255, 250, 246, ${(0.3 * twinkle).toFixed(3)})`
+            : `rgba(37, 59, 89, ${(0.2 * twinkle).toFixed(3)})`
         bctx.fillStyle = col
         bctx.beginPath()
         bctx.arc(b.x, b.y, b.r * (0.9 + twinkle * 0.25), 0, Math.PI * 2)
@@ -204,8 +198,8 @@ export function useEstateEffects({
         p.life *= 0.93
         const alpha = Math.max(0, p.life * 0.36 * p.intensity)
         bctx.strokeStyle = isDark
-          ? `rgba(255, 138, 36, ${alpha.toFixed(3)})`
-          : `rgba(234, 88, 12, ${alpha.toFixed(3)})`
+          ? `rgba(255, 170, 112, ${alpha.toFixed(3)})`
+          : `rgba(214, 107, 50, ${alpha.toFixed(3)})`
         bctx.lineWidth = 1.5
         bctx.beginPath()
         bctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
@@ -226,7 +220,7 @@ export function useEstateEffects({
         const sp = Math.hypot(p.vx, p.vy)
         const ang = Math.atan2(p.vy, p.vx)
         ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4))
-        ctx.fillStyle = p.alt ? '#1e3a8a' : '#ff8a24'
+        ctx.fillStyle = p.alt ? '#253B59' : '#D66B32'
         ctx.beginPath()
         ctx.ellipse(p.x, p.y, p.s * (1 + Math.min(1.2, sp / 10)), p.s, ang, 0, 6.28)
         ctx.fill()
@@ -272,21 +266,12 @@ export function useEstateEffects({
     sizeCanvases()
     window.addEventListener('resize', sizeCanvases)
 
-    const jiggle = { x: 0, y: 0, tx: 0, ty: 0 }
+    const drift = { x: 0, y: 0, tx: 0, ty: 0 }
 
     const handlePointerMove = (e) => {
       if (e.pointerType === 'touch') return
-      if (cardRef.current) {
-        const r = cardRef.current.getBoundingClientRect()
-        cardRef.current.style.setProperty('--mx', `${e.clientX - r.left}px`)
-        cardRef.current.style.setProperty('--my', `${e.clientY - r.top}px`)
-      }
-      if (!calmRef.current) {
-        const nx = (e.clientX / Math.max(1, width) - 0.5) * 2
-        const ny = (e.clientY / Math.max(1, height) - 0.5) * 2
-        jiggle.tx = -nx * 14
-        jiggle.ty = -ny * 10
-      }
+      drift.tx = (e.clientX / Math.max(1, width) - 0.5) * 2
+      drift.ty = (e.clientY / Math.max(1, height) - 0.5) * 2
     }
     const handlePointerDown = (e) => {
       pulse(e.clientX, e.clientY, 110, 0.75)
@@ -297,14 +282,13 @@ export function useEstateEffects({
     let mainRaf = 0
     const frame = (now) => {
       renderEstateOverlay(now)
-      if (bgPhotoRef?.current && !calmRef.current) {
-        // Gentle continuous organic jiggle + smooth mouse parallax drift
-        const swayX = Math.sin(now / 1900) * 6 + Math.cos(now / 3100) * 4
-        const swayY = Math.cos(now / 2200) * 5 + Math.sin(now / 2700) * 3
-        const rot = Math.sin(now / 2800) * 0.45
-        jiggle.x += (jiggle.tx - jiggle.x) * 0.06
-        jiggle.y += (jiggle.ty - jiggle.y) * 0.06
-        bgPhotoRef.current.style.transform = `translate3d(${(jiggle.x + swayX).toFixed(2)}px, ${(jiggle.y + swayY).toFixed(2)}px, 0) rotate(${rot.toFixed(3)}deg) scale(1.03)`
+      if (!calmRef.current) {
+        drift.x += (drift.tx - drift.x) * 0.06
+        drift.y += (drift.ty - drift.y) * 0.06
+        if (Math.abs(drift.tx - drift.x) + Math.abs(drift.ty - drift.y) > 0.001) {
+          rootEl.style.setProperty('--px', drift.x.toFixed(4))
+          rootEl.style.setProperty('--py', drift.y.toFixed(4))
+        }
       }
       mainRaf = requestAnimationFrame(frame)
     }
@@ -318,41 +302,9 @@ export function useEstateEffects({
       motionQuery.addEventListener('change', onMotionChange)
     }
 
-    rootEl.classList.add('gc-ready')
-    if (cardRef.current) cardRef.current.classList.add('entering')
-    const enterTimer1 = setTimeout(() => {
-      if (cardRef.current) cardRef.current.classList.remove('entering')
-    }, 1500)
-    const enterTimer2 = setTimeout(
-      () => rootEl.classList.remove('gc-ready'),
-      calmRef.current ? 100 : 2000,
-    )
-
-    const reveals = rootEl.querySelectorAll('.gc-reveal')
-    let io = null
-    if ('IntersectionObserver' in window) {
-      io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) {
-              en.target.classList.add('in')
-              io.unobserve(en.target)
-            }
-          })
-        },
-        { threshold: 0.16 },
-      )
-      reveals.forEach((el) => io.observe(el))
-    } else {
-      reveals.forEach((el) => el.classList.add('in'))
-    }
-
     return () => {
       cancelAnimationFrame(mainRaf)
       cancelAnimationFrame(fxRaf)
-      clearTimeout(enterTimer1)
-      clearTimeout(enterTimer2)
-      if (io) io.disconnect()
       window.removeEventListener('resize', sizeCanvases)
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerdown', handlePointerDown)
@@ -360,7 +312,7 @@ export function useEstateEffects({
         motionQuery.removeEventListener('change', onMotionChange)
       }
     }
-  }, [bgCanvasRef, bgPhotoRef, cardRef, fxCanvasRef, pulse, rootRef])
+  }, [bgCanvasRef, cardRef, fxCanvasRef, pulse, rootRef])
 
   return {
     pulse,

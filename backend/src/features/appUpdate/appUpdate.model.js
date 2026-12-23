@@ -101,6 +101,12 @@ const appUpdateSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // STORE_WATCH releases are created by the automatic store check. iOS ones carry a made-up build number.
+    source: {
+      type: String,
+      enum: ['MANUAL', 'STORE_WATCH'],
+      default: 'MANUAL',
+    },
     storeUrl: {
       type: String,
       trim: true,

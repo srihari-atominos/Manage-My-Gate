@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDashboard } from '../../hooks/useDashboard.js'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const timeAgo = (date) => {
   const seconds = Math.floor((new Date() - new Date(date)) / 1000)
@@ -25,7 +27,7 @@ const RecentActivityWidget = () => {
   if (loading) {
     return (
       <div className="card">
-        <h3 style={{ margin: 0, marginBottom: '24px' }}>Live Activity Log</h3>
+        <h3 style={{ margin: 0, marginBottom: '16px' }}>Live Activity Log</h3>
         <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>Loading...</div>
       </div>
     )
@@ -68,7 +70,7 @@ const RecentActivityWidget = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: '24px',
+          marginBottom: '16px',
         }}
       >
         <h3 style={{ margin: 0 }}>Live Activity Log</h3>
@@ -89,7 +91,7 @@ const RecentActivityWidget = () => {
         </span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {displayedList && displayedList.length > 0 ? (
           displayedList.map((item, index) => {
             const { icon, bg, color } = getIconAndColor(item)
@@ -120,7 +122,7 @@ const RecentActivityWidget = () => {
                   }}
                   className="fs-4 flex-shrink-0"
                 >
-                  <i className={icon}></i>
+                  <Glyph className={icon} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div className="fw-bold">{item.title}</div>
@@ -128,7 +130,7 @@ const RecentActivityWidget = () => {
                     {item.subtitle} • {timeAgo(item.timestamp)}
                   </div>
                 </div>
-                <i className="fa-solid fa-chevron-right text-muted small"></i>
+                <Glyph className="fa-solid fa-chevron-right text-muted small" />
               </div>
             )
           })
@@ -140,7 +142,7 @@ const RecentActivityWidget = () => {
       {recentActivity && recentActivity.length > 5 && (
         <div
           style={{
-            marginTop: '20px',
+            marginTop: '14px',
             paddingTop: '16px',
             borderTop: '1px solid var(--border-light)',
             textAlign: 'center',
@@ -152,7 +154,7 @@ const RecentActivityWidget = () => {
             className="btn btn-link fw-bold text-primary text-decoration-none small p-0"
           >
             {showAll ? 'Collapse Activity Logs' : 'View Full Activity Logs'}{' '}
-            <i className={`fa-solid ${showAll ? 'fa-chevron-up' : 'fa-arrow-right'} ms-1`}></i>
+            <Glyph className={`fa-solid ${showAll ? 'fa-chevron-up' : 'fa-arrow-right'} ms-1`} />
           </button>
         </div>
       )}
@@ -168,11 +170,7 @@ const RecentActivityWidget = () => {
             <div className="modal-content" style={{ borderRadius: '16px' }}>
               <div className="modal-header border-0 pb-0">
                 <h5 className="modal-title fw-bold">Activity Log Details</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setSelectedItem(null)}
-                ></button>
+                <CloseButton onClick={() => setSelectedItem(null)} />
               </div>
               <div className="modal-body py-4">
                 <div className="p-3 bg-light rounded-3 mb-3">

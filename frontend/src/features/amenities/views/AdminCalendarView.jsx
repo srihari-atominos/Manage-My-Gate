@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { CSpinner } from '@coreui/react'
+import { motion } from 'framer-motion'
+import { AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import toast from 'react-hot-toast'
+
 import useAdminCalendar from '../hooks/useAdminCalendar.js'
 import useAdminBookingSocket from '../hooks/useAdminBookingSocket.js'
 import CalendarHeader from '../components/calendar/CalendarHeader.jsx'
@@ -9,12 +13,32 @@ import CalendarEventDrawer from '../components/calendar/CalendarEventDrawer.jsx'
 import CalendarAnalytics from '../components/calendar/CalendarAnalytics.jsx'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import CancelBookingModal from '../components/booking/CancelBookingModal.jsx'
-import { adminCancelBooking } from '../services/amenityBookingApi.js'
-import toast from 'react-hot-toast'
-import '../styles/_amenities.scss'
+
+import Card from '../../../components/common/Card'
 import AppLoader from '../../../components/common/AppLoader'
 
+import { adminCancelBooking } from '../services/amenityBookingApi.js'
+import '../styles/_amenities.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+}
+
 const AdminCalendarView = () => {
+  const { t } = useTranslation()
   const {
     visibleEvents,
     analytics,
@@ -55,92 +79,155 @@ const AdminCalendarView = () => {
     try {
       setIsCancelling(true)
       await adminCancelBooking(bookingId, reason)
-      toast.success('Booking cancelled successfully')
+      toast.success(t('amenities.bookingCancelledSuccess', 'Booking cancelled successfully'))
       setBookingToCancel(null)
-      setDrawerVisible(false) // Optionally close drawer
-      loadEvents() // Refresh calendar
+      setDrawerVisible(false)
+      loadEvents()
     } catch (err) {
-      toast.error(err.response?.data?.message || err.message || 'Failed to cancel booking')
+      toast.error(
+        err.response?.data?.message ||
+          err.message ||
+          t('amenities.cancelFailed', 'Failed to cancel booking'),
+      )
     } finally {
       setIsCancelling(false)
     }
   }
 
   const handleDateSelect = (dateStr) => {
-    // Make sure we convert back to Date correctly (UTC vs Local issues)
-    // The dateStr is YYYY-MM-DD
     setCurrentDate(new Date(`${dateStr}T00:00:00`))
     setViewMode('day')
   }
 
   return (
-    <div className="amenities-module-wrapper amenity-os-theme">
+    <motion.div
+      className="amenities-module-wrapper amenity-os-theme"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <AmenitiesTopNav />
-      <div className="view-container">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            marginBottom: '32px',
-          }}
-        >
-          <div>
-            <h1 style={{ marginBottom: '8px' }} className="fs-1">
-              Admin Calendar
-            </h1>
-            <p style={{ color: 'var(--text-muted)' }}>Manage and view all amenity bookings</p>
-          </div>
-        </div>
+      <div className="view-container" style={{ padding: 'var(--nahom-space-6)' }}>
+        {/* Page Header */}
+        <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+          <h1
+            style={{
+              marginBottom: 'var(--nahom-space-2)',
+              fontSize: 'var(--nahom-font-3xl)',
+              fontWeight: 700,
+              color: 'var(--nahom-heading)',
+            }}
+          >
+            {t('amenities.adminCalendar', 'Admin Calendar')}
+          </h1>
+          <p style={{ color: 'var(--nahom-gray-600)', fontSize: 'var(--nahom-font-sm)' }}>
+            {t('amenities.manageViewBookings', 'Manage and view all amenity bookings')}
+          </p>
+        </motion.div>
 
-        <CalendarAnalytics analytics={analytics} />
+        {/* Analytics Section */}
+        <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+          <CalendarAnalytics analytics={analytics} />
+        </motion.div>
 
+        {/* Error Alert */}
         {error && (
-          <div className="alert alert-danger" style={{ marginBottom: '24px' }}>
-            {error}
-          </div>
+          <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+            <Card
+              variant="outlined"
+              style={{
+                borderLeftWidth: '4px',
+                borderLeftStyle: 'solid',
+                borderLeftColor: 'var(--nahom-error)',
+                backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                padding: 'var(--nahom-space-4)',
+              }}
+            >
+              <div
+                style={{ display: 'flex', gap: 'var(--nahom-space-3)', alignItems: 'flex-start' }}
+              >
+                <AlertCircle
+                  size={20}
+                  style={{ color: 'var(--nahom-error)', flexShrink: 0, marginTop: '2px' }}
+                />
+                <div style={{ color: 'var(--nahom-error)', fontSize: 'var(--nahom-font-sm)' }}>
+                  {error}
+                </div>
+              </div>
+            </Card>
+          </motion.div>
         )}
 
-        <div style={{ display: 'flex', gap: '24px', flexDirection: 'row', flexWrap: 'wrap' }}>
+        {/* Calendar Layout */}
+        <motion.div
+          variants={itemVariants}
+          className="stack-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 3fr',
+            gap: 'var(--nahom-space-6)',
+            alignItems: 'start',
+          }}
+        >
           {/* Sidebar Filters */}
-          <div style={{ flex: '1 1 250px', maxWidth: '300px' }}>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.3 }}
+          >
             <CalendarFilters filters={filters} updateFilters={updateFilters} />
-          </div>
+          </motion.div>
 
           {/* Main Calendar Area */}
-          <div style={{ flex: '3 1 600px' }} className="card">
-            <CalendarHeader
-              currentDate={currentDate}
-              viewMode={viewMode}
-              setViewMode={setViewMode}
-              navigateDate={navigateDate}
-              setToday={setToday}
-            />
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <Card variant="glass">
+              <div>
+                <CalendarHeader
+                  currentDate={currentDate}
+                  viewMode={viewMode}
+                  setViewMode={setViewMode}
+                  navigateDate={navigateDate}
+                  setToday={setToday}
+                />
 
-            {loading && visibleEvents.length === 0 ? (
-              <div style={{ display: 'flex', justifyContent: 'center', padding: '40px' }}>
-                <AppLoader variant="block" />
+                {loading && visibleEvents.length === 0 ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      padding: 'var(--nahom-space-12)',
+                    }}
+                  >
+                    <AppLoader variant="block" />
+                  </div>
+                ) : (
+                  <CalendarGrid
+                    viewMode={viewMode}
+                    currentDate={currentDate}
+                    events={visibleEvents}
+                    onEventClick={handleEventClick}
+                    onDateSelect={handleDateSelect}
+                  />
+                )}
               </div>
-            ) : (
-              <CalendarGrid
-                viewMode={viewMode}
-                currentDate={currentDate}
-                events={visibleEvents}
-                onEventClick={handleEventClick}
-                onDateSelect={handleDateSelect}
-              />
-            )}
-          </div>
-        </div>
+            </Card>
+          </motion.div>
+        </motion.div>
 
+        {/* Event Drawer */}
         <CalendarEventDrawer
           visible={drawerVisible}
           onClose={() => setDrawerVisible(false)}
           event={selectedEvent}
           onCancelClick={handleCancelClick}
-          onReviewSuccess={refreshAll}
+          onReviewSuccess={loadEvents}
         />
 
+        {/* Cancel Booking Modal */}
         <CancelBookingModal
           visible={!!bookingToCancel}
           onClose={() => setBookingToCancel(null)}
@@ -149,7 +236,7 @@ const AdminCalendarView = () => {
           isSubmitting={isCancelling}
         />
       </div>
-    </div>
+    </motion.div>
   )
 }
 

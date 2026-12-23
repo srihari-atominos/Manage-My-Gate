@@ -1,6 +1,8 @@
 import React from 'react'
 
 import AmenityStatusBadge from '../AmenityStatusBadge.jsx'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -27,12 +29,10 @@ const AmenityDetailsDrawer = ({ visible, onClose, amenity }) => {
           <h2 style={{ margin: 0 }} className="fs-4">
             Amenity Details
           </h2>
-          <button type="button" className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
-        <div className="modal-body" style={{ padding: '24px 28px' }}>
-          <div style={{ marginBottom: '20px', borderRadius: '12px', overflow: 'hidden' }}>
+        <div className="modal-body" style={{ padding: '16px 18px' }}>
+          <div style={{ marginBottom: '14px', borderRadius: '12px', overflow: 'hidden' }}>
             <img
               src={imageUrl}
               alt={amenity.name}
@@ -45,7 +45,7 @@ const AmenityDetailsDrawer = ({ visible, onClose, amenity }) => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'flex-start',
-              marginBottom: '20px',
+              marginBottom: '14px',
               gap: '12px',
             }}
           >
@@ -57,7 +57,7 @@ const AmenityDetailsDrawer = ({ visible, onClose, amenity }) => {
 
           {amenity.description && (
             <p
-              style={{ color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '20px' }}
+              style={{ color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '14px' }}
               className="small"
             >
               {amenity.description}
@@ -69,7 +69,7 @@ const AmenityDetailsDrawer = ({ visible, onClose, amenity }) => {
               display: 'grid',
               gridTemplateColumns: '140px 1fr',
               gap: '12px 16px',
-              marginBottom: '24px',
+              marginBottom: '16px',
             }}
           >
             <div style={{ color: 'var(--text-muted)' }} className="fw-semibold small">
@@ -115,11 +115,11 @@ const AmenityDetailsDrawer = ({ visible, onClose, amenity }) => {
           </div>
 
           <div
-            style={{ height: '1px', background: 'var(--border-light)', margin: '0 0 20px' }}
+            style={{ height: '1px', background: 'var(--border-light)', margin: '0 0 14px' }}
           ></div>
 
           <h6
-            style={{ color: 'var(--primary)', marginBottom: '12px', textTransform: 'uppercase' }}
+            style={{ color: 'var(--primary)', marginBottom: '12px', textTransform: 'none' }}
             className="fw-bold small"
           >
             Booking Rules

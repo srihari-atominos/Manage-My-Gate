@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchStaffVendorsAnalytics } from '../store/complaintSlice'
 import { useStaffVendorSocket } from '../hooks/useStaffVendorSocket'
@@ -8,6 +10,10 @@ import { technicianService } from '../services/technician.service'
 import { toast } from 'react-hot-toast'
 import '../styles/_complaints.scss'
 import { staffCategoryLabel, staffCategoryOf } from '../staffCategories'
+import { BadgeCheck, CircleCheck, Hourglass, Pencil, Trash2, Users } from 'lucide-react'
+import PersonName from '../../../components/common/PersonName'
+import StatBand from '../../../components/common/StatBand'
+import Glyph from '../../../components/common/Glyph'
 
 const StaffAndVendor = () => {
   const dispatch = useDispatch()
@@ -63,8 +69,15 @@ const StaffAndVendor = () => {
     }
   }
 
+  const { t } = useTranslation()
+
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
       <div className="view-container">
         <div className="view active" id="staff">
@@ -73,7 +86,7 @@ const StaffAndVendor = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '32px',
+              marginBottom: '20px',
               flexWrap: 'wrap',
               gap: '16px',
             }}
@@ -91,105 +104,40 @@ const StaffAndVendor = () => {
               onClick={handleAddNew}
               style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
             >
-              <i className="fa-solid fa-plus"></i> Add New Staff/Vendor
+              <Glyph className="fa-solid fa-plus" /> Add New Staff/Vendor
             </button>
           </div>
 
-          {/* Summary Cards */}
-          <div
-            className="kpi-row"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '16px',
-              marginBottom: '24px',
-            }}
-          >
-            <div
-              className="kpi-card card-hover"
-              style={{
-                background: 'var(--surface)',
-                padding: '16px',
-                borderRadius: '12px',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <div
-                style={{ color: 'var(--ink-soft)', textTransform: 'uppercase' }}
-                className="fw-semibold small"
-              >
-                Active Staff
-              </div>
-              <div style={{ color: 'var(--ink)', marginTop: '8px' }} className="fw-bold fs-2">
-                {summary.activeStaff || 0}
-              </div>
-            </div>
-            <div
-              className="kpi-card card-hover"
-              style={{
-                background: 'var(--surface)',
-                padding: '16px',
-                borderRadius: '12px',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <div
-                style={{ color: 'var(--ink-soft)', textTransform: 'uppercase' }}
-                className="fw-semibold small"
-              >
-                Available Staff
-              </div>
-              <div style={{ color: 'var(--success)', marginTop: '8px' }} className="fw-bold fs-2">
-                {summary.availableStaff || 0}
-              </div>
-            </div>
-            <div
-              className="kpi-card card-hover"
-              style={{
-                background: 'var(--surface)',
-                padding: '16px',
-                borderRadius: '12px',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <div
-                style={{ color: 'var(--ink-soft)', textTransform: 'uppercase' }}
-                className="fw-semibold small"
-              >
-                Busy Staff
-              </div>
-              <div style={{ color: 'var(--warning)', marginTop: '8px' }} className="fw-bold fs-2">
-                {summary.busyStaff || 0}
-              </div>
-            </div>
-            <div
-              className="kpi-card card-hover"
-              style={{
-                background: 'var(--surface)',
-                padding: '16px',
-                borderRadius: '12px',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <div
-                style={{ color: 'var(--ink-soft)', textTransform: 'uppercase' }}
-                className="fw-semibold small"
-              >
-                Jobs Completed Today
-              </div>
-              <div style={{ color: 'var(--primary)', marginTop: '8px' }} className="fw-bold fs-2">
-                {summary.completedToday || 0}
-              </div>
-            </div>
-          </div>
+          <StatBand
+            items={[
+              { icon: Users, label: 'Active Staff', value: summary.activeStaff || 0 },
+              {
+                icon: CircleCheck,
+                label: 'Available Staff',
+                value: summary.availableStaff || 0,
+                tone: 'success',
+              },
+              {
+                icon: Hourglass,
+                label: 'Busy Staff',
+                value: summary.busyStaff || 0,
+                tone: 'warning',
+              },
+              {
+                icon: BadgeCheck,
+                label: 'Jobs Completed Today',
+                value: summary.completedToday || 0,
+              },
+            ]}
+          />
 
           <div className="filter-row">
             <div className="filter-group">
               <div className="search-bar" style={{ flex: '0 0 350px' }}>
-                <i
+                <Glyph
                   className="fa-solid fa-magnifying-glass"
                   style={{ color: 'var(--ink-faint)' }}
-                ></i>
+                />
                 <input
                   type="text"
                   placeholder="Search by name, phone or trade..."
@@ -254,21 +202,23 @@ const StaffAndVendor = () => {
                     filteredStaff.map((s) => (
                       <tr key={s._id}>
                         <td>
-                          <b style={{ color: 'var(--ink)', display: 'block' }}>{s.name}</b>
-                          <span
-                            style={{ color: 'var(--ink-faint)', display: 'block' }}
-                            className="small"
-                          >
-                            {s.phone}
-                          </span>
-                          {s.email && (
+                          <PersonName name={s.name}>
+                            <b style={{ color: 'var(--ink)', display: 'block' }}>{s.name}</b>
                             <span
                               style={{ color: 'var(--ink-faint)', display: 'block' }}
                               className="small"
                             >
-                              {s.email}
+                              {s.phone}
                             </span>
-                          )}
+                            {s.email && (
+                              <span
+                                style={{ color: 'var(--ink-faint)', display: 'block' }}
+                                className="small"
+                              >
+                                {s.email}
+                              </span>
+                            )}
+                          </PersonName>
                         </td>
                         <td>{s.department}</td>
                         <td>{s.type}</td>
@@ -301,13 +251,15 @@ const StaffAndVendor = () => {
                         <td>
                           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                             <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(s)}>
+                              <Pencil aria-hidden="true" />
                               Edit
                             </button>
                             <button
                               className="btn btn-ghost btn-sm"
-                              style={{ color: '#ef4444' }}
+                              style={{ color: 'var(--nahom-error)' }}
                               onClick={() => handleDelete(s._id)}
                             >
+                              <Trash2 aria-hidden="true" />
                               Delete
                             </button>
                           </div>
@@ -327,7 +279,7 @@ const StaffAndVendor = () => {
         technician={selectedTechnician}
         onClose={handleCloseModal}
       />
-    </div>
+    </motion.div>
   )
 }
 

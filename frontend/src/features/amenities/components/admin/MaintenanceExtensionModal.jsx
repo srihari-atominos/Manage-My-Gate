@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { extendV2MaintenanceBlock } from '../../store/amenitySlice.js'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const MaintenanceExtensionModal = ({ visible, onClose, block, onSuccess, onConflictsDetected }) => {
   const dispatch = useDispatch()
@@ -73,15 +75,13 @@ const MaintenanceExtensionModal = ({ visible, onClose, block, onSuccess, onConfl
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span style={{ color: 'var(--primary)', fontSize: '20px' }}>
-              <i className="fa-solid fa-clock-rotate-left"></i>
+              <Glyph className="fa-solid fa-clock-rotate-left" />
             </span>
             <h4 style={{ margin: 0 }} className="fs-4">
               Extend Maintenance Window
             </h4>
           </div>
-          <button type="button" className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -144,11 +144,11 @@ const MaintenanceExtensionModal = ({ visible, onClose, block, onSuccess, onConfl
             <button type="submit" className="btn btn-primary" disabled={loading}>
               {loading ? (
                 <>
-                  <i className="fa-solid fa-spinner fa-spin me-1"></i> Extending...
+                  <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Extending...
                 </>
               ) : (
                 <>
-                  <i className="fa-solid fa-check me-1"></i> Confirm Extension
+                  <Glyph className="fa-solid fa-check me-1" /> Confirm Extension
                 </>
               )}
             </button>

@@ -19,7 +19,12 @@ import {
 import useRoleForm from '../hooks/useRoleForm'
 import RoleIntegrationConfigurator from './RoleIntegrationConfigurator'
 import PermissionMatrix from './PermissionMatrix'
-import { ROLE_SCOPE_OPTIONS, getRoleScopeOption, isTenantScope, COMMUNITY_DEFAULT_ROLE_TEMPLATES } from '../roleScopes'
+import {
+  ROLE_SCOPE_OPTIONS,
+  getRoleScopeOption,
+  isTenantScope,
+  COMMUNITY_DEFAULT_ROLE_TEMPLATES,
+} from '../roleScopes'
 import '../styles/_roleBuilder.scss'
 
 /**
@@ -177,13 +182,17 @@ const RoleFormModal = ({
                   <div className="col-12 col-md-6" key={option.value}>
                     <div
                       className={`p-3 border rounded h-100 ${
-                        isSelected ? `border-${option.color} bg-${option.color}-subtle` : 'bg-body-tertiary'
+                        isSelected
+                          ? `border-${option.color} bg-${option.color}-subtle`
+                          : 'bg-body-tertiary'
                       }`}
                       onClick={() => handleSelectScope(option.value)}
                       style={{ cursor: 'pointer' }}
                     >
                       <div className="d-flex align-items-center justify-content-between mb-1">
-                        <span className={`fw-bold small text-${option.color}-emphasis`}>{option.label}</span>
+                        <span className={`fw-bold small text-${option.color}-emphasis`}>
+                          {option.label}
+                        </span>
                         <input
                           type="radio"
                           name="roleScopeOption"

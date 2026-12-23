@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import Glyph from '../../../components/common/Glyph'
 
 /**
  * TenantComplianceBadge
@@ -55,7 +56,7 @@ const ArrearPill = memo(({ arrear }) => {
         <span
           className={`tenant-compliance-card__warning-pill${isUrgent ? ' tenant-compliance-card__warning-pill--urgent' : ''}`}
         >
-          <i className={`fa-solid ${isUrgent ? 'fa-triangle-exclamation' : 'fa-clock'} me-1`} />
+          <Glyph className={`fa-solid ${isUrgent ? 'fa-triangle-exclamation' : 'fa-clock'} me-1`} />
           {arrear.status}
         </span>
       </div>
@@ -73,7 +74,7 @@ const TenantComplianceBadge = memo(({ activeDues = null }) => {
     <div className="tenant-compliance-card">
       <div className="tenant-compliance-card__header">
         <div className="tenant-compliance-card__header-icon">
-          <i className="fa-solid fa-person-shelter" />
+          <Glyph className="fa-solid fa-person-shelter" />
         </div>
         <div>
           <h5 className="tenant-compliance-card__title">Tenant Arrears</h5>
@@ -92,7 +93,7 @@ const TenantComplianceBadge = memo(({ activeDues = null }) => {
       </div>
 
       <div className="tenant-compliance-card__footer-note">
-        <i className="fa-solid fa-circle-info me-2" />
+        <Glyph className="fa-solid fa-circle-info me-2" />
         As the owner, you may be held liable if tenant dues remain unpaid beyond 30 days.
       </div>
     </div>

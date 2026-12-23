@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
   const d = new Date(currentDate)
@@ -20,24 +21,56 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
     switch (status) {
       case 'confirmed':
       case 'approved':
-        return { bg: '#ECFCCB', border: '#84CC16', text: '#3F6212' }
+        return {
+          bg: 'var(--nahom-success-light)',
+          border: 'var(--nahom-success)',
+          text: 'var(--nahom-success)',
+        }
       case 'pending':
-        return { bg: '#FEF3C7', border: '#F59E0B', text: '#92400E' }
+        return {
+          bg: 'var(--nahom-warning-light)',
+          border: 'var(--nahom-warning)',
+          text: 'var(--nahom-warning)',
+        }
       case 'checked-in':
       case 'entered':
-        return { bg: '#DBEAFE', border: '#3B82F6', text: '#1E3A8A' }
+        return {
+          bg: 'var(--nahom-navy-tint)',
+          border: 'var(--nahom-primary)',
+          text: 'var(--nahom-navy-ink)',
+        }
       case 'completed':
-        return { bg: '#F3F4F6', border: '#9CA3AF', text: '#374151' }
+        return {
+          bg: 'var(--nahom-surface-muted)',
+          border: 'var(--nahom-gray-400)',
+          text: 'var(--nahom-text)',
+        }
       case 'cancelled':
       case 'rejected':
-        return { bg: '#FEE2E2', border: '#EF4444', text: '#991B1B' }
+        return {
+          bg: 'var(--nahom-error-light)',
+          border: 'var(--nahom-error)',
+          text: 'var(--nahom-error)',
+        }
       case 'in_progress':
       case 'maintenance':
-        return { bg: '#FFEDD5', border: '#F97316', text: '#9A3412' }
+        return {
+          bg: 'var(--nahom-primary-tint)',
+          border: 'var(--nahom-primary)',
+          text: 'var(--nahom-primary-hover)',
+        }
       case 'open':
-        return { bg: '#F8FAFC', border: '#CBD5E1', text: '#475569' }
+        return {
+          bg: 'var(--nahom-surface-muted)',
+          border: 'var(--nahom-border)',
+          text: 'var(--nahom-text-muted)',
+        }
       default:
-        return { bg: '#F1F5F9', border: '#CBD5E1', text: '#334155' }
+        return {
+          bg: 'var(--nahom-surface-muted)',
+          border: 'var(--nahom-border)',
+          text: 'var(--nahom-text)',
+        }
     }
   }
 
@@ -98,7 +131,7 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
                 >
                   <div className="rcv-event-header d-flex align-items-center justify-content-between">
                     <span className="rcv-event-title d-flex align-items-center">
-                      {isMaint && <i className="fa-solid fa-wrench me-1"></i>}
+                      {isMaint && <Glyph className="fa-solid fa-wrench me-1" />}
                       {evt.title}
                     </span>
                     <div className="d-flex align-items-center gap-2">
@@ -110,10 +143,10 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
                             padding: '2px 6px',
                             backgroundColor:
                               evt.paymentStatus === 'PAID'
-                                ? '#16A34A'
+                                ? 'var(--nahom-success)'
                                 : evt.paymentStatus === 'PARTIALLY_PAID'
-                                  ? '#D97706'
-                                  : '#DC2626',
+                                  ? 'var(--nahom-warning)'
+                                  : 'var(--nahom-error)',
                             color: '#fff',
                           }}
                         >
@@ -139,9 +172,9 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
 
       <style>{`
         .rcv-day-grid-container {
-          background: #fff;
+          background: var(--nahom-surface);
           border-radius: 16px;
-          border: 1px solid #E2E8F0;
+          border: 1px solid var(--nahom-border);
           overflow-x: auto;
           display: flex;
           flex-direction: column;
@@ -149,8 +182,8 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
         }
         .rcv-day-header {
           display: flex;
-          border-bottom: 1px solid #E2E8F0;
-          background: #F8FAFC;
+          border-bottom: 1px solid var(--nahom-border);
+          background: var(--nahom-surface-muted);
           position: sticky;
           top: 0;
           z-index: 20;
@@ -158,7 +191,7 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
         .rcv-time-col-header {
           width: 80px;
           flex-shrink: 0;
-          border-right: 1px solid #E2E8F0;
+          border-right: 1px solid var(--nahom-border);
         }
         .rcv-day-col-header {
           flex: 1;
@@ -166,19 +199,19 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
           text-align: center;
         }
         .rcv-day-col-header.is-today .rcv-day-date {
-          background: #0084FF;
+          background: var(--nahom-primary);
           color: #fff;
         }
         .rcv-day-name {
           font-size: 14px;
           font-weight: 600;
-          color: #64748B;
+          color: var(--nahom-text-muted);
           text-transform: uppercase;
         }
         .rcv-day-date {
           font-size: 24px;
           font-weight: 700;
-          color: #0F172A;
+          color: var(--nahom-text);
           width: 40px;
           height: 40px;
           display: flex;
@@ -196,8 +229,8 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
         .rcv-time-col {
           width: 80px;
           flex-shrink: 0;
-          border-right: 1px solid #E2E8F0;
-          background: #fff;
+          border-right: 1px solid var(--nahom-border);
+          background: var(--nahom-surface);
           position: sticky;
           left: 0;
           z-index: 10;
@@ -207,7 +240,7 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
           padding: 8px 12px;
           text-align: right;
           font-size: 13px;
-          color: #94A3B8;
+          color: var(--nahom-text-muted);
           font-weight: 500;
           border-bottom: 1px solid transparent;
           box-sizing: border-box;
@@ -223,7 +256,7 @@ const DayRenderer = memo(({ currentDate, events = [], onEventClick }) => {
         }
         .rcv-grid-cell {
           height: 60px;
-          border-bottom: 1px dashed #E2E8F0;
+          border-bottom: 1px dashed var(--nahom-border);
           box-sizing: border-box;
         }
         .rcv-event-card {

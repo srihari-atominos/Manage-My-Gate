@@ -1,6 +1,7 @@
 import React from 'react'
-import CIcon from '@coreui/icons-react'
-import { cilCopy, cilTrash, cilBan, cilQrCode } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilCopy, cilTrash, cilBan, cilQrCode } from '../../../components/common/coreIcons'
+import Glyph from '../../../components/common/Glyph'
 
 export const ActiveInvitesTable = ({
   passes,
@@ -53,7 +54,7 @@ export const ActiveInvitesTable = ({
       <div className="flex-grow-1">
         <div className="invite-table-header">
           <h3 style={{ fontSize: '18px' }}>
-            <i className="fa-solid fa-list-check card-title-icon"></i> Active Invites
+            <Glyph className="fa-solid fa-list-check card-title-icon" /> Active Invites
           </h3>
 
           {/* Search Box */}
@@ -71,7 +72,7 @@ export const ActiveInvitesTable = ({
 
         {currentPasses.length === 0 ? (
           <div className="empty-state-container" style={{ minHeight: '220px' }}>
-            <i className="fa-solid fa-folder-open empty-state-icon-history"></i>
+            <Glyph className="fa-solid fa-folder-open empty-state-icon-history" />
             <span className="empty-state-text-sub">No active invitations found.</span>
           </div>
         ) : (
@@ -157,7 +158,7 @@ export const ActiveInvitesTable = ({
                               <CIcon
                                 icon={cilQrCode}
                                 size="sm"
-                                style={{ color: 'var(--text-light, #94A3B8)' }}
+                                style={{ color: 'var(--nahom-text-muted)' }}
                               />
                             </button>
                           ) : (
@@ -169,7 +170,7 @@ export const ActiveInvitesTable = ({
                               <CIcon
                                 icon={cilQrCode}
                                 size="sm"
-                                style={{ color: 'var(--primary, #0084FF)' }}
+                                style={{ color: 'var(--nahom-primary)' }}
                               />
                             </button>
                           )}
@@ -178,11 +179,7 @@ export const ActiveInvitesTable = ({
                             onClick={() => handleCopyPass(pass)}
                             title="Copy Pass ID"
                           >
-                            <CIcon
-                              icon={cilCopy}
-                              size="sm"
-                              style={{ color: 'var(--slate-600, #475569)' }}
-                            />
+                            <CIcon icon={cilCopy} size="sm" style={{ color: 'inherit' }} />
                           </button>
                           {isActive ? (
                             <button
@@ -193,7 +190,7 @@ export const ActiveInvitesTable = ({
                               <CIcon
                                 icon={cilTrash}
                                 size="sm"
-                                style={{ color: 'var(--danger, #E55353)' }}
+                                style={{ color: 'var(--nahom-error)' }}
                               />
                             </button>
                           ) : (
@@ -205,7 +202,7 @@ export const ActiveInvitesTable = ({
                               <CIcon
                                 icon={cilBan}
                                 size="sm"
-                                style={{ color: 'var(--text-light, #94A3B8)' }}
+                                style={{ color: 'var(--nahom-text-muted)' }}
                               />
                             </button>
                           )}
@@ -232,14 +229,14 @@ export const ActiveInvitesTable = ({
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((prev) => prev - 1)}
             >
-              <i className="fa-solid fa-chevron-left me-1"></i> Previous
+              <Glyph className="fa-solid fa-chevron-left me-1" /> Previous
             </button>
             <button
               className="btn btn-secondary"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((prev) => prev + 1)}
             >
-              Next <i className="fa-solid fa-chevron-right ms-1"></i>
+              Next <Glyph className="fa-solid fa-chevron-right ms-1" />
             </button>
           </div>
         </div>

@@ -40,6 +40,8 @@ export function PollCard({
   showViewDetails,
 }: PollCardProps) {
   const { t, translateText } = useTranslation();
+  // Hooks first: returning before a hook changes the hook order when this value changes, which crashes React.
+  const [submittingIndex, setSubmittingIndex] = useState<number | null>(null);
   if (!poll) return null;
 
   const isCommunityAdmin = checkIsAdmin(currentUser);

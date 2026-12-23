@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import FeatureTabs from '../../../../components/common/FeatureTabs'
 
 const CalendarHeader = memo(
   ({ currentDate, navigateDate, setToday, viewMode, setViewMode, hideViewOptions = false }) => {
@@ -57,26 +58,17 @@ const CalendarHeader = memo(
 
         {!hideViewOptions && (
           <div className="rcv-cal-header__right">
-            <div className="rcv-view-toggle">
-              <button
-                className={`rcv-view-btn ${viewMode === 'month' ? 'active' : ''}`}
-                onClick={() => setViewMode('month')}
-              >
-                Month
-              </button>
-              <button
-                className={`rcv-view-btn ${viewMode === 'week' ? 'active' : ''}`}
-                onClick={() => setViewMode('week')}
-              >
-                Week
-              </button>
-              <button
-                className={`rcv-view-btn ${viewMode === 'day' ? 'active' : ''}`}
-                onClick={() => setViewMode('day')}
-              >
-                Day
-              </button>
-            </div>
+            <FeatureTabs
+              size="sm"
+              label="Calendar view"
+              items={[
+                { id: 'month', name: 'Month' },
+                { id: 'week', name: 'Week' },
+                { id: 'day', name: 'Day' },
+              ]}
+              activeId={viewMode}
+              onSelect={setViewMode}
+            />
           </div>
         )}
 
@@ -86,8 +78,8 @@ const CalendarHeader = memo(
           justify-content: space-between;
           align-items: center;
           padding: 20px 24px;
-          border-bottom: 1px solid #E2E8F0;
-          background: #fff;
+          border-bottom: 1px solid var(--nahom-border);
+          background: var(--nahom-surface);
         }
         .rcv-cal-header__left {
           display: flex;
@@ -97,7 +89,7 @@ const CalendarHeader = memo(
         .rcv-cal-header__title {
           font-size: 18px;
           font-weight: 700;
-          color: #0F172A;
+          color: var(--nahom-text);
           letter-spacing: -0.02em;
           margin: 0;
           min-width: 180px;
@@ -105,18 +97,18 @@ const CalendarHeader = memo(
         .rcv-btn-ghost {
           padding: 7px 16px;
           border-radius: 8px;
-          border: 1px solid #E2E8F0;
-          background: #fff;
+          border: 1px solid var(--nahom-border);
+          background: var(--nahom-surface);
           font-size: 13px;
           font-weight: 600;
-          color: #334155;
+          color: var(--nahom-text);
           cursor: pointer;
-          transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease, width 0.15s ease, height 0.15s ease, max-height 0.15s ease;
+          transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease, max-height 0.15s ease;
         }
         .rcv-btn-ghost:hover {
-          background: #F0F7FF;
-          border-color: #0084FF;
-          color: #0084FF;
+          background: var(--nahom-primary-tint);
+          border-color: var(--nahom-primary);
+          color: var(--nahom-primary);
         }
         .rcv-nav-group {
           display: flex;
@@ -126,24 +118,24 @@ const CalendarHeader = memo(
           width: 34px;
           height: 34px;
           border-radius: 8px;
-          border: 1px solid #E2E8F0;
-          background: #fff;
-          color: #64748B;
+          border: 1px solid var(--nahom-border);
+          background: var(--nahom-surface);
+          color: var(--nahom-text-muted);
           cursor: pointer;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           font-size: 12px;
-          transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease, width 0.15s ease, height 0.15s ease, max-height 0.15s ease;
+          transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease, max-height 0.15s ease;
         }
         .rcv-btn-icon:hover {
-          background: #F0F7FF;
-          border-color: #0084FF;
-          color: #0084FF;
+          background: var(--nahom-primary-tint);
+          border-color: var(--nahom-primary);
+          color: var(--nahom-primary);
         }
         .rcv-view-toggle {
           display: flex;
-          background: #F1F5F9;
+          background: var(--nahom-surface-muted);
           padding: 4px;
           border-radius: 8px;
           gap: 2px;
@@ -155,17 +147,17 @@ const CalendarHeader = memo(
           background: transparent;
           font-size: 13px;
           font-weight: 600;
-          color: #64748B;
+          color: var(--nahom-text-muted);
           cursor: pointer;
-          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, max-height 0.2s;
         }
         .rcv-view-btn.active {
-          background: #fff;
-          color: #0F172A;
+          background: var(--nahom-surface);
+          color: var(--nahom-text);
           box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
         .rcv-view-btn:hover:not(.active) {
-          color: #334155;
+          color: var(--nahom-text);
         }
       `}</style>
       </div>

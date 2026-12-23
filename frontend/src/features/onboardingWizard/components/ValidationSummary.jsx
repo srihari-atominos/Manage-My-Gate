@@ -11,8 +11,8 @@ import {
   CBadge,
   CAlert,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCloudDownload, cilReload, cilWarning } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilCloudDownload, cilReload, cilWarning } from '../../../components/common/coreIcons'
 
 const ValidationSummary = ({ validationResults, resetWizard }) => {
   const invalidRows = validationResults?.invalid || []

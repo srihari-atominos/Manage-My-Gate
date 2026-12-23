@@ -11,8 +11,19 @@ import {
   CTableDataCell,
   CPagination,
   CPaginationItem,
-  CSpinner,
 } from '@coreui/react'
+
+/** First, last and the pages around the current one; null marks a gap. */
+const visiblePages = (current, total) => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const pages = [1]
+  const start = Math.max(2, current - 1)
+  const end = Math.min(total - 1, current + 1)
+  if (start > 2) pages.push(null)
+  for (let page = start; page <= end; page += 1) pages.push(page)
+  if (end < total - 1) pages.push(null)
+  return [...pages, total]
+}
 
 /**
  * DataTable Component
@@ -44,7 +55,14 @@ const DataTable = ({
 
         {/* Scrollable Container with sticky header support */}
         <div className="data-table__scroll">
-          <CTable className="um-table m-0" hover responsive bordered={false} align="middle">
+          <CTable
+            className="um-table m-0"
+            aria-busy={loading}
+            hover
+            responsive
+            bordered={false}
+            align="middle"
+          >
             <CTableHead>
               <CTableRow align="middle">
                 {columns.map((col) => (
@@ -53,21 +71,26 @@ const DataTable = ({
                   </CTableHeaderCell>
                 ))}
                 {renderRowActions && (
-                  <CTableHeaderCell className="data-table__header-cell">Actions</CTableHeaderCell>
+                  <CTableHeaderCell className="data-table__header-cell data-table__actions">
+                    Actions
+                  </CTableHeaderCell>
                 )}
               </CTableRow>
             </CTableHead>
             <CTableBody>
               {loading ? (
-                <CTableRow align="middle">
-                  <CTableDataCell
-                    colSpan={columns.length + (renderRowActions ? 1 : 0)}
-                    className="text-center py-5"
-                  >
-                    <CSpinner color="primary" size="sm" className="me-2" />
-                    <span className="data-table__message">Loading users...</span>
-                  </CTableDataCell>
-                </CTableRow>
+                Array.from({ length: 5 }, (_, row) => (
+                  <CTableRow key={row} aria-hidden="true">
+                    {Array.from(
+                      { length: columns.length + (renderRowActions ? 1 : 0) },
+                      (__, cell) => (
+                        <CTableDataCell key={cell} className="data-table__cell">
+                          <div className="nahom-skeleton nahom-skeleton--text mb-0" />
+                        </CTableDataCell>
+                      ),
+                    )}
+                  </CTableRow>
+                ))
               ) : data.length === 0 ? (
                 <CTableRow align="middle">
                   <CTableDataCell
@@ -86,7 +109,7 @@ const DataTable = ({
                       </CTableDataCell>
                     ))}
                     {renderRowActions && (
-                      <CTableDataCell className="data-table__cell">
+                      <CTableDataCell className="data-table__cell data-table__actions">
                         {renderRowActions(row)}
                       </CTableDataCell>
                     )}
@@ -125,16 +148,22 @@ const DataTable = ({
               >
                 Previous
               </CPaginationItem>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <CPaginationItem
-                  key={page}
-                  active={page === currentPage}
-                  onClick={() => onPageChange(page)}
-                  className="datatable-page-item"
-                >
-                  {page}
-                </CPaginationItem>
-              ))}
+              {visiblePages(currentPage, totalPages).map((page, index) =>
+                page === null ? (
+                  <CPaginationItem key={`gap-${index}`} disabled aria-hidden="true">
+                    …
+                  </CPaginationItem>
+                ) : (
+                  <CPaginationItem
+                    key={page}
+                    active={page === currentPage}
+                    onClick={() => onPageChange(page)}
+                    className="datatable-page-item"
+                  >
+                    {page}
+                  </CPaginationItem>
+                ),
+              )}
               <CPaginationItem
                 disabled={currentPage === totalPages}
                 onClick={() => onPageChange(currentPage + 1)}

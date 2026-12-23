@@ -1,0 +1,155 @@
+// App icon family (see components/common/coreIcons.js).
+
+.glyph {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+
+  &.fa-xs {
+    font-size: 0.75em;
+  }
+
+  &.fa-sm {
+    font-size: 0.875em;
+  }
+
+  &.fa-lg {
+    font-size: 1.25em;
+  }
+
+  &.fa-xl {
+    font-size: 1.5em;
+  }
+
+  &.fa-2x {
+    font-size: 2em;
+  }
+
+  &.fa-3x {
+    font-size: 3em;
+  }
+}
+
+.glyph--filled {
+  fill: currentcolor;
+}
+
+.glyph--spin {
+  animation: glyph-spin 0.9s linear infinite;
+}
+
+@keyframes glyph-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// CoreUI's .icon fills its shapes; these icons are drawn with strokes.
+svg.app-icon {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentcolor;
+}
+
+// ---------- Close button ----------
+.close-button,
+:root body .btn-close {
+  --close-ink: var(--nahom-heading);
+  display: grid;
+  flex: none;
+  width: 2.125rem;
+  height: 2.125rem;
+  margin: 0 0 0 auto;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--nahom-border-strong);
+  border-radius: 50%;
+  background-color: var(--nahom-surface);
+  color: var(--close-ink);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    0 5px 12px -8px rgba(16, 29, 53, 0.45);
+  cursor: pointer;
+  filter: none;
+  opacity: 1;
+  transition:
+    background-color 200ms var(--nahom-ease),
+    border-color 200ms var(--nahom-ease),
+    color 200ms var(--nahom-ease),
+    transform 320ms var(--nahom-ease);
+
+  &:hover:not(:disabled) {
+    border-color: var(--nahom-primary);
+    background-color: var(--nahom-primary);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nahom-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.close-button {
+  svg {
+    transition: transform 320ms var(--nahom-ease);
+  }
+
+  &:hover:not(:disabled) svg {
+    transform: rotate(90deg);
+  }
+
+  &--light {
+    border-color: rgba(255, 255, 255, 0.4);
+    background-color: rgba(16, 29, 53, 0.55);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  &--above,
+  &--corner {
+    position: absolute;
+    z-index: 1050;
+  }
+
+  &--above {
+    inset: -2.75rem 0 auto auto;
+  }
+
+  &--corner {
+    inset: 1rem 1rem auto auto;
+  }
+}
+
+// CoreUI's own close button gets the same look, with the mark drawn as a mask
+// so it follows the text colour in both themes.
+:root body .btn-close {
+  background-image: none;
+
+  &::before {
+    width: 1rem;
+    height: 1rem;
+    background: currentcolor;
+    content: '';
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+.toast :is(.btn-close) {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.alert-dismissible .btn-close {
+  inset: 50% 0.75rem auto auto;
+  width: 1.625rem;
+  height: 1.625rem;
+  transform: translateY(-50%);
+}

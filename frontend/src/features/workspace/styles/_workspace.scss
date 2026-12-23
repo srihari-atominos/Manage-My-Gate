@@ -4,11 +4,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 1.25rem;
 }
 
 .feature-card {
-  transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, box-shadow 0.25s ease-in-out, transform 0.25s ease-in-out, opacity 0.25s ease-in-out, width 0.25s ease-in-out, height 0.25s ease-in-out, max-height 0.25s ease-in-out;
+  transition:
+    color 0.25s ease-in-out,
+    background-color 0.25s ease-in-out,
+    border-color 0.25s ease-in-out,
+    box-shadow 0.25s ease-in-out,
+    transform 0.25s ease-in-out,
+    opacity 0.25s ease-in-out;
   border-width: 2px !important;
   cursor: pointer;
 
@@ -26,8 +32,14 @@
 .feature-card-icon-container {
   width: 60px;
   height: 60px;
-  background-color: #f8f9fa;
-  transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, box-shadow 0.25s ease-in-out, transform 0.25s ease-in-out, opacity 0.25s ease-in-out, width 0.25s ease-in-out, height 0.25s ease-in-out, max-height 0.25s ease-in-out;
+  background-color: var(--nahom-surface-muted);
+  transition:
+    color 0.25s ease-in-out,
+    background-color 0.25s ease-in-out,
+    border-color 0.25s ease-in-out,
+    box-shadow 0.25s ease-in-out,
+    transform 0.25s ease-in-out,
+    opacity 0.25s ease-in-out;
   color: var(--nahom-primary);
 
   &.selected {
@@ -38,19 +50,40 @@
 
 .feature-card-icon {
   color: inherit;
-  transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, box-shadow 0.25s ease-in-out, transform 0.25s ease-in-out, opacity 0.25s ease-in-out, width 0.25s ease-in-out, height 0.25s ease-in-out, max-height 0.25s ease-in-out;
+  transition:
+    color 0.25s ease-in-out,
+    background-color 0.25s ease-in-out,
+    border-color 0.25s ease-in-out,
+    box-shadow 0.25s ease-in-out,
+    transform 0.25s ease-in-out,
+    opacity 0.25s ease-in-out;
 }
 
-.btn-wizard-submit {
-  background-color: #FA6400 !important;
-  border-color: #FA6400 !important;
+.feature-config-wizard {
+  .row.g-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: 0.875rem;
+    margin: 0;
+
+    > * {
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  .feature-card h5 {
+    font-size: 1rem;
+  }
 }
 
 .workspace-details-view {
   box-sizing: border-box;
   width: min(100%, 90rem);
   margin: 0 auto;
-  padding: var(--nahom-space-8, 2rem) !important;
+  padding: var(--nahom-space-8, 1.25rem) !important;
   color: var(--nahom-text);
 
   > .container-fluid {
@@ -59,7 +92,7 @@
 
   .visitor-top-nav-bar {
     padding: 0.375rem 1rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     border: 1px solid var(--nahom-border);
     border-radius: var(--nahom-radius-md);
     background: var(--nahom-surface);
@@ -92,5 +125,66 @@
     border-radius: var(--nahom-radius-md) !important;
     background: var(--nahom-surface) !important;
     box-shadow: var(--nahom-shadow-sm) !important;
+  }
+}
+
+// ---------- Module list ----------
+.workspace-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 0.75rem;
+}
+
+.workspace-module {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 1rem 0.75rem 0.875rem;
+  border: 1px dashed var(--nahom-border-strong);
+  border-radius: 1.25rem;
+  background: var(--glass-well);
+  transition:
+    border-color 260ms var(--nahom-ease),
+    box-shadow 260ms var(--nahom-ease);
+
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.9375rem;
+    background: var(--nahom-navy-tint);
+    color: var(--nahom-text-muted);
+    transition:
+      background-color 260ms var(--nahom-ease),
+      color 260ms var(--nahom-ease);
+  }
+
+  &__copy {
+    flex: 1;
+    min-width: 0;
+
+    h5 {
+      margin: 0 0 0.1875rem;
+      overflow: hidden;
+      color: var(--nahom-heading);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &.is-on {
+    border-style: solid;
+    border-color: rgba(var(--nahom-primary-rgb), 0.28);
+    box-shadow: var(--glass-edge);
+
+    .workspace-module__icon {
+      background: var(--nahom-primary-tint);
+      color: var(--nahom-primary);
+    }
   }
 }

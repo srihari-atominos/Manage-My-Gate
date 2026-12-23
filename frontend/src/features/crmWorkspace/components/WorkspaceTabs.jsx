@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react'
 import { formatDate, formatStatusBadge } from '../utils/crmFormatters.js'
+import Glyph from '../../../components/common/Glyph'
 
 export const WorkspaceTabs = memo(
   ({
@@ -109,7 +110,7 @@ export const WorkspaceTabs = memo(
               className={`crm-nav-btn ${activeTab === tab.key ? 'crm-nav-btn--active' : ''}`}
               onClick={() => onTabChange && onTabChange(tab.key)}
             >
-              <i className={tab.icon} />
+              <Glyph className={tab.icon} />
               {tab.label}
             </button>
           ))}
@@ -124,7 +125,7 @@ export const WorkspaceTabs = memo(
               <div className="crm-card">
                 <div className="crm-card__header">
                   <h5 className="crm-card__title">
-                    <i className="fa-solid fa-circle-info text-primary me-2" />
+                    <Glyph className="fa-solid fa-circle-info text-primary me-2" />
                     Inquiry Details
                   </h5>
                   <span className={`crm-badge ${badgeInfo.className}`}>{badgeInfo.label}</span>
@@ -173,7 +174,7 @@ export const WorkspaceTabs = memo(
                     </div>
                   ) : (
                     <div className="p-4 text-center text-muted">
-                      <i className="fa-solid fa-folder-open fa-2x mb-2" />
+                      <Glyph className="fa-solid fa-folder-open fa-2x mb-2" />
                       <p className="mb-0">No active inquiry selected.</p>
                     </div>
                   )}
@@ -184,7 +185,7 @@ export const WorkspaceTabs = memo(
               <div className="crm-card">
                 <div className="crm-card__header">
                   <h5 className="crm-card__title">
-                    <i className="fa-solid fa-bolt text-warning me-2" />
+                    <Glyph className="fa-solid fa-bolt text-warning me-2" />
                     Backend Action Center
                   </h5>
                 </div>
@@ -199,12 +200,12 @@ export const WorkspaceTabs = memo(
                       >
                         {statusTransitionLoading ? (
                           <>
-                            <i className="fa-solid fa-spinner fa-spin me-2" />
+                            <Glyph className="fa-solid fa-spinner fa-spin me-2" />
                             Updating State...
                           </>
                         ) : (
                           <>
-                            <i className={`${ctaConfig.icon} me-2`} />
+                            <Glyph className={`${ctaConfig.icon} me-2`} />
                             {ctaConfig.label}
                           </>
                         )}
@@ -236,7 +237,7 @@ export const WorkspaceTabs = memo(
             <div className="crm-card">
               <div className="crm-card__header">
                 <h5 className="crm-card__title">
-                  <i className="fa-solid fa-video text-danger me-2" />
+                  <Glyph className="fa-solid fa-video text-danger me-2" />
                   Scheduled Meetings & Demos
                 </h5>
               </div>
@@ -258,7 +259,7 @@ export const WorkspaceTabs = memo(
                     onChange={(e) => setMeetingDate(e.target.value)}
                   />
                   <button type="submit" className="crm-btn crm-btn--primary">
-                    <i className="fa-solid fa-calendar-plus me-1" />
+                    <Glyph className="fa-solid fa-calendar-plus me-1" />
                     Schedule Demo
                   </button>
                 </form>
@@ -289,7 +290,7 @@ export const WorkspaceTabs = memo(
                                   rel="noopener noreferrer"
                                   className="text-primary fw-semibold"
                                 >
-                                  <i className="fa-solid fa-link me-1" />
+                                  <Glyph className="fa-solid fa-link me-1" />
                                   Join Meet
                                 </a>
                               ) : (
@@ -313,7 +314,7 @@ export const WorkspaceTabs = memo(
                                     onUpdateMeetingStatus(meeting._id, 'COMPLETED')
                                   }
                                 >
-                                  <i className="fa-solid fa-check me-1" />
+                                  <Glyph className="fa-solid fa-check me-1" />
                                   Complete Demo
                                 </button>
                               )}
@@ -325,7 +326,7 @@ export const WorkspaceTabs = memo(
                   </div>
                 ) : (
                   <div className="p-4 text-center text-muted">
-                    <i className="fa-solid fa-video-slash fa-2x mb-2" />
+                    <Glyph className="fa-solid fa-video-slash fa-2x mb-2" />
                     <p className="mb-0">No meetings scheduled for this inquiry.</p>
                   </div>
                 )}
@@ -338,7 +339,7 @@ export const WorkspaceTabs = memo(
             <div className="crm-card">
               <div className="crm-card__header">
                 <h5 className="crm-card__title">
-                  <i className="fa-solid fa-comments text-success me-2" />
+                  <Glyph className="fa-solid fa-comments text-success me-2" />
                   Inquiry Thread & Messages
                 </h5>
               </div>
@@ -370,7 +371,7 @@ export const WorkspaceTabs = memo(
                       })
                     ) : (
                       <div className="p-4 text-center text-muted m-auto">
-                        <i className="fa-solid fa-comment-dots fa-2x mb-2" />
+                        <Glyph className="fa-solid fa-comment-dots fa-2x mb-2" />
                         <p className="mb-0">
                           No messages in this thread yet. Start the conversation below!
                         </p>
@@ -388,7 +389,7 @@ export const WorkspaceTabs = memo(
                       onChange={(e) => setChatInput(e.target.value)}
                     />
                     <button type="submit" className="crm-btn crm-btn--primary">
-                      <i className="fa-solid fa-paper-plane me-1" />
+                      <Glyph className="fa-solid fa-paper-plane me-1" />
                       Send
                     </button>
                   </form>
@@ -402,7 +403,7 @@ export const WorkspaceTabs = memo(
             <div className="crm-card">
               <div className="crm-card__header">
                 <h5 className="crm-card__title">
-                  <i className="fa-solid fa-clock-rotate-left text-info me-2" />
+                  <Glyph className="fa-solid fa-clock-rotate-left text-info me-2" />
                   Immutable Inquiry Activity Timeline
                 </h5>
               </div>
@@ -415,7 +416,7 @@ export const WorkspaceTabs = memo(
                         className="d-flex gap-3 mb-3 border-bottom pb-3"
                       >
                         <div className="text-primary fs-4 mt-1">
-                          <i className="fa-solid fa-circle-dot" />
+                          <Glyph className="fa-solid fa-circle-dot" />
                         </div>
                         <div className="flex-grow-1">
                           <div className="d-flex justify-content-between align-items-center">
@@ -444,7 +445,7 @@ export const WorkspaceTabs = memo(
                   </div>
                 ) : (
                   <div className="p-4 text-center text-muted">
-                    <i className="fa-solid fa-stream fa-2x mb-2" />
+                    <Glyph className="fa-solid fa-stream fa-2x mb-2" />
                     <p className="mb-0">No activity timeline logged yet.</p>
                   </div>
                 )}
@@ -457,7 +458,7 @@ export const WorkspaceTabs = memo(
             <div className="crm-card">
               <div className="crm-card__header">
                 <h5 className="crm-card__title">
-                  <i className="fa-solid fa-file-invoice-dollar text-success me-2" />
+                  <Glyph className="fa-solid fa-file-invoice-dollar text-success me-2" />
                   Pricing & Quote Commercial Domain
                 </h5>
               </div>
@@ -465,7 +466,7 @@ export const WorkspaceTabs = memo(
                 {isQuoteUnlocked ? (
                   <div className="alert alert-success p-4">
                     <h5 className="alert-heading fw-bold mb-2">
-                      <i className="fa-solid fa-circle-check me-2" />
+                      <Glyph className="fa-solid fa-circle-check me-2" />
                       Demo Completed — Quote Generation Ready
                     </h5>
                     <p className="mb-0">
@@ -475,7 +476,7 @@ export const WorkspaceTabs = memo(
                   </div>
                 ) : (
                   <div className="alert alert-warning p-4 text-center">
-                    <i className="fa-solid fa-lock fa-3x mb-3 text-warning" />
+                    <Glyph className="fa-solid fa-lock fa-3x mb-3 text-warning" />
                     <h5 className="fw-bold">Complete the demo before generating a quote.</h5>
                     <p className="mb-0 text-muted">
                       The inquiry status is currently <strong>{currentStatus}</strong>. It must

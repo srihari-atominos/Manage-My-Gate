@@ -1,4 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import {
   CSpinner,
   CButton,
@@ -10,8 +13,8 @@ import {
   CRow,
   CCol,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPlus, cilSearch } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPlus, cilSearch } from '../../../components/common/coreIcons'
 import { usePolls } from '../hooks/usePolls'
 import { usePollSocket } from '../hooks/usePollSocket'
 import NoticeBoardTopNav from '../../noticeBoard/components/NoticeBoardTopNav'
@@ -87,8 +90,15 @@ const PollDashboardView = () => {
   const currentList =
     activeTab === 'active' ? activePolls : activeTab === 'closed' ? closedPolls : myPolls
 
+  const { t } = useTranslation()
+
   return (
-    <div className="notice-board-theme pt-1">
+    <motion.div
+      className="notice-board-theme pt-1"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="view-container">
         <NoticeBoardTopNav />
 
@@ -110,26 +120,17 @@ const PollDashboardView = () => {
 
         {/* Filter bar — matches notice-filter-bar pattern */}
         <div className="notice-filter-bar">
-          <CNav variant="tabs" className="notice-admin-tabs border-0 me-auto">
-            <CNavItem>
-              <CNavLink
-                active={activeTab === 'active'}
-                onClick={() => setActiveTab('active')}
-                style={{ cursor: 'pointer' }}
-              >
-                Active
-              </CNavLink>
-            </CNavItem>
-            <CNavItem>
-              <CNavLink
-                active={activeTab === 'my'}
-                onClick={() => setActiveTab('my')}
-                style={{ cursor: 'pointer' }}
-              >
-                My Polls
-              </CNavLink>
-            </CNavItem>
-          </CNav>
+          <FeatureTabs
+            size="sm"
+            className="me-auto"
+            label="Polls"
+            items={[
+              { id: 'active', name: 'Active' },
+              { id: 'my', name: 'My Polls' },
+            ]}
+            activeId={activeTab}
+            onSelect={setActiveTab}
+          />
 
           <div className="notice-search-group">
             <span className="input-group-text">
@@ -158,7 +159,11 @@ const PollDashboardView = () => {
               <CCol key={n} className="d-flex">
                 <div
                   className="poll-card skeleton-card w-100"
-                  style={{ borderRadius: '12px', padding: '24px', background: '#fff' }}
+                  style={{
+                    borderRadius: '12px',
+                    padding: '16px',
+                    background: 'var(--nahom-surface)',
+                  }}
                 >
                   <div className="skeleton-line title"></div>
                   <div className="skeleton-line text"></div>
@@ -173,9 +178,9 @@ const PollDashboardView = () => {
         ) : currentList.data.length === 0 ? (
           <div
             className="text-center py-5 text-muted notice-empty-state"
-            style={{ borderRadius: '12px', background: '#fff', padding: '48px' }}
+            style={{ borderRadius: '12px', background: 'var(--nahom-surface)', padding: '28px' }}
           >
-            <div style={{ fontSize: '48px', marginBottom: '12px', opacity: 0.5 }}></div>
+            <div style={{ fontSize: '30px', marginBottom: '12px', opacity: 0.5 }}></div>
             <h5 className="fw-bold">No polls found</h5>
             <p className="small text-muted mb-0">
               Try adjusting your search filters or create a new poll.
@@ -204,7 +209,7 @@ const PollDashboardView = () => {
         setVisible={setCreateModalVisible}
         onSubmit={handleCreatePoll}
       />
-    </div>
+    </motion.div>
   )
 }
 

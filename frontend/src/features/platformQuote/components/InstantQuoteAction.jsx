@@ -85,7 +85,7 @@ const InstantQuoteAction = ({ quoteId, payload }) => {
   }
 
   return (
-    <div style={{ display: 'flex', gap: '15px', marginTop: '25px' }}>
+    <div style={{ display: 'flex', gap: '15px', marginTop: '18px' }}>
       {isOrderGenerated ? (
         <div className="alert alert-info" style={{ width: '100%', textAlign: 'center' }}>
           <strong>Order Generated!</strong>
@@ -105,9 +105,9 @@ const InstantQuoteAction = ({ quoteId, payload }) => {
             className="btn"
             style={{
               flex: 1,
-              backgroundColor: '#fff',
-              border: '1px solid #ced4da',
-              color: '#495057',
+              backgroundColor: 'var(--nahom-surface)',
+              border: '1px solid var(--nahom-border)',
+              color: 'var(--nahom-text)',
               fontWeight: 'bold',
               padding: '12px',
             }}
@@ -122,7 +122,7 @@ const InstantQuoteAction = ({ quoteId, payload }) => {
               flex: 1,
               fontWeight: 'bold',
               padding: '12px',
-              backgroundColor: '#007bff',
+              backgroundColor: 'var(--nahom-primary)',
               color: '#fff',
               border: 'none',
             }}

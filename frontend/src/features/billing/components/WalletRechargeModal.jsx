@@ -74,7 +74,7 @@ const WalletRechargeModal = ({ show, onHide }) => {
             setAmount('')
           }
         },
-        theme: { color: '#0d6efd' },
+        theme: { color: 'var(--nahom-primary)' },
       }
 
       const rzp = new window.Razorpay(options)

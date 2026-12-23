@@ -1,5 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/set-state-in-effect */
 import React, { useState, useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useComplaints } from '../hooks/useComplaints'
@@ -7,6 +9,7 @@ import toast from 'react-hot-toast'
 import ComplaintTopNav from '../components/ComplaintTopNav'
 import { userPreferencesService } from '../services/userPreferences.service'
 import '../styles/_complaints.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const defaultIcons = {
   Electrical: 'fa-bolt',
@@ -365,9 +368,16 @@ const CreateComplaint = () => {
     setSelectedFiles((prev) => [...prev, ...validFiles])
   }
 
+  const { t } = useTranslation()
+
   if (showSuccess) {
     return (
-      <div className="complaints-module-wrapper complaints-os-theme">
+      <motion.div
+        className="complaints-module-wrapper complaints-os-theme"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
         <style>{`
           @media print {
             body * {
@@ -396,7 +406,7 @@ const CreateComplaint = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '32px',
+              marginBottom: '20px',
             }}
           >
             <div>
@@ -407,7 +417,7 @@ const CreateComplaint = () => {
           </div>
           <div className="success-wrap">
             <div className="success-icon">
-              <i className="fa-solid fa-check"></i>
+              <Glyph className="fa-solid fa-check" />
             </div>
             <h3 style={{ color: 'var(--ink)' }} className="fw-bold fs-4">
               Ticket Submitted
@@ -416,7 +426,7 @@ const CreateComplaint = () => {
               Your request has been routed to the facility management team.
             </p>
 
-            <div className="ticket-pill" style={{ marginTop: '20px' }}>
+            <div className="ticket-pill" style={{ marginTop: '14px' }}>
               Ticket ID: #{newTicket?.complaintNumber}
             </div>
 
@@ -425,7 +435,7 @@ const CreateComplaint = () => {
               style={{
                 background: 'var(--bg)',
                 border: 'none',
-                marginTop: '24px',
+                marginTop: '16px',
                 textAlign: 'left',
               }}
             >
@@ -477,17 +487,22 @@ const CreateComplaint = () => {
             </div>
             <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
               <button className="btn btn-ghost" onClick={() => window.print()}>
-                <i className="fa-solid fa-file-pdf"></i> Download PDF
+                <Glyph className="fa-solid fa-file-pdf" /> Download PDF
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     )
   }
 
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
       <div className="view-container">
         <div className="view active" id="report">
@@ -496,7 +511,7 @@ const CreateComplaint = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '32px',
+              marginBottom: '20px',
             }}
           >
             <div>
@@ -518,7 +533,7 @@ const CreateComplaint = () => {
                 <h3>Select a Category</h3>
                 <p className="hint">What kind of issue are you facing?</p>
 
-                <div style={{ position: 'relative', marginBottom: '24px' }}>
+                <div style={{ position: 'relative', marginBottom: '16px' }}>
                   <input
                     type="text"
                     placeholder="Search for an issue..."
@@ -572,10 +587,10 @@ const CreateComplaint = () => {
                             setGlobalSearchTerm('')
                           }}
                         >
-                          <i
+                          <Glyph
                             className={`fa-solid ${getCategoryIcon(cat.name)}`}
                             style={{ color: 'var(--primary)' }}
-                          ></i>
+                          />
                           <div>
                             <div style={{ color: 'var(--ink)' }} className="fw-semibold">
                               {cat.name}
@@ -600,13 +615,13 @@ const CreateComplaint = () => {
                         })
                       }
                     >
-                      <i className={`fa-solid ${getCategoryIcon(c.name)}`}></i>
+                      <Glyph className={`fa-solid ${getCategoryIcon(c.name)}`} />
                       <span>{c.name}</span>
                     </div>
                   ))}
                 </div>
                 {formData.category === 'Others' && (
-                  <div className="form-group" style={{ marginTop: '20px' }}>
+                  <div className="form-group" style={{ marginTop: '14px' }}>
                     <label className="field-label">Please specify category</label>
                     <input
                       type="text"
@@ -680,7 +695,7 @@ const CreateComplaint = () => {
                 </div>
 
                 {activeSuggestedIssues.length > 0 && !formData.title && (
-                  <div style={{ marginBottom: '20px' }}>
+                  <div style={{ marginBottom: '14px' }}>
                     <div
                       style={{ color: 'var(--ink-soft)', marginBottom: '8px' }}
                       className="small"
@@ -769,10 +784,10 @@ const CreateComplaint = () => {
                     className="photo-drop"
                     style={{ display: 'block', cursor: 'pointer', flex: 1 }}
                   >
-                    <i
+                    <Glyph
                       className="fs-3 fa-solid fa-cloud-arrow-up"
                       style={{ marginBottom: '8px' }}
-                    ></i>
+                    />
                     <b style={{ display: 'block', marginBottom: '4px', color: 'var(--ink)' }}>
                       Upload from Gallery
                     </b>
@@ -784,7 +799,7 @@ const CreateComplaint = () => {
                     style={{ display: 'block', cursor: 'pointer', flex: 1 }}
                     onClick={startCamera}
                   >
-                    <i className="fs-3 fa-solid fa-camera" style={{ marginBottom: '8px' }}></i>
+                    <Glyph className="fs-3 fa-solid fa-camera" style={{ marginBottom: '8px' }} />
                     <b style={{ display: 'block', marginBottom: '4px', color: 'var(--ink)' }}>
                       Take Photo
                     </b>
@@ -798,7 +813,10 @@ const CreateComplaint = () => {
                       className="photo-thumb"
                       style={{ position: 'relative', overflow: 'hidden' }}
                     >
-                      <i className="fs-3 fa-solid fa-file" style={{ color: 'var(--ink-soft)' }}></i>
+                      <Glyph
+                        className="fs-3 fa-solid fa-file"
+                        style={{ color: 'var(--ink-soft)' }}
+                      />
                       <div
                         style={{
                           position: 'absolute',
@@ -829,7 +847,7 @@ const CreateComplaint = () => {
                           cursor: 'pointer',
                         }}
                       >
-                        <i className="fa-solid fa-xmark"></i>
+                        <Glyph className="fa-solid fa-xmark" />
                       </button>
                     </div>
                   ))}
@@ -859,7 +877,10 @@ const CreateComplaint = () => {
                   </div>
                   <div
                     className={`priority-pill ${formData.priority === 'High' ? 'selected' : ''}`}
-                    style={{ color: '#D97706', borderColor: '#FDE68A' }}
+                    style={{
+                      color: 'var(--nahom-warning)',
+                      borderColor: 'var(--nahom-warning-line)',
+                    }}
                     onClick={() => setFormData({ ...formData, priority: 'High' })}
                   >
                     High
@@ -868,7 +889,7 @@ const CreateComplaint = () => {
                   </div>
                   <div
                     className={`priority-pill ${formData.priority === 'Critical' ? 'selected' : ''}`}
-                    style={{ color: '#DC2626', borderColor: '#FECACA' }}
+                    style={{ color: 'var(--nahom-error)', borderColor: 'var(--nahom-error-line)' }}
                     onClick={() => setFormData({ ...formData, priority: 'Critical' })}
                   >
                     Critical
@@ -879,13 +900,13 @@ const CreateComplaint = () => {
 
                 <div
                   style={{
-                    marginTop: '24px',
+                    marginTop: '16px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
                     padding: '16px',
-                    background: '#FEF2F2',
-                    border: '1px solid #FECACA',
+                    background: 'var(--nahom-error-light)',
+                    border: '1px solid var(--nahom-error-line)',
                     borderRadius: '8px',
                   }}
                 >
@@ -898,14 +919,14 @@ const CreateComplaint = () => {
                   />
                   <label
                     htmlFor="emergencyToggle"
-                    style={{ margin: 0, color: '#DC2626' }}
+                    style={{ margin: 0, color: 'var(--nahom-error)' }}
                     className="fw-semibold"
                   >
-This is an Emergency
+                    This is an Emergency
                   </label>
                 </div>
 
-                <h3 style={{ marginTop: '24px' }}>Ticket Summary</h3>
+                <h3 style={{ marginTop: '16px' }}>Ticket Summary</h3>
                 <div
                   className="card"
                   style={{ background: 'var(--bg)', border: 'none', marginTop: '12px' }}
@@ -939,7 +960,6 @@ This is an Emergency
                     <b>{selectedFiles.length} files</b>
                   </div>
                 </div>
-
               </div>
             )}
 
@@ -950,7 +970,7 @@ This is an Emergency
                 style={{ visibility: step === 1 ? 'hidden' : 'visible' }}
                 disabled={isSubmitting}
               >
-                <i className="fa-solid fa-arrow-left"></i> Back
+                <Glyph className="fa-solid fa-arrow-left" /> Back
               </button>
 
               <button
@@ -967,12 +987,12 @@ This is an Emergency
                     'Submitting...'
                   ) : (
                     <>
-                      Submit Ticket <i className="fa-solid fa-paper-plane"></i>
+                      Submit Ticket <Glyph className="fa-solid fa-paper-plane" />
                     </>
                   )
                 ) : (
                   <>
-                    Continue <i className="fa-solid fa-arrow-right"></i>
+                    Continue <Glyph className="fa-solid fa-arrow-right" />
                   </>
                 )}
               </button>
@@ -989,13 +1009,13 @@ This is an Emergency
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.8)',
+            backgroundColor: 'rgba(16, 29, 53, 0.8)',
             position: 'fixed',
             top: 0,
             left: 0,
             right: 0,
             bottom: 0,
-            padding: '20px',
+            padding: '14px',
           }}
         >
           <div
@@ -1003,7 +1023,7 @@ This is an Emergency
             style={{
               width: '100%',
               maxWidth: '500px',
-              background: '#000',
+              background: 'var(--nahom-navy)',
               borderRadius: '16px',
               overflow: 'hidden',
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)',
@@ -1028,14 +1048,14 @@ This is an Emergency
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fff' }}
                 className="fs-5"
               >
-                <i className="fa-solid fa-xmark"></i>
+                <Glyph className="fa-solid fa-xmark" />
               </button>
             </div>
             <div
               className="modal-body"
               style={{
                 position: 'relative',
-                background: '#000',
+                background: 'var(--nahom-navy)',
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -1052,7 +1072,7 @@ This is an Emergency
             <div
               className="modal-footer"
               style={{
-                padding: '20px',
+                padding: '14px',
                 background: '#111',
                 display: 'flex',
                 justifyContent: 'center',
@@ -1064,7 +1084,7 @@ This is an Emergency
                   width: '64px',
                   height: '64px',
                   borderRadius: '50%',
-                  background: '#fff',
+                  background: 'var(--nahom-surface)',
                   border: '4px solid #ccc',
                   cursor: 'pointer',
                   display: 'flex',
@@ -1078,7 +1098,7 @@ This is an Emergency
                     width: '48px',
                     height: '48px',
                     borderRadius: '50%',
-                    border: '2px solid #000',
+                    border: '2px solid var(--nahom-navy)',
                   }}
                 ></div>
               </button>
@@ -1086,7 +1106,7 @@ This is an Emergency
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }
 

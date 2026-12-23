@@ -136,24 +136,22 @@ const App = () => {
         toastOptions={{
           duration: 3500,
           style: {
-            fontSize: '12.5px',
-            fontWeight: 600,
-            lineHeight: 1.35,
-            padding: '8px 12px',
-            borderRadius: '14px',
-            maxWidth: '300px',
-            background: 'rgba(15, 28, 54, 0.86)',
-            color: '#f8fafc',
-            border: '1px solid rgba(148, 197, 255, 0.22)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-            boxShadow: '0 12px 28px -10px rgba(0, 0, 0, 0.45)',
+            fontSize: '13px',
+            fontWeight: 500,
+            lineHeight: 1.4,
+            padding: '9px 13px',
+            borderRadius: '12px',
+            maxWidth: '340px',
+            background: 'var(--nahom-surface)',
+            color: 'var(--nahom-text)',
+            border: '1px solid var(--nahom-border)',
+            boxShadow: 'var(--nahom-shadow-lg)',
           },
           success: {
-            iconTheme: { primary: '#3ee0a1', secondary: '#0d1b35' },
+            iconTheme: { primary: '#1f7a4d', secondary: '#ffffff' },
           },
           error: {
-            iconTheme: { primary: '#ff7c86', secondary: '#0d1b35' },
+            iconTheme: { primary: '#c0362c', secondary: '#ffffff' },
           },
         }}
       />

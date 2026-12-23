@@ -1,9 +1,46 @@
 import React, { memo, useEffect, useMemo } from 'react'
+import { motion } from 'framer-motion'
+import { Calendar, Download, AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
+import Button from '../../../components/common/Button'
+import Card from '../../../components/common/Card'
+import Badge from '../../../components/common/Badge'
+import AppLoader from '../../../components/common/AppLoader'
+
 import HeroLiabilityBanner from '../components/HeroLiabilityBanner'
 import TenantComplianceBadge from '../components/TenantComplianceBadge'
 import { useBilling } from '../hooks/useBilling'
 import { openInvoicePrintWindow } from '../utils/invoiceTemplate'
 import '../styles/_billing.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+}
+
+// Status to badge variant mapping
+const statusVariantMap = {
+  PAID: 'success',
+  PARTIALLY_PAID: 'warning',
+  UNPAID: 'error',
+  OVERDUE: 'error',
+}
 
 /**
  * ResidentActionCenterView
@@ -12,6 +49,7 @@ import '../styles/_billing.scss'
  * Renders the HeroLiabilityBanner and TenantComplianceBadge in a responsive grid.
  */
 const ResidentActionCenterView = memo(() => {
+  const { t } = useTranslation()
   const {
     activeDues,
     loadResidentDues,
@@ -76,33 +114,101 @@ const ResidentActionCenterView = memo(() => {
     !activeDues?.secondaryCompliance?.length
   ) {
     return (
-      <div className="d-flex flex-column align-items-center justify-content-center py-5 my-5">
-        <div className="spinner-border text-primary spinner-border-lg" role="status">
-          <span className="visually-hidden">Loading financials...</span>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 'var(--nahom-space-12)',
+        }}
+      >
+        <AppLoader variant="block" />
+        <div
+          style={{
+            marginTop: 'var(--nahom-space-4)',
+            color: 'var(--nahom-gray-600)',
+            fontSize: 'var(--nahom-font-sm)',
+            fontWeight: 500,
+          }}
+        >
+          {t('billing.fetchingDues', 'Fetching outstanding dues...')}
         </div>
-        <span className="text-muted mt-3 fw-semibold small">Fetching outstanding dues...</span>
       </div>
     )
   }
 
   return (
-    <div className="billing-os-theme resident-action-center">
-      <div className="resident-action-center__header">
-        <div className="resident-action-center__header-left">
-          <h4 className="resident-action-center__title">My Financials</h4>
-          <p className="resident-action-center__sub">
-            Current billing status and outstanding dues for your units.
+    <motion.div
+      className="billing-os-theme resident-action-center"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      {/* Page Header */}
+      <motion.div
+        variants={itemVariants}
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: 'var(--nahom-space-4)',
+          marginBottom: 'var(--nahom-space-6)',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div>
+          <h2
+            style={{
+              fontSize: 'var(--nahom-font-2xl)',
+              fontWeight: 700,
+              color: 'var(--nahom-heading)',
+              marginBottom: 'var(--nahom-space-2)',
+            }}
+          >
+            {t('billing.myFinancials', 'My Financials')}
+          </h2>
+          <p
+            style={{
+              fontSize: 'var(--nahom-font-sm)',
+              color: 'var(--nahom-gray-600)',
+              lineHeight: '1.5',
+            }}
+          >
+            {t(
+              'billing.billingStatus',
+              'Current billing status and outstanding dues for your units.',
+            )}
           </p>
         </div>
-        <div className="resident-action-center__period-badge">
-          <i className="fa-solid fa-calendar-days me-2" />
-          {currentPeriod}
-        </div>
-      </div>
 
-      <div className="resident-action-center__grid">
-        {/* Column 1 — Hero card (left / top on mobile) */}
-        <div className="resident-action-center__col resident-action-center__col--hero">
+        {/* Period Badge */}
+        <Badge
+          variant="info"
+          style={{
+            display: 'flex',
+            gap: 'var(--nahom-space-2)',
+            alignItems: 'center',
+            padding: 'var(--nahom-space-2) var(--nahom-space-3)',
+          }}
+        >
+          <Calendar size={16} />
+          {currentPeriod}
+        </Badge>
+      </motion.div>
+
+      {/* Hero Components Grid */}
+      <motion.div
+        variants={itemVariants}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+          gap: 'var(--nahom-space-4)',
+          marginBottom: 'var(--nahom-space-6)',
+        }}
+      >
+        {/* Hero Liability Banner */}
+        <div>
           <HeroLiabilityBanner
             activeDues={activeDues}
             settleOffline={settleOffline}
@@ -114,91 +220,263 @@ const ResidentActionCenterView = memo(() => {
           />
         </div>
 
-        {/* Column 2 — Tenant compliance (right / bottom on mobile) */}
-        <div className="resident-action-center__col resident-action-center__col--compliance">
+        {/* Tenant Compliance Badge */}
+        <div>
           <TenantComplianceBadge activeDues={activeDues} />
         </div>
-      </div>
+      </motion.div>
 
-      {/* ── Recent Invoices / History ─────────────────────────────────────── */}
+      {/* Recent Invoices Section */}
       {activeDues?.recentInvoices && activeDues.recentInvoices.length > 0 && (
-        <div className="invoice-history">
-          <h5 className="invoice-history__title">
-            <i className="fa-solid fa-receipt" />
-            Recent Invoice History
-          </h5>
-          <div className="invoice-history__table-wrap">
-            <table className="invoice-history__table">
-              <thead className="invoice-history__thead">
-                <tr>
-                  <th className="invoice-history__th">Period</th>
-                  <th className="invoice-history__th">Unit</th>
-                  <th className="invoice-history__th">Billed</th>
-                  <th className="invoice-history__th">Paid</th>
-                  <th className="invoice-history__th">Balance</th>
-                  <th className="invoice-history__th">Status</th>
-                  <th className="invoice-history__th">Receipt</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeDues.recentInvoices.map((inv) => (
-                  <tr key={inv.invoiceId || inv._id} className="invoice-history__row">
-                    <td className="invoice-history__cell">
-                      <div className="invoice-history__period">{inv.billingPeriodString}</div>
-                      <div className="invoice-history__assessment-name">
-                        {inv.assessmentName || 'Maintenance'}
-                      </div>
-                    </td>
-                    <td className="invoice-history__cell">
-                      <span className="invoice-history__unit">{inv.unitNumber}</span>
-                    </td>
-                    <td className="invoice-history__cell">
-                      <span className="invoice-history__amount">
-                        ₹{(inv.totalDue || 0).toLocaleString('en-IN')}
-                      </span>
-                    </td>
-                    <td className="invoice-history__cell">
-                      <span style={{ fontWeight: 600, color: '#065F46' }}>
-                        ₹{(inv.paidAmount || 0).toLocaleString('en-IN')}
-                      </span>
-                    </td>
-                    <td className="invoice-history__cell">
-                      <span className="invoice-history__amount">
-                        ₹{(inv.outstandingAmount ?? inv.totalDue ?? 0).toLocaleString('en-IN')}
-                      </span>
-                    </td>
-                    <td className="invoice-history__cell">
-                      <span
-                        className={`invoice-history__status ${
-                          inv.status === 'PAID'
-                            ? 'invoice-history__status--paid'
-                            : inv.status === 'PARTIALLY_PAID'
-                              ? 'invoice-history__status--partial'
-                              : inv.status === 'UNPAID' || inv.status === 'OVERDUE'
-                                ? 'invoice-history__status--unpaid'
-                                : 'invoice-history__status--other'
-                        }`}
+        <motion.div variants={itemVariants}>
+          <Card variant="glass">
+            <div>
+              <h3
+                style={{
+                  fontSize: 'var(--nahom-font-lg)',
+                  fontWeight: 600,
+                  color: 'var(--nahom-heading)',
+                  marginBottom: 'var(--nahom-space-4)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--nahom-space-2)',
+                }}
+              >
+                📄 {t('billing.recentInvoiceHistory', 'Recent Invoice History')}
+              </h3>
+
+              {/* Responsive Table */}
+              <div style={{ overflowX: 'auto', marginBottom: 'var(--nahom-space-4)' }}>
+                <table
+                  style={{
+                    width: '100%',
+                    borderCollapse: 'collapse',
+                    fontSize: 'var(--nahom-font-sm)',
+                  }}
+                >
+                  <thead>
+                    <tr
+                      style={{
+                        borderBottom: `2px solid var(--nahom-gray-200)`,
+                        backgroundColor: 'var(--nahom-gray-50)',
+                      }}
+                    >
+                      <th
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: 'var(--nahom-gray-600)',
+                          textTransform: 'none',
+                          fontSize: 'var(--nahom-font-xs)',
+                          letterSpacing: 0,
+                        }}
                       >
-                        {inv.status ? inv.status.replace('_', ' ') : 'UNKNOWN'}
-                      </span>
-                    </td>
-                    <td className="invoice-history__cell">
-                      <button
-                        type="button"
-                        className="invoice-history__receipt-btn"
-                        onClick={() => handleDownloadInvoice(inv)}
+                        {t('billing.period', 'Period')}
+                      </th>
+                      <th
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: 'var(--nahom-gray-600)',
+                          textTransform: 'none',
+                          fontSize: 'var(--nahom-font-xs)',
+                          letterSpacing: 0,
+                        }}
                       >
-                        <i className="fa-solid fa-download" /> Receipt
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                        {t('billing.unit', 'Unit')}
+                      </th>
+                      <th
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          textAlign: 'right',
+                          fontWeight: 600,
+                          color: 'var(--nahom-gray-600)',
+                          textTransform: 'none',
+                          fontSize: 'var(--nahom-font-xs)',
+                          letterSpacing: 0,
+                        }}
+                      >
+                        {t('billing.billed', 'Billed')}
+                      </th>
+                      <th
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          textAlign: 'right',
+                          fontWeight: 600,
+                          color: 'var(--nahom-gray-600)',
+                          textTransform: 'none',
+                          fontSize: 'var(--nahom-font-xs)',
+                          letterSpacing: 0,
+                        }}
+                      >
+                        {t('billing.paid', 'Paid')}
+                      </th>
+                      <th
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          textAlign: 'right',
+                          fontWeight: 600,
+                          color: 'var(--nahom-gray-600)',
+                          textTransform: 'none',
+                          fontSize: 'var(--nahom-font-xs)',
+                          letterSpacing: 0,
+                        }}
+                      >
+                        {t('billing.balance', 'Balance')}
+                      </th>
+                      <th
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          textAlign: 'left',
+                          fontWeight: 600,
+                          color: 'var(--nahom-gray-600)',
+                          textTransform: 'none',
+                          fontSize: 'var(--nahom-font-xs)',
+                          letterSpacing: 0,
+                        }}
+                      >
+                        {t('billing.status', 'Status')}
+                      </th>
+                      <th
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          textAlign: 'center',
+                          fontWeight: 600,
+                          color: 'var(--nahom-gray-600)',
+                          textTransform: 'none',
+                          fontSize: 'var(--nahom-font-xs)',
+                          letterSpacing: 0,
+                        }}
+                      >
+                        {t('common.action', 'Action')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activeDues.recentInvoices.map((inv, idx) => (
+                      <motion.tr
+                        key={inv.invoiceId || inv._id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: idx * 0.05 }}
+                        style={{
+                          borderBottom: `1px solid var(--nahom-gray-200)`,
+                          backgroundColor:
+                            idx % 2 === 0 ? 'var(--nahom-surface)' : 'var(--nahom-gray-50)',
+                          transition: 'background-color 0.2s',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = 'var(--nahom-primary-light)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor =
+                            idx % 2 === 0 ? '#fff' : 'var(--nahom-gray-50)'
+                        }}
+                      >
+                        <td style={{ padding: 'var(--nahom-space-3)' }}>
+                          <div style={{ color: 'var(--nahom-heading)', fontWeight: 500 }}>
+                            {inv.billingPeriodString}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 'var(--nahom-font-xs)',
+                              color: 'var(--nahom-gray-600)',
+                            }}
+                          >
+                            {inv.assessmentName || 'Maintenance'}
+                          </div>
+                        </td>
+                        <td
+                          style={{
+                            padding: 'var(--nahom-space-3)',
+                            fontWeight: 500,
+                            color: 'var(--nahom-primary)',
+                          }}
+                        >
+                          {inv.unitNumber}
+                        </td>
+                        <td
+                          style={{
+                            padding: 'var(--nahom-space-3)',
+                            textAlign: 'right',
+                            color: 'var(--nahom-heading)',
+                            fontWeight: 500,
+                          }}
+                        >
+                          ₹{(inv.totalDue || 0).toLocaleString('en-IN')}
+                        </td>
+                        <td
+                          style={{
+                            padding: 'var(--nahom-space-3)',
+                            textAlign: 'right',
+                            color: 'var(--nahom-success)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          ₹{(inv.paidAmount || 0).toLocaleString('en-IN')}
+                        </td>
+                        <td
+                          style={{
+                            padding: 'var(--nahom-space-3)',
+                            textAlign: 'right',
+                            color: 'var(--nahom-warning)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          ₹{(inv.outstandingAmount ?? inv.totalDue ?? 0).toLocaleString('en-IN')}
+                        </td>
+                        <td style={{ padding: 'var(--nahom-space-3)' }}>
+                          <Badge variant={statusVariantMap[inv.status] || 'info'}>
+                            {inv.status ? inv.status.replace('_', ' ') : 'UNKNOWN'}
+                          </Badge>
+                        </td>
+                        <td style={{ padding: 'var(--nahom-space-3)', textAlign: 'center' }}>
+                          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                            <Button
+                              variant="ghost"
+                              size="default"
+                              icon={<Download size={16} />}
+                              onClick={() => handleDownloadInvoice(inv)}
+                              title={t('billing.downloadReceipt', 'Download receipt')}
+                            >
+                              {t('common.receipt', 'Receipt')}
+                            </Button>
+                          </motion.div>
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </Card>
+        </motion.div>
       )}
-    </div>
+
+      {/* Empty State */}
+      {!loadingStates.fetchDues &&
+        (!activeDues?.recentInvoices || activeDues.recentInvoices.length === 0) && (
+          <motion.div variants={itemVariants}>
+            <Card
+              variant="outlined"
+              style={{ padding: 'var(--nahom-space-12)', textAlign: 'center' }}
+            >
+              <AlertCircle
+                size={32}
+                style={{
+                  color: 'var(--nahom-gray-400)',
+                  marginBottom: 'var(--nahom-space-3)',
+                }}
+              />
+              <p style={{ color: 'var(--nahom-gray-600)', fontSize: 'var(--nahom-font-sm)' }}>
+                {t('billing.noInvoices', 'No invoices found')}
+              </p>
+            </Card>
+          </motion.div>
+        )}
+    </motion.div>
   )
 })
 

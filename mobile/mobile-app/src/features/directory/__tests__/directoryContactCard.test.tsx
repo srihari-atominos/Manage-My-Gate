@@ -70,7 +70,7 @@ describe('DirectoryContactCard Privacy Redaction', () => {
     await render(<DirectoryContactCard member={visibleMember} />);
 
     expect(screen.getByText('+91 98765 43210')).toBeTruthy();
-    expect(screen.getByText('Call')).toBeTruthy();
+    expect(screen.getByLabelText(/^Call /)).toBeTruthy();
     expect(screen.queryByText('Phone number kept private')).toBeNull();
   });
 
@@ -78,7 +78,7 @@ describe('DirectoryContactCard Privacy Redaction', () => {
     await render(<DirectoryContactCard member={hiddenMember} />);
 
     expect(screen.queryByText('+91 98765 43210')).toBeNull();
-    expect(screen.queryByText('Call')).toBeNull();
+    expect(screen.queryByLabelText(/^Call /)).toBeNull();
     expect(screen.getByText('Phone number kept private')).toBeTruthy();
   });
 });

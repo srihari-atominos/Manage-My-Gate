@@ -1,38 +1,38 @@
 import React, { useEffect, useState, useMemo } from 'react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
 import { useNavigate } from 'react-router-dom'
-import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
 import {
-  CRow,
-  CCol,
-  CCard,
-  CCardBody,
-  CCardHeader,
+  CAlert,
   CButton,
   CForm,
-  CFormLabel,
   CFormInput,
-  CBadge,
-  CSpinner,
-  CAlert,
+  CFormLabel,
   CPagination,
   CPaginationItem,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
 import {
-  cilHome,
-  cilPeople,
-  cilPhone,
-  cilCheckCircle,
-  cilNotes,
-  cilBullhorn,
-  cilCopy,
-  cilPlus,
-  cilBuilding,
-} from '@coreui/icons'
+  CalendarClock,
+  Copy,
+  House,
+  Megaphone,
+  Phone,
+  Plus,
+  TicketCheck,
+  Trees,
+  Users,
+  Wrench,
+} from 'lucide-react'
 import apiClient from '../../../services/apiClient'
 import toast from 'react-hot-toast'
-import AppLoader from '../../../components/common/AppLoader'
+import DashboardPanel from '../../../components/dashboard/DashboardPanel'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
+
+const FEED_FILTERS = [
+  { key: 'ALL', label: 'All' },
+  { key: 'NOTICE', label: 'Notices' },
+  { key: 'AMENITY_MAINTENANCE', label: 'Maintenance' },
+]
 
 export const ResidentDashboard = () => {
   const { user } = useSelector((state) => state.auth)
@@ -45,13 +45,13 @@ export const ResidentDashboard = () => {
 
   const navigate = useNavigate()
   const [announcements, setAnnouncements] = useState([])
-  const [announcementsLoading, setAnnouncementsLoading] = useState(false)
+  // true only until the first load, so the 30 second refresh does not blink
+  const [announcementsLoading, setAnnouncementsLoading] = useState(true)
   const [feedFilter, setFeedFilter] = useState('ALL') // 'ALL' | 'NOTICE' | 'AMENITY_MAINTENANCE'
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 5
 
   const fetchAnnouncements = () => {
-    setAnnouncementsLoading(true)
     apiClient
       .get('/dashboard-feed/announcements')
       .then((res) => {
@@ -135,7 +135,7 @@ export const ResidentDashboard = () => {
 
   const handleCopyPass = () => {
     if (!generatedPass) return
-    const text = `Nahom Guest Pass\nGuest: ${generatedPass.guestName}\nCode: ${generatedPass.code}\nValid Until: ${generatedPass.validUntil}`
+    const text = `NAHOM Guest Pass\nGuest: ${generatedPass.guestName}\nCode: ${generatedPass.code}\nValid Until: ${generatedPass.validUntil}`
     navigator.clipboard.writeText(text)
     toast.success('Copied pass details to clipboard!')
   }
@@ -169,16 +169,14 @@ export const ResidentDashboard = () => {
 
   if (!user?.villaId) {
     return (
-      <div className="portal-hub p-4 p-md-5">
-        <CAlert color="warning" className="text-center py-5 shadow-sm border rounded-4 bg-body">
-          <CIcon icon={cilHome} size="xl" className="mb-3 text-warning" />
-          <h4 className="fw-bold text-body-emphasis">Pending Unit Allocation</h4>
-          <p className="text-muted mx-auto mb-0" style={{ maxWidth: '480px' }}>
-            Your account is verified, but you are not currently allocated to a villa or apartment.
-            Please contact your community administrator to link your residency record.
-          </p>
-        </CAlert>
-      </div>
+      <CAlert color="warning" className="dash-notice">
+        <House size={26} aria-hidden="true" />
+        <h1>Pending Unit Allocation</h1>
+        <p>
+          Your account is verified, but you are not currently allocated to a villa or apartment.
+          Please contact your community administrator to link your residency record.
+        </p>
+      </CAlert>
     )
   }
 
@@ -188,514 +186,251 @@ export const ResidentDashboard = () => {
   const config = villaDetails?.villa?.configuration || 'Standard Unit'
   const residentType = user.residentType || 'Resident'
 
+  const coResidents = villaDetails?.residents?.filter((r) => r.id !== user.id) || []
+  const facts = [
+    { label: 'Intercom ext', value: intercom, icon: Phone },
+    { label: 'Unit config', value: config, icon: House },
+    { label: 'Community', value: 'NAHOM Estates', icon: Trees },
+  ]
+
   return (
-    <div className="portal-hub resident-portal-dashboard">
-      {/* Top Welcome & Subtitle */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-          <nav className="dashboard-breadcrumb" aria-label="Breadcrumb">
-            <span>Resident Portal</span>
-            <span className="dashboard-breadcrumb__separator" aria-hidden="true">
-              /
-            </span>
-            <span aria-current="page">{villaNumber}</span>
-          </nav>
-          <h1 className="portal-main-title">
-            {greeting}, {displayName}
-          </h1>
-          <p className="dashboard-page-subtitle">
-            Welcome to your residential hub. Manage passes, review community broadcasts, and stay
-            connected.
-          </p>
-        </div>
-
-        <div className="d-flex align-items-center gap-2">
-          <span className="dashboard-status">
-            <span className="dashboard-status__dot" />
-            <span>Community Active</span>
+    <div className="resident-portal-dashboard">
+      <PlatformHeroBanner
+        photo
+        eyebrow={`Resident Portal / ${villaNumber}`}
+        titlePrefix={`${greeting}, ${displayName}`}
+        subtitle="Welcome to your residential hub. Manage passes, review community broadcasts, and stay connected."
+        meta={
+          <span className="platform-hero-chip">
+            <span className="platform-hero-chip__dot" aria-hidden="true" />
+            Community Active
           </span>
-        </div>
-      </div>
+        }
+      />
 
-      <CRow className="g-4">
-        {/* Left column: Villa Architectural Hero Card and Co-residents Directory */}
-        <CCol lg={7}>
-          {loading || !villaDetails ? (
-            <div className="text-center py-5 bg-body rounded-4 shadow-sm border mb-4">
-              <AppLoader variant="block" />
-              <div className="text-muted small mt-2">Loading villa occupancy data...</div>
-            </div>
-          ) : (
-            <>
-              {/* Premium Villa Architectural Card */}
-              <CCard
-                className="border-0 shadow-sm rounded-4 mb-4 overflow-hidden position-relative"
-                style={{
-                  background: 'linear-gradient(135deg, #172B70 0%, #1E2A4A 60%, #131E35 100%)',
-                  color: '#FFFFFF',
-                  borderTop: '3px solid #C2410C',
-                }}
-              >
-                {/* Subtle decorative architectural grid lines */}
-                <div
-                  className="position-absolute end-0 top-0 bottom-0 pointer-events-none opacity-10"
-                  style={{
-                    width: '240px',
-                    backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)',
-                    backgroundSize: '16px 16px',
-                  }}
-                  aria-hidden="true"
-                />
-
-                <CCardBody className="p-4 position-relative">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                      <div className="d-flex align-items-center gap-2 mb-1">
-                        <span
-                          className="badge rounded-pill fw-bold text-uppercase px-2.5 py-1"
-                          style={{
-                            backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                            color: '#FFFFFF',
-                            fontSize: '0.7rem',
-                            letterSpacing: '0.05em',
-                          }}
-                        >
-                          {blockName}
-                        </span>
-                        <span
-                          className="badge rounded-pill fw-bold text-uppercase px-2.5 py-1"
-                          style={{
-                            backgroundColor: 'rgba(16, 185, 129, 0.25)',
-                            color: '#6EE7B7',
-                            fontSize: '0.7rem',
-                            border: '1px solid rgba(16, 185, 129, 0.4)',
-                          }}
-                        >
-                          {residentType}
-                        </span>
-                      </div>
-                      <h2
-                        className="fw-bold mb-0 text-white"
-                        style={{ fontSize: '2rem', letterSpacing: '-0.02em' }}
-                      >
-                        {villaNumber}
-                      </h2>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="text-white-50 small d-block">RESIDENT STATUS</span>
-                      <span className="fw-semibold text-white small">Verified Account</span>
-                    </div>
-                  </div>
-
-                  <CRow className="mt-4 pt-3 border-top border-white-50 g-3">
-                    <CCol xs={6} sm={4}>
-                      <div
-                        className="text-white-50 small text-uppercase fw-semibold"
-                        style={{ fontSize: '0.68rem' }}
-                      >
-                        INTERCOM EXT
-                      </div>
-                      <div className="fw-bold text-white fs-6 d-flex align-items-center gap-2 mt-1">
-                        <CIcon icon={cilPhone} style={{ width: '15px', color: '#FF9CA9' }} />
-                        {intercom}
-                      </div>
-                    </CCol>
-
-                    <CCol xs={6} sm={4}>
-                      <div
-                        className="text-white-50 small text-uppercase fw-semibold"
-                        style={{ fontSize: '0.68rem' }}
-                      >
-                        UNIT CONFIG
-                      </div>
-                      <div className="fw-bold text-white fs-6 d-flex align-items-center gap-2 mt-1">
-                        <CIcon icon={cilHome} style={{ width: '15px', color: '#93C5FD' }} />
-                        {config}
-                      </div>
-                    </CCol>
-
-                    <CCol xs={12} sm={4}>
-                      <div
-                        className="text-white-50 small text-uppercase fw-semibold"
-                        style={{ fontSize: '0.68rem' }}
-                      >
-                        COMMUNITY
-                      </div>
-                      <div className="fw-bold text-white fs-6 d-flex align-items-center gap-2 mt-1">
-                        <CIcon icon={cilBuilding} style={{ width: '15px', color: '#FDE68A' }} />
-                        Nahom Estates
-                      </div>
-                    </CCol>
-                  </CRow>
-                </CCardBody>
-              </CCard>
-
-              {/* Co-residents Directory */}
-              <CCard className="border-0 shadow-sm rounded-4">
-                <CCardHeader className="bg-transparent border-0 pt-4 px-4 pb-2 d-flex align-items-center justify-content-between">
-                  <div className="d-flex align-items-center gap-2">
-                    <div
-                      className="rounded-3 p-1.5 d-flex align-items-center justify-content-center"
-                      style={{
-                        backgroundColor: 'rgba(194, 65, 12, 0.08)',
-                        color: 'var(--nahom-primary)',
-                      }}
-                    >
-                      <CIcon icon={cilPeople} style={{ width: '18px' }} />
-                    </div>
-                    <h5 className="mb-0 fw-bold" style={{ color: 'var(--nahom-text)' }}>
-                      Co-residents Directory
-                    </h5>
-                  </div>
-                  <span className="badge bg-body-secondary text-body-secondary fw-semibold">
-                    {villaDetails.residents?.length || 1} Registered
-                  </span>
-                </CCardHeader>
-
-                <CCardBody className="px-4 pb-4">
-                  {villaDetails.residents && villaDetails.residents.length <= 1 ? (
-                    <div className="text-center py-4 bg-body-secondary rounded-3 text-muted small">
-                      No other family members or co-residents registered yet for this unit.
-                    </div>
-                  ) : (
-                    <div className="d-flex flex-column gap-2.5">
-                      {villaDetails.residents
-                        ?.filter((r) => r.id !== user.id)
-                        .map((res) => (
-                          <div
-                            key={res.id}
-                            className="d-flex align-items-center justify-content-between p-3 border rounded-3 bg-body transition-all"
-                            style={{
-                              borderColor: 'var(--nahom-border)',
-                              transition: 'all 150ms ease',
-                            }}
-                          >
-                            <div className="d-flex align-items-center gap-3">
-                              <div
-                                className="rounded-circle fw-bold text-white d-flex align-items-center justify-content-center shadow-2xs"
-                                style={{
-                                  width: '38px',
-                                  height: '38px',
-                                  fontSize: '0.85rem',
-                                  backgroundColor: 'var(--nahom-accent, #1e2a4a)',
-                                }}
-                              >
-                                {res.name ? res.name.charAt(0).toUpperCase() : 'U'}
-                              </div>
-                              <div>
-                                <div className="fw-semibold text-body-emphasis small">
-                                  {res.name || res.email.split('@')[0]}
-                                </div>
-                                <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                                  {res.email}
-                                </div>
-                              </div>
-                            </div>
-                            <div>
-                              <CBadge
-                                color="light"
-                                className="text-uppercase fw-bold border text-body-secondary"
-                                style={{ fontSize: '0.65rem' }}
-                              >
-                                {res.residentType || 'Resident'}
-                              </CBadge>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  )}
-                </CCardBody>
-              </CCard>
-            </>
-          )}
-        </CCol>
-
-        {/* Right Column: Visitor Gate Pass Generator and Dashboard Feed */}
-        <CCol xs={12} lg={5}>
-          {/* Visitor Gate Pass */}
-          <CCard className="border-0 shadow-sm rounded-4 mb-4">
-            <CCardHeader className="bg-transparent border-0 pt-4 px-4 pb-2 d-flex align-items-center gap-2">
-              <div
-                className="rounded-3 p-1.5 d-flex align-items-center justify-content-center"
-                style={{
-                  backgroundColor: 'rgba(29, 107, 58, 0.1)',
-                  color: 'var(--nahom-success, #1d6b3a)',
-                }}
-              >
-                <CIcon icon={cilCheckCircle} style={{ width: '18px' }} />
+      <div className="dash-columns">
+        <div className="dash-stack">
+          <DashboardPanel
+            icon={<House size={17} />}
+            title={villaNumber}
+            aside={<span className="nahom-badge nahom-badge--success">Verified Account</span>}
+          >
+            {loading || !villaDetails ? (
+              <div aria-busy="true">
+                <span className="visually-hidden">Loading villa occupancy data...</span>
+                <div className="nahom-skeleton nahom-skeleton--text w-75" />
+                <div className="nahom-skeleton nahom-skeleton--text w-50" />
               </div>
-              <h5 className="mb-0 fw-bold" style={{ color: 'var(--nahom-text)' }}>
-                Visitor Gate Pass
-              </h5>
-            </CCardHeader>
-
-            <CCardBody className="px-4 pb-4">
-              {generatedPass ? (
-                <div
-                  className="text-center p-4 rounded-3 border"
-                  style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.06)',
-                    borderColor: 'rgba(16, 185, 129, 0.25)',
-                  }}
-                >
-                  <div
-                    className="small fw-bold text-uppercase mb-1"
-                    style={{ color: 'var(--nahom-success, #1d6b3a)', letterSpacing: '0.06em' }}
-                  >
-                    Pass Generated for {generatedPass.guestName}
-                  </div>
-                  <div
-                    className="fw-extrabold my-2"
-                    style={{
-                      fontSize: '2rem',
-                      letterSpacing: '0.08em',
-                      color: 'var(--nahom-text, #1e2a4a)',
-                    }}
-                  >
-                    {generatedPass.code}
-                  </div>
-                  <div className="text-muted small mb-4">
-                    Valid for 24 Hours • Expires: {generatedPass.validUntil}
-                  </div>
-                  <div className="d-flex gap-2 justify-content-center">
-                    <CButton
-                      color="outline-secondary"
-                      size="sm"
-                      className="px-3 fw-semibold"
-                      onClick={() => setGeneratedPass(null)}
-                    >
-                      New Pass
-                    </CButton>
-                    <CButton
-                      color="primary"
-                      size="sm"
-                      className="px-4 fw-semibold text-white d-inline-flex align-items-center gap-1.5"
-                      onClick={handleCopyPass}
-                    >
-                      <CIcon icon={cilCopy} size="sm" />
-                      Copy & Share
-                    </CButton>
-                  </div>
+            ) : (
+              <>
+                <div className="dash-chips">
+                  <span className="nahom-badge nahom-badge--info">{blockName}</span>
+                  <span className="nahom-badge nahom-badge--primary">{residentType}</span>
                 </div>
-              ) : (
-                <CForm onSubmit={handleCreatePass}>
-                  <div className="mb-3">
-                    <CFormLabel
-                      htmlFor="guest-name-input"
-                      className="small fw-bold text-uppercase text-muted"
-                      style={{ fontSize: '0.72rem', letterSpacing: '0.04em' }}
-                    >
-                      Guest or Visitor Name
-                    </CFormLabel>
-                    <CFormInput
-                      id="guest-name-input"
-                      type="text"
-                      placeholder="e.g. David Miller, Courier, etc."
-                      value={guestName}
-                      onChange={(e) => setGuestName(e.target.value)}
-                      required
-                      className="rounded-3"
-                    />
-                    <div className="form-text small text-muted">
-                      Generates an instant 6-digit touchless gate verification code.
-                    </div>
-                  </div>
-                  <CButton
-                    type="submit"
-                    color="primary"
-                    className="w-100 fw-semibold text-white d-inline-flex align-items-center justify-content-center gap-2"
-                  >
-                    <CIcon icon={cilPlus} size="sm" />
-                    Generate Entry Code
-                  </CButton>
-                </CForm>
-              )}
-            </CCardBody>
-          </CCard>
-
-          {/* Unified Announcement & Community Feed */}
-          <CCard className="border-0 shadow-sm rounded-4">
-            <CCardHeader className="bg-transparent border-0 pt-4 px-4 pb-2">
-              <div className="d-flex align-items-center justify-content-between mb-2">
-                <div className="d-flex align-items-center gap-2">
-                  <div
-                    className="rounded-3 p-1.5 d-flex align-items-center justify-content-center"
-                    style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}
-                  >
-                    <CIcon icon={cilBullhorn} style={{ width: '18px' }} />
-                  </div>
-                  <h5 className="mb-0 fw-bold" style={{ color: 'var(--nahom-text)' }}>
-                    Dashboard Feed
-                  </h5>
-                </div>
-                <span className="badge bg-body-secondary text-body-secondary fw-semibold">
-                  {announcements.length} Total
-                </span>
-              </div>
-
-              {/* Feed Category Filter Tabs */}
-              <div className="d-flex gap-1 mt-2">
-                <button
-                  type="button"
-                  className={`btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold ${feedFilter === 'ALL' ? 'btn-primary text-white' : 'btn-outline-secondary'}`}
-                  style={{ fontSize: '0.75rem' }}
-                  onClick={() => {
-                    setFeedFilter('ALL')
-                    setCurrentPage(1)
-                  }}
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold ${feedFilter === 'NOTICE' ? 'btn-primary text-white' : 'btn-outline-secondary'}`}
-                  style={{ fontSize: '0.75rem' }}
-                  onClick={() => {
-                    setFeedFilter('NOTICE')
-                    setCurrentPage(1)
-                  }}
-                >
-                  Notices
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm rounded-pill px-2.5 py-0.5 fw-semibold ${feedFilter === 'AMENITY_MAINTENANCE' ? 'btn-primary text-white' : 'btn-outline-secondary'}`}
-                  style={{ fontSize: '0.75rem' }}
-                  onClick={() => {
-                    setFeedFilter('AMENITY_MAINTENANCE')
-                    setCurrentPage(1)
-                  }}
-                >
-                  Maintenance
-                </button>
-              </div>
-            </CCardHeader>
-
-            <CCardBody className="px-4 pb-4">
-              {announcementsLoading ? (
-                <div className="text-center p-4">
-                  <CSpinner color="primary" size="sm" />
-                  <div className="text-muted small mt-2">Loading updates...</div>
-                </div>
-              ) : currentAnnouncements.length > 0 ? (
-                <div className="d-flex flex-column gap-3">
-                  {currentAnnouncements.map((item) => (
-                    <div
-                      key={item.id}
-                      className={`p-3 border-start border-4 bg-body shadow-2xs rounded-3 cursor-pointer ${
-                        item.type === 'NOTICE' ? 'border-primary' : 'border-warning'
-                      }`}
-                      onClick={() => handleAnnouncementClick(item)}
-                      style={{
-                        transition: 'transform 180ms ease, box-shadow 180ms ease',
-                        border: '1px solid var(--nahom-border)',
-                      }}
-                      onMouseOver={(e) => {
-                        e.currentTarget.style.transform = 'translateY(-2px)'
-                      }}
-                      onMouseOut={(e) => {
-                        e.currentTarget.style.transform = 'translateY(0)'
-                      }}
-                    >
-                      <div className="d-flex justify-content-between align-items-start mb-1.5">
-                        <div
-                          className={`fw-bold small d-flex align-items-center gap-1.5 ${
-                            item.type === 'NOTICE' ? 'text-primary' : 'text-warning'
-                          }`}
-                        >
-                          {item.type === 'NOTICE' ? (
-                            <>
-                              <CIcon icon={cilBullhorn} size="sm" /> Community Notice
-                            </>
-                          ) : (
-                            <>
-                              <CIcon icon={cilCheckCircle} size="sm" /> Amenity Maintenance
-                            </>
-                          )}
-                        </div>
-
-                        {item.priority &&
-                          ['High', 'Critical', 'high', 'critical'].includes(item.priority) && (
-                            <CBadge color="danger" shape="rounded-pill" className="fw-semibold">
-                              High Priority
-                            </CBadge>
-                          )}
-                      </div>
-
-                      <div className="fw-bold text-body-emphasis fs-6 mb-1">{item.title}</div>
-                      <p className="text-secondary small mb-2 text-truncate">{item.description}</p>
-
-                      <div className="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
-                        <div
-                          className="text-muted fw-medium text-truncate pe-2"
-                          style={{ fontSize: '0.72rem' }}
-                        >
-                          <CIcon icon={cilNotes} size="sm" className="me-1" />
-                          {item.type === 'NOTICE'
-                            ? formatRelativeTime(item.createdAt)
-                            : formatRelativeTime(
-                                item.metadata?.startDate,
-                                item.metadata?.startTime
-                                  ? `${item.metadata.startTime} - ${item.metadata.endTime || ''}`
-                                  : '',
-                              )}
-                        </div>
-                        <div
-                          className="text-muted text-end"
-                          style={{ fontSize: '0.70rem', minWidth: '80px' }}
-                        >
-                          <span className="text-truncate d-block">By {item.createdBy}</span>
-                        </div>
-                      </div>
+                <dl className="dash-facts">
+                  {facts.map(({ label, value, icon: Icon }) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>
+                        <Icon size={15} aria-hidden="true" />
+                        {value}
+                      </dd>
                     </div>
                   ))}
+                </dl>
+              </>
+            )}
+          </DashboardPanel>
 
-                  {/* Pagination Controls */}
-                  {totalPages > 1 && (
-                    <div className="d-flex justify-content-between align-items-center mt-2 pt-3 border-top">
-                      <div className="text-muted small" style={{ fontSize: '0.75rem' }}>
-                        Showing {startItem}–{endItem} of {filteredAnnouncements.length}
-                      </div>
-                      <CPagination
-                        className="mb-0"
-                        size="sm"
-                        aria-label="Dashboard feed pagination"
-                      >
-                        <CPaginationItem
-                          disabled={currentPage === 1}
-                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        >
-                          Previous
-                        </CPaginationItem>
-                        {[...Array(totalPages)].map((_, i) => (
-                          <CPaginationItem
-                            key={i + 1}
-                            active={i + 1 === currentPage}
-                            onClick={() => setCurrentPage(i + 1)}
-                          >
-                            {i + 1}
-                          </CPaginationItem>
-                        ))}
-                        <CPaginationItem
-                          disabled={currentPage === totalPages}
-                          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                        >
-                          Next
-                        </CPaginationItem>
-                      </CPagination>
-                    </div>
-                  )}
-                </div>
+          {villaDetails && !loading && (
+            <DashboardPanel
+              icon={<Users size={17} />}
+              title="Co-residents Directory"
+              aside={
+                <span className="nahom-badge nahom-badge--info">
+                  {villaDetails.residents?.length || 1} Registered
+                </span>
+              }
+            >
+              {coResidents.length === 0 ? (
+                <p className="dash-empty">
+                  No other family members or co-residents registered yet for this unit.
+                </p>
               ) : (
-                <div className="text-center text-muted small p-4 bg-body-secondary rounded-3">
-                  No announcements match your current filter.
-                </div>
+                <ul className="dash-list">
+                  {coResidents.map((res) => (
+                    <li key={res.id}>
+                      <span className="dash-avatar" aria-hidden="true">
+                        {res.name ? res.name.charAt(0).toUpperCase() : 'U'}
+                      </span>
+                      <span className="dash-list__copy">
+                        <strong>{res.name || res.email?.split('@')[0]}</strong>
+                        <small>{res.email}</small>
+                      </span>
+                      <span className="nahom-badge nahom-badge--info">
+                        {res.residentType || 'Resident'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </CCardBody>
-          </CCard>
-        </CCol>
-      </CRow>
+            </DashboardPanel>
+          )}
+        </div>
+
+        <div className="dash-stack">
+          <DashboardPanel icon={<TicketCheck size={17} />} title="Visitor Gate Pass">
+            {generatedPass ? (
+              <div className="dash-pass">
+                <span>Pass Generated for {generatedPass.guestName}</span>
+                <strong>{generatedPass.code}</strong>
+                <small>Valid for 24 Hours • Expires: {generatedPass.validUntil}</small>
+                <div>
+                  <CButton
+                    color="outline-secondary"
+                    size="sm"
+                    onClick={() => setGeneratedPass(null)}
+                  >
+                    New Pass
+                  </CButton>
+                  <CButton color="primary" size="sm" onClick={handleCopyPass}>
+                    <Copy size={14} aria-hidden="true" />
+                    Copy & Share
+                  </CButton>
+                </div>
+              </div>
+            ) : (
+              <CForm onSubmit={handleCreatePass}>
+                <CFormLabel htmlFor="guest-name-input">Guest or Visitor Name</CFormLabel>
+                <div className="dash-inline">
+                  <CFormInput
+                    id="guest-name-input"
+                    type="text"
+                    placeholder="e.g. David Miller, Courier, etc."
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    required
+                  />
+                  <CButton type="submit" color="primary">
+                    <Plus size={16} aria-hidden="true" />
+                    Generate Entry Code
+                  </CButton>
+                </div>
+                <p className="dash-hint">
+                  Generates an instant 6-digit touchless gate verification code.
+                </p>
+              </CForm>
+            )}
+          </DashboardPanel>
+
+          <DashboardPanel
+            icon={<Megaphone size={17} />}
+            title="Dashboard Feed"
+            aside={
+              <span className="nahom-badge nahom-badge--info">{announcements.length} Total</span>
+            }
+          >
+            <FeatureTabs
+              size="sm"
+              label="Filter feed"
+              items={FEED_FILTERS.map(({ key, label }) => ({ id: key, name: label }))}
+              activeId={feedFilter}
+              onSelect={(key) => {
+                setFeedFilter(key)
+                setCurrentPage(1)
+              }}
+            />
+
+            {announcementsLoading ? (
+              <div aria-busy="true">
+                <span className="visually-hidden">Loading updates...</span>
+                <div className="nahom-skeleton nahom-skeleton--text w-75" />
+                <div className="nahom-skeleton nahom-skeleton--text" />
+                <div className="nahom-skeleton nahom-skeleton--text w-50" />
+              </div>
+            ) : currentAnnouncements.length > 0 ? (
+              <>
+                <ul className="dash-feed">
+                  {currentAnnouncements.map((item) => {
+                    const isNotice = item.type === 'NOTICE'
+                    const Icon = isNotice ? Megaphone : Wrench
+                    const urgent = ['High', 'Critical', 'high', 'critical'].includes(item.priority)
+                    return (
+                      <li key={item.id}>
+                        <button type="button" onClick={() => handleAnnouncementClick(item)}>
+                          <span
+                            className={`dash-feed__icon${isNotice ? '' : ' is-maintenance'}`}
+                            aria-hidden="true"
+                          >
+                            <Icon size={16} />
+                          </span>
+                          <span className="dash-feed__copy">
+                            <span className="dash-feed__kind">
+                              {isNotice ? 'Community Notice' : 'Amenity Maintenance'}
+                              {urgent && (
+                                <span className="nahom-badge nahom-badge--error">
+                                  High Priority
+                                </span>
+                              )}
+                            </span>
+                            <strong>{item.title}</strong>
+                            <span className="dash-feed__text">{item.description}</span>
+                            <small>
+                              <CalendarClock size={13} aria-hidden="true" />
+                              {isNotice
+                                ? formatRelativeTime(item.createdAt)
+                                : formatRelativeTime(
+                                    item.metadata?.startDate,
+                                    item.metadata?.startTime
+                                      ? `${item.metadata.startTime} - ${item.metadata.endTime || ''}`
+                                      : '',
+                                  )}
+                              <span>By {item.createdBy}</span>
+                            </small>
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                {totalPages > 1 && (
+                  <div className="dash-pages">
+                    <span>
+                      Showing {startItem}–{endItem} of {filteredAnnouncements.length}
+                    </span>
+                    <CPagination className="mb-0" size="sm" aria-label="Dashboard feed pagination">
+                      <CPaginationItem
+                        disabled={currentPage === 1}
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      >
+                        Previous
+                      </CPaginationItem>
+                      {[...Array(totalPages)].map((_, i) => (
+                        <CPaginationItem
+                          key={i + 1}
+                          active={i + 1 === currentPage}
+                          onClick={() => setCurrentPage(i + 1)}
+                        >
+                          {i + 1}
+                        </CPaginationItem>
+                      ))}
+                      <CPaginationItem
+                        disabled={currentPage === totalPages}
+                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      >
+                        Next
+                      </CPaginationItem>
+                    </CPagination>
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="dash-empty">No announcements match your current filter.</p>
+            )}
+          </DashboardPanel>
+        </div>
+      </div>
     </div>
   )
 }

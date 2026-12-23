@@ -1,10 +1,13 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchComplaintSettings, updateComplaintSettings } from '../store/complaintSettingsSlice'
 import ComplaintTopNav from '../components/ComplaintTopNav'
 import toast from 'react-hot-toast'
 import '../styles/_complaints.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const ComplaintSettings = () => {
   const dispatch = useDispatch()
@@ -177,7 +180,10 @@ const ComplaintSettings = () => {
       ...prev,
       workflow: {
         ...prev.workflow,
-        statuses: [...(prev.workflow?.statuses || []), { name, enabled: true, color: '#000000' }],
+        statuses: [
+          ...(prev.workflow?.statuses || []),
+          { name, enabled: true, color: 'var(--nahom-text)' },
+        ],
       },
     }))
   }
@@ -212,21 +218,31 @@ const ComplaintSettings = () => {
     })
   }
 
+  const { t } = useTranslation()
+
   if (loading || !settings) {
     return (
-      <div
+      <motion.div
         className="complaints-module-wrapper complaints-os-theme d-flex justify-content-center align-items-center"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
         style={{ minHeight: '400px' }}
       >
         <div className="spinner-border text-primary" role="status">
           <span className="visually-hidden">Loading...</span>
         </div>
-      </div>
+      </motion.div>
     )
   }
 
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
       <div className="view-container">
         <div className="view active" id="settings">
@@ -235,7 +251,7 @@ const ComplaintSettings = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '32px',
+              marginBottom: '20px',
             }}
           >
             <div>
@@ -250,7 +266,7 @@ const ComplaintSettings = () => {
               {saving ? (
                 <span className="spinner-border spinner-border-sm me-2"></span>
               ) : (
-                <i className="fa-solid fa-save" style={{ marginRight: '8px' }}></i>
+                <Glyph className="fa-solid fa-save" style={{ marginRight: '8px' }} />
               )}
               Save Changes
             </button>
@@ -259,22 +275,22 @@ const ComplaintSettings = () => {
           <div className="grid grid-2">
             {/* Departments & Categories */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Departments
               </h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
                 {(settings.departments || []).map((dep, idx) => (
                   <span key={idx} className="tag-chip">
                     {dep.name}{' '}
-                    <i
+                    <Glyph
                       className="small fa-solid fa-xmark"
                       style={{ cursor: 'pointer' }}
                       onClick={() => removeDepartment(idx)}
-                    ></i>
+                    />
                   </span>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: '12px', marginBottom: '32px' }}>
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
                 <input
                   type="text"
                   id="new-dept-input"
@@ -294,10 +310,10 @@ const ComplaintSettings = () => {
                 </button>
               </div>
 
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Categories & Issues
               </h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
                 {(settings.categories || []).map((cat, idx) => (
                   <span
                     key={idx}
@@ -310,18 +326,18 @@ const ComplaintSettings = () => {
                     onClick={() => setActiveCategoryIdx(activeCategoryIdx === idx ? null : idx)}
                   >
                     {cat.name}{' '}
-                    <i
+                    <Glyph
                       className="small fa-solid fa-xmark"
                       style={{ cursor: 'pointer', marginLeft: '6px' }}
                       onClick={(e) => {
                         e.stopPropagation()
                         removeCategory(idx)
                       }}
-                    ></i>
+                    />
                   </span>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '16px' }}>
                 <input
                   type="text"
                   id="new-cat-input"
@@ -361,7 +377,7 @@ const ComplaintSettings = () => {
                         display: 'grid',
                         gridTemplateColumns: 'repeat(4, 1fr)',
                         gap: '12px',
-                        marginBottom: '20px',
+                        marginBottom: '14px',
                       }}
                     >
                       <div
@@ -500,10 +516,10 @@ const ComplaintSettings = () => {
                           <div
                             style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}
                           >
-                            <i
+                            <Glyph
                               className="fa-solid fa-grip-vertical"
                               style={{ color: 'var(--ink-faint)', cursor: 'grab' }}
-                            ></i>
+                            />
                             <span
                               style={{
                                 color: issue.isActive ? 'var(--ink)' : 'var(--ink-faint)',
@@ -543,10 +559,10 @@ const ComplaintSettings = () => {
                                 }}
                                 className="small"
                               >
-                                <i
+                                <Glyph
                                   className="fa-solid fa-triangle-exclamation"
                                   style={{ marginRight: '4px' }}
-                                ></i>{' '}
+                                />{' '}
                                 Never Used
                               </span>
                             )}
@@ -582,7 +598,7 @@ const ComplaintSettings = () => {
                               </div>
                             )}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                              <i
+                              <Glyph
                                 className="fa-solid fa-caret-up"
                                 style={{
                                   cursor: 'pointer',
@@ -591,8 +607,8 @@ const ComplaintSettings = () => {
                                 onClick={() =>
                                   moveSuggestedIssue(activeCategoryIdx, issueIdx, 'up')
                                 }
-                              ></i>
-                              <i
+                              />
+                              <Glyph
                                 className="fa-solid fa-caret-down"
                                 style={{
                                   cursor: 'pointer',
@@ -604,7 +620,7 @@ const ComplaintSettings = () => {
                                 onClick={() =>
                                   moveSuggestedIssue(activeCategoryIdx, issueIdx, 'down')
                                 }
-                              ></i>
+                              />
                             </div>
                             <label className="switch" style={{ margin: 0 }}>
                               <input
@@ -614,14 +630,14 @@ const ComplaintSettings = () => {
                               />
                               <span className="slider round"></span>
                             </label>
-                            <i
+                            <Glyph
                               className="fa-solid fa-trash"
                               style={{ color: 'var(--danger)', cursor: 'pointer' }}
                               onClick={() => {
                                 if (window.confirm('Permanently delete this suggestion?'))
                                   removeSuggestedIssue(activeCategoryIdx, issueIdx)
                               }}
-                            ></i>
+                            />
                           </div>
                         </div>
                       )
@@ -638,7 +654,7 @@ const ComplaintSettings = () => {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  marginBottom: '20px',
+                  marginBottom: '14px',
                 }}
               >
                 <h3 style={{ color: 'var(--ink)', margin: 0 }} className="fs-6">
@@ -679,12 +695,12 @@ const ComplaintSettings = () => {
                   </div>
                 ))
               ) : (
-                <div style={{ padding: '20px', textAlign: 'center', color: 'var(--ink-faint)' }}>
+                <div style={{ padding: '14px', textAlign: 'center', color: 'var(--ink-faint)' }}>
                   No SLAs configured. Wait for backend sync.
                 </div>
               )}
 
-              <hr style={{ margin: '20px 0', borderColor: 'var(--border-color)' }} />
+              <hr style={{ margin: '14px 0', borderColor: 'var(--border-color)' }} />
               <h3 style={{ marginBottom: '16px', color: 'var(--ink)' }} className="small">
                 Working Hours
               </h3>
@@ -712,7 +728,7 @@ const ComplaintSettings = () => {
 
             {/* Workflow Configuration */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Workflow Configuration
               </h3>
 
@@ -742,7 +758,7 @@ const ComplaintSettings = () => {
               <h3 style={{ marginBottom: '16px', color: 'var(--ink)' }} className="small">
                 Custom Statuses
               </h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
                 {(settings.workflow?.statuses || []).map((status, idx) => (
                   <span
                     key={idx}
@@ -750,11 +766,11 @@ const ComplaintSettings = () => {
                     style={{ backgroundColor: status.color, color: '#fff' }}
                   >
                     {status.name}{' '}
-                    <i
+                    <Glyph
                       className="small fa-solid fa-xmark"
                       style={{ cursor: 'pointer' }}
                       onClick={() => removeStatus(idx)}
-                    ></i>
+                    />
                   </span>
                 ))}
               </div>
@@ -781,7 +797,7 @@ const ComplaintSettings = () => {
 
             {/* Notification Settings */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Notification Settings
               </h3>
               <div className="table-responsive">
@@ -861,7 +877,7 @@ const ComplaintSettings = () => {
 
             {/* Technician Assignment Rules */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Assignment Rules
               </h3>
               <div className="form-group mb-3">
@@ -908,7 +924,7 @@ const ComplaintSettings = () => {
 
             {/* Resident Feedback & Rating */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Resident Feedback
               </h3>
 
@@ -917,7 +933,7 @@ const ComplaintSettings = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '16px',
-                  marginBottom: '24px',
+                  marginBottom: '16px',
                 }}
               >
                 <div
@@ -974,7 +990,7 @@ const ComplaintSettings = () => {
                 </div>
               </div>
 
-              <hr style={{ margin: '20px 0', borderColor: 'var(--border-color)' }} />
+              <hr style={{ margin: '14px 0', borderColor: 'var(--border-color)' }} />
               <h3 style={{ marginBottom: '16px', color: 'var(--ink)' }} className="small">
                 Rating Configuration
               </h3>
@@ -995,7 +1011,7 @@ const ComplaintSettings = () => {
 
             {/* Feedback Questions & Comments */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Feedback Questions
               </h3>
               <div
@@ -1003,7 +1019,7 @@ const ComplaintSettings = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
-                  marginBottom: '20px',
+                  marginBottom: '14px',
                 }}
               >
                 {(settings.feedbackQuestions || []).map((fq, idx) => (
@@ -1027,16 +1043,16 @@ const ComplaintSettings = () => {
                       >
                         {fq.isRequired ? 'Required' : 'Optional'}
                       </span>
-                      <i
+                      <Glyph
                         className="fa-solid fa-trash text-danger"
                         style={{ cursor: 'pointer' }}
                         onClick={() => removeQuestion(idx)}
-                      ></i>
+                      />
                     </div>
                   </div>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '16px' }}>
                 <input
                   type="text"
                   id="new-question-input"
@@ -1056,7 +1072,7 @@ const ComplaintSettings = () => {
                 </button>
               </div>
 
-              <hr style={{ margin: '20px 0', borderColor: 'var(--border-color)' }} />
+              <hr style={{ margin: '14px 0', borderColor: 'var(--border-color)' }} />
               <h3 style={{ marginBottom: '16px', color: 'var(--ink)' }} className="small">
                 Comment Settings
               </h3>
@@ -1104,7 +1120,7 @@ const ComplaintSettings = () => {
 
             {/* Feedback Visibility & Analytics */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 Feedback Visibility
               </h3>
               <div
@@ -1112,7 +1128,7 @@ const ComplaintSettings = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
-                  marginBottom: '24px',
+                  marginBottom: '16px',
                 }}
               >
                 {['resident', 'technician', 'facilityManager', 'admin', 'superAdmin'].map(
@@ -1141,7 +1157,7 @@ const ComplaintSettings = () => {
                 )}
               </div>
 
-              <hr style={{ margin: '20px 0', borderColor: 'var(--border-color)' }} />
+              <hr style={{ margin: '14px 0', borderColor: 'var(--border-color)' }} />
               <h3 style={{ marginBottom: '16px', color: 'var(--ink)' }} className="small">
                 Feedback Analytics
               </h3>
@@ -1177,7 +1193,7 @@ const ComplaintSettings = () => {
 
             {/* General Settings */}
             <div className="card">
-              <h3 style={{ marginBottom: '20px', color: 'var(--ink)' }} className="fs-6">
+              <h3 style={{ marginBottom: '14px', color: 'var(--ink)' }} className="fs-6">
                 General Settings
               </h3>
               <div className="form-group mb-3">
@@ -1233,7 +1249,7 @@ const ComplaintSettings = () => {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
 

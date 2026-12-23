@@ -16,15 +16,7 @@ import {
 } from '@coreui/react'
 
 const PROVIDER_OPTIONS = {
-  cabAuto: [
-    'Uber',
-    'Ola',
-    'Rapido',
-    'Namma Yatri',
-    'BluSmart',
-    'Red Taxi',
-    'Auto / Local Taxi',
-  ],
+  cabAuto: ['Uber', 'Ola', 'Rapido', 'Namma Yatri', 'BluSmart', 'Red Taxi', 'Auto / Local Taxi'],
   delivery: [
     'Swiggy',
     'Zomato',
@@ -69,9 +61,7 @@ const VisitorProviderConfigModal = ({
     const valueToAdd = isOthers ? customProvider.trim() : selectedOption.trim()
     if (!valueToAdd) return
 
-    const exists = savedProviders.some(
-      (p) => p.toLowerCase() === valueToAdd.toLowerCase()
-    )
+    const exists = savedProviders.some((p) => p.toLowerCase() === valueToAdd.toLowerCase())
     const updated = exists ? savedProviders : [...savedProviders, valueToAdd]
     setSavedProviders(updated)
     setSelectedOption('')

@@ -36,7 +36,8 @@ export const staffAttendanceService = {
     const match = /filename="?([^";]+)"?/i.exec(disposition)
     return {
       blob: res.data,
-      fileName: res?.headers?.['x-export-filename'] || (match && match[1]) || `staff_attendance.${format}`,
+      fileName:
+        res?.headers?.['x-export-filename'] || (match && match[1]) || `staff_attendance.${format}`,
       rows: Number(res?.headers?.['x-export-rows'] || 0),
     }
   },

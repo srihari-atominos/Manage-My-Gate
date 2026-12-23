@@ -6,6 +6,8 @@ import {
   fetchResourcesByFacility,
   clearStatus,
 } from '../../store/amenitySlice.js'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const DeclareEmergencyModal = ({ visible, onClose, onSuccess }) => {
   const dispatch = useDispatch()
@@ -123,15 +125,13 @@ const DeclareEmergencyModal = ({ visible, onClose, onSuccess }) => {
         <div className="modal-header" style={{ borderBottomColor: 'rgba(239, 68, 68, 0.2)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span style={{ color: 'var(--danger)', fontSize: '20px' }}>
-              <i className="fa-solid fa-bolt"></i>
+              <Glyph className="fa-solid fa-bolt" />
             </span>
             <h4 style={{ margin: 0, color: 'var(--danger)' }} className="fs-4">
               Declare Emergency Maintenance
             </h4>
           </div>
-          <button type="button" className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -139,12 +139,12 @@ const DeclareEmergencyModal = ({ visible, onClose, onSuccess }) => {
             <div
               className="alert alert-danger"
               style={{
-                background: '#fef2f2',
-                border: '1px solid #f87171',
-                color: '#991b1b',
+                background: 'var(--nahom-error-light)',
+                border: '1px solid var(--nahom-error)',
+                color: 'var(--nahom-error)',
                 padding: '12px 16px',
                 borderRadius: '8px',
-                marginBottom: '20px',
+                marginBottom: '14px',
                 fontSize: '13px',
               }}
             >
@@ -306,11 +306,11 @@ const DeclareEmergencyModal = ({ visible, onClose, onSuccess }) => {
             <button type="submit" className="btn btn-danger" disabled={loading}>
               {loading ? (
                 <>
-                  <i className="fa-solid fa-spinner fa-spin me-1"></i> Declaring...
+                  <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Declaring...
                 </>
               ) : (
                 <>
-                  <i className="fa-solid fa-bolt me-1"></i> Declare Emergency Now
+                  <Glyph className="fa-solid fa-bolt me-1" /> Declare Emergency Now
                 </>
               )}
             </button>

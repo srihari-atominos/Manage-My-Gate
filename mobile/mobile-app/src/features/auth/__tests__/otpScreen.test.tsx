@@ -67,7 +67,7 @@ describe('OTP screen', () => {
 
   it('verifies with the pending invitation and opens the app', async () => {
     setPendingInviteToken('invite-xyz');
-    mockVerifyOtp.mockResolvedValue({ meta: { requestStatus: 'fulfilled' }, payload: { token: 't', user: { id: 'u' } } });
+    mockVerifyOtp.mockResolvedValue({ meta: { requestStatus: 'fulfilled' }, payload: { token: 't', user: { id: 'u', orgId: 'o1' } } });
     await render(<OtpScreen />);
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('otp-code-input'), '123456');
@@ -76,7 +76,7 @@ describe('OTP screen', () => {
       fireEvent.press(screen.getByTestId('otp-verify'));
     });
     expect(mockVerifyOtp).toHaveBeenCalledWith('resident@example.com', '123456', true, 'invite-xyz');
-    expect(mockReplace).toHaveBeenCalledWith('/');
+    expect(mockReplace).toHaveBeenCalledWith('/(resident)/dashboard');
     expect(getPendingInviteToken()).toBeNull();
   });
 

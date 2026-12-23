@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { CAlert, CButton } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCloudUpload, cilFile } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilCloudUpload, cilFile } from '../../../components/common/coreIcons'
 import AppLoader from '../../../components/common/AppLoader'
 
 const FileUploadZone = ({ handleFileUpload, loading, error }) => {

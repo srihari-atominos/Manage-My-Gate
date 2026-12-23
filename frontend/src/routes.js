@@ -95,7 +95,9 @@ const ComplaintManagement = React.lazy(
   () => import('./features/complaints/views/ComplaintManagement'),
 )
 const StaffAndVendor = React.lazy(() => import('./features/complaints/views/StaffAndVendor'))
-const StaffAttendanceView = React.lazy(() => import('./features/complaints/views/StaffAttendanceView'))
+const StaffAttendanceView = React.lazy(
+  () => import('./features/complaints/views/StaffAttendanceView'),
+)
 const AssigneeView = React.lazy(() => import('./features/complaints/views/Assignee'))
 const CommunityIssueReportsView = React.lazy(
   () => import('./features/issueReport/views/CommunityIssueReportsView'),

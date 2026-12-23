@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilArrowRight,
   cilBuilding,
@@ -10,12 +10,13 @@ import {
   cilCreditCard,
   cilList,
   cilPeople,
-  cilReload,
   cilSettings,
   cilWarning,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import apiClient from '../../../services/apiClient'
 import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
+import CountUp from '../../../components/common/CountUp'
+import ToolDeck from '../../../components/dashboard/ToolDeck'
 import ServerHealthDials from '../../../features/serverHealth/components/ServerHealthDials'
 import './_platformAdminDashboard.scss'
 
@@ -94,7 +95,6 @@ const PlatformAdminDashboard = ({ groups = [], userName = 'Admin' }) => {
   const [stats, setStats] = useState(EMPTY_STATS)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
-  const [refreshing, setRefreshing] = useState(false)
   const diskAlert = useSelector((state) => Boolean(state.serverHealth?.disk?.isEarlyAlert))
   const healthError = useSelector((state) => Boolean(state.serverHealth?.error))
 
@@ -106,23 +106,6 @@ const PlatformAdminDashboard = ({ groups = [], userName = 'Admin' }) => {
       return acc
     }, {})
   }, [])
-
-  const refresh = useCallback(
-    async (isManual = false) => {
-      if (isManual) setRefreshing(true)
-      try {
-        const next = await loadStats()
-        setStats(next)
-        setLoadError(false)
-      } catch {
-        setLoadError(true)
-      } finally {
-        setLoading(false)
-        setRefreshing(false)
-      }
-    },
-    [loadStats],
-  )
 
   useEffect(() => {
     let mounted = true
@@ -150,7 +133,7 @@ const PlatformAdminDashboard = ({ groups = [], userName = 'Admin' }) => {
     )
   }, [groups])
 
-  const show = (value) => (loadError ? '—' : formatCount(value))
+  const show = (value) => (loadError ? '—' : <CountUp value={Number(value) || 0} />)
 
   const kpis = [
     {
@@ -209,12 +192,13 @@ const PlatformAdminDashboard = ({ groups = [], userName = 'Admin' }) => {
   else if (diskAlert) statusChip = { tone: 'warn', text: 'Disk space needs attention' }
 
   return (
-    <div className="platform-admin-dashboard">
+    <div className="platform-admin-dashboard" data-refresh={loading ? 'busy' : 'done'}>
       <PlatformHeroBanner
+        photo
         eyebrow="Platform Administration"
         titlePrefix={`${greetingFor(now)},`}
         titleHighlight={userName}
-        subtitle="A live view of every community, member, subscription and server on the Nahom platform."
+        subtitle="A live view of every community, member, subscription and server on the NAHOM platform."
         meta={
           <>
             <span className="platform-hero-chip">
@@ -226,11 +210,6 @@ const PlatformAdminDashboard = ({ groups = [], userName = 'Admin' }) => {
             <span className="platform-hero-chip">{today}</span>
           </>
         }
-        secondaryActionLabel={refreshing ? 'Refreshing…' : 'Refresh'}
-        onSecondaryAction={() => !refreshing && refresh(true)}
-        actionLabel="Manage Communities"
-        actionIcon={<CIcon icon={cilBuilding} />}
-        onAction={() => navigate('/super-admin/organizations')}
       />
 
       {/* KPI row */}
@@ -275,14 +254,6 @@ const PlatformAdminDashboard = ({ groups = [], userName = 'Admin' }) => {
               </div>
             ))}
           </div>
-          <button
-            type="button"
-            className="pad-link-btn"
-            onClick={() => navigate('/super-admin/crm')}
-          >
-            Open CRM
-            <CIcon icon={cilArrowRight} />
-          </button>
         </div>
       )}
 
@@ -299,37 +270,18 @@ const PlatformAdminDashboard = ({ groups = [], userName = 'Admin' }) => {
         <ServerHealthDials />
       </section>
 
-      {/* Platform tools */}
       {tools.length > 0 && (
-        <section className="pad-section">
-          <header className="pad-section__header">
-            <div>
-              <h2 className="pad-section__title">
-                {t('dashboard.categories.platformManagement', 'Platform management')}
-              </h2>
-              <p className="pad-section__subtitle">Jump straight into the tools you use most.</p>
-            </div>
-          </header>
-          <div className="pad-tools-grid">
-            {tools.map((tool) => (
-              <button
-                key={tool.key}
-                type="button"
-                className="pad-tool"
-                onClick={() => navigate(tool.to)}
-              >
-                <span className="pad-tool__icon">
-                  <CIcon icon={tool.icon} />
-                </span>
-                <span className="pad-tool__body">
-                  <span className="pad-tool__title">{tool.title}</span>
-                  <span className="pad-tool__desc">{tool.description}</span>
-                </span>
-                <CIcon icon={cilArrowRight} className="pad-tool__arrow" />
-              </button>
-            ))}
-          </div>
-        </section>
+        <ToolDeck
+          label="Platform tools"
+          groups={[
+            {
+              id: 'platform-management',
+              title: t('dashboard.categories.platformManagement', 'Platform management'),
+              subtitle: 'Jump straight into the tools you use most.',
+              tools: tools.map(({ key, ...tool }) => ({ id: key, ...tool })),
+            },
+          ]}
+        />
       )}
     </div>
   )

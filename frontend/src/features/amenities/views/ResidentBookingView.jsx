@@ -12,6 +12,7 @@ import WalletRechargeModal from '../components/wallet/WalletRechargeModal.jsx'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import '../styles/_amenities.scss'
 import AppLoader from '../../../components/common/AppLoader'
+import Glyph from '../../../components/common/Glyph'
 
 const ResidentBookingView = () => {
   const { id } = useParams()
@@ -79,7 +80,7 @@ const ResidentBookingView = () => {
     <div className="amenities-module-wrapper amenity-os-theme">
       <AmenitiesTopNav />
       <div className="view-container" style={{ maxWidth: '850px', margin: '0 auto' }}>
-        <div style={{ marginBottom: '20px' }}>
+        <div style={{ marginBottom: '14px' }}>
           <button
             className="btn btn-outline"
             style={{
@@ -90,7 +91,7 @@ const ResidentBookingView = () => {
             }}
             onClick={() => navigate('/resident/amenities/discover')}
           >
-            <i className="fa-solid fa-arrow-left" style={{ marginRight: '8px' }}></i> Back to
+            <Glyph className="fa-solid fa-arrow-left" style={{ marginRight: '8px' }} /> Back to
             Amenities
           </button>
         </div>
@@ -119,18 +120,18 @@ const ResidentBookingView = () => {
                 className="small justify-content-center justify-content-sm-start"
               >
                 <span>
-                  <i className="fa-solid fa-location-dot" style={{ marginRight: '6px' }}></i>{' '}
+                  <Glyph className="fa-solid fa-location-dot" style={{ marginRight: '6px' }} />{' '}
                   {amenity.location}
                 </span>
                 {amenity.bookingRules && amenity.bookingRules.openTime && (
                   <span>
-                    <i className="fa-solid fa-clock" style={{ marginRight: '6px' }}></i>{' '}
+                    <Glyph className="fa-solid fa-clock" style={{ marginRight: '6px' }} />{' '}
                     {amenity.bookingRules.openTime} - {amenity.bookingRules.closeTime}
                   </span>
                 )}
                 {amenity.pricing && amenity.pricing.baseRate !== undefined && (
                   <span>
-                    <i className="fa-solid fa-tag" style={{ marginRight: '6px' }}></i> ₹
+                    <Glyph className="fa-solid fa-tag" style={{ marginRight: '6px' }} /> ₹
                     {amenity.pricing.baseRate} / {amenity.pricing.pricingType || 'hour'}
                   </span>
                 )}
@@ -143,7 +144,7 @@ const ResidentBookingView = () => {
 
         {errorMsg && (
           <div className="alert alert-danger d-flex align-items-center gap-2 mb-4 rounded-3 shadow-sm">
-            <i className="fa-solid fa-triangle-exclamation"></i>
+            <Glyph className="fa-solid fa-triangle-exclamation" />
             <div>{errorMsg}</div>
           </div>
         )}
@@ -173,20 +174,20 @@ const ResidentBookingView = () => {
             <h5 className="mb-3">Daily Booking Details</h5>
             <div className="alert alert-success d-flex flex-column gap-2 mb-0">
               <div className="d-flex align-items-center">
-                <i className="fa-solid fa-clock me-2"></i>
+                <Glyph className="fa-solid fa-clock me-2" />
                 <strong>
                   Operating Hours: {amenity.bookingRules?.openTime} -{' '}
                   {amenity.bookingRules?.closeTime}
                 </strong>
               </div>
               <div className="d-flex align-items-center">
-                <i className="fa-solid fa-money-bill me-2"></i>
+                <Glyph className="fa-solid fa-money-bill me-2" />
                 <strong>Daily Price: ₹{amenity.pricing?.baseRate || 0}</strong>
               </div>
             </div>
             <div className="d-flex justify-content-start pt-3 border-top mt-4">
               <button className="btn btn-outline-secondary px-4 rounded-pill" onClick={goBack}>
-                <i className="fa-solid fa-arrow-left me-2"></i> Back
+                <Glyph className="fa-solid fa-arrow-left me-2" /> Back
               </button>
             </div>
           </div>

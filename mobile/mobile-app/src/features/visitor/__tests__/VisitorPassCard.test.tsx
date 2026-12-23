@@ -608,16 +608,16 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
         barcodePayload,
       });
 
-      expect(message).toContain('🚪 *NAHOM VISITOR PASS* 🚪');
-      expect(message).toContain('🔑 *PASS CODE:* *1C98B7*');
-      expect(message).toContain('👤 *Visitor:* Guest');
-      expect(message).toContain('🎫 *Pass Type:* Guest Pass');
-      expect(message).toContain('📍 *Destination Unit:* Villa 12');
-      expect(message).toContain('📱 *QR PASS:*');
+      expect(message).toContain('*NAHOM VISITOR PASS*');
+      expect(message).toContain('*PASS CODE:* *1C98B7*');
+      expect(message).toContain('*Visitor:* Guest');
+      expect(message).toContain('*Pass Type:* Guest Pass');
+      expect(message).toContain('*Destination Unit:* Villa 12');
+      expect(message).toContain('*QR PASS:*');
       // Must include monospace backticks for WhatsApp rendering
       expect(message).toContain('```');
       // Must include high-resolution QR image link
-      expect(message).toContain('📱 *Barcode / QR Pass Link:*');
+      expect(message).toContain('*Barcode / QR Pass Link:*');
       expect(message).toContain('https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=12&data=');
       expect(message).toContain('Security Instructions:');
       expect(message).toContain('1C98B7');

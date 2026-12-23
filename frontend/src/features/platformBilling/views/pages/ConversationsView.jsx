@@ -145,7 +145,7 @@ const ConversationsView = () => {
           <span
             className="badge"
             style={{
-              backgroundColor: '#22c55e',
+              backgroundColor: 'var(--nahom-success)',
               color: '#fff',
               padding: '3px 8px',
               borderRadius: '12px',
@@ -153,7 +153,7 @@ const ConversationsView = () => {
               fontWeight: 700,
             }}
           >
-WhatsApp
+            WhatsApp
           </span>
         )
       case 'SMS':
@@ -161,7 +161,7 @@ WhatsApp
           <span
             className="badge"
             style={{
-              backgroundColor: '#a855f7',
+              backgroundColor: 'var(--nahom-info)',
               color: '#fff',
               padding: '3px 8px',
               borderRadius: '12px',
@@ -169,7 +169,7 @@ WhatsApp
               fontWeight: 700,
             }}
           >
-SMS
+            SMS
           </span>
         )
       case 'GMAIL':
@@ -186,7 +186,7 @@ SMS
               fontWeight: 700,
             }}
           >
-Gmail
+            Gmail
           </span>
         )
     }
@@ -206,7 +206,7 @@ Gmail
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '20px', flex: 1, minHeight: 0 }}>
+      <div style={{ display: 'flex', gap: '14px', flex: 1, minHeight: 0 }}>
         {/* Left Sidebar: Contact/Inquiry Selector */}
         <div
           className="panel"
@@ -218,7 +218,14 @@ Gmail
             overflowY: 'auto',
           }}
         >
-          <h3 style={{ margin: '0 0 12px 0', fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
+          <h3
+            style={{
+              margin: '0 0 12px 0',
+              fontSize: '15px',
+              fontWeight: 700,
+              color: 'var(--nahom-text)',
+            }}
+          >
             Contacts & Inquiries
           </h3>
 
@@ -234,38 +241,51 @@ Gmail
                   style={{
                     padding: '12px',
                     borderRadius: '8px',
-                    border: isSelected ? '2px solid #2563eb' : '1px solid #e2e8f0',
-                    backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                    border: isSelected
+                      ? '2px solid var(--nahom-primary)'
+                      : '1px solid var(--nahom-border)',
+                    backgroundColor: isSelected
+                      ? 'var(--nahom-primary-tint)'
+                      : 'var(--nahom-surface)',
                     cursor: 'pointer',
                     transition:
-                      'color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease, width 0.15s ease, height 0.15s ease, max-height 0.15s ease',
+                      'color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease',
                   }}
                 >
-                  <div style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a' }}>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--nahom-text)' }}>
                     {inq.organizationName || 'Organization'}
                   </div>
-                  <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>
-{inq.contactName || 'Contact'}
+                  <div
+                    style={{ fontSize: '13px', color: 'var(--nahom-text-muted)', marginTop: '2px' }}
+                  >
+                    {inq.contactName || 'Contact'}
                   </div>
                   <div
                     style={{
                       fontSize: '12px',
-                      color: '#2563eb',
+                      color: 'var(--nahom-primary)',
                       marginTop: '2px',
                       wordBreak: 'break-all',
                     }}
                   >
-{inq.email || 'N/A'}
+                    {inq.email || 'N/A'}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-{inq.phone || 'N/A'}
+                  <div
+                    style={{ fontSize: '12px', color: 'var(--nahom-text-muted)', marginTop: '2px' }}
+                  >
+                    {inq.phone || 'N/A'}
                   </div>
                 </div>
               )
             })}
             {inquiries.length === 0 && !loading && (
               <div
-                style={{ fontSize: '13px', color: '#64748b', textAlign: 'center', padding: '20px' }}
+                style={{
+                  fontSize: '13px',
+                  color: 'var(--nahom-text-muted)',
+                  textAlign: 'center',
+                  padding: '14px',
+                }}
               >
                 No contacts found.
               </div>
@@ -280,7 +300,7 @@ Gmail
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
-            padding: '20px',
+            padding: '14px',
             overflow: 'hidden',
           }}
         >
@@ -289,7 +309,7 @@ Gmail
               {/* Selected Contact Header */}
               <div
                 style={{
-                  borderBottom: '1px solid #e2e8f0',
+                  borderBottom: '1px solid var(--nahom-border)',
                   paddingBottom: '14px',
                   marginBottom: '16px',
                   display: 'flex',
@@ -298,13 +318,22 @@ Gmail
                 }}
               >
                 <div>
-                  <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontSize: '18px',
+                      fontWeight: 700,
+                      color: 'var(--nahom-text)',
+                    }}
+                  >
                     {selectedInquiry.organizationName || 'Organization'} —{' '}
                     {selectedInquiry.contactName}
                   </h2>
-                  <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
-                    Email: <strong>{selectedInquiry.email || 'nahom@gmail.com'}</strong>{' '}
-                    &bull; Phone: <strong>{selectedInquiry.phone || '+91 9876543210'}</strong>
+                  <div
+                    style={{ fontSize: '13px', color: 'var(--nahom-text-muted)', marginTop: '4px' }}
+                  >
+                    Email: <strong>{selectedInquiry.email || 'nahom@gmail.com'}</strong> &bull;
+                    Phone: <strong>{selectedInquiry.phone || '+91 9876543210'}</strong>
                   </div>
                 </div>
                 <span className="badge green" style={{ padding: '4px 10px', fontSize: '12px' }}>
@@ -315,17 +344,17 @@ Gmail
               {/* Channel Selector Bar (WhatsApp, SMS, Gmail strictly - Platform removed) */}
               <div
                 style={{
-                  backgroundColor: '#f8fafc',
+                  backgroundColor: 'var(--nahom-surface-muted)',
                   padding: '10px 14px',
                   borderRadius: '10px',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid var(--nahom-border)',
                   marginBottom: '16px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '16px',
                 }}
               >
-                <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--nahom-text)' }}>
                   Select Target Dispatch Channel:
                 </span>
 
@@ -335,9 +364,17 @@ Gmail
                     onClick={() => setSelectedChannel('WHATSAPP')}
                     style={{
                       border:
-                        selectedChannel === 'WHATSAPP' ? '2px solid #22c55e' : '1px solid #cbd5e1',
-                      backgroundColor: selectedChannel === 'WHATSAPP' ? '#f0fdf4' : '#ffffff',
-                      color: selectedChannel === 'WHATSAPP' ? '#15803d' : '#334155',
+                        selectedChannel === 'WHATSAPP'
+                          ? '2px solid #22c55e'
+                          : '1px solid var(--nahom-border-strong)',
+                      backgroundColor:
+                        selectedChannel === 'WHATSAPP'
+                          ? 'var(--nahom-success-light)'
+                          : 'var(--nahom-surface)',
+                      color:
+                        selectedChannel === 'WHATSAPP'
+                          ? 'var(--nahom-success)'
+                          : 'var(--nahom-text)',
                       fontWeight: selectedChannel === 'WHATSAPP' ? 700 : 500,
                       padding: '6px 14px',
                       borderRadius: '8px',
@@ -355,9 +392,15 @@ Gmail
                     type="button"
                     onClick={() => setSelectedChannel('SMS')}
                     style={{
-                      border: selectedChannel === 'SMS' ? '2px solid #a855f7' : '1px solid #cbd5e1',
-                      backgroundColor: selectedChannel === 'SMS' ? '#faf5ff' : '#ffffff',
-                      color: selectedChannel === 'SMS' ? '#7e22ce' : '#334155',
+                      border:
+                        selectedChannel === 'SMS'
+                          ? '2px solid var(--nahom-info)'
+                          : '1px solid var(--nahom-border)',
+                      backgroundColor:
+                        selectedChannel === 'SMS'
+                          ? 'var(--nahom-info-light)'
+                          : 'var(--nahom-surface)',
+                      color: selectedChannel === 'SMS' ? 'var(--nahom-info)' : 'var(--nahom-text)',
                       fontWeight: selectedChannel === 'SMS' ? 700 : 500,
                       padding: '6px 14px',
                       borderRadius: '8px',
@@ -376,9 +419,15 @@ Gmail
                     onClick={() => setSelectedChannel('GMAIL')}
                     style={{
                       border:
-                        selectedChannel === 'GMAIL' ? '2px solid #ea4335' : '1px solid #cbd5e1',
-                      backgroundColor: selectedChannel === 'GMAIL' ? '#fef2f2' : '#ffffff',
-                      color: selectedChannel === 'GMAIL' ? '#b91c1c' : '#334155',
+                        selectedChannel === 'GMAIL'
+                          ? '2px solid #ea4335'
+                          : '1px solid var(--nahom-border-strong)',
+                      backgroundColor:
+                        selectedChannel === 'GMAIL'
+                          ? 'var(--nahom-error-light)'
+                          : 'var(--nahom-surface)',
+                      color:
+                        selectedChannel === 'GMAIL' ? 'var(--nahom-error)' : 'var(--nahom-text)',
                       fontWeight: selectedChannel === 'GMAIL' ? 700 : 500,
                       padding: '6px 14px',
                       borderRadius: '8px',
@@ -400,9 +449,9 @@ Gmail
                   flex: 1,
                   overflowY: 'auto',
                   padding: '12px',
-                  border: '1px solid #f1f5f9',
+                  border: '1px solid var(--nahom-border)',
                   borderRadius: '10px',
-                  backgroundColor: '#f8fafc',
+                  backgroundColor: 'var(--nahom-surface-muted)',
                   marginBottom: '16px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -415,9 +464,14 @@ Gmail
                     style={{
                       alignSelf: msg.senderType === 'SUPERADMIN' ? 'flex-end' : 'flex-start',
                       maxWidth: '75%',
-                      backgroundColor: msg.senderType === 'SUPERADMIN' ? '#ffffff' : '#f1f5f9',
+                      backgroundColor:
+                        msg.senderType === 'SUPERADMIN'
+                          ? 'var(--nahom-surface)'
+                          : 'var(--nahom-surface-muted)',
                       border:
-                        msg.senderType === 'SUPERADMIN' ? '1px solid #bfdbfe' : '1px solid #e2e8f0',
+                        msg.senderType === 'SUPERADMIN'
+                          ? '1px solid var(--nahom-navy-tint)'
+                          : '1px solid var(--nahom-gray-200)',
                       borderRadius: '12px',
                       padding: '12px 16px',
                       boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -432,7 +486,13 @@ Gmail
                         marginBottom: '6px',
                       }}
                     >
-                      <span style={{ fontWeight: 700, fontSize: '12px', color: '#1e3a8a' }}>
+                      <span
+                        style={{
+                          fontWeight: 700,
+                          fontSize: '12px',
+                          color: 'var(--nahom-navy-ink)',
+                        }}
+                      >
                         {msg.senderType === 'SUPERADMIN'
                           ? 'SuperAdmin'
                           : selectedInquiry.contactName}
@@ -443,7 +503,7 @@ Gmail
                     <div
                       style={{
                         fontSize: '14px',
-                        color: '#0f172a',
+                        color: 'var(--nahom-text)',
                         lineHeight: '1.5',
                         whitespace: 'pre-wrap',
                       }}
@@ -454,7 +514,7 @@ Gmail
                     <div
                       style={{
                         fontSize: '11px',
-                        color: '#64748b',
+                        color: 'var(--nahom-text-muted)',
                         marginTop: '6px',
                         textAlign: 'right',
                         display: 'flex',
@@ -473,7 +533,9 @@ Gmail
                           minute: '2-digit',
                         })}
                       </span>
-                      <span style={{ color: '#16a34a', fontWeight: 'bold' }}>Sent</span>
+                      <span style={{ color: 'var(--nahom-success)', fontWeight: 'bold' }}>
+                        Sent
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -481,8 +543,8 @@ Gmail
                   <div
                     style={{
                       textAlign: 'center',
-                      color: '#64748b',
-                      padding: '40px 0',
+                      color: 'var(--nahom-text-muted)',
+                      padding: '24px 0',
                       fontSize: '14px',
                     }}
                   >
@@ -497,17 +559,19 @@ Gmail
                 onSubmit={handleSendMessage}
                 style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
               >
-                <div style={{ fontSize: '12px', color: '#475569', fontWeight: 600 }}>
+                <div
+                  style={{ fontSize: '12px', color: 'var(--nahom-text-muted)', fontWeight: 600 }}
+                >
                   Replying via{' '}
                   <span
                     style={{
                       color:
                         selectedChannel === 'GMAIL'
-                          ? '#dc2626'
+                          ? 'var(--nahom-error)'
                           : selectedChannel === 'WHATSAPP'
-                            ? '#16a34a'
-                            : '#7e22ce',
-                      fontWeight: 800,
+                            ? 'var(--nahom-success)'
+                            : 'var(--nahom-info)',
+                      fontWeight: 700,
                     }}
                   >
                     {selectedChannel}
@@ -528,7 +592,7 @@ Gmail
                       flex: 1,
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--nahom-border)',
                       fontSize: '14px',
                       resize: 'none',
                       outline: 'none',
@@ -541,13 +605,13 @@ Gmail
                     style={{
                       backgroundColor:
                         selectedChannel === 'GMAIL'
-                          ? '#dc2626'
+                          ? 'var(--nahom-error)'
                           : selectedChannel === 'WHATSAPP'
-                            ? '#16a34a'
-                            : '#7e22ce',
+                            ? 'var(--nahom-success)'
+                            : 'var(--nahom-info)',
                       color: '#ffffff',
                       border: 'none',
-                      padding: '0 24px',
+                      padding: '0 16px',
                       borderRadius: '8px',
                       fontWeight: 700,
                       alignSelf: 'stretch',
@@ -565,7 +629,7 @@ Gmail
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#64748b',
+                color: 'var(--nahom-text-muted)',
               }}
             >
               Select a contact from the left list to start messaging.

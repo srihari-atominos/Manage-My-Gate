@@ -539,7 +539,7 @@ describe('Mobile Phase 3 — Unified Resident Financial History', () => {
 
       expect(screen.getByText('Invoice #INV-2026-100')).toBeTruthy();
       expect(screen.getByText('₹4,500')).toBeTruthy();
-      expect(screen.getByText(/paid/i)).toBeTruthy();
+      expect(screen.getAllByText(/paid/i).length).toBeGreaterThan(0);
     });
 
     it('renders FinancialHistoryDetailModal with authoritative invoice details', async () => {

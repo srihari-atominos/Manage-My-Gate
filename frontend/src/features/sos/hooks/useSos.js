@@ -14,13 +14,13 @@ export function useSos() {
   const loadActive = useCallback(() => dispatch(fetchActiveSos()), [dispatch])
   const loadIncidents = useCallback(
     (params = { page: 1, limit: 20 }) => dispatch(fetchSosIncidents(params)),
-    [dispatch]
+    [dispatch],
   )
   const acknowledge = useCallback((id) => dispatch(acknowledgeSosIncident(id)), [dispatch])
   const resolve = useCallback(
     (id, resolutionNotes = 'Resolved by admin') =>
       dispatch(resolveSosIncident({ id, resolutionNotes })),
-    [dispatch]
+    [dispatch],
   )
 
   return {

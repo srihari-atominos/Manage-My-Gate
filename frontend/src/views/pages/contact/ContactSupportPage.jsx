@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import BrandName from '../../../components/common/BrandName'
 import { Link } from 'react-router-dom'
 import {
   CContainer,
@@ -13,7 +14,7 @@ import {
   CAlert,
   CSpinner,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilShieldAlt,
   cilArrowLeft,
@@ -22,7 +23,7 @@ import {
   cilLocationPin,
   cilClock,
   cilCheckCircle,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import apiClient from '../../../services/apiClient.js'
 
 /**
@@ -101,7 +102,7 @@ const ContactSupportPage = () => {
         <CContainer className="d-flex justify-content-between align-items-center">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
             <CIcon icon={cilShieldAlt} size="xl" className="text-primary" />
-            <span className="fw-bold fs-5 text-body">Nahom</span>
+            <BrandName className="fs-5 text-body" />
           </Link>
           <Link to="/login">
             <CButton color="primary" variant="outline" size="sm">
@@ -126,7 +127,7 @@ const ContactSupportPage = () => {
                         Customer &amp; Developer Support
                       </span>
                     </div>
-                    <h1 className="fw-extrabold display-6 mb-2">Contact &amp; Support</h1>
+                    <h1 className="legal-title mb-2">Contact &amp; Support</h1>
                     <p className="text-body-secondary mb-0">
                       Nahom Platform &bull; Atominos Consulting Private Limited
                     </p>

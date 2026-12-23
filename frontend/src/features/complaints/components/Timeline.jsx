@@ -1,5 +1,6 @@
 import React from 'react'
 import { getImageUrl } from '../../../utils/imageUrl'
+import Glyph from '../../../components/common/Glyph'
 
 const Timeline = ({ events }) => {
   if (!events || events.length === 0) {
@@ -29,7 +30,7 @@ const Timeline = ({ events }) => {
                     style={{ color: 'var(--primary)' }}
                     className="small"
                   >
-                    <i className="fa-solid fa-paperclip"></i> Attachment {i + 1}
+                    <Glyph className="fa-solid fa-paperclip" /> Attachment {i + 1}
                   </a>
                 ))}
               </div>

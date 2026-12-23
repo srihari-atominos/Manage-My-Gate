@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearNotices } from '../store/noticeBoardSlice.js'
 import { CContainer, CButton } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPlus } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPlus } from '../../../components/common/coreIcons'
 import { useNoticeBoard } from '../hooks/useNoticeBoard.js'
 import { useNoticeSocket } from '../hooks/useNoticeSocket.js'
 import { useAuth } from '../../auth/hooks/useAuth.js'
@@ -153,7 +154,12 @@ export const NoticeBoardList = () => {
   }
 
   return (
-    <div className="notice-board-view pt-3">
+    <motion.div
+      className="notice-board-view pt-3"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <CContainer fluid className="px-4">
         {/* Page Header */}
         <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
@@ -169,7 +175,11 @@ export const NoticeBoardList = () => {
               <CButton
                 color="primary"
                 className="fw-semibold px-4 py-2"
-                style={{ borderRadius: '8px', backgroundColor: '#321fdb', border: 'none' }}
+                style={{
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--nahom-primary)',
+                  border: 'none',
+                }}
                 id="btn-add-notice"
                 onClick={handleAddClick}
               >
@@ -245,7 +255,7 @@ export const NoticeBoardList = () => {
         onClose={() => setDeleteDialogVisible(false)}
         onConfirm={handleConfirmDelete}
       />
-    </div>
+    </motion.div>
   )
 }
 

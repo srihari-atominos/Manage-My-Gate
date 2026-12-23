@@ -3,6 +3,7 @@ import { CModal, CModalHeader, CModalTitle, CModalBody, CSpinner } from '@coreui
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchAllAmenitySlots } from '../../store/amenitySlice.js'
 import { useTranslation } from 'react-i18next'
+import Glyph from '../../../../components/common/Glyph'
 
 const ResidentBookingModal = memo(({ visible, onClose, amenities, onSlotSelect }) => {
   const { t } = useTranslation()
@@ -135,7 +136,7 @@ const ResidentBookingModal = memo(({ visible, onClose, amenities, onSlotSelect }
                   backgroundColor: selectedAmenityId !== a._id ? 'var(--bg-secondary)' : '',
                   border: selectedAmenityId === a._id ? 'none' : '1px solid var(--border-light)',
                   transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                   fontWeight: selectedAmenityId === a._id ? '600' : '400',
                 }}
               >
@@ -152,25 +153,25 @@ const ResidentBookingModal = memo(({ visible, onClose, amenities, onSlotSelect }
           <div>
             {isDaily ? (
               slotsLoading ? (
-                <div style={{ display: 'flex', justifyContent: 'center', padding: '40px' }}>
+                <div style={{ display: 'flex', justifyContent: 'center', padding: '24px' }}>
                   <CSpinner size="sm" />
                 </div>
               ) : (
                 <div className="alert alert-success d-flex flex-column gap-3">
                   <div className="d-flex align-items-center mb-2">
-                    <i className="fa-solid fa-clock me-2"></i>
+                    <Glyph className="fa-solid fa-clock me-2" />
                     <strong>
                       Operating Hours: {selectedAmenity.bookingRules?.openTime} -{' '}
                       {selectedAmenity.bookingRules?.closeTime}
                     </strong>
                   </div>
                   <div className="d-flex align-items-center mb-3">
-                    <i className="fa-solid fa-money-bill me-2"></i>
+                    <Glyph className="fa-solid fa-money-bill me-2" />
                     <strong>Daily Price: {selectedAmenity.pricing?.baseRate || 0}</strong>
                   </div>
                   {allSlots && allSlots[0] && allSlots[0].status !== 'Available' ? (
                     <div className="text-danger small">
-                      <i className="fa-solid fa-triangle-exclamation me-1"></i>
+                      <Glyph className="fa-solid fa-triangle-exclamation me-1" />
                       {t(
                         'This amenity is not available or already fully booked for the selected date.',
                         'This amenity is not available or already fully booked for the selected date.',
@@ -198,7 +199,7 @@ const ResidentBookingModal = memo(({ visible, onClose, amenities, onSlotSelect }
             ) : (
               <>
                 <div className="alert alert-info py-2 small mb-3 d-flex align-items-center gap-2">
-                  <i className="fa-solid fa-circle-info"></i>
+                  <Glyph className="fa-solid fa-circle-info" />
                   <span>
                     <strong>Slot Limit:</strong> {maxLimit} spots per slot.
                   </span>
@@ -207,7 +208,7 @@ const ResidentBookingModal = memo(({ visible, onClose, amenities, onSlotSelect }
                   Available Slots
                 </h6>
                 {slotsLoading ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', padding: '40px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'center', padding: '24px' }}>
                     <CSpinner size="sm" />
                   </div>
                 ) : allSlots && allSlots.length > 0 ? (
@@ -297,7 +298,7 @@ const ResidentBookingModal = memo(({ visible, onClose, amenities, onSlotSelect }
                               alignItems: 'center',
                               gap: '6px',
                               transition:
-                                'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease, width 0.2s ease, height 0.2s ease, max-height 0.2s ease',
+                                'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease',
                             }}
                             className={isAvailable ? 'slot-hover' : ''}
                           >
@@ -320,7 +321,7 @@ const ResidentBookingModal = memo(({ visible, onClose, amenities, onSlotSelect }
                     style={{
                       color: 'var(--text-muted)',
                       textAlign: 'center',
-                      padding: '40px',
+                      padding: '24px',
                       background: 'var(--bg-secondary)',
                       borderRadius: '8px',
                     }}

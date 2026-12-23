@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { CBadge, CAlert, CButton } from '@coreui/react'
+import { Plus, SquarePen, Trash2 } from 'lucide-react'
 import PageHeader from '../../components/common/PageHeader'
 import DataTable from '../../components/common/DataTable'
 import ActionIconButton from '../../components/common/ActionIconButton'
@@ -138,20 +139,7 @@ const RoleBuilderList = () => {
           onClick={() => openEditModal(role)}
           title={editBlockedReason || `Edit ${role.name}`}
           disabled={Boolean(editBlockedReason)}
-          icon={
-            <svg
-              viewBox="0 0 24 24"
-              width="13"
-              height="13"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7m-9 2L22 3m0 0l-3-3m3 3L19 6" />
-            </svg>
-          }
+          icon={<SquarePen />}
         />
         {/* Delete button */}
         <ActionIconButton
@@ -164,24 +152,7 @@ const RoleBuilderList = () => {
           }}
           title={deleteBlockedReason || `Delete ${role.name}`}
           disabled={Boolean(deleteBlockedReason)}
-          icon={
-            <svg
-              viewBox="0 0 24 24"
-              width="13"
-              height="13"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="3 6 5 6 21 6" />
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-              <path d="M10 11v6" />
-              <path d="M14 11v6" />
-              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-            </svg>
-          }
+          icon={<Trash2 />}
         />
       </div>
     )
@@ -195,19 +166,7 @@ const RoleBuilderList = () => {
       className="d-flex align-items-center gap-2 fw-semibold"
       onClick={openCreateModal}
     >
-      <svg
-        viewBox="0 0 24 24"
-        width="14"
-        height="14"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <line x1="5" y1="12" x2="19" y2="12" />
-      </svg>
+      <Plus aria-hidden="true" />
       Create Role
     </CButton>
   )

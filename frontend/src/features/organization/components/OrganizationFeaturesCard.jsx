@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import {
-  CFormSwitch,
   CModal,
   CModalBody,
   CModalHeader,
@@ -11,6 +10,7 @@ import {
   CButton,
   CSpinner,
 } from '@coreui/react'
+import Switch from '../../../components/common/Switch'
 import { updateOrgFeatures, loadOrganizationDetails } from '../store/organizationSlice'
 import toast from 'react-hot-toast'
 
@@ -89,9 +89,7 @@ const LINKED_FEATURES = { notices: ['polls'] }
 
 const normalizeFeatures = (features) => [
   ...new Set(
-    features
-      .map((f) => LEGACY_FEATURE_KEYS[f] || f)
-      .filter((f) => SERVER_FEATURE_KEYS.has(f)),
+    features.map((f) => LEGACY_FEATURE_KEYS[f] || f).filter((f) => SERVER_FEATURE_KEYS.has(f)),
   ),
 ]
 
@@ -193,11 +191,10 @@ const OrganizationFeaturesCard = ({ organization }) => {
                     </small>
                   </div>
                   <div>
-                    <CFormSwitch
-                      size="xl"
-                      id={`switch-${feature.id}`}
+                    <Switch
                       checked={isActive}
                       onChange={() => handleToggleClick(feature.id)}
+                      label={t(`features.${feature.id}.label`, { defaultValue: feature.label })}
                       disabled={loading}
                     />
                   </div>

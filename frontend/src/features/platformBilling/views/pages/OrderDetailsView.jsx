@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { usePlatformBilling } from '../../hooks/usePlatformBilling.js'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const OrderDetailsView = () => {
   const { orders = [], fetchAllData } = usePlatformBilling()
@@ -70,7 +71,7 @@ const OrderDetailsView = () => {
             })}
             {orders.length === 0 && (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '14px' }}>
                   No orders found.
                 </td>
               </tr>
@@ -85,9 +86,7 @@ const OrderDetailsView = () => {
           <div className="modal">
             <div className="modal-head">
               <h2>Order Details — {selectedOrder.orderNumber || selectedOrder._id}</h2>
-              <button className="close-btn" onClick={() => setSelectedOrder(null)}>
-
-              </button>
+              <CloseButton onClick={() => setSelectedOrder(null)} />
             </div>
             <div className="modal-body">
               <div>

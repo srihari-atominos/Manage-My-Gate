@@ -33,7 +33,7 @@ export const CreateConnectionModal = ({
       </CModalHeader>
 
       {/* Body Wrapper */}
-      <CModalBody className="p-4">
+      <CModalBody>
         <ConnectionForm
           selectedProvider={selectedProvider}
           onSubmit={onCreateConnection}

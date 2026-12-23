@@ -132,7 +132,11 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
       {/* Base Plan Card */}
       <div
         className="panel"
-        style={{ backgroundColor: '#f8f9fa', border: '1px solid #cce5ff', marginBottom: '20px' }}
+        style={{
+          backgroundColor: 'var(--nahom-surface-muted)',
+          border: '1px solid #cce5ff',
+          marginBottom: '14px',
+        }}
       >
         <div className="panel-body">
           <div
@@ -158,7 +162,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
           </div>
           {selectedPlan ? (
             <div>
-              <div style={{ color: '#495057', fontWeight: '500', marginBottom: '15px' }}>
+              <div style={{ color: 'var(--nahom-text)', fontWeight: '500', marginBottom: '15px' }}>
                 Base ₹{basePrice.toLocaleString()} · Per Unit ₹{unitPrice.toLocaleString()} · Setup
                 ₹{setupFee.toLocaleString()} · Max Discount{' '}
                 {selectedPlan.maxAgentDiscountPercent || 0}%
@@ -168,7 +172,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
                   <strong style={{ display: 'block', marginBottom: '8px', color: '#343a40' }}>
                     Base Plan Features:
                   </strong>
-                  <ul style={{ paddingLeft: '20px', margin: 0, color: '#6c757d' }}>
+                  <ul style={{ paddingLeft: '14px', margin: 0, color: 'var(--nahom-text-muted)' }}>
                     {selectedPlan.features.map((feature, idx) => (
                       <li key={idx} style={{ paddingBottom: '4px' }}>
                         {feature}
@@ -179,13 +183,15 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
               )}
             </div>
           ) : (
-            <div style={{ color: '#6c757d', fontStyle: 'italic' }}>No base plan selected</div>
+            <div style={{ color: 'var(--nahom-text-muted)', fontStyle: 'italic' }}>
+              No base plan selected
+            </div>
           )}
         </div>
       </div>
 
       {/* Features List */}
-      <div style={{ marginTop: '20px' }}>
+      <div style={{ marginTop: '14px' }}>
         <h4 style={{ fontWeight: 'bold', marginBottom: '15px' }}>Optional Add-ons</h4>
         {addonPlans.map((addon) => {
           const isSelected = selectedFeatures[addon._id] !== undefined
@@ -201,7 +207,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '15px 0',
-                borderBottom: '1px solid #e9ecef',
+                borderBottom: '1px solid var(--nahom-border)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '15px', flex: 1 }}>
@@ -212,16 +218,18 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
                   onChange={(e) => handleFeatureToggle(addon._id, e.target.checked, qty)}
                 />
                 <div>
-                  <div style={{ fontWeight: 'bold', color: '#212529', fontSize: '15px' }}>
+                  <div style={{ fontWeight: 'bold', color: 'var(--nahom-text)', fontSize: '15px' }}>
                     {addon.name}
                   </div>
-                  <div style={{ fontSize: '13px', color: '#6c757d', marginTop: '2px' }}>
+                  <div
+                    style={{ fontSize: '13px', color: 'var(--nahom-text-muted)', marginTop: '2px' }}
+                  >
                     {addon.features?.join(', ')}
                   </div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                 {addon.pricingModel === 'PER_UNIT' && (
                   <input
                     type="number"
@@ -233,7 +241,11 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
                   />
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span style={{ fontWeight: 'bold', color: '#212529', fontSize: '15px' }}>₹</span>
+                  <span
+                    style={{ fontWeight: 'bold', color: 'var(--nahom-text)', fontSize: '15px' }}
+                  >
+                    ₹
+                  </span>
                   {isSelected ? (
                     <input
                       type="number"
@@ -253,7 +265,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
                         width: '80px',
                         textAlign: 'right',
                         fontSize: '15px',
-                        color: '#212529',
+                        color: 'var(--nahom-text)',
                       }}
                     >
                       {(addon.basePrice || 0).toLocaleString()}
@@ -265,7 +277,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
           )
         })}
         {addonPlans.length === 0 && (
-          <div style={{ color: '#6c757d', fontStyle: 'italic', padding: '15px 0' }}>
+          <div style={{ color: 'var(--nahom-text-muted)', fontStyle: 'italic', padding: '15px 0' }}>
             No optional features available.
           </div>
         )}
@@ -276,14 +288,14 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
         style={{
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
-          gap: '20px',
-          marginTop: '25px',
-          paddingTop: '20px',
-          borderTop: '1px solid #e9ecef',
+          gap: '14px',
+          marginTop: '18px',
+          paddingTop: '14px',
+          borderTop: '1px solid var(--nahom-border)',
         }}
       >
         <div className="form-group">
-          <label style={{ fontSize: '13px', color: '#6c757d' }}>Discount %</label>
+          <label style={{ fontSize: '13px', color: 'var(--nahom-text-muted)' }}>Discount %</label>
           <input
             type="number"
             className="form-control"
@@ -292,7 +304,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
           />
         </div>
         <div className="form-group">
-          <label style={{ fontSize: '13px', color: '#6c757d' }}>
+          <label style={{ fontSize: '13px', color: 'var(--nahom-text-muted)' }}>
             Admin Price Override (optional)
           </label>
           <input
@@ -306,18 +318,23 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
       {/* Quote Summary */}
       <div
         className="panel"
-        style={{ marginTop: '30px', padding: '25px', border: '1px solid #dee2e6' }}
+        style={{ marginTop: '20px', padding: '18px', border: '1px solid var(--nahom-border)' }}
       >
         <h3
-          style={{ fontWeight: 'bold', fontSize: '20px', marginBottom: '25px', color: '#212529' }}
+          style={{
+            fontWeight: 'bold',
+            fontSize: '20px',
+            marginBottom: '18px',
+            color: 'var(--nahom-text)',
+          }}
         >
           Quote Summary
         </h3>
 
-        <div style={{ fontSize: '15px', color: '#495057' }}>
+        <div style={{ fontSize: '15px', color: 'var(--nahom-text)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
             <span>Base Plan</span>
-            <span style={{ fontWeight: 'bold', color: '#212529' }}>
+            <span style={{ fontWeight: 'bold', color: 'var(--nahom-text)' }}>
               ₹{basePrice.toLocaleString()}
             </span>
           </div>
@@ -327,7 +344,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
               <span>
                 Per Unit ({baseUnits} × ₹{unitPrice})
               </span>
-              <span style={{ fontWeight: 'bold', color: '#212529' }}>
+              <span style={{ fontWeight: 'bold', color: 'var(--nahom-text)' }}>
                 ₹{perUnitTotal.toLocaleString()}
               </span>
             </div>
@@ -335,7 +352,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
             <span>Selected Features</span>
-            <span style={{ fontWeight: 'bold', color: '#212529' }}>
+            <span style={{ fontWeight: 'bold', color: 'var(--nahom-text)' }}>
               ₹{featuresTotal.toLocaleString()}
             </span>
           </div>
@@ -343,7 +360,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
           {setupFee > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
               <span>Setup Fee</span>
-              <span style={{ fontWeight: 'bold', color: '#212529' }}>
+              <span style={{ fontWeight: 'bold', color: 'var(--nahom-text)' }}>
                 ₹{setupFee.toLocaleString()}
               </span>
             </div>
@@ -355,11 +372,11 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
               justifyContent: 'space-between',
               marginBottom: '15px',
               paddingTop: '15px',
-              borderTop: '1px solid #e9ecef',
+              borderTop: '1px solid var(--nahom-border)',
             }}
           >
             <span>Subtotal</span>
-            <span style={{ fontWeight: 'bold', color: '#212529' }}>
+            <span style={{ fontWeight: 'bold', color: 'var(--nahom-text)' }}>
               ₹{subtotal.toLocaleString()}
             </span>
           </div>
@@ -367,7 +384,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
           {discountAmount > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
               <span>Discount</span>
-              <span style={{ fontWeight: 'bold', color: '#212529' }}>
+              <span style={{ fontWeight: 'bold', color: 'var(--nahom-text)' }}>
                 -₹{discountAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </span>
             </div>
@@ -375,7 +392,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
             <span>GST ({GST_RATE * 100}%)</span>
-            <span style={{ fontWeight: 'bold', color: '#212529' }}>
+            <span style={{ fontWeight: 'bold', color: 'var(--nahom-text)' }}>
               ₹{taxAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}
             </span>
           </div>
@@ -384,15 +401,15 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              marginTop: '20px',
+              marginTop: '14px',
               paddingTop: '15px',
-              borderTop: '2px solid #dee2e6',
+              borderTop: '2px solid var(--nahom-border)',
             }}
           >
-            <span style={{ fontWeight: '900', fontSize: '22px', color: '#212529' }}>
+            <span style={{ fontWeight: 700, fontSize: '20px', color: 'var(--nahom-text)' }}>
               Post-Trial Total
             </span>
-            <span style={{ fontWeight: '900', fontSize: '22px', color: '#212529' }}>
+            <span style={{ fontWeight: 700, fontSize: '20px', color: 'var(--nahom-text)' }}>
               ₹{grandTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}
             </span>
           </div>
@@ -403,15 +420,17 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
               justifyContent: 'space-between',
               marginTop: '10px',
               fontWeight: 'bold',
-              backgroundColor: '#e6f4ea',
+              backgroundColor: 'var(--nahom-success-light)',
               padding: '10px 14px',
               borderRadius: '6px',
             }}
           >
-            <span style={{ color: '#137333', fontSize: '15px' }}>
-Due Today (14-Day Free Trial)
+            <span style={{ color: 'var(--nahom-success)', fontSize: '15px' }}>
+              Due Today (14-Day Free Trial)
             </span>
-            <span style={{ color: '#137333', fontSize: '20px', fontWeight: '900' }}>₹0</span>
+            <span style={{ color: 'var(--nahom-success)', fontSize: '20px', fontWeight: 700 }}>
+              ₹0
+            </span>
           </div>
         </div>
 

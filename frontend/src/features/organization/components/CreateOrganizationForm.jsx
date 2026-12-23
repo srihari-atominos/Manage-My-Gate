@@ -11,8 +11,8 @@ import {
   CAlert,
   CSpinner,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilHome } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilHome } from '../../../components/common/coreIcons'
 import useCreateOrganization from '../hooks/useCreateOrganization.js'
 import '../styles/_organization.scss'
 
@@ -124,7 +124,7 @@ export const CreateOrganizationForm = () => {
                         )}
                         {!checking && isAvailable === true && (
                           <span className="feedback-available">
-{' '}
+                            {' '}
                             {t('organization.create.available', {
                               defaultValue: 'Name is available',
                             })}
@@ -132,7 +132,7 @@ export const CreateOrganizationForm = () => {
                         )}
                         {!checking && isAvailable === false && !checkError && (
                           <span className="feedback-unavailable">
-{' '}
+                            {' '}
                             {t('organization.create.taken', {
                               defaultValue: 'Community name is already taken',
                             })}

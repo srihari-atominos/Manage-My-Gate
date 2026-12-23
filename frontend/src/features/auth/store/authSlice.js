@@ -151,12 +151,12 @@ export const validateInvitation = createAsyncThunk(
   },
 )
 
-
 export const acceptPendingInvitation = createAsyncThunk(
   'auth/acceptPendingInvitation',
   async (payload, { dispatch, getState, rejectWithValue }) => {
     try {
-      const inviteToken = typeof payload === 'string' ? payload : payload?.inviteToken || payload?.token
+      const inviteToken =
+        typeof payload === 'string' ? payload : payload?.inviteToken || payload?.token
       const response = await authService.acceptInvitation(inviteToken)
 
       const responseData = response?.data || response
@@ -185,7 +185,8 @@ export const acceptPendingInvitation = createAsyncThunk(
 
       return responseData
     } catch (error) {
-      const errorMsg = error.response?.data?.message || error.message || 'Failed to accept invitation'
+      const errorMsg =
+        error.response?.data?.message || error.message || 'Failed to accept invitation'
       const lower = String(errorMsg).toLowerCase()
       const isAlreadyConsumed =
         lower.includes('already been accepted') ||
@@ -314,9 +315,7 @@ export const registerSsoWithOrg = createAsyncThunk(
       return response
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          error.message ||
-          'Failed to register and Create Community',
+        error.response?.data?.message || error.message || 'Failed to register and Create Community',
       )
     }
   },

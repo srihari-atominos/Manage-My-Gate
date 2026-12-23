@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react'
+import { Plus } from 'lucide-react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
+import Glyph from '../../../components/common/Glyph'
 
 export const InvitationForm = ({
   inviteMethod,
@@ -62,11 +65,11 @@ export const InvitationForm = ({
 
   return (
     <div className="card card-hover">
-      <h3 style={{ fontSize: '18px', marginBottom: '24px', display: 'flex', alignItems: 'center' }}>
-        <i
+      <h3 style={{ fontSize: '18px', marginBottom: '16px', display: 'flex', alignItems: 'center' }}>
+        <Glyph
           className="fa-solid fa-paper-plane"
           style={{ color: 'var(--primary)', marginRight: '8px' }}
-        ></i>
+        />
         {inviteMethod === 'guest' && 'Personal Guest Pass'}
         {inviteMethod === 'group' && 'Group / Event Pass'}
         {inviteMethod === 'cab_delivery' && 'Cab & Delivery pre-entry'}
@@ -87,63 +90,23 @@ export const InvitationForm = ({
         {inviteMethod === 'guest' && (
           <>
             {/* Toggle box / Segmented Switch for Pass Type */}
-            <div
-              style={{
-                display: 'flex',
-                gap: '8px',
-                marginBottom: '24px',
-                backgroundColor: '#F1F5F9',
-                padding: '4px',
-                borderRadius: '8px',
+            <FeatureTabs
+              size="sm"
+              className="feature-tabs--fill"
+              label="Options"
+              items={[
+                { id: 'default', name: 'Default Pass' },
+                { id: 'id_proof', name: 'By ID Proof' },
+              ]}
+              activeId={guestPassType}
+              onSelect={(id) => {
+                if (id === 'default') {
+                  setGuestPassType('default')
+                } else {
+                  setGuestPassType('id_proof')
+                }
               }}
-            >
-              <button
-                type="button"
-                onClick={() => setGuestPassType('default')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: guestPassType === 'default' ? '#fff' : 'transparent',
-                  color:
-                    guestPassType === 'default'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: guestPassType === 'default' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                Default Pass
-              </button>
-              <button
-                type="button"
-                onClick={() => setGuestPassType('id_proof')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: guestPassType === 'id_proof' ? '#fff' : 'transparent',
-                  color:
-                    guestPassType === 'id_proof'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: guestPassType === 'id_proof' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                By ID Proof
-              </button>
-            </div>
+            />
 
             <div className="form-group">
               <label className="form-label">Guest Name</label>
@@ -277,71 +240,31 @@ export const InvitationForm = ({
         {inviteMethod === 'cab_delivery' && (
           <>
             {/* Toggle box for Usage Type */}
-            <div
-              style={{
-                display: 'flex',
-                gap: '8px',
-                marginBottom: '24px',
-                backgroundColor: '#F1F5F9',
-                padding: '4px',
-                borderRadius: '8px',
+            <FeatureTabs
+              size="sm"
+              className="feature-tabs--fill"
+              label="Options"
+              items={[
+                { id: 'one_time', name: 'One-time Pass' },
+                { id: 'multi_use', name: 'Multi-use Pass' },
+              ]}
+              activeId={cabUsageType}
+              onSelect={(id) => {
+                if (id === 'one_time') {
+                  setCabUsageType('one_time')
+                } else {
+                  setCabUsageType('multi_use')
+                }
               }}
-            >
-              <button
-                type="button"
-                onClick={() => setCabUsageType('one_time')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: cabUsageType === 'one_time' ? '#fff' : 'transparent',
-                  color:
-                    cabUsageType === 'one_time'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: cabUsageType === 'one_time' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                One-time Pass
-              </button>
-              <button
-                type="button"
-                onClick={() => setCabUsageType('multi_use')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: cabUsageType === 'multi_use' ? '#fff' : 'transparent',
-                  color:
-                    cabUsageType === 'multi_use'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: cabUsageType === 'multi_use' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                Multi-use Pass
-              </button>
-            </div>
+            />
 
             {/* Cab / Taxi vs Delivery / Order Toggle */}
             <div
               style={{
                 display: 'flex',
                 gap: '8px',
-                marginBottom: '24px',
-                backgroundColor: '#F1F5F9',
+                marginBottom: '16px',
+                backgroundColor: 'var(--nahom-surface-muted)',
                 padding: '4px',
                 borderRadius: '8px',
               }}
@@ -365,15 +288,15 @@ export const InvitationForm = ({
                       (formData.cabCategory || 'delivery') === 'delivery' ? '#fff' : 'transparent',
                     color:
                       (formData.cabCategory || 'delivery') === 'delivery'
-                        ? 'var(--primary, #0084FF)'
-                        : 'var(--text-muted, #64748B)',
+                        ? 'var(--nahom-primary)'
+                        : 'var(--nahom-text-muted)',
                     boxShadow:
                       (formData.cabCategory || 'delivery') === 'delivery'
                         ? '0 1px 3px rgba(0,0,0,0.1)'
                         : 'none',
                     cursor: 'pointer',
                     transition:
-                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                   }}
                 >
                   Delivery / Order
@@ -394,15 +317,17 @@ export const InvitationForm = ({
                     fontSize: '13px',
                     fontWeight: '600',
                     border: 'none',
-                    backgroundColor: formData.cabCategory === 'cab' ? '#fff' : 'transparent',
+                    backgroundColor:
+                      formData.cabCategory === 'cab' ? 'var(--nahom-surface)' : 'transparent',
                     color:
                       formData.cabCategory === 'cab'
-                        ? 'var(--primary, #0084FF)'
-                        : 'var(--text-muted, #64748B)',
-                    boxShadow: formData.cabCategory === 'cab' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                        ? 'var(--nahom-primary)'
+                        : 'var(--nahom-text-muted)',
+                    boxShadow:
+                      formData.cabCategory === 'cab' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                     cursor: 'pointer',
                     transition:
-                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                   }}
                 >
                   Cab / Taxi
@@ -431,8 +356,8 @@ export const InvitationForm = ({
                     top: '100%',
                     left: 0,
                     right: 0,
-                    backgroundColor: '#fff',
-                    border: '1px solid #E2E8F0',
+                    backgroundColor: 'var(--nahom-surface)',
+                    border: '1px solid var(--nahom-border)',
                     borderRadius: '8px',
                     boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
                     maxHeight: '160px',
@@ -459,10 +384,12 @@ export const InvitationForm = ({
                           cursor: 'pointer',
                           fontSize: '14px',
                           color: 'var(--text-main)',
-                          borderBottom: '1px solid #F1F5F9',
+                          borderBottom: '1px solid var(--nahom-border)',
                           transition: 'background 0.2s',
                         }}
-                        onMouseEnter={(e) => (e.target.style.backgroundColor = '#F8FAFC')}
+                        onMouseEnter={(e) =>
+                          (e.target.style.backgroundColor = 'var(--nahom-surface-muted)')
+                        }
                         onMouseLeave={(e) => (e.target.style.backgroundColor = '#fff')}
                       >
                         {provider}
@@ -480,8 +407,8 @@ export const InvitationForm = ({
                           cursor: 'pointer',
                           fontSize: '13px',
                           fontWeight: '600',
-                          color: 'var(--primary, #0084FF)',
-                          backgroundColor: '#F0F7FF',
+                          color: 'var(--nahom-primary)',
+                          backgroundColor: 'var(--nahom-primary-tint)',
                         }}
                       >
                         + Use custom provider: "{formData.companyName}"
@@ -583,17 +510,17 @@ export const InvitationForm = ({
                             fontWeight: '600',
                             border: '1px solid',
                             borderColor: isDaySelected
-                              ? 'var(--primary, #0084FF)'
-                              : 'var(--border-light, #E2E8F0)',
+                              ? 'var(--nahom-primary)'
+                              : 'var(--nahom-border)',
                             backgroundColor: isDaySelected
-                              ? 'var(--primary-light, #E5F3FF)'
-                              : '#fff',
+                              ? 'var(--nahom-primary-tint)'
+                              : 'var(--nahom-surface)',
                             color: isDaySelected
-                              ? 'var(--primary, #0084FF)'
-                              : 'var(--text-muted, #64748B)',
+                              ? 'var(--nahom-primary)'
+                              : 'var(--nahom-text-muted)',
                             cursor: 'pointer',
                             transition:
-                              'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                              'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                           }}
                         >
                           {day.name}
@@ -630,7 +557,7 @@ export const InvitationForm = ({
                         handleInputChange('timeWindows', updated)
                       }}
                     >
-                      + Add Time Slot
+                      <Plus size={15} aria-hidden="true" /> Add Time Slot
                     </button>
                   </div>
 
@@ -652,9 +579,9 @@ export const InvitationForm = ({
                         alignItems: 'center',
                         marginBottom: '12px',
                         padding: '10px 12px',
-                        backgroundColor: '#F8FAFC',
+                        backgroundColor: 'var(--nahom-surface-muted)',
                         borderRadius: '8px',
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid var(--nahom-border)',
                       }}
                     >
                       <div>
@@ -716,7 +643,7 @@ export const InvitationForm = ({
                           style={{
                             padding: '6px 10px',
                             height: '36px',
-                            marginTop: '18px',
+                            marginTop: '14px',
                             borderRadius: '6px',
                           }}
                           onClick={() => {
@@ -739,123 +666,42 @@ export const InvitationForm = ({
         {inviteMethod === 'service' && (
           <>
             {/* Toggle box for Pass Type */}
-            <div
-              style={{
-                display: 'flex',
-                gap: '8px',
-                marginBottom: '24px',
-                backgroundColor: '#F1F5F9',
-                padding: '4px',
-                borderRadius: '8px',
+            <FeatureTabs
+              size="sm"
+              className="feature-tabs--fill"
+              label="Options"
+              items={[
+                { id: 'default', name: 'Default Pass' },
+                { id: 'id_proof', name: 'By ID Proof' },
+              ]}
+              activeId={servicePassType}
+              onSelect={(id) => {
+                if (id === 'default') {
+                  setServicePassType('default')
+                } else {
+                  setServicePassType('id_proof')
+                }
               }}
-            >
-              <button
-                type="button"
-                onClick={() => setServicePassType('default')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: servicePassType === 'default' ? '#fff' : 'transparent',
-                  color:
-                    servicePassType === 'default'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: servicePassType === 'default' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                Default Pass
-              </button>
-              <button
-                type="button"
-                onClick={() => setServicePassType('id_proof')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: servicePassType === 'id_proof' ? '#fff' : 'transparent',
-                  color:
-                    servicePassType === 'id_proof'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: servicePassType === 'id_proof' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                By ID Proof
-              </button>
-            </div>
+            />
 
             {/* Toggle box for Usage Type */}
-            <div
-              style={{
-                display: 'flex',
-                gap: '8px',
-                marginBottom: '24px',
-                backgroundColor: '#F1F5F9',
-                padding: '4px',
-                borderRadius: '8px',
+            <FeatureTabs
+              size="sm"
+              className="feature-tabs--fill"
+              label="Options"
+              items={[
+                { id: 'one_time', name: 'One-time Pass' },
+                { id: 'multi_use', name: 'Multi-use Pass' },
+              ]}
+              activeId={serviceUsageType}
+              onSelect={(id) => {
+                if (id === 'one_time') {
+                  setServiceUsageType('one_time')
+                } else {
+                  setServiceUsageType('multi_use')
+                }
               }}
-            >
-              <button
-                type="button"
-                onClick={() => setServiceUsageType('one_time')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: serviceUsageType === 'one_time' ? '#fff' : 'transparent',
-                  color:
-                    serviceUsageType === 'one_time'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: serviceUsageType === 'one_time' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                One-time Pass
-              </button>
-              <button
-                type="button"
-                onClick={() => setServiceUsageType('multi_use')}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: serviceUsageType === 'multi_use' ? '#fff' : 'transparent',
-                  color:
-                    serviceUsageType === 'multi_use'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow:
-                    serviceUsageType === 'multi_use' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                Multi-use Pass
-              </button>
-            </div>
+            />
 
             {/* Search & Select Service Type */}
             <div className="form-group" style={{ position: 'relative', zIndex: 10 }}>
@@ -878,8 +724,8 @@ export const InvitationForm = ({
                     top: '100%',
                     left: 0,
                     right: 0,
-                    backgroundColor: '#fff',
-                    border: '1px solid #E2E8F0',
+                    backgroundColor: 'var(--nahom-surface)',
+                    border: '1px solid var(--nahom-border)',
                     borderRadius: '8px',
                     boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
                     maxHeight: '160px',
@@ -906,10 +752,12 @@ export const InvitationForm = ({
                           cursor: 'pointer',
                           fontSize: '14px',
                           color: 'var(--text-main)',
-                          borderBottom: '1px solid #F1F5F9',
+                          borderBottom: '1px solid var(--nahom-border)',
                           transition: 'background 0.2s',
                         }}
-                        onMouseEnter={(e) => (e.target.style.backgroundColor = '#F8FAFC')}
+                        onMouseEnter={(e) =>
+                          (e.target.style.backgroundColor = 'var(--nahom-surface-muted)')
+                        }
                         onMouseLeave={(e) => (e.target.style.backgroundColor = '#fff')}
                       >
                         {service}
@@ -1012,17 +860,17 @@ export const InvitationForm = ({
                             fontWeight: '600',
                             border: '1px solid',
                             borderColor: isDaySelected
-                              ? 'var(--primary, #0084FF)'
-                              : 'var(--border-light, #E2E8F0)',
+                              ? 'var(--nahom-primary)'
+                              : 'var(--nahom-border)',
                             backgroundColor: isDaySelected
-                              ? 'var(--primary-light, #E5F3FF)'
-                              : '#fff',
+                              ? 'var(--nahom-primary-tint)'
+                              : 'var(--nahom-surface)',
                             color: isDaySelected
-                              ? 'var(--primary, #0084FF)'
-                              : 'var(--text-muted, #64748B)',
+                              ? 'var(--nahom-primary)'
+                              : 'var(--nahom-text-muted)',
                             cursor: 'pointer',
                             transition:
-                              'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                              'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                           }}
                         >
                           {day.name}
@@ -1076,7 +924,7 @@ export const InvitationForm = ({
           </>
         )}
 
-        <button type="submit" className="btn btn-primary w-100" style={{ marginTop: '24px' }}>
+        <button type="submit" className="btn btn-primary w-100" style={{ marginTop: '16px' }}>
           Generate Invitation Code
         </button>
       </form>

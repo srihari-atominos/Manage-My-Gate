@@ -11,8 +11,13 @@ import {
   CSpinner,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCloudDownload, cilCloudUpload, cilCheckCircle, cilWarning } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilCloudDownload,
+  cilCloudUpload,
+  cilCheckCircle,
+  cilWarning,
+} from '../../../components/common/coreIcons'
 import { useTranslation } from 'react-i18next'
 import * as XLSX from 'xlsx'
 import { downloadBulkUploadTemplate } from '../services/villaService'

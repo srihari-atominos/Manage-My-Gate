@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import Glyph from '../../../components/common/Glyph'
 
 const money = (val) =>
   new Intl.NumberFormat('en-IN', {
@@ -26,7 +27,7 @@ const FinanceRunwayTrajectoryChart = memo(({ milestones = [], startingBalance = 
     <div className="runway-trajectory-chart mt-3 p-3 bg-light rounded-3 border">
       <div className="d-flex justify-content-between align-items-center mb-2">
         <span className="small fw-bold text-uppercase text-muted">
-          <i className="fa-solid fa-chart-line me-1" />
+          <Glyph className="fa-solid fa-chart-line me-1" />
           Projected Balance Trajectory
         </span>
         <span className="small text-muted">Starting: {money(startingBalance)}</span>
@@ -42,11 +43,7 @@ const FinanceRunwayTrajectoryChart = memo(({ milestones = [], startingBalance = 
             <div key={m.months} className="col">
               <div className="text-center p-2 rounded bg-white border h-100 shadow-xs">
                 <div className="small fw-semibold text-secondary">{m.label}</div>
-                <div
-                  className={`fw-bold small my-1 ${
-                    isNegative ? 'text-danger' : 'text-dark'
-                  }`}
-                >
+                <div className={`fw-bold small my-1 ${isNegative ? 'text-danger' : 'text-dark'}`}>
                   {isNegative ? 'Exhausted' : money(m.projectedBalance)}
                 </div>
                 <div

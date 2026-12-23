@@ -1,4 +1,5 @@
 import React from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const AmenityCardVertical = ({ image, title, location, rate, rating, onClick }) => {
   return (
@@ -9,15 +10,15 @@ const AmenityCardVertical = ({ image, title, location, rate, rating, onClick }) 
           <h4 className="amenity-title-text">{title}</h4>
           {rating && (
             <span className="app-card-v-rating">
-              {rating} <i className="fa-solid fa-star"></i>
+              {rating} <Glyph className="fa-solid fa-star" />
             </span>
           )}
         </div>
         <p>
-          <i
+          <Glyph
             className="fa-solid fa-location-dot"
             style={{ color: 'var(--primary)', marginRight: '6px' }}
-          ></i>
+          />
           {location}
         </p>
         <div className="app-card-v-bottom">
@@ -30,7 +31,7 @@ const AmenityCardVertical = ({ image, title, location, rate, rating, onClick }) 
         </div>
       </div>
       <div className="app-card-v-action">
-        <i className="fa-solid fa-chevron-right fa-xl"></i>
+        <Glyph className="fa-solid fa-chevron-right fa-xl" />
       </div>
     </div>
   )

@@ -156,7 +156,7 @@ export const useRazorpayCheckout = () => {
             email: checkoutPayload.userEmail,
           },
           theme: {
-            color: '#3399cc',
+            color: '#D66B32',
           },
           modal: {
             ondismiss: function () {

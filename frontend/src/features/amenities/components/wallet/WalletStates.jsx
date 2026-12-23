@@ -1,6 +1,7 @@
 import React, { memo } from 'react'
 import { CCard, CCardBody } from '@coreui/react'
 import AppLoader from '../../../../components/common/AppLoader'
+import Glyph from '../../../../components/common/Glyph'
 
 export const WalletLoading = memo(() => (
   <CCard className="border-0 shadow-sm text-center bg-body-secondary">
@@ -14,7 +15,7 @@ export const WalletLoading = memo(() => (
 export const WalletError = memo(({ message }) => (
   <CCard className="border-0 shadow-sm text-center border-danger border-opacity-50 bg-danger bg-opacity-10">
     <CCardBody className="p-5">
-      <i className="fa-solid fa-triangle-exclamation fs-1 text-danger mb-3"></i>
+      <Glyph className="fa-solid fa-triangle-exclamation fs-1 text-danger mb-3" />
       <h5 className="text-danger">Failed to Load Wallet</h5>
       <p className="text-danger opacity-75 mb-0">{message || 'An unexpected error occurred.'}</p>
     </CCardBody>

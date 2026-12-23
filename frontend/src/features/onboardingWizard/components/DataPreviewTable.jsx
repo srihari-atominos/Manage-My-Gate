@@ -14,8 +14,8 @@ import {
   CAlert,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCheckCircle, cilCloudUpload, cilReload } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilCheckCircle, cilCloudUpload, cilReload } from '../../../components/common/coreIcons'
 
 const DataPreviewTable = ({ validRows, handleConfirmImport, isImporting, resetWizard }) => {
   const [currentPage, setCurrentPage] = useState(1)

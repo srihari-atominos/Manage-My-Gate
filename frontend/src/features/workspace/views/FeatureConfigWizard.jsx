@@ -1,7 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { CContainer, CRow, CCol, CCard, CCardBody, CButton, CAlert, CSpinner } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilUser,
   cilShieldAlt,
@@ -13,7 +13,7 @@ import {
   cilAddressBook,
   cilMoney,
   cilPeople,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import useFeatureConfigWizard from '../hooks/useFeatureConfigWizard.js'
 
 import { CreateOrganizationForm } from '../../organization/index.js'

@@ -1,4 +1,5 @@
 import React from 'react'
+import Glyph from '../../../components/common/Glyph'
 
 const money = (value) =>
   new Intl.NumberFormat('en-IN', {
@@ -7,7 +8,11 @@ const money = (value) =>
     maximumFractionDigits: 0,
   }).format(Number(value || 0))
 
-export default function InflowBreakdownCard({ incomeBreakdown = [], receipts = [], grossTotal = 0 }) {
+export default function InflowBreakdownCard({
+  incomeBreakdown = [],
+  receipts = [],
+  grossTotal = 0,
+}) {
   const hasIncome = Array.isArray(incomeBreakdown) && incomeBreakdown.length > 0
   const recentReceipts = Array.isArray(receipts) ? receipts.slice(0, 5) : []
 
@@ -19,7 +24,7 @@ export default function InflowBreakdownCard({ incomeBreakdown = [], receipts = [
             className="d-flex align-items-center justify-content-center rounded-3 bg-success-subtle text-success"
             style={{ width: '38px', height: '38px' }}
           >
-            <i className="bi bi-arrow-down-left-circle-fill fs-5" aria-hidden="true" />
+            <Glyph className="fa-solid fa-arrow-trend-down fs-5" aria-hidden="true" />
           </div>
           <div>
             <h6 className="mb-0 fw-bold text-dark">Inflow Streams & Revenue Sources</h6>
@@ -44,8 +49,8 @@ export default function InflowBreakdownCard({ incomeBreakdown = [], receipts = [
               const barClass = isRefund
                 ? 'bg-danger'
                 : item.domain === 'AMENITY'
-                ? 'bg-info'
-                : 'bg-success'
+                  ? 'bg-info'
+                  : 'bg-success'
 
               return (
                 <div key={idx} className="col-12 col-md-4">
@@ -58,8 +63,8 @@ export default function InflowBreakdownCard({ incomeBreakdown = [], receipts = [
                             isRefund
                               ? 'bg-danger-subtle text-danger'
                               : item.domain === 'AMENITY'
-                              ? 'bg-info-subtle text-info-emphasis'
-                              : 'bg-success-subtle text-success'
+                                ? 'bg-info-subtle text-info-emphasis'
+                                : 'bg-success-subtle text-success'
                           } rounded-pill`}
                         >
                           {item.percentage}%
@@ -85,7 +90,9 @@ export default function InflowBreakdownCard({ incomeBreakdown = [], receipts = [
             })}
           </div>
         ) : (
-          <p className="text-muted small mb-4">No income breakdown recorded for the selected period.</p>
+          <p className="text-muted small mb-4">
+            No income breakdown recorded for the selected period.
+          </p>
         )}
 
         {/* Recent Inflow Transactions Table */}
@@ -100,11 +107,17 @@ export default function InflowBreakdownCard({ incomeBreakdown = [], receipts = [
               <table className="table table-hover align-middle mb-0">
                 <thead className="table-light text-muted small text-uppercase">
                   <tr>
-                    <th scope="col" className="ps-3">Receipt / Ref</th>
+                    <th scope="col" className="ps-3">
+                      Receipt / Ref
+                    </th>
                     <th scope="col">Payment Method</th>
                     <th scope="col">Type</th>
-                    <th scope="col" className="text-end">Amount</th>
-                    <th scope="col" className="text-center pe-3">Status</th>
+                    <th scope="col" className="text-end">
+                      Amount
+                    </th>
+                    <th scope="col" className="text-center pe-3">
+                      Status
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="small">

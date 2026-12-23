@@ -1,6 +1,7 @@
 import React, { memo } from 'react'
 import { CCard, CCardBody, CButton } from '@coreui/react'
 import AppLoader from '../../../../components/common/AppLoader'
+import Glyph from '../../../../components/common/Glyph'
 
 const calculateDuration = (start, end) => {
   if (!start || !end) return ''
@@ -61,7 +62,7 @@ const TimeSlotSelector = memo(
             <div className="d-flex flex-wrap gap-3 mb-4">
               {displaySlots.length === 0 ? (
                 <div className="w-100 text-center p-4 text-muted border rounded bg-body-secondary">
-                  <i className="fa-regular fa-calendar-xmark fs-2 mb-3 text-secondary"></i>
+                  <Glyph className="fa-regular fa-calendar-xmark fs-2 mb-3 text-secondary" />
                   <h6 className="fw-bold">No available slots for this date.</h6>
                   <p className="mb-0 small">
                     All slots may already be booked or have passed. Please select another date.
@@ -146,7 +147,7 @@ const TimeSlotSelector = memo(
                           cursor,
                           minWidth: '150px',
                           transition:
-                            'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                            'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                           opacity,
                         }}
                         onClick={() =>
@@ -208,13 +209,8 @@ const TimeSlotSelector = memo(
           )}
 
           <div className="d-flex justify-content-start pt-3 border-top mt-4">
-            <CButton
-              color="secondary"
-              variant="ghost"
-              onClick={onBack}
-              className="px-4 rounded-pill"
-            >
-              <i className="fa-solid fa-arrow-left me-2"></i> Back
+            <CButton color="secondary" variant="ghost" onClick={onBack} className="px-4">
+              <Glyph className="fa-solid fa-arrow-left me-2" /> Back
             </CButton>
           </div>
         </CCardBody>

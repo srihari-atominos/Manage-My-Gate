@@ -8,8 +8,8 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilMagnifyingGlass } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilMagnifyingGlass } from '../../../components/common/coreIcons'
 
 const Page500 = () => {
   return (
@@ -18,7 +18,7 @@ const Page500 = () => {
         <CRow className="justify-content-center">
           <CCol md={6}>
             <span className="clearfix">
-              <h1 className="float-start display-3 me-4">500</h1>
+              <h1 className="float-start display-3 fw-bold text-danger me-4">500</h1>
               <h4 className="pt-3">Houston, we have a problem!</h4>
               <p className="text-body-secondary float-start">
                 The page you are looking for is temporarily unavailable.

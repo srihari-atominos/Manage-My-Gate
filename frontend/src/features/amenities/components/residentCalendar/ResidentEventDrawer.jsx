@@ -18,6 +18,7 @@ import {
 import AmenityStatusBadge from '../AmenityStatusBadge.jsx'
 import { formatCurrency, formatTimeAMPM } from '../../utils/amenityUtils.js'
 import AppLoader from '../../../../components/common/AppLoader'
+import Glyph from '../../../../components/common/Glyph'
 
 const BookingTimeline = ({ status }) => {
   const steps = [
@@ -38,7 +39,7 @@ const BookingTimeline = ({ status }) => {
   if (isCancelled) {
     return (
       <div className="d-flex align-items-center gap-2 py-2 text-danger small fw-bold">
-        <i className="fa-solid fa-circle-xmark"></i> Booking {status}
+        <Glyph className="fa-solid fa-circle-xmark" /> Booking {status}
       </div>
     )
   }
@@ -53,16 +54,16 @@ const BookingTimeline = ({ status }) => {
               style={{
                 width: '28px',
                 height: '28px',
-                background: idx <= currentIdx ? 'var(--bs-primary, #0d6efd)' : '#dee2e6',
+                background: idx <= currentIdx ? 'var(--nahom-primary)' : 'var(--nahom-gray-200)',
                 color: 'white',
               }}
             >
-              {idx <= currentIdx ? <i className="fa-solid fa-check"></i> : idx + 1}
+              {idx <= currentIdx ? <Glyph className="fa-solid fa-check" /> : idx + 1}
             </div>
             <span
               className="small mt-1"
               style={{
-                color: idx <= currentIdx ? 'var(--bs-primary, #0d6efd)' : '#6c757d',
+                color: idx <= currentIdx ? 'var(--nahom-primary)' : 'var(--nahom-text-muted)',
                 textAlign: 'center',
               }}
             >
@@ -74,7 +75,7 @@ const BookingTimeline = ({ status }) => {
               style={{
                 flex: 1,
                 height: '2px',
-                background: idx < currentIdx ? 'var(--bs-primary, #0d6efd)' : '#dee2e6',
+                background: idx < currentIdx ? 'var(--nahom-primary)' : 'var(--nahom-gray-200)',
                 minWidth: '20px',
               }}
             />
@@ -116,7 +117,8 @@ const ResidentEventDrawer = memo(({ visible, onClose, event, onCancel, onPayNow 
     (event.status === 'pending' || event.status === 'confirmed' || event.status === 'approved') &&
     !!onCancel
   const isPending = event.status === 'pending'
-  const isConfirmed = (event.status === 'confirmed' || event.status === 'approved') && event.paymentStatus === 'paid'
+  const isConfirmed =
+    (event.status === 'confirmed' || event.status === 'approved') && event.paymentStatus === 'paid'
   const isCompleted = event.status === 'completed'
   const isCancelled = event.status === 'cancelled' || event.status === 'rejected'
   const isUnpaid =
@@ -149,7 +151,7 @@ const ResidentEventDrawer = memo(({ visible, onClose, event, onCancel, onPayNow 
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   flexShrink: 0,
-                  border: '1px solid #dee2e6',
+                  border: '1px solid var(--nahom-border)',
                 }}
               />
             )}
@@ -256,7 +258,7 @@ const ResidentEventDrawer = memo(({ visible, onClose, event, onCancel, onPayNow 
                       height: qrExpanded ? '220px' : '150px',
                       cursor: 'pointer',
                       transition:
-                        'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                        'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                     }}
                     onClick={() => setQrExpanded(!qrExpanded)}
                   />
@@ -270,7 +272,8 @@ const ResidentEventDrawer = memo(({ visible, onClose, event, onCancel, onPayNow 
                 </>
               ) : (
                 <div className="text-muted small py-2">
-                  <i className="fa-solid fa-spinner fa-spin me-2"></i> QR Pass is being generated...
+                  <Glyph className="fa-solid fa-spinner fa-spin me-2" /> QR Pass is being
+                  generated...
                 </div>
               )}
             </div>
@@ -284,19 +287,20 @@ const ResidentEventDrawer = memo(({ visible, onClose, event, onCancel, onPayNow 
                 className="fw-bold text-white shadow-sm"
                 onClick={() => onPayNow && onPayNow(event)}
               >
-                <i className="fa-solid fa-credit-card me-2"></i> Pay Now ({formatCurrency(event.balanceAmount || event.price || 0)})
+                <Glyph className="fa-solid fa-credit-card me-2" /> Pay Now (
+                {formatCurrency(event.balanceAmount || event.price || 0)})
               </CButton>
             )}
 
             {isCancellable && (
               <CButton color="danger" variant="ghost" onClick={handleCancelClick}>
-                <i className="fa-solid fa-xmark me-2"></i> Cancel Booking
+                <Glyph className="fa-solid fa-xmark me-2" /> Cancel Booking
               </CButton>
             )}
 
             {(isCompleted || isCancelled) && (
               <CButton color="secondary" variant="outline" onClick={onClose}>
-                <i className="fa-solid fa-arrow-left me-2"></i> Back to Bookings
+                <Glyph className="fa-solid fa-arrow-left me-2" /> Back to Bookings
               </CButton>
             )}
           </div>

@@ -10,8 +10,8 @@ import {
   CButton,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPencil, cilTrash } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPencil, cilTrash } from '../../../components/common/coreIcons'
 
 export const SampleList = ({ items, onEdit, onDelete }) => {
   const getBadge = (status) => {

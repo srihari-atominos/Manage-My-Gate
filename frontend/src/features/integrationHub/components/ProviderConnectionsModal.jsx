@@ -2,8 +2,9 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { CModal, CModalHeader, CModalTitle, CModalBody, CButton } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilFullscreen, cilFullscreenExit, cilPlus, cilX } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilFullscreen, cilFullscreenExit, cilPlus } from '../../../components/common/coreIcons'
+import CloseButton from '../../../components/common/CloseButton'
 import ConnectionTable from './ConnectionTable.jsx'
 import '../styles/_integrationHub.scss'
 
@@ -37,58 +38,49 @@ export const ProviderConnectionsModal = ({
       fullscreen={isMaximized}
       backdrop="static"
       alignment="center"
+      className="integration-modal"
     >
       {/* Header */}
-      <CModalHeader closeButton>
+      <CModalHeader closeButton={false}>
         <CModalTitle className="h5 font-bold mb-0">
           {t('integrationHub.modal.title', {
             defaultValue: `Manage ${selectedProvider.name} Connections`,
             providerName: selectedProvider.name,
           })}
         </CModalTitle>
-        <div className="d-flex align-items-center gap-2 ms-auto me-2">
+        <div className="integration-modal__tools">
           <CButton
             color="secondary"
-            variant="ghost"
-            size="sm"
+            variant="outline"
             onClick={onToggleMaximize}
             title={
               isMaximized
                 ? t('integrationHub.modal.minimize', 'Minimize')
                 : t('integrationHub.modal.maximize', 'Maximize')
             }
-            className="p-1"
+            aria-label={
+              isMaximized
+                ? t('integrationHub.modal.minimize', 'Minimize')
+                : t('integrationHub.modal.maximize', 'Maximize')
+            }
+            className="integration-modal__size"
           >
             <CIcon icon={isMaximized ? cilFullscreenExit : cilFullscreen} />
           </CButton>
-          <CButton
-            color="secondary"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            title={t('integrationHub.modal.close', 'Close')}
-            className="p-1"
-          >
-            <CIcon icon={cilX} />
-          </CButton>
+          <CloseButton onClick={onClose} label={t('integrationHub.modal.close', 'Close')} />
         </div>
       </CModalHeader>
 
-      {/* Toolbar */}
-      <div className="d-flex justify-content-end p-3 border-bottom bg-body-secondary">
-        <CButton
-          color="primary"
-          size="sm"
-          onClick={onOpenCreateModal}
-          className="d-flex align-items-center gap-1"
-        >
+      {/* Section heading and its one action share a line */}
+      <div className="integration-modal__bar">
+        <h6>{t('integrationHub.table.title', 'Existing Connections')}</h6>
+        <CButton color="primary" size="sm" onClick={onOpenCreateModal}>
           <CIcon icon={cilPlus} />
           <span>{t('integrationHub.modal.addConnection', 'Add Connection')}</span>
         </CButton>
       </div>
 
-      {/* Body Wrapper */}
-      <CModalBody className="p-0 d-flex flex-column h-100">
+      <CModalBody className="integration-modal__body">
         <ConnectionTable
           connections={connections}
           pagination={pagination}

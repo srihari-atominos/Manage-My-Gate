@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import Glyph from '../../../components/common/Glyph'
 
 export const LiveEntriesTable = ({ liveEntries, onCheckOutSuccess }) => {
   const [searchQuery, setSearchQuery] = useState('')
@@ -29,10 +30,10 @@ export const LiveEntriesTable = ({ liveEntries, onCheckOutSuccess }) => {
       <div style={{ flex: 1 }}>
         <div className="live-entries-card-header">
           <h3 style={{ fontSize: '18px', margin: 0 }}>
-            <i
+            <Glyph
               className="fa-solid fa-right-to-bracket"
               style={{ color: 'var(--primary)', marginRight: '8px' }}
-            ></i>{' '}
+            />{' '}
             Active Visitors Inside ({liveEntries.length})
           </h3>
 
@@ -50,7 +51,7 @@ export const LiveEntriesTable = ({ liveEntries, onCheckOutSuccess }) => {
 
         {currentEntries.length === 0 ? (
           <div className="live-entries-empty">
-            <i className="fa-solid fa-users-slash"></i>
+            <Glyph className="fa-solid fa-users-slash" />
             <span style={{ fontSize: '14px', fontWeight: '600' }}>
               No active visitors inside community.
             </span>
@@ -108,7 +109,7 @@ export const LiveEntriesTable = ({ liveEntries, onCheckOutSuccess }) => {
                         }}
                         onClick={() => onCheckOutSuccess(entry.id)}
                       >
-                        <i className="fa-solid fa-door-open" style={{ marginRight: '6px' }}></i>{' '}
+                        <Glyph className="fa-solid fa-door-open" style={{ marginRight: '6px' }} />{' '}
                         Check-Out
                       </button>
                     </td>

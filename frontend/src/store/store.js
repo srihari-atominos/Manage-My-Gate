@@ -60,10 +60,18 @@ const sanitizeStateForLog = (state) => {
 // Custom lightweight state logger middleware for development mode
 const stateLoggerMiddleware = (store) => (next) => (action) => {
   console.group(`Action: ${action.type}`)
-  console.log('%cPrev State:', 'color: #9E9E9E; font-weight: bold;', sanitizeStateForLog(store.getState()))
+  console.log(
+    '%cPrev State:',
+    'color: #9E9E9E; font-weight: bold;',
+    sanitizeStateForLog(store.getState()),
+  )
   console.log('%cAction:', 'color: #03A9F4; font-weight: bold;', action)
   const result = next(action)
-  console.log('%cNext State:', 'color: #4CAF50; font-weight: bold;', sanitizeStateForLog(store.getState()))
+  console.log(
+    '%cNext State:',
+    'color: #4CAF50; font-weight: bold;',
+    sanitizeStateForLog(store.getState()),
+  )
   console.groupEnd()
   return result
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { usePlatformBilling } from '../hooks/usePlatformBilling'
+import CloseButton from '../../../components/common/CloseButton'
 
 const NewEnquiryModal = ({ isOpen, onClose }) => {
   const { createInquiry } = usePlatformBilling()
@@ -53,9 +54,7 @@ const NewEnquiryModal = ({ isOpen, onClose }) => {
       <div style={modalStyle}>
         <div style={headerStyle}>
           <h2>New Enquiry</h2>
-          <button style={closeButtonStyle} onClick={onClose}>
-            &times;
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         {error && <div style={errorStyle}>{error}</div>}
@@ -150,7 +149,7 @@ const overlayStyle = {
 }
 
 const modalStyle = {
-  backgroundColor: '#fff',
+  backgroundColor: 'var(--nahom-surface)',
   borderRadius: '8px',
   width: '400px',
   maxWidth: '90%',
@@ -164,14 +163,7 @@ const headerStyle = {
   justifyContent: 'space-between',
   alignItems: 'center',
   padding: '16px',
-  borderBottom: '1px solid #e5e7eb',
-}
-
-const closeButtonStyle = {
-  background: 'none',
-  border: 'none',
-  fontSize: '24px',
-  cursor: 'pointer',
+  borderBottom: '1px solid var(--nahom-border)',
 }
 
 const formStyle = {
@@ -189,7 +181,7 @@ const formGroupStyle = {
 
 const inputStyle = {
   padding: '8px',
-  border: '1px solid #d1d5db',
+  border: '1px solid var(--nahom-border)',
   borderRadius: '4px',
   fontSize: '14px',
 }
@@ -197,8 +189,8 @@ const inputStyle = {
 const errorStyle = {
   margin: '16px 16px 0',
   padding: '10px',
-  backgroundColor: '#fee2e2',
-  color: '#991b1b',
+  backgroundColor: 'var(--nahom-error-light)',
+  color: 'var(--nahom-error)',
   borderRadius: '4px',
   fontSize: '14px',
 }
@@ -212,15 +204,15 @@ const footerStyle = {
 
 const cancelButtonStyle = {
   padding: '8px 16px',
-  background: '#fff',
-  border: '1px solid #d1d5db',
+  background: 'var(--nahom-surface)',
+  border: '1px solid var(--nahom-border)',
   borderRadius: '4px',
   cursor: 'pointer',
 }
 
 const submitButtonStyle = {
   padding: '8px 16px',
-  background: '#2563eb',
+  background: 'var(--nahom-primary)',
   color: '#fff',
   border: 'none',
   borderRadius: '4px',

@@ -3,6 +3,7 @@ import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import SecurityLogDetailsDrawer from '../components/admin/SecurityLogDetailsDrawer.jsx'
 import useSecurityLogs from '../hooks/useSecurityLogs.js'
 import '../styles/_amenities.scss'
+import Glyph from '../../../components/common/Glyph'
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -29,15 +30,24 @@ const ScanTypeBadge = ({ scanType, status }) => {
       style={{
         background: `var(--${color === 'purple' ? 'bs-purple' : color === 'orange' ? 'bs-orange' : ''})`,
         backgroundColor:
-          color === 'purple' ? '#7c3aed22' : color === 'orange' ? '#ea580c22' : undefined,
-        color: color === 'purple' ? '#7c3aed' : color === 'orange' ? '#ea580c' : undefined,
+          color === 'purple'
+            ? 'var(--nahom-info-light)'
+            : color === 'orange'
+              ? 'var(--nahom-primary-tint)'
+              : undefined,
+        color:
+          color === 'purple'
+            ? 'var(--nahom-primary)'
+            : color === 'orange'
+              ? 'var(--nahom-primary)'
+              : undefined,
       }}
     >
       {!['purple', 'orange'].includes(color) && (
         <span
           className={`badge rounded-pill px-3 py-2 small fw-semibold bg-${color} bg-opacity-10 text-${color}`}
         >
-          <i className={`fa-solid ${meta.icon} me-1`}></i>
+          <Glyph className={`fa-solid ${meta.icon} me-1`} />
           {meta.label}
         </span>
       )}
@@ -51,7 +61,8 @@ const StatusBadge = ({ scanType, status }) => {
   if (status === 'Denied') {
     return (
       <span className="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 small fw-semibold">
-        <i className="fa-solid fa-hand me-1"></i>Access Denied
+        <Glyph className="fa-solid fa-hand me-1" />
+        Access Denied
       </span>
     )
   }
@@ -68,7 +79,7 @@ const StatusBadge = ({ scanType, status }) => {
     <span
       className={`badge bg-${c} bg-opacity-10 text-${c} rounded-pill px-3 py-2 small fw-semibold`}
     >
-      <i className={`fa-solid ${meta.icon} me-1`}></i>
+      <Glyph className={`fa-solid ${meta.icon} me-1`} />
       {meta.label}
     </span>
   )
@@ -76,19 +87,19 @@ const StatusBadge = ({ scanType, status }) => {
 
 // ── Dashboard Stat Card ──────────────────────────────────────────────────────
 
-const StatCard = ({ label, value, icon, gradient }) => (
+const StatCard = ({ label, value, icon, tone }) => (
   <div className="col-12 col-sm-6 col-md-4 col-xl-3">
-    <div
-      className="card border-0 shadow-sm h-100"
-      style={{ borderRadius: '16px', overflow: 'hidden' }}
-    >
-      <div className="card-body d-flex align-items-center gap-3 p-4">
-        <div className="rounded-3 p-3 flex-shrink-0" style={{ background: gradient }}>
-          <i className={`fa-solid ${icon} fa-xl text-white`}></i>
-        </div>
+    <div className="card border-0 shadow-sm h-100">
+      <div className="card-body mini-stat">
+        <span
+          className="mini-stat__icon"
+          style={{ color: tone, backgroundColor: `color-mix(in srgb, ${tone} 11%, transparent)` }}
+        >
+          <Glyph className={`fa-solid ${icon}`} />
+        </span>
         <div>
-          <h3 className="fs-2 fw-bold mb-0">{value}</h3>
-          <p className="text-muted small mb-0 fw-semibold">{label}</p>
+          <div className="mini-stat__label">{label}</div>
+          <div className="mini-stat__value">{value}</div>
         </div>
       </div>
     </div>
@@ -161,7 +172,10 @@ const SecurityLogsView = () => {
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
           <div>
             <h1 className="fs-2 fw-bold mb-1" style={{ color: 'var(--text-main)' }}>
-              <i className="fa-solid fa-shield-halved me-3" style={{ color: 'var(--primary)' }}></i>
+              <Glyph
+                className="fa-solid fa-shield-halved me-3"
+                style={{ color: 'var(--primary)' }}
+              />
               Amenity Security Logs & Audit Trail
             </h1>
             <p className="text-muted mb-0">
@@ -175,14 +189,16 @@ const SecurityLogsView = () => {
               disabled={loading}
               style={{ borderRadius: '10px' }}
             >
-              <i className={`fa-solid fa-rotate-right me-2 ${loading ? 'fa-spin' : ''}`}></i>Refresh
+              <Glyph className={`fa-solid fa-rotate-right me-2 ${loading ? 'fa-spin' : ''}`} />
+              Refresh
             </button>
             <button
               className="btn btn-outline-secondary fw-semibold"
               onClick={() => handleExport('csv')}
               style={{ borderRadius: '10px' }}
             >
-              <i className="fa-solid fa-file-csv me-2"></i>Export CSV
+              <Glyph className="fa-solid fa-file-csv me-2" />
+              Export CSV
             </button>
           </div>
         </div>
@@ -193,43 +209,43 @@ const SecurityLogsView = () => {
             label="Today's Entries"
             value={dashboard.entries}
             icon="fa-door-open"
-            gradient="linear-gradient(135deg,#0084FF,#00b4d8)"
+            tone="var(--nahom-primary)"
           />
           <StatCard
             label="Today's Exits"
             value={dashboard.exits}
             icon="fa-door-closed"
-            gradient="linear-gradient(135deg,#10B981,#059669)"
+            tone="var(--nahom-success)"
           />
           <StatCard
             label="Denied Access"
             value={dashboard.denied}
             icon="fa-hand"
-            gradient="linear-gradient(135deg,#EF4444,#b91c1c)"
+            tone="var(--nahom-error)"
           />
           <StatCard
             label="Manual Verifications"
             value={dashboard.manualVerifications}
             icon="fa-user-check"
-            gradient="linear-gradient(135deg,#F59E0B,#d97706)"
+            tone="var(--nahom-warning)"
           />
           <StatCard
             label="Cancelled Bookings"
             value={dashboard.cancelled}
             icon="fa-ban"
-            gradient="linear-gradient(135deg,#6b7280,#4b5563)"
+            tone="var(--nahom-info)"
           />
           <StatCard
             label="Refunds"
             value={dashboard.refunds}
             icon="fa-rotate-left"
-            gradient="linear-gradient(135deg,#7c3aed,#5b21b6)"
+            tone="var(--nahom-primary)"
           />
           <StatCard
             label="QR Expired"
             value={dashboard.qrExpired}
             icon="fa-qrcode"
-            gradient="linear-gradient(135deg,#ea580c,#c2410c)"
+            tone="var(--nahom-primary)"
           />
           <StatCard
             label="Active Visitors"
@@ -237,7 +253,7 @@ const SecurityLogsView = () => {
               dashboard.entries - dashboard.exits < 0 ? 0 : dashboard.entries - dashboard.exits
             }
             icon="fa-users"
-            gradient="linear-gradient(135deg,#0ea5e9,#0284c7)"
+            tone="var(--nahom-primary)"
           />
         </div>
 
@@ -251,17 +267,17 @@ const SecurityLogsView = () => {
             <div className="row g-2 align-items-center">
               <div className="col-12 col-md-3">
                 <div className="position-relative">
-                  <i
+                  <Glyph
                     className="fa-solid fa-search position-absolute text-muted"
                     style={{ left: '16px', top: '50%', transform: 'translateY(-50%)' }}
-                  ></i>
+                  />
                   <input
                     type="text"
                     className="form-control bg-body-secondary"
                     placeholder="Search resident, amenity, guard..."
                     value={filters.search || ''}
                     onChange={(e) => handleFilterChange('search', e.target.value)}
-                    style={{ borderRadius: '8px', paddingLeft: '44px' }}
+                    style={{ borderRadius: '8px', paddingLeft: '38px' }}
                   />
                 </div>
               </div>
@@ -318,7 +334,8 @@ const SecurityLogsView = () => {
                   onClick={clearFilters}
                   style={{ borderRadius: '8px' }}
                 >
-                  <i className="fa-solid fa-eraser me-2"></i>Clear
+                  <Glyph className="fa-solid fa-eraser me-2" />
+                  Clear
                 </button>
               </div>
             </div>
@@ -328,18 +345,18 @@ const SecurityLogsView = () => {
           <div className="card-body p-0">
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
-                <thead style={{ background: '#f8fafc' }}>
+                <thead style={{ background: 'var(--nahom-surface-muted)' }}>
                   <tr
                     className="small text-muted small fw-semibold"
-                    style={{ textTransform: 'uppercase', whiteSpace: 'nowrap' }}
+                    style={{ textTransform: 'none', whiteSpace: 'nowrap' }}
                   >
-                    <th className="ps-4 py-3">RESIDENT</th>
-                    <th className="py-3">AMENITY</th>
-                    <th className="py-3">GUARD</th>
-                    <th className="py-3">SCAN TYPE / STATUS</th>
-                    <th className="py-3">REASON</th>
-                    <th className="py-3">DATE & TIME</th>
-                    <th className="pe-4 py-3 text-end">DETAILS</th>
+                    <th className="ps-4 py-3">Resident</th>
+                    <th className="py-3">Amenity</th>
+                    <th className="py-3">Guard</th>
+                    <th className="py-3">Scan type / status</th>
+                    <th className="py-3">Reason</th>
+                    <th className="py-3">Date & time</th>
+                    <th className="pe-4 py-3 text-end">Details</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -355,10 +372,10 @@ const SecurityLogsView = () => {
                   ) : logs.length === 0 ? (
                     <tr>
                       <td colSpan="7" className="text-center py-5">
-                        <i
+                        <Glyph
                           className="fa-solid fa-shield-halved fa-3x mb-3"
-                          style={{ color: '#e2e8f0' }}
-                        ></i>
+                          style={{ color: 'var(--nahom-border)' }}
+                        />
                         <h5 className="text-muted">No security logs found</h5>
                         <p className="text-muted small">Try changing your filters or date range.</p>
                       </td>
@@ -383,7 +400,7 @@ const SecurityLogsView = () => {
                                   width: '42px',
                                   height: '42px',
                                   objectFit: 'cover',
-                                  border: '2px solid #e2e8f0',
+                                  border: '2px solid var(--nahom-border)',
                                 }}
                               />
                             ) : (
@@ -392,11 +409,11 @@ const SecurityLogsView = () => {
                                 style={{
                                   width: '42px',
                                   height: '42px',
-                                  background: '#f1f5f9',
-                                  border: '2px solid #e2e8f0',
+                                  background: 'var(--nahom-surface-muted)',
+                                  border: '2px solid var(--nahom-border)',
                                 }}
                               >
-                                <i className="fa-solid fa-user text-muted"></i>
+                                <Glyph className="fa-solid fa-user text-muted" />
                               </div>
                             )}
                             <div>
@@ -421,7 +438,7 @@ const SecurityLogsView = () => {
                         {/* Guard */}
                         <td className="py-3">
                           <span className="text-muted small">
-                            <i className="fa-solid fa-user-shield me-1"></i>
+                            <Glyph className="fa-solid fa-user-shield me-1" />
                             {log.guardName || 'System'}
                           </span>
                         </td>
@@ -462,7 +479,7 @@ const SecurityLogsView = () => {
                         {/* Action */}
                         <td className="pe-4 py-3 text-end">
                           <button className="btn btn-sm btn-light rounded-circle shadow-sm">
-                            <i className="fa-solid fa-chevron-right text-muted"></i>
+                            <Glyph className="fa-solid fa-chevron-right text-muted" />
                           </button>
                         </td>
                       </tr>
@@ -489,7 +506,7 @@ const SecurityLogsView = () => {
                     className="page-link rounded-start-3"
                     onClick={() => handlePageChange(pagination.page - 1)}
                   >
-                    <i className="fa-solid fa-chevron-left"></i>
+                    <Glyph className="fa-solid fa-chevron-left" />
                   </button>
                 </li>
                 {Array.from({ length: Math.min(pagination.totalPages, 7) }, (_, i) => {
@@ -509,7 +526,7 @@ const SecurityLogsView = () => {
                     className="page-link rounded-end-3"
                     onClick={() => handlePageChange(pagination.page + 1)}
                   >
-                    <i className="fa-solid fa-chevron-right"></i>
+                    <Glyph className="fa-solid fa-chevron-right" />
                   </button>
                 </li>
               </ul>

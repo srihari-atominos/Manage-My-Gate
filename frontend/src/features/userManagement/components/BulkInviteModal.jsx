@@ -13,20 +13,25 @@ import {
   CSpinner,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilCloudDownload,
   cilCloudUpload,
   cilCheckCircle,
   cilWarning,
   cilXCircle,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import { bulkValidateUsers, downloadBulkInviteTemplate } from '../services/userApi'
 import * as XLSX from 'xlsx'
 export const isGlobalRoleName = (roleName) => {
   if (!roleName) return false
   const lower = roleName.trim().toLowerCase()
-  if (lower.includes('household staff') || lower.includes('maid') || lower.includes('driver') || lower.includes('cook')) {
+  if (
+    lower.includes('household staff') ||
+    lower.includes('maid') ||
+    lower.includes('driver') ||
+    lower.includes('cook')
+  ) {
     return false
   }
   return (
@@ -76,8 +81,27 @@ const parseCSV = (text) => {
     headers.forEach((header, index) => {
       let key = header
       if (header === 'email') key = 'email'
-      else if (header === 'phone' || header === 'phone number' || header === 'phone no' || header === 'mobile' || header === 'contact') key = 'phone'
-      else if (['name', 'fullname', 'full name', 'username', 'user name', 'resident name', 'staff name', 'member name'].includes(header)) key = 'name'
+      else if (
+        header === 'phone' ||
+        header === 'phone number' ||
+        header === 'phone no' ||
+        header === 'mobile' ||
+        header === 'contact'
+      )
+        key = 'phone'
+      else if (
+        [
+          'name',
+          'fullname',
+          'full name',
+          'username',
+          'user name',
+          'resident name',
+          'staff name',
+          'member name',
+        ].includes(header)
+      )
+        key = 'name'
       else if (header === 'role') key = 'roleName'
       else if (header === 'password') key = 'password'
       else if (header === 'department' || header === 'trade') key = 'department'
@@ -94,7 +118,7 @@ const parseCSV = (text) => {
         header.startsWith('unit')
       )
         key = 'villaNumber'
-        // Ignore unrecognized columns
+      // Ignore unrecognized columns
 
       if (key) {
         row[key] = values[index] || ''
@@ -140,7 +164,9 @@ export const BulkInviteModal = ({
       setLoading(true)
       setErrorMsg('')
       const response = await downloadBulkInviteTemplate(orgId)
-      const blob = new Blob([response.data || response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      const blob = new Blob([response.data || response], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.setAttribute('href', url)
@@ -197,7 +223,7 @@ export const BulkInviteModal = ({
       const sheetName = workbook.SheetNames[0]
       const worksheet = workbook.Sheets[sheetName]
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 })
-      
+
       if (jsonData.length < 2) {
         setErrorMsg('The uploaded file is empty or missing headers.')
         return
@@ -214,8 +240,27 @@ export const BulkInviteModal = ({
         headers.forEach((header, index) => {
           let key = header
           if (header === 'email') key = 'email'
-          else if (header === 'phone' || header === 'phone number' || header === 'phone no' || header === 'mobile' || header === 'contact') key = 'phone'
-          else if (['name', 'fullname', 'full name', 'username', 'user name', 'resident name', 'staff name', 'member name'].includes(header)) key = 'name'
+          else if (
+            header === 'phone' ||
+            header === 'phone number' ||
+            header === 'phone no' ||
+            header === 'mobile' ||
+            header === 'contact'
+          )
+            key = 'phone'
+          else if (
+            [
+              'name',
+              'fullname',
+              'full name',
+              'username',
+              'user name',
+              'resident name',
+              'staff name',
+              'member name',
+            ].includes(header)
+          )
+            key = 'name'
           else if (header === 'role') key = 'roleName'
           else if (
             header === 'unit number' ||
@@ -228,7 +273,7 @@ export const BulkInviteModal = ({
             header.startsWith('unit')
           )
             key = 'villaNumber'
-          
+
           if (key) {
             row[key] = values[index] ? values[index].toString() : ''
           }
@@ -241,7 +286,8 @@ export const BulkInviteModal = ({
         row.isValidPhone = !row.phone || row.phone.trim().length >= 8
         row.isValidRole = !!row.roleName
         row.isValidPhone = /^\+?[0-9\s-]{8,16}$/.test((row.phone || '').trim())
-        row.isValid = row.hasEmailAndPhone && row.isValidEmail && row.isValidPhone && row.isValidRole
+        row.isValid =
+          row.hasEmailAndPhone && row.isValidEmail && row.isValidPhone && row.isValidRole
 
         parsed.push(row)
       }
@@ -310,7 +356,10 @@ export const BulkInviteModal = ({
           name: r.name || undefined,
           roleName: r.roleName,
           password: r.password || undefined,
-          villaNumber: (r.villaNumber && r.villaNumber.trim().toLowerCase() !== 'none') ? r.villaNumber.trim() : undefined,
+          villaNumber:
+            r.villaNumber && r.villaNumber.trim().toLowerCase() !== 'none'
+              ? r.villaNumber.trim()
+              : undefined,
           residentType,
         }
       })
@@ -350,7 +399,6 @@ export const BulkInviteModal = ({
       </CModalHeader>
 
       <CModalBody className="p-4">
-
         {/* Step 1: Template Download */}
         {!fileName && !parsedRows.length && !results && (
           <div className="mb-4 text-center p-4 border rounded-3 bg-body-secondary">
@@ -360,7 +408,8 @@ export const BulkInviteModal = ({
             <p className="text-muted small mb-3">
               Use Name, Email, Phone Number, Role, and Unit Number for each invitation row.
               <br />
-              <span className="text-info fw-semibold">Note:</span> Select <strong>"None"</strong> or leave blank for Global Roles (e.g. Community Admin, Security Guard).
+              <span className="text-info fw-semibold">Note:</span> Select <strong>"None"</strong> or
+              leave blank for Global Roles (e.g. Community Admin, Security Guard).
             </p>
             <CButton
               color="primary"
@@ -415,7 +464,9 @@ export const BulkInviteModal = ({
               ) : (
                 <div>
                   <div className="fw-semibold mb-1">Click to Upload or Drag & Drop File</div>
-                  <div className="text-muted small">CSV or Excel files only. Maximum file size 2MB.</div>
+                  <div className="text-muted small">
+                    CSV or Excel files only. Maximum file size 2MB.
+                  </div>
                 </div>
               )}
             </div>
@@ -442,9 +493,7 @@ export const BulkInviteModal = ({
                     <th scope="col" className="ps-3">
                       Name
                     </th>
-                    <th scope="col">
-                      Contact (Email / Phone)
-                    </th>
+                    <th scope="col">Contact (Email / Phone)</th>
                     <th scope="col">Role</th>
                     <th scope="col">Unit Number (Optional for Global Roles)</th>
                     <th scope="col" className="pe-3 text-center">
@@ -478,7 +527,9 @@ export const BulkInviteModal = ({
                             None (Global Role)
                           </span>
                         ) : (
-                          <span className="badge bg-light text-muted border small px-2 py-1">None</span>
+                          <span className="badge bg-light text-muted border small px-2 py-1">
+                            None
+                          </span>
                         )}
                       </td>
                       <td className="pe-3 text-center">

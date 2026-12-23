@@ -3,7 +3,7 @@
  * before entry, record exits with a return inspection for borrowed items, and read the
  * gate's security log. Every decision is made by the server.
  */
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   QrCode,
@@ -52,6 +52,8 @@ export function AmenityGateConsole() {
     runPrimaryAction,
     inspection,
     handleBarCodeScanned,
+    verifyScannedPass,
+    openResultSheet,
     resetScanner,
   } = useSecurityScanner();
 
@@ -72,6 +74,17 @@ export function AmenityGateConsole() {
   const [passCode, setPassCode] = useState('');
   const [activeTab, setActiveTab] = useState<'CONSOLE' | 'LOGS'>('CONSOLE');
   const [qrScannerOpen, setQrScannerOpen] = useState(false);
+  // A refused pass is answered on the scanner; an accepted one opens the sheet once the scanner closes.
+  const qrOpenRef = useRef(false);
+  const sheetAfterScannerRef = useRef(false);
+  const closeQrScanner = () => {
+    qrOpenRef.current = false;
+    setQrScannerOpen(false);
+    if (sheetAfterScannerRef.current) {
+      sheetAfterScannerRef.current = false;
+      setTimeout(openResultSheet, 350);
+    }
+  };
   const [manualSheetOpen, setManualSheetOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedAuditLog, setSelectedAuditLog] = useState<SecurityLog | null>(null);
@@ -263,6 +276,8 @@ export function AmenityGateConsole() {
                 className="flex-row items-center justify-center gap-2 border-warning/20 bg-warning-soft"
                 onPress={() => {
                   resetScanner();
+                  qrOpenRef.current = true;
+                  sheetAfterScannerRef.current = false;
                   setQrScannerOpen(true);
                 }}
                 accessibilityLabel="Open Camera QR Scanner"
@@ -305,11 +320,18 @@ export function AmenityGateConsole() {
         visible={qrScannerOpen}
         title="QR Scanner"
         instruction="Align QR Code inside Frame"
-        onClose={() => setQrScannerOpen(false)}
-        onScanCode={async (code) => {
-          setQrScannerOpen(false);
+        onClose={closeQrScanner}
+        onVerifyCode={async (code) => {
           setPassCode(code);
-          await handleVerifyPass(code);
+          const verdict = await verifyScannedPass(code);
+          refreshSecurityLogs();
+          if (!qrOpenRef.current) {
+            // The guard closed the scanner while this was checking: show the answer on the console.
+            openResultSheet();
+          } else if (verdict.ok) {
+            sheetAfterScannerRef.current = true;
+          }
+          return verdict;
         }}
       />
 

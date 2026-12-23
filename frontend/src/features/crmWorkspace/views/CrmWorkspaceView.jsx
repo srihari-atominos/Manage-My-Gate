@@ -3,6 +3,7 @@ import LifecycleStepper from '../components/LifecycleStepper.jsx'
 import WorkspaceTabs from '../components/WorkspaceTabs.jsx'
 import { useCrmWorkspace } from '../hooks/useCrmWorkspace.js'
 import '../styles/_crmWorkspace.scss'
+import Glyph from '../../../components/common/Glyph'
 
 /**
  * CrmWorkspaceView — Top-level view container for the Phase 1 CRM Customer Workspace.
@@ -72,7 +73,7 @@ export const CrmWorkspaceView = () => {
                 className="crm-btn crm-btn--primary"
                 onClick={() => fetchInquiriesList({ page: 1, limit: 10 })}
               >
-                <i className="fa-solid fa-rotate me-1" />
+                <Glyph className="fa-solid fa-rotate me-1" />
                 Refresh Workspace
               </button>
             </div>

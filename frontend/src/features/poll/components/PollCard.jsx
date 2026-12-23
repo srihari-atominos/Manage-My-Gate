@@ -1,7 +1,13 @@
 import React, { useState } from 'react'
 import { CButton, CSpinner, CCard, CCardBody, CBadge } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCalendar, cilPeople, cilTrash, cilShareAlt, cilCheckCircle } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilCalendar,
+  cilPeople,
+  cilTrash,
+  cilShareAlt,
+  cilCheckCircle,
+} from '../../../components/common/coreIcons'
 import { useAuth } from '../../auth/hooks/useAuth'
 import dayjs from 'dayjs'
 import toast from 'react-hot-toast'
@@ -80,7 +86,7 @@ const PollCard = ({ poll, onVote, onDelete, onPublish, onClosePoll, onReopenPoll
 
   return (
     <CCard
-      className="mb-0 border-0 shadow-sm notice-card position-relative h-100 d-flex flex-column"
+      className="mb-0 border-0 shadow-sm notice-card position-relative w-100 h-100 d-flex flex-column"
       style={{ borderRadius: '12px', overflow: 'hidden' }}
     >
       <CCardBody className="p-3 d-flex flex-column flex-grow-1 gap-1">
@@ -162,7 +168,10 @@ const PollCard = ({ poll, onVote, onDelete, onPublish, onClosePoll, onReopenPoll
                 onClick={() => poll.status === 'Active' && handleVote(index)}
                 style={
                   isSelected
-                    ? { borderColor: '#6f42c1', backgroundColor: 'rgba(111, 66, 193, 0.05)' }
+                    ? {
+                        borderColor: 'var(--nahom-primary)',
+                        backgroundColor: 'var(--nahom-primary-tint)',
+                      }
                     : {}
                 }
               >
@@ -170,13 +179,15 @@ const PollCard = ({ poll, onVote, onDelete, onPublish, onClosePoll, onReopenPoll
                   className="progress-bar"
                   style={{
                     width: showResults ? `${percentage}%` : '0%',
-                    backgroundColor: isSelected ? 'rgba(111, 66, 193, 0.3)' : undefined,
+                    backgroundColor: isSelected ? 'var(--nahom-primary-line)' : undefined,
                   }}
                 />
                 <div className="option-content">
                   <span
                     className="option-text"
-                    style={isSelected ? { fontWeight: 'bold', color: '#6f42c1' } : {}}
+                    style={
+                      isSelected ? { fontWeight: 'bold', color: 'var(--nahom-primary-ink)' } : {}
+                    }
                   >
                     {isSelected && <CIcon icon={cilCheckCircle} size="sm" className="me-1" />}
                     {option.text}
@@ -191,7 +202,7 @@ const PollCard = ({ poll, onVote, onDelete, onPublish, onClosePoll, onReopenPoll
         {hasVoted && poll.status === 'Active' && (
           <div
             style={{
-              color: '#2e7d32',
+              color: 'var(--nahom-success)',
               fontSize: '11px',
               display: 'flex',
               alignItems: 'center',

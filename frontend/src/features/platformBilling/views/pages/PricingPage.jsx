@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { usePlatformBilling } from '../../hooks/usePlatformBilling'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const PricingPage = () => {
   const { pricingPlans, togglePlan, savePlan } = usePlatformBilling()
@@ -60,7 +62,7 @@ const PricingPage = () => {
           </div>
         </div>
         <button className="btn primary" onClick={() => handleOpenModal()}>
-          + Create Tier
+          <Plus size={15} aria-hidden="true" /> Create Tier
         </button>
       </div>
 
@@ -98,7 +100,7 @@ const PricingPage = () => {
                   <label>Free Trial Duration</label>
                   <div className="field-value">
                     <span className="badge blue">
-{' '}
+                      {' '}
                       {plan.trialDays > 0 ? `${plan.trialDays} Days Free Trial` : 'No Free Trial'}
                     </span>
                   </div>
@@ -129,9 +131,7 @@ const PricingPage = () => {
               <h2 id="planModalTitle">
                 {formData.id ? 'Edit Pricing Plan' : 'Create Pricing Plan'}
               </h2>
-              <button className="btn small" onClick={() => setIsModalOpen(false)}>
-
-              </button>
+              <CloseButton onClick={() => setIsModalOpen(false)} />
             </div>
 
             <div className="modal-body field-grid">

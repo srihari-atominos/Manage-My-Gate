@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { CSpinner } from '@coreui/react'
+import { motion } from 'framer-motion'
+import { Plus, Search, AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import toast from 'react-hot-toast'
+
 import useAmenityMaster from '../hooks/useAmenityMaster.js'
 import AmenityGrid from '../components/master/AmenityGrid.jsx'
 import AmenityFormModal from '../components/master/AmenityFormModal.jsx'
@@ -7,11 +11,35 @@ import AmenityDetailsDrawer from '../components/master/AmenityDetailsDrawer.jsx'
 import DeleteConfirmationModal from '../components/common/DeleteConfirmationModal.jsx'
 import AmenityDeactivationConflictModal from '../components/master/AmenityDeactivationConflictModal.jsx'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
-import toast from 'react-hot-toast'
-import '../styles/_amenities.scss'
+
+import Button from '../../../components/common/Button'
+import Input from '../../../components/common/Input'
+import Card from '../../../components/common/Card'
 import AppLoader from '../../../components/common/AppLoader'
+import '../styles/_amenities.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+}
 
 const AmenitiesMasterView = () => {
+  const { t } = useTranslation()
   const {
     items,
     loading,
@@ -102,16 +130,20 @@ const AmenitiesMasterView = () => {
 
       if (selectedAmenity) {
         await updateAmenity(selectedAmenity._id, mappedPayload)
-        toast.success('Amenity updated successfully!')
+        toast.success(t('amenities.updated', 'Amenity updated successfully!'))
       } else {
         await createAmenity(mappedPayload)
-        toast.success('Amenity created successfully!')
+        toast.success(t('amenities.created', 'Amenity created successfully!'))
       }
       setFormModalVisible(false)
       loadAmenities()
     } catch (err) {
       console.error('Failed to save amenity:', err)
-      toast.error(typeof err === 'string' ? err : err.message || 'Failed to save amenity')
+      toast.error(
+        typeof err === 'string'
+          ? err
+          : err.message || t('amenities.saveFailed', 'Failed to save amenity'),
+      )
     }
   }
 
@@ -131,9 +163,17 @@ const AmenitiesMasterView = () => {
       try {
         await deleteAmenity(selectedAmenity._id)
         setDeleteModalVisible(false)
-        toast.success(`${selectedAmenity.name} deleted successfully`)
+        toast.success(
+          t('amenities.deletedSuccess', '{{name}} deleted successfully', {
+            name: selectedAmenity.name,
+          }),
+        )
       } catch (err) {
-        toast.error(typeof err === 'string' ? err : err.message || 'Failed to delete amenity')
+        toast.error(
+          typeof err === 'string'
+            ? err
+            : err.message || t('amenities.deleteFailed', 'Failed to delete amenity'),
+        )
       } finally {
         setIsDeleting(false)
       }
@@ -149,7 +189,13 @@ const AmenitiesMasterView = () => {
       try {
         await updateAmenityStatus(target._id, newStatus)
         toast.success(
-          `${target.name} ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`,
+          t('amenities.statusChanged', '{{name}} {{status}} successfully', {
+            name: target.name,
+            status:
+              newStatus === 'active'
+                ? t('common.activated', 'activated')
+                : t('common.deactivated', 'deactivated'),
+          }),
         )
       } catch (err) {
         const errMsg = typeof err === 'string' ? err : err.message || ''
@@ -162,7 +208,9 @@ const AmenitiesMasterView = () => {
             message: errMsg,
           })
         } else {
-          toast.error(errMsg || 'Failed to update amenity status')
+          toast.error(
+            errMsg || t('amenities.statusChangeFailed', 'Failed to update amenity status'),
+          )
         }
       } finally {
         setIsDeleting(false)
@@ -179,102 +227,168 @@ const AmenitiesMasterView = () => {
       setDeactivationConflict(null)
       toast.success(
         bookingAction === 'HONOR_EXISTING'
-          ? `${target.name} deactivated. Existing bookings will be honored.`
-          : `${target.name} deactivated. Existing bookings cancelled with 100% full refund.`,
+          ? t(
+              'amenities.deactivatedHonor',
+              '{{name}} deactivated. Existing bookings will be honored.',
+              { name: target.name },
+            )
+          : t(
+              'amenities.deactivatedCancel',
+              '{{name}} deactivated. Existing bookings cancelled with 100% full refund.',
+              { name: target.name },
+            ),
       )
     } catch (err) {
-      toast.error(typeof err === 'string' ? err : err.message || 'Failed to deactivate facility')
+      toast.error(
+        typeof err === 'string'
+          ? err
+          : err.message || t('amenities.deactivateFailed', 'Failed to deactivate facility'),
+      )
     } finally {
       setIsDeleting(false)
     }
   }
 
   return (
-    <div className="amenities-module-wrapper amenity-os-theme">
+    <motion.div
+      className="amenities-module-wrapper amenity-os-theme"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <AmenitiesTopNav />
-      <div className="view-container">
+      <div className="view-container" style={{ padding: 'var(--nahom-space-6)' }}>
         <div className="view active" id="view-admin-amenities">
-          <div
+          {/* Page Header */}
+          <motion.div
+            variants={itemVariants}
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '28px',
+              alignItems: 'flex-start',
+              marginBottom: 'var(--nahom-space-6)',
               flexWrap: 'wrap',
-              gap: '16px',
+              gap: 'var(--nahom-space-4)',
             }}
           >
             <div>
-              <h2 style={{ margin: 0, lineHeight: 1.3 }} className="fs-3">
-                Amenity Master
+              <h2
+                style={{
+                  margin: 0,
+                  lineHeight: 1.3,
+                  fontSize: 'var(--nahom-font-2xl)',
+                  fontWeight: 700,
+                  color: 'var(--nahom-heading)',
+                }}
+              >
+                {t('amenities.master', 'Amenity Master')}
               </h2>
               <p
-                style={{ color: 'var(--text-muted)', margin: '4px 0 0' }}
-                className="fw-medium small"
+                style={{
+                  color: 'var(--nahom-gray-600)',
+                  margin: 'var(--nahom-space-2) 0 0',
+                  fontWeight: 500,
+                  fontSize: 'var(--nahom-font-sm)',
+                }}
               >
-                Manage every bookable facility in your community.
+                {t('amenities.manageDesc', 'Manage every bookable facility in your community.')}
               </p>
             </div>
 
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                <i
-                  className="small fa-solid fa-magnifying-glass"
-                  style={{
-                    position: 'absolute',
-                    left: '14px',
-                    color: '#6c757d',
-                    pointerEvents: 'none',
-                  }}
-                ></i>
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Search amenities..."
-                  style={{
-                    paddingLeft: '38px',
-                    width: '260px',
-                    borderRadius: '6px',
-                    height: '42px',
-                    border: '1px solid #ced4da',
-                    boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-                  }}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
+            {/* Header Actions */}
+            <div
+              style={{
+                display: 'flex',
+                gap: 'var(--nahom-space-3)',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
+              {/* Search Input */}
+              <Input
+                type="text"
+                placeholder={t('common.search', 'Search...')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                icon={<Search size={16} />}
+                style={{ width: '240px' }}
+              />
+
+              {/* Add Button */}
               {canCreate && (
-                <button
-                  className="btn btn-primary"
-                  onClick={handleAddClick}
-                  style={{ whiteSpace: 'nowrap' }}
-                >
-                  <i className="fa-solid fa-plus"></i> Add New
-                </button>
+                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                  <Button
+                    variant="primary"
+                    size="default"
+                    icon={<Plus size={18} />}
+                    onClick={handleAddClick}
+                    style={{ whiteSpace: 'nowrap' }}
+                  >
+                    {t('amenities.addNew', 'Add New')}
+                  </Button>
+                </motion.div>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          {error && <div className="alert alert-danger">{error}</div>}
+          {/* Error Alert */}
+          {error && (
+            <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+              <Card
+                variant="outlined"
+                style={{
+                  borderLeftWidth: '4px',
+                  borderLeftStyle: 'solid',
+                  borderLeftColor: 'var(--nahom-error)',
+                  backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                  padding: 'var(--nahom-space-4)',
+                }}
+              >
+                <div
+                  style={{ display: 'flex', gap: 'var(--nahom-space-3)', alignItems: 'flex-start' }}
+                >
+                  <AlertCircle
+                    size={20}
+                    style={{ color: 'var(--nahom-error)', flexShrink: 0, marginTop: '2px' }}
+                  />
+                  <div style={{ color: 'var(--nahom-error)', fontSize: 'var(--nahom-font-sm)' }}>
+                    {error}
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+          )}
 
+          {/* Loading or Content */}
           {loading && items.length === 0 ? (
-            <div style={{ display: 'flex', justifyContent: 'center', padding: '40px' }}>
+            <motion.div
+              variants={itemVariants}
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                padding: 'var(--nahom-space-12)',
+              }}
+            >
               <AppLoader variant="block" />
-            </div>
+            </motion.div>
           ) : (
-            <AmenityGrid
-              amenities={items}
-              canUpdate={canUpdate}
-              canDelete={canDelete}
-              onEdit={handleEditClick}
-              onDelete={handleDeleteClick}
-              onToggleStatus={handleToggleStatusClick}
-              onViewDetails={handleViewDetails}
-            />
+            <motion.div variants={itemVariants}>
+              <AmenityGrid
+                amenities={items}
+                canUpdate={canUpdate}
+                canDelete={canDelete}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+                onToggleStatus={handleToggleStatusClick}
+                onViewDetails={handleViewDetails}
+              />
+            </motion.div>
           )}
         </div>
 
-        {/* Overlays */}
+        {/* ── MODALS ─────────────────────────────────────────── */}
+
+        {/* Form Modal */}
         <AmenityFormModal
           visible={formModalVisible}
           onClose={() => setFormModalVisible(false)}
@@ -282,28 +396,62 @@ const AmenitiesMasterView = () => {
           initialData={selectedAmenity}
         />
 
+        {/* Details Drawer */}
         <AmenityDetailsDrawer
           visible={drawerVisible}
           onClose={() => setDrawerVisible(false)}
           amenity={selectedAmenity}
         />
 
+        {/* Status Toggle Confirmation */}
         <DeleteConfirmationModal
           visible={statusModalVisible}
           onClose={() => setStatusModalVisible(false)}
           onConfirm={confirmStatusChange}
           isDeleting={isDeleting}
-          title={selectedAmenity?.status === 'active' ? 'Confirm Deactivate' : 'Confirm Activate'}
-          confirmText={selectedAmenity?.status === 'active' ? 'Deactivate' : 'Activate'}
-          loadingText={selectedAmenity?.status === 'active' ? 'Deactivating...' : 'Activating...'}
-          confirmColor={selectedAmenity?.status === 'active' ? 'var(--warning)' : 'var(--success)'}
+          title={
+            selectedAmenity?.status === 'active'
+              ? t('amenities.confirmDeactivate', 'Confirm Deactivate')
+              : t('amenities.confirmActivate', 'Confirm Activate')
+          }
+          confirmText={
+            selectedAmenity?.status === 'active'
+              ? t('common.deactivate', 'Deactivate')
+              : t('common.activate', 'Activate')
+          }
+          loadingText={
+            selectedAmenity?.status === 'active'
+              ? t('amenities.deactivating', 'Deactivating...')
+              : t('amenities.activating', 'Activating...')
+          }
+          confirmColor={
+            selectedAmenity?.status === 'active' ? 'var(--nahom-warning)' : 'var(--nahom-success)'
+          }
           message={
             selectedAmenity
-              ? `Are you sure you want to ${selectedAmenity.status === 'active' ? 'deactivate' : 'activate'} ${selectedAmenity.name}? ${selectedAmenity.status === 'active' ? 'It will no longer be available for booking.' : 'It will become available for booking.'}`
+              ? t(
+                  'amenities.confirmStatusChange',
+                  'Are you sure you want to {{action}} {{name}}? {{detail}}',
+                  {
+                    action:
+                      selectedAmenity.status === 'active'
+                        ? t('common.deactivate', 'deactivate')
+                        : t('common.activate', 'activate'),
+                    name: selectedAmenity.name,
+                    detail:
+                      selectedAmenity.status === 'active'
+                        ? t(
+                            'amenities.deactivateDetail',
+                            'It will no longer be available for booking.',
+                          )
+                        : t('amenities.activateDetail', 'It will become available for booking.'),
+                  },
+                )
               : ''
           }
         />
 
+        {/* Deactivation Conflict Modal */}
         <AmenityDeactivationConflictModal
           visible={!!deactivationConflict}
           amenity={deactivationConflict?.amenity}
@@ -314,23 +462,30 @@ const AmenitiesMasterView = () => {
           onClose={() => setDeactivationConflict(null)}
         />
 
+        {/* Delete Confirmation Modal */}
         <DeleteConfirmationModal
           visible={deleteModalVisible}
           onClose={() => setDeleteModalVisible(false)}
           onConfirm={confirmDelete}
           isDeleting={isDeleting}
-          title="Confirm Delete"
-          confirmText="Delete"
-          loadingText="Deleting..."
-          confirmColor="var(--danger)"
+          title={t('common.confirmDelete', 'Confirm Delete')}
+          confirmText={t('common.delete', 'Delete')}
+          loadingText={t('common.deleting', 'Deleting...')}
+          confirmColor="var(--nahom-error)"
           message={
             selectedAmenity
-              ? `Are you sure you want to completely delete ${selectedAmenity.name}? This action cannot be undone.`
+              ? t(
+                  'amenities.confirmDeleteMessage',
+                  'Are you sure you want to completely delete {{name}}? This action cannot be undone.',
+                  {
+                    name: selectedAmenity.name,
+                  },
+                )
               : ''
           }
         />
       </div>
-    </div>
+    </motion.div>
   )
 }
 

@@ -3,8 +3,13 @@ import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CCard, CCardBody, CAlert, CButton } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilShieldAlt, cilCheckCircle, cilWarning, cilXCircle } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilShieldAlt,
+  cilCheckCircle,
+  cilWarning,
+  cilXCircle,
+} from '../../../components/common/coreIcons'
 
 /**
  * InviteStatusCard Component

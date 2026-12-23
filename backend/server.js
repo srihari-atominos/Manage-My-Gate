@@ -34,6 +34,7 @@ import securityLogCron from './src/features/securityLog/securityLog.cron.js';
 import visitorPassCron from './src/features/visitorPass/visitorPass.cron.js';
 import visitorLogCron from './src/features/visitorLog/visitorLog.cron.js';
 import issueReportCron from './src/features/issueReport/issueReport.cron.js';
+import appUpdateStoreWatchCron from './src/features/appUpdate/appUpdate.storeWatch.cron.js';
 import outboxWorker from './src/workers/outbox.worker.js';
 import {
   amenityHoldExpirationWorker,
@@ -57,6 +58,7 @@ const initCronJobs = () => {
     securityLogCron.init();
     visitorLogCron.init();
     issueReportCron.init();
+    appUpdateStoreWatchCron.init();
     logger.info('Background Cron Jobs Initialized');
   }
 };

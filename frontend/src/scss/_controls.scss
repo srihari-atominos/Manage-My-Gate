@@ -1,0 +1,294 @@
+// ---------- Switch ----------
+.switch {
+  position: relative;
+  flex: none;
+  width: 3.375rem;
+  height: 1.875rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nahom-border-strong);
+  box-shadow:
+    inset 0 2px 5px rgba(16, 29, 53, 0.22),
+    inset 0 0 0 1px rgba(16, 29, 53, 0.06);
+  cursor: pointer;
+  transition: box-shadow 260ms var(--nahom-ease);
+
+  // The colour pours in from the knob's side.
+  &__light {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #e98a54, var(--nahom-primary));
+    clip-path: circle(0 at 0.9375rem 50%);
+    transition: clip-path 380ms var(--nahom-ease);
+  }
+
+  &__knob {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fff, #f4ebe4);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 3px 8px -1px rgba(16, 29, 53, 0.45);
+    color: #6b7280;
+  }
+
+  &__mark {
+    display: grid;
+    place-items: center;
+  }
+
+  &.is-on {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 6px 14px -6px rgba(var(--nahom-primary-rgb), 0.75);
+
+    .switch__light {
+      clip-path: circle(120% at 0.9375rem 50%);
+    }
+
+    .switch__knob {
+      color: var(--nahom-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nahom-primary);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &.is-busy {
+    cursor: progress;
+    opacity: 0.8;
+  }
+}
+
+// Native switches in forms move the same way.
+:root body .form-switch .form-check-input:not(:disabled) {
+  cursor: pointer;
+  transition:
+    background-position 320ms cubic-bezier(0.34, 1.45, 0.5, 1),
+    background-color 240ms var(--nahom-ease),
+    box-shadow 240ms var(--nahom-ease);
+
+  &:checked {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      0 5px 12px -6px rgba(var(--nahom-primary-rgb), 0.75);
+  }
+}
+
+// ---------- Status note ----------
+.status-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  color: var(--nahom-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+
+  &::before {
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--nahom-warning);
+    content: '';
+  }
+
+  &--on {
+    color: var(--nahom-success);
+
+    &::before {
+      background: currentcolor;
+      box-shadow: 0 0 0 3px rgba(var(--nahom-success-rgb), 0.16);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch__light,
+  :root body .form-switch .form-check-input:not(:disabled) {
+    transition: none;
+  }
+}
+
+// ---------- Summary band ----------
+.stat-band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 1rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 1.5rem;
+  background: var(--glass-card);
+  box-shadow: var(--glass-edge), var(--glass-depth);
+
+  &__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 1rem 1.125rem;
+
+    & + & {
+      border-left: 1px solid var(--nahom-border);
+    }
+  }
+
+  &__icon {
+    display: grid;
+    grid-row: 1 / span 3;
+    place-items: center;
+    width: 2.625rem;
+    height: 2.625rem;
+    border-radius: 50%;
+    background: var(--nahom-primary-tint);
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim),
+      inset 0 0 0 1px rgba(var(--nahom-primary-rgb), 0.14);
+    color: var(--nahom-primary);
+  }
+
+  @each $tone, $name in (success: success, warning: warning, danger: error) {
+    &__item--#{$tone} &__icon {
+      background: rgba(var(--nahom-#{$name}-rgb), 0.1);
+      color: var(--nahom-#{$name});
+    }
+  }
+
+  dt {
+    color: var(--nahom-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--nahom-heading);
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  &__note {
+    overflow: hidden;
+    color: var(--nahom-text-muted);
+    font-size: 0.78125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    &__item {
+      padding: 0.875rem;
+    }
+
+    &__item:nth-child(odd) {
+      border-left: 0;
+    }
+
+    &__item:nth-child(n + 3) {
+      border-top: 1px solid var(--nahom-border);
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    &__icon {
+      display: none;
+    }
+
+    &__item {
+      display: block;
+    }
+
+    &__note {
+      display: block;
+      white-space: normal;
+    }
+  }
+}
+
+// ---------- Person in a table ----------
+.person-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+
+  &__badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: linear-gradient(160deg, var(--nahom-primary-tint), var(--nahom-navy-tint));
+    box-shadow: inset 0 1px 0 var(--glass-rim);
+    color: var(--nahom-navy-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  &__text {
+    min-width: 0;
+    color: var(--nahom-heading);
+    font-weight: 600;
+  }
+}
+
+// Row actions line up under their heading, at the end of the row.
+.data-table .data-table__actions,
+.data-table__actions {
+  text-align: right !important;
+
+  .d-flex {
+    justify-content: flex-end;
+  }
+}
+
+// ---------- Community table tools ----------
+.org-manager-table :is(.org-manager-table__input, .org-manager-table__select, select) {
+  border-radius: 999px !important;
+  font-size: 0.875rem !important;
+}
+
+// ---------- Status badges ----------
+// Tinted pill with readable text. Bootstrap's own .badge text is white, which vanishes on a card.
+@each $name,
+  $tone
+    in (
+      success: success,
+      warning: warning,
+      danger: error,
+      error: error,
+      info: info,
+      secondary: info
+    )
+{
+  .badge.badge-#{$name} {
+    background-color: var(--nahom-#{$tone}-light);
+    color: var(--nahom-#{$tone}) !important;
+  }
+}
+
+.badge.badge-primary {
+  background-color: var(--nahom-primary-tint);
+  color: var(--nahom-primary-ink) !important;
+}

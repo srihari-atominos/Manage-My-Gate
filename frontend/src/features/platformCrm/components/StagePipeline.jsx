@@ -65,7 +65,7 @@ export const StagePipeline = ({ activeEnquiry, stageHistory }) => {
                     isCompleted
                       ? 'border-indigo-600 bg-indigo-600'
                       : isCurrent
-                        ? 'border-indigo-600 shadow-[0_0_0_3px_rgba(79,70,229,0.2)]'
+                        ? 'border-indigo-600 shadow-[0_0_0_3px_rgba(214, 107, 50,0.2)]'
                         : 'border-gray-300'
                   }`}
                 ></div>

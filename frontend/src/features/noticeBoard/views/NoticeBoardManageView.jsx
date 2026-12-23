@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
+import { motion } from 'framer-motion'
 import { CBadge, CButton, CTooltip, CNav, CNavItem, CNavLink } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPin, cilTrash, cilPencil, cilFolderOpen } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPin, cilTrash, cilPencil, cilFolderOpen } from '../../../components/common/coreIcons'
 import { useNoticeBoard } from '../hooks/useNoticeBoard.js'
 import { useNoticeSocket } from '../hooks/useNoticeSocket.js'
 import { useAuth } from '../../auth/hooks/useAuth.js'
@@ -184,25 +186,27 @@ export const NoticeBoardManageView = () => {
   }
 
   return (
-    <div className="notice-board-theme pt-1">
+    <motion.div
+      className="notice-board-theme pt-1"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="view-container py-2 pt-1">
         <NoticeBoardTopNav />
 
         {/* Admin Action Tabs */}
         <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-          <CNav className="notice-admin-tabs">
-            {['All', 'Published', 'Draft', 'Scheduled', 'Archived'].map((tab) => (
-              <CNavItem key={tab}>
-                <CNavLink
-                  active={activeTab === tab}
-                  onClick={() => handleTabChange(tab)}
-                  className="cursor-pointer fw-semibold"
-                >
-                  {t(`noticeBoard.statuses.${tab}`, tab)}
-                </CNavLink>
-              </CNavItem>
-            ))}
-          </CNav>
+          <FeatureTabs
+            size="sm"
+            label="Notice status"
+            items={['All', 'Published', 'Draft', 'Scheduled', 'Archived'].map((tab) => ({
+              id: tab,
+              name: t(`noticeBoard.statuses.${tab}`, tab),
+            }))}
+            activeId={activeTab}
+            onSelect={handleTabChange}
+          />
 
           {canCreate && (
             <button
@@ -233,7 +237,7 @@ export const NoticeBoardManageView = () => {
 
         {/* Table Listing */}
         {loading && notices.length === 0 ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '32px' }}>
             <AppLoader variant="block" />
           </div>
         ) : notices.length === 0 ? (
@@ -421,7 +425,7 @@ export const NoticeBoardManageView = () => {
         onClose={() => setDeleteDialogVisible(false)}
         onConfirm={handleConfirmDelete}
       />
-    </div>
+    </motion.div>
   )
 }
 

@@ -29,7 +29,7 @@ const ContactChangeWizard = ({
   // State
   const [currentOtp, setCurrentOtp] = useState('')
   const [updateAuthToken, setUpdateAuthToken] = useState(null)
-  
+
   const [newContact, setNewContact] = useState('')
   const [newOtp, setNewOtp] = useState('')
 
@@ -113,7 +113,7 @@ const ContactChangeWizard = ({
         payload.phone = newContact
         payload.phoneOtp = newOtp
       }
-      
+
       await onSuccess(payload)
       handleClose()
     } catch (err) {
@@ -133,7 +133,10 @@ const ContactChangeWizard = ({
 
         {step === 1 && (
           <div>
-            <p>For security, we need to verify your current contact information before you can make changes.</p>
+            <p>
+              For security, we need to verify your current contact information before you can make
+              changes.
+            </p>
             <CButton color="primary" onClick={handleRequestCurrentOtp} disabled={loading}>
               {loading ? <CSpinner size="sm" /> : 'Send OTP to Current Contact'}
             </CButton>
@@ -186,7 +189,9 @@ const ContactChangeWizard = ({
 
         {step === 4 && (
           <div>
-            <p>Enter the verification OTP sent to your NEW {type === 'email' ? 'email' : 'phone'}.</p>
+            <p>
+              Enter the verification OTP sent to your NEW {type === 'email' ? 'email' : 'phone'}.
+            </p>
             <CFormInput
               type="text"
               placeholder="Enter 6-digit OTP"

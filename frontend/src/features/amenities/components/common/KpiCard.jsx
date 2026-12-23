@@ -1,4 +1,5 @@
 import React from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const KpiCard = ({ title, iconClass, iconColor, value, trendText, trendType }) => {
   // trendType can be 'success', 'warning', or 'neutral'
@@ -16,10 +17,10 @@ const KpiCard = ({ title, iconClass, iconColor, value, trendText, trendType }) =
   return (
     <div className="card kpi-card card-hover">
       <div className="kpi-title">
-        <i
+        <Glyph
           className={iconClass}
           style={{ color: iconColor || 'var(--primary)', marginRight: '6px' }}
-        ></i>
+        />
         {title}
       </div>
       <div className="kpi-value">{value}</div>
@@ -31,7 +32,7 @@ const KpiCard = ({ title, iconClass, iconColor, value, trendText, trendType }) =
             : {}
         }
       >
-        {trendIcon && <i className={trendIcon} style={{ marginRight: '6px' }}></i>}
+        {trendIcon && <Glyph className={trendIcon} style={{ marginRight: '6px' }} />}
         {trendText}
       </div>
     </div>

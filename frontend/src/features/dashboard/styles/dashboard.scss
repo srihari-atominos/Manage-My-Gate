@@ -1,0 +1,16 @@
+.empty-state {
+  padding: var(--nahom-space-8);
+  text-align: center;
+
+  h3 {
+    margin-bottom: 0.25rem;
+    color: var(--nahom-heading);
+    font-size: var(--nahom-font-lg);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: var(--nahom-text-muted);
+  }
+}

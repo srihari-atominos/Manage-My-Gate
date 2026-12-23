@@ -1,5 +1,18 @@
 import React, { useEffect } from 'react'
-import { CAlert, CBadge, CButton, CCard, CCardBody, CCardHeader, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import {
+  CAlert,
+  CBadge,
+  CButton,
+  CCard,
+  CCardBody,
+  CCardHeader,
+  CTable,
+  CTableBody,
+  CTableDataCell,
+  CTableHead,
+  CTableHeaderCell,
+  CTableRow,
+} from '@coreui/react'
 import { useTranslation } from 'react-i18next'
 import useSos from '../hooks/useSos.js'
 import '../styles/_sos.scss'
@@ -13,7 +26,17 @@ const STATUS_COLORS = {
 
 const SosIncidentList = () => {
   const { t } = useTranslation()
-  const { activeAlerts, incidents, pagination, loading, error, loadActive, loadIncidents, acknowledge, resolve } = useSos()
+  const {
+    activeAlerts,
+    incidents,
+    pagination,
+    loading,
+    error,
+    loadActive,
+    loadIncidents,
+    acknowledge,
+    resolve,
+  } = useSos()
 
   useEffect(() => {
     loadActive()
@@ -25,9 +48,17 @@ const SosIncidentList = () => {
       {error && <CAlert color="danger">{error}</CAlert>}
 
       {activeAlerts.map((alert) => (
-        <CAlert key={alert._id} color="danger" className="sos-active-banner d-flex justify-content-between align-items-center">
+        <CAlert
+          key={alert._id}
+          color="danger"
+          className="sos-active-banner d-flex justify-content-between align-items-center"
+        >
           <div>
-            <strong>{alert.villaNumber ? `Villa ${alert.villaNumber}` : t('sos.residenceLabel', 'Residence')}</strong>
+            <strong>
+              {alert.villaNumber
+                ? `Villa ${alert.villaNumber}`
+                : t('sos.residenceLabel', 'Residence')}
+            </strong>
             {' — '}
             {alert.residentName} ({alert.emergencyType})
             {alert.description ? ` • ${alert.description}` : ''}
@@ -48,7 +79,11 @@ const SosIncidentList = () => {
       <CCard>
         <CCardHeader className="d-flex justify-content-between align-items-center">
           <span>{t('sos.incidentsTitle', 'SOS Emergency Incidents')}</span>
-          <CButton color="light" size="sm" onClick={() => loadIncidents({ page: pagination.currentPage, limit: 20 })}>
+          <CButton
+            color="light"
+            size="sm"
+            onClick={() => loadIncidents({ page: pagination.currentPage, limit: 20 })}
+          >
             {t('common.refresh', 'Refresh')}
           </CButton>
         </CCardHeader>
@@ -79,7 +114,9 @@ const SosIncidentList = () => {
                     <CTableDataCell>{item.emergencyType}</CTableDataCell>
                     <CTableDataCell>{item.description || '-'}</CTableDataCell>
                     <CTableDataCell>
-                      <CBadge color={STATUS_COLORS[item.status] || 'secondary'}>{item.status}</CBadge>
+                      <CBadge color={STATUS_COLORS[item.status] || 'secondary'}>
+                        {item.status}
+                      </CBadge>
                     </CTableDataCell>
                     <CTableDataCell>{new Date(item.createdAt).toLocaleString()}</CTableDataCell>
                   </CTableRow>

@@ -1,8 +1,8 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { CCard, CCardBody, CButton } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilWarning, cilPlus } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilWarning, cilPlus } from '../../../components/common/coreIcons'
 import { useTranslation } from 'react-i18next'
 
 /**

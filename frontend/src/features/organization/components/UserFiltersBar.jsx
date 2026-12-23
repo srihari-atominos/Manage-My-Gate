@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import CIcon from '@coreui/icons-react'
-import { cilSearch } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilSearch } from '../../../components/common/coreIcons'
 
 /**
  * User Filters Bar — Notice Board `.org-filter-bar` aligned horizontal filter bar.

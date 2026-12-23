@@ -14,8 +14,14 @@ import {
   CPaginationItem,
   CFormInput,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPencil, cilTrash, cilCheck, cilX, cilReload } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilPencil,
+  cilTrash,
+  cilCheck,
+  cilX,
+  cilReload,
+} from '../../../components/common/coreIcons'
 import { CSpinner } from '@coreui/react'
 import '../styles/_integrationHub.scss'
 
@@ -73,42 +79,29 @@ export const ConnectionTable = ({
   const totalPages = pagination?.totalPages || 1
 
   return (
-    <div className="connection-table-wrapper flex-1 flex flex-col h-full overflow-hidden">
-      <h6 className="mb-3 fw-bold flex-shrink-0 text-slate-900 dark:text-white">
-        {t('integrationHub.table.title', 'Existing Connections')}
-      </h6>
-
+    <div className="connection-table-wrapper">
       {!connections || connections.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center border border-dashed border-slate-200 dark:border-slate-700 rounded-lg p-8 bg-slate-50/50 dark:bg-slate-900/50">
-          <span className="text-slate-500 dark:text-slate-400 text-sm">
-            {t('integrationHub.table.empty', 'No connections established yet.')}
-          </span>
+        <div className="connection-empty">
+          <span>{t('integrationHub.table.empty', 'No connections established yet.')}</span>
         </div>
       ) : (
         <>
           {/* Table Scroll Wrapper */}
-          <div className="flex-1 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-t-lg">
-            <CTable
-              align="middle"
-              hover
-              responsive
-              className="m-0 w-full text-slate-700 dark:text-slate-300"
-            >
-              <CTableHead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 shadow-sm">
+          <div className="connection-scroll">
+            <CTable align="middle" hover responsive className="mb-0">
+              <CTableHead>
                 <CTableRow>
-                  <CTableHeaderCell className="ps-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold border-b dark:border-slate-700">
+                  <CTableHeaderCell>
                     {t('integrationHub.table.accountLabel', 'Label')}
                   </CTableHeaderCell>
-                  <CTableHeaderCell className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold border-b dark:border-slate-700">
-                    {t('integrationHub.table.status', 'Status')}
-                  </CTableHeaderCell>
-                  <CTableHeaderCell className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold border-b dark:border-slate-700">
+                  <CTableHeaderCell>{t('integrationHub.table.status', 'Status')}</CTableHeaderCell>
+                  <CTableHeaderCell>
                     {t('integrationHub.table.verification', 'Verification')}
                   </CTableHeaderCell>
-                  <CTableHeaderCell className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold border-b dark:border-slate-700">
+                  <CTableHeaderCell>
                     {t('integrationHub.table.createdAt', 'Connected At')}
                   </CTableHeaderCell>
-                  <CTableHeaderCell className="text-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold border-b dark:border-slate-700">
+                  <CTableHeaderCell className="text-end">
                     {t('integrationHub.table.actions', 'Actions')}
                   </CTableHeaderCell>
                 </CTableRow>
@@ -117,8 +110,8 @@ export const ConnectionTable = ({
                 {connections.map((conn) => {
                   const isEditing = editingId === conn.id
                   return (
-                    <CTableRow key={conn.id} className="border-b dark:border-slate-800">
-                      <CTableDataCell className="ps-4 py-3">
+                    <CTableRow key={conn.id}>
+                      <CTableDataCell>
                         {isEditing ? (
                           <div className="d-flex align-items-center gap-2">
                             <CFormInput
@@ -147,25 +140,30 @@ export const ConnectionTable = ({
                             </CButton>
                           </div>
                         ) : (
-                          <span className="fw-semibold text-slate-900 dark:text-slate-100">
-                            {conn.accountLabel}
-                          </span>
+                          <span className="fw-semibold ">{conn.accountLabel}</span>
                         )}
                       </CTableDataCell>
-                      <CTableDataCell className="py-3">
+                      <CTableDataCell>
                         <CBadge color={getStatusBadgeColor(conn.status)}>
                           {t(`integrationHub.status.${conn.status}`, { defaultValue: conn.status })}
                         </CBadge>
                       </CTableDataCell>
-                      <CTableDataCell className="py-3">
+                      <CTableDataCell>
                         {conn.lastCheck?.ok === true && (
-                          <CBadge color="success" className="d-inline-flex align-items-center gap-1">
-{t('integrationHub.table.verified', 'Verified')}
+                          <CBadge
+                            color="success"
+                            className="d-inline-flex align-items-center gap-1"
+                          >
+                            {t('integrationHub.table.verified', 'Verified')}
                           </CBadge>
                         )}
                         {conn.lastCheck?.ok === false && (
-                          <CBadge color="danger" className="d-inline-flex align-items-center gap-1" title={conn.lastCheck.message}>
-{t('integrationHub.table.failed', 'Failed')}
+                          <CBadge
+                            color="danger"
+                            className="d-inline-flex align-items-center gap-1"
+                            title={conn.lastCheck.message}
+                          >
+                            {t('integrationHub.table.failed', 'Failed')}
                           </CBadge>
                         )}
                         {!conn.lastCheck && (
@@ -174,18 +172,17 @@ export const ConnectionTable = ({
                           </CBadge>
                         )}
                       </CTableDataCell>
-                      <CTableDataCell className="py-3 text-slate-500 dark:text-slate-400">
+                      <CTableDataCell className="text-body-secondary">
                         {conn.createdAt ? new Date(conn.createdAt).toLocaleString() : 'N/A'}
                       </CTableDataCell>
-                      <CTableDataCell className="text-center py-3">
+                      <CTableDataCell className="text-end">
                         {!isEditing && (
-                          <>
+                          <div className="connection-actions">
                             {onTest && (
                               <CButton
                                 color="primary"
                                 variant="outline"
                                 size="sm"
-                                className="me-2"
                                 title={t('integrationHub.table.testTooltip', 'Test Connection')}
                                 onClick={() => handleTest(conn.id)}
                                 disabled={isActionLoading || testingId === conn.id}
@@ -198,10 +195,11 @@ export const ConnectionTable = ({
                               </CButton>
                             )}
                             <CButton
-                              color="info"
+                              color="secondary"
                               variant="outline"
                               size="sm"
-                              className="me-2"
+                              title={t('common.edit', 'Edit')}
+                              aria-label={t('common.edit', 'Edit')}
                               onClick={() => startEditing(conn.id, conn.accountLabel)}
                               disabled={isActionLoading}
                             >
@@ -211,12 +209,14 @@ export const ConnectionTable = ({
                               color="danger"
                               variant="outline"
                               size="sm"
+                              title={t('common.delete', 'Delete')}
+                              aria-label={t('common.delete', 'Delete')}
                               onClick={() => onDelete(conn.id)}
                               disabled={isActionLoading}
                             >
                               <CIcon icon={cilTrash} />
                             </CButton>
-                          </>
+                          </div>
                         )}
                       </CTableDataCell>
                     </CTableRow>
@@ -227,8 +227,8 @@ export const ConnectionTable = ({
           </div>
 
           {/* Pagination Footer */}
-          <div className="flex-none px-4 py-3 border-x border-b border-slate-200 dark:border-slate-700 rounded-b-lg flex items-center justify-between bg-slate-50 dark:bg-slate-900">
-            <span className="text-slate-500 dark:text-slate-400 small">
+          <div className="connection-foot">
+            <span className="">
               {t('integrationHub.table.paginationInfo', {
                 defaultValue: `Page ${currentPage} of ${totalPages}`,
                 current: currentPage,

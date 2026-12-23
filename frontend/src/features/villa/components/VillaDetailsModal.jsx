@@ -461,7 +461,6 @@ export const VillaDetailsModal = ({ visible, onClose, villaId, onEdit }) => {
                         {t('villas.details.tabs.assignExisting', 'Assign Existing')}
                       </CNavLink>
                     </CNavItem>
-                    
                   </CNav>
 
                   {/* Tab Content 1: Assign Existing Workspace User */}
@@ -545,8 +544,6 @@ export const VillaDetailsModal = ({ visible, onClose, villaId, onEdit }) => {
                       </CForm>
                     </div>
                   )}
-
-                  
                 </CCol>
               )}
             </CRow>

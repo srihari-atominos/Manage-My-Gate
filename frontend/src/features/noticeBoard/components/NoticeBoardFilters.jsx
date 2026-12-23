@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { CFormInput, CFormSelect, CButton, CInputGroup } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilSearch } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilSearch } from '../../../components/common/coreIcons'
 import { CATEGORIES, PRIORITIES, STATUSES } from '../store/noticeBoardSlice.js'
 import { useTranslation } from 'react-i18next'
 

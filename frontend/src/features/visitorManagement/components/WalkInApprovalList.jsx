@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
+import Glyph from '../../../components/common/Glyph'
 
 export const WalkInApprovalList = ({ walkins, setWalkins, onApprove, onDeny, logs = [] }) => {
   const handleApprove = (id) => {
@@ -60,13 +61,13 @@ export const WalkInApprovalList = ({ walkins, setWalkins, onApprove, onDeny, log
       <div>
         <div className="card pending-approvals-card">
           <h3 className="d-flex align-items-center mb-3" style={{ fontSize: '18px' }}>
-            <i className="fa-solid fa-clock-rotate-left card-title-icon"></i>
+            <Glyph className="fa-solid fa-clock-rotate-left card-title-icon" />
             Pending Gate Requests ({pendingItems.length})
           </h3>
 
           {pendingItems.length === 0 ? (
             <div className="empty-state-container">
-              <i className="fa-solid fa-circle-check empty-state-icon"></i>
+              <Glyph className="fa-solid fa-circle-check empty-state-icon" />
               <span className="empty-state-text-main">All caught up!</span>
               <span className="empty-state-text-sub">
                 No visitor is currently waiting at the gate.
@@ -101,8 +102,8 @@ export const WalkInApprovalList = ({ walkins, setWalkins, onApprove, onDeny, log
                           <strong>Company:</strong> {company} | <strong>Purpose:</strong> {purpose}
                         </div>
                         <div className="item-meta">
-                          <i className="fa-solid fa-car-side me-1"></i> Vehicle: {vehicle} &bull;{' '}
-                          <i className="fa-solid fa-user-shield ms-2 me-1"></i> Guard: {guardName}
+                          <Glyph className="fa-solid fa-car-side me-1" /> Vehicle: {vehicle} &bull;{' '}
+                          <Glyph className="fa-solid fa-user-shield ms-2 me-1" /> Guard: {guardName}
                         </div>
                       </div>
                     </div>
@@ -112,13 +113,13 @@ export const WalkInApprovalList = ({ walkins, setWalkins, onApprove, onDeny, log
                         className="btn btn-secondary btn-deny"
                         onClick={() => handleDeny(itemId)}
                       >
-                        <i className="fa-solid fa-xmark"></i> Deny Entry
+                        <Glyph className="fa-solid fa-xmark" /> Deny Entry
                       </button>
                       <button
                         className="btn btn-primary btn-approve"
                         onClick={() => handleApprove(itemId)}
                       >
-                        <i className="fa-solid fa-check"></i> Approve Entry
+                        <Glyph className="fa-solid fa-check" /> Approve Entry
                       </button>
                     </div>
                   </div>
@@ -133,13 +134,13 @@ export const WalkInApprovalList = ({ walkins, setWalkins, onApprove, onDeny, log
       <div>
         <div className="card">
           <h3 className="d-flex align-items-center mb-3" style={{ fontSize: '18px' }}>
-            <i className="fa-solid fa-list-ul card-title-icon-muted"></i>
+            <Glyph className="fa-solid fa-list-ul card-title-icon-muted" />
             Recent Gate Log
           </h3>
 
           {historyItems.length === 0 ? (
             <div className="empty-state-container" style={{ minHeight: '180px' }}>
-              <i className="fa-solid fa-history empty-state-icon-history"></i>
+              <Glyph className="fa-solid fa-history empty-state-icon-history" />
               <span className="empty-state-text-sub">No past walk-ins logged today.</span>
             </div>
           ) : (
@@ -177,7 +178,7 @@ export const WalkInApprovalList = ({ walkins, setWalkins, onApprove, onDeny, log
                   const rawStatus = (item.status || item.logStatus || 'COMPLETED').toUpperCase()
                   let statusText = 'Exited'
                   let statusBg = '#F1F5F9'
-                  let statusColor = '#64748B'
+                  let statusColor = 'var(--nahom-text-muted)'
 
                   if (rawStatus === 'INSIDE') {
                     statusText = 'Checked-In'
@@ -199,7 +200,7 @@ export const WalkInApprovalList = ({ walkins, setWalkins, onApprove, onDeny, log
                         <div className="item-header-row">
                           <div className="history-item-name">{visitorName}</div>
                           <span className="history-item-type-badge" title={categoryLabel}>
-                            <i className={`fa-solid ${categoryIcon}`} />
+                            <Glyph className={`fa-solid ${categoryIcon}`} />
                             {categoryLabel}
                           </span>
                         </div>

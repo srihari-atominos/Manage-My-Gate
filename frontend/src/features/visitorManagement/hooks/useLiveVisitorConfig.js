@@ -23,7 +23,7 @@ export const useLiveVisitorConfig = (user) => {
 
   return useMemo(
     () => (user ? { ...user, visitorConfig: liveConfig ?? user.visitorConfig } : user),
-    [user, liveConfig]
+    [user, liveConfig],
   )
 }
 

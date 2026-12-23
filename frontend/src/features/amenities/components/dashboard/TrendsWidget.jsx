@@ -30,7 +30,7 @@ const TrendsWidget = memo(() => {
 
   return (
     <div className="card">
-      <h3 style={{ marginBottom: '24px' }}>Most Popular Amenities</h3>
+      <h3 style={{ marginBottom: '16px' }}>Most Popular Amenities</h3>
       <div>
         {loading && (
           <div className="text-center p-4">

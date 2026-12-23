@@ -11,7 +11,7 @@ import {
   CDropdownMenu,
   CDropdownItem,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilPin,
   cilTrash,
@@ -21,7 +21,7 @@ import {
   cilStar,
   cilCheck,
   cilOptions,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import { useTranslation } from 'react-i18next'
 
 /**

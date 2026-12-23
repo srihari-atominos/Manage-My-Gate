@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import CIcon from '@coreui/icons-react'
-import { cilBell } from '@coreui/icons'
+import { Bell } from 'lucide-react'
 import useNotifications from '../hooks/useNotifications.js'
 import useMediaQuery from '../../../hooks/useMediaQuery.js'
 import NotificationPopover from './NotificationPopover.jsx'
@@ -25,7 +24,7 @@ export const NotificationBell = () => {
 
   // Load initial page of notifications on mount
   useEffect(() => {
-    fetchNotifications(1, 10)
+    fetchNotifications()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleBellClick = (e) => {
@@ -48,7 +47,7 @@ export const NotificationBell = () => {
     <div className="notification-bell-container">
       <button
         type="button"
-        className="btn btn-link nav-link p-0 d-flex align-items-center"
+        className="btn btn-link p-0"
         onClick={handleBellClick}
         title={t('notification.bellTitle')}
         aria-label={t('notification.bellTitle')}
@@ -56,7 +55,7 @@ export const NotificationBell = () => {
         aria-expanded={isPopoverOpen}
         id="notification-bell-trigger-btn"
       >
-        <CIcon icon={cilBell} size="lg" className="bell-icon" />
+        <Bell size={18} className="bell-icon" aria-hidden="true" />
         {unreadCount > 0 && (
           <span className="unread-badge" id="unread-notifications-badge-count">
             {displayCount}

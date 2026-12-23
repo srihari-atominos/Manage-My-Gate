@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import BrandName from '../../../components/common/BrandName'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import {
@@ -15,8 +16,14 @@ import {
   CSpinner,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilUserX, cilArrowLeft, cilShieldAlt, cilCheckCircle, cilLockLocked } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilUserX,
+  cilArrowLeft,
+  cilShieldAlt,
+  cilCheckCircle,
+  cilLockLocked,
+} from '../../../components/common/coreIcons'
 import apiClient from '../../../services/apiClient.js'
 import { logout } from '../../../features/auth/store/authSlice.js'
 
@@ -124,7 +131,7 @@ const DeleteAccountPage = () => {
         <CContainer className="d-flex justify-content-between align-items-center">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
             <CIcon icon={cilShieldAlt} size="xl" className="text-primary" />
-            <span className="fw-bold fs-5 text-body">Nahom</span>
+            <BrandName className="fs-5 text-body" />
           </Link>
           {!isAuthenticated && (
             <Link to="/login">
@@ -151,7 +158,7 @@ const DeleteAccountPage = () => {
                         Account & Data Rights
                       </span>
                     </div>
-                    <h1 className="fw-extrabold display-6 mb-2">Account Deletion</h1>
+                    <h1 className="legal-title mb-2">Account Deletion</h1>
                     <p className="text-body-secondary mb-0">
                       Nahom Application &bull; Atominos Consulting Private Limited
                     </p>

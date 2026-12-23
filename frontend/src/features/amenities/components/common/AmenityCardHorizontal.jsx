@@ -1,4 +1,5 @@
 import React from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const AmenityCardHorizontal = ({
   image,
@@ -18,10 +19,10 @@ const AmenityCardHorizontal = ({
 }) => {
   const statusColor =
     status?.toLowerCase() === 'active' || status?.toLowerCase() === 'available'
-      ? { bg: '#d1fae5', color: '#059669' }
+      ? { bg: 'var(--nahom-success-light)', color: 'var(--nahom-success)' }
       : status?.toLowerCase() === 'maintenance' || status?.toLowerCase() === 'under maintenance'
-        ? { bg: '#fef3c7', color: '#d97706' }
-        : { bg: '#f1f5f9', color: '#64748b' }
+        ? { bg: 'var(--nahom-warning-light)', color: 'var(--nahom-warning)' }
+        : { bg: 'var(--nahom-surface-muted)', color: 'var(--nahom-text-muted)' }
 
   return (
     <div
@@ -59,9 +60,9 @@ const AmenityCardHorizontal = ({
               onToggleFavorite()
             }}
           >
-            <i
+            <Glyph
               className={`fa-bookmark ${isFavorite ? 'fa-solid' : 'fa-regular'}`}
-              style={{ color: isFavorite ? '#0084FF' : '#94a3b8' }}
+              style={{ color: isFavorite ? 'var(--nahom-primary)' : 'var(--nahom-text-muted)' }}
             />
           </button>
         )}
@@ -74,7 +75,7 @@ const AmenityCardHorizontal = ({
           <div>
             {category && (
               <span className="amenity-discover-card__category">
-                <i className="fa-solid fa-layer-group"></i> {category}
+                <Glyph className="fa-solid fa-layer-group" /> {category}
               </span>
             )}
             <h3 className="amenity-discover-card__title">{title}</h3>
@@ -92,17 +93,17 @@ const AmenityCardHorizontal = ({
         <div className="amenity-discover-card__meta">
           {location && (
             <span className="meta-chip">
-              <i className="fa-solid fa-location-dot"></i> {location}
+              <Glyph className="fa-solid fa-location-dot" /> {location}
             </span>
           )}
           {capacity !== undefined && (
             <span className="meta-chip">
-              <i className="fa-solid fa-users"></i> {capacity} people
+              <Glyph className="fa-solid fa-users" /> {capacity} people
             </span>
           )}
           {operatingHours && (
             <span className="meta-chip">
-              <i className="fa-regular fa-clock"></i> {operatingHours}
+              <Glyph className="fa-regular fa-clock" /> {operatingHours}
             </span>
           )}
         </div>
@@ -119,13 +120,13 @@ const AmenityCardHorizontal = ({
                 onClick()
               }}
             >
-              <i className="fa-solid fa-calendar-plus"></i> Book Now
+              <Glyph className="fa-solid fa-calendar-plus" /> Book Now
             </button>
           ) : onClick &&
             (status?.toLowerCase() === 'maintenance' ||
               status?.toLowerCase() === 'under maintenance') ? (
             <span className="amenity-discover-card__unavailable">
-              <i className="fa-solid fa-wrench me-1"></i> Under Maintenance
+              <Glyph className="fa-solid fa-wrench me-1" /> Under Maintenance
             </span>
           ) : null}
 
@@ -139,7 +140,7 @@ const AmenityCardHorizontal = ({
                     onEdit()
                   }}
                 >
-                  <i className="fa-solid fa-pen-to-square"></i> Edit
+                  <Glyph className="fa-solid fa-pen-to-square" /> Edit
                 </button>
               )}
               {onDeactivate && (
@@ -150,7 +151,7 @@ const AmenityCardHorizontal = ({
                     onDeactivate()
                   }}
                 >
-                  <i className="fa-solid fa-ban"></i> Deactivate
+                  <Glyph className="fa-solid fa-ban" /> Deactivate
                 </button>
               )}
             </div>

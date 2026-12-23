@@ -4,99 +4,6 @@
  */
 
 .issue-report-container {
-  .card-header {
-    background-color: var(--cui-card-cap-bg, #f8f9fa);
-    border-bottom: 1px solid var(--cui-border-color, #dee2e6);
-
-    h3 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-      color: var(--cui-body-color, #212529);
-    }
-
-    p {
-      color: var(--cui-secondary-color, #6c757d);
-      margin-bottom: 0;
-      font-size: 0.875rem;
-    }
-  }
-
-  .table-responsive {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .issue-report-table {
-    width: 100%;
-    margin-bottom: 0;
-
-    th {
-      font-weight: 600;
-      font-size: 0.8125rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    td {
-      font-size: 0.875rem;
-      vertical-align: middle;
-    }
-
-    .col-number {
-      width: 11%;
-      min-width: 100px;
-    }
-
-    .col-type {
-      width: 11%;
-      min-width: 100px;
-    }
-
-    .col-feature {
-      width: 15%;
-      min-width: 120px;
-    }
-
-    .col-title {
-      min-width: 140px;
-    }
-
-    .col-reporter {
-      width: 15%;
-      min-width: 120px;
-    }
-
-    .col-org {
-      width: 13%;
-      min-width: 105px;
-    }
-
-    .col-created {
-      width: 11%;
-      min-width: 95px;
-    }
-
-    .col-actions {
-      width: 7%;
-      min-width: 70px;
-    }
-
-    .table-title-text {
-      max-width: 220px;
-    }
-
-    .reporter-name,
-    .reporter-email {
-      max-width: 140px;
-    }
-
-    .org-name {
-      max-width: 120px;
-    }
-  }
-
   .pre-wrap-box {
     white-space: pre-wrap;
     word-break: break-word;
@@ -127,8 +34,8 @@
   }
 
   .screenshot-preview-container {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--nahom-surface-muted);
+    border: 1px solid var(--nahom-border);
     transition:
       transform 0.15s ease-in-out,
       box-shadow 0.15s ease-in-out;
@@ -167,30 +74,11 @@
   padding: var(--nahom-space-8);
   color: var(--nahom-text);
 
-  .card,
-  .email-config-card {
-    border: 1px solid var(--nahom-border) !important;
-    border-radius: var(--nahom-radius-md) !important;
-    background: var(--nahom-surface) !important;
-    box-shadow: var(--nahom-shadow-sm) !important;
-    color: var(--nahom-text);
-  }
-
-  .card-header,
-  .email-config-card .card-header {
-    border-bottom: 1px solid var(--nahom-border) !important;
-    background: var(--nahom-surface-muted) !important;
-    color: var(--nahom-text);
-  }
-
-  .card-header h3,
-  .card-header h5,
-  .text-dark,
-  .table-title-text {
+  .text-dark {
     color: var(--nahom-text) !important;
   }
 
-  :is(.card-header p, .card-header small, .text-muted, .text-body-secondary) {
+  :is(.text-muted, .text-body-secondary) {
     color: var(--nahom-text-muted) !important;
   }
 
@@ -225,40 +113,365 @@
     --cui-btn-hover-color: var(--nahom-on-primary);
     --cui-btn-hover-bg: var(--nahom-primary);
   }
-
-  .bg-light,
-  .issue-report-table thead {
-    background: var(--nahom-surface-muted) !important;
-  }
-
-  .issue-report-table {
-    --cui-table-color: var(--nahom-text);
-    --cui-table-bg: var(--nahom-surface);
-    --cui-table-border-color: var(--nahom-border);
-  }
-
-  .issue-report-table th {
-    color: var(--nahom-text-muted);
-    background: var(--nahom-surface-muted);
-  }
-
-  .issue-report-table td {
-    color: var(--nahom-text);
-  }
-
-  .issue-report-table tbody tr:hover > * {
-    background: color-mix(in srgb, var(--nahom-primary) 6%, var(--nahom-surface));
-    color: var(--nahom-text);
-  }
-
-  .text-center.border.rounded.bg-light {
-    border-color: var(--nahom-border) !important;
-    background: var(--nahom-surface-muted) !important;
-  }
 }
 
 @media (max-width: 575.98px) {
   .issue-report-container {
     padding: var(--nahom-space-5) var(--nahom-space-4) var(--nahom-space-8);
+  }
+}
+
+// ---------- Panels ----------
+.issue-panel.card {
+  margin-bottom: 0.875rem;
+  border-radius: 1.5rem;
+}
+
+.issue-panel__head.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.875rem 1.125rem 0.625rem;
+  border: 0;
+  background: transparent;
+
+  :is(h3, h5) {
+    margin: 0;
+    color: var(--nahom-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  :is(p, small) {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+  }
+}
+
+.issue-panel__body.card-body {
+  padding: 0 1.125rem 1rem;
+}
+
+.issue-panel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.625rem;
+}
+
+.issue-mail__intro {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.issue-mail__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--nahom-primary-tint);
+  color: var(--nahom-primary);
+}
+
+.issue-mail__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// ---------- Filter bar ----------
+.issue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+
+  .form-select {
+    flex: 1 1 8.5rem;
+    width: auto;
+    max-width: 13rem;
+    border-radius: 999px;
+  }
+
+  &__search {
+    position: relative;
+    flex: 2 1 14rem;
+
+    > svg {
+      position: absolute;
+      top: 50%;
+      left: 0.75rem;
+      color: var(--nahom-text-muted);
+      transform: translateY(-50%);
+    }
+
+    .form-control {
+      padding-inline: 2.125rem;
+      border-radius: 999px;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 50%;
+      right: 0.25rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      transform: translateY(-50%);
+    }
+  }
+
+  &__dates {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    min-height: var(--nahom-control-height-sm);
+    border: 1px solid var(--nahom-border);
+    border-radius: 999px;
+    background: var(--nahom-surface-muted);
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0 0.75rem;
+      color: var(--nahom-text-muted);
+      font-size: 0.8125rem;
+
+      & + label {
+        border-left: 1px solid var(--nahom-border);
+      }
+    }
+
+    input {
+      width: 7.25rem;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--nahom-text);
+      font: inherit;
+
+      &:focus-visible {
+        border-radius: 0.25rem;
+        outline: 2px solid var(--nahom-primary);
+      }
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    :is(.issue-filters__search, .issue-filters__dates) {
+      flex-basis: 100%;
+    }
+
+    &__dates label {
+      flex: 1;
+    }
+
+    .form-select {
+      max-width: none;
+    }
+  }
+}
+
+// ---------- Report list ----------
+.issue-list {
+  border: 1px solid var(--nahom-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+
+  &__head,
+  &__row {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 2.4fr) 7.5rem minmax(0, 1fr) minmax(0, 1fr) 8rem 4rem;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0 0.875rem;
+  }
+
+  &__head {
+    min-height: 2.125rem;
+    background: var(--glass-well);
+    color: var(--nahom-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &__row {
+    min-height: 2.75rem;
+    border-top: 1px solid var(--nahom-border);
+    color: var(--nahom-text);
+    cursor: pointer;
+    transition: background-color 160ms var(--nahom-ease);
+
+    > * {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:hover {
+      background: rgba(var(--nahom-primary-rgb), 0.06);
+
+      .issue-list__action svg {
+        transform: translateX(3px);
+      }
+    }
+  }
+
+  &__number {
+    color: var(--nahom-primary);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  &__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+
+    strong {
+      flex: 0 1 auto;
+      overflow: hidden;
+      color: var(--nahom-heading);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-overflow: ellipsis;
+    }
+
+    svg {
+      flex: none;
+      align-self: center;
+      color: var(--nahom-text-muted);
+    }
+
+    small {
+      flex: 1 1 4rem;
+      overflow: hidden;
+      color: var(--nahom-text-muted);
+      font-size: 0.78125rem;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__type {
+    --tone: var(--nahom-text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    font-weight: 500;
+
+    &::before {
+      flex: none;
+      width: 0.4375rem;
+      height: 0.4375rem;
+      border-radius: 50%;
+      background: var(--tone);
+      content: '';
+    }
+
+    &--danger {
+      --tone: var(--nahom-error);
+    }
+
+    &--info {
+      --tone: var(--nahom-info);
+    }
+  }
+
+  time {
+    color: var(--nahom-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__action {
+    text-align: right;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.125rem;
+      padding: 0.25rem 0;
+      border: 0;
+      background: none;
+      color: var(--nahom-primary);
+      font-weight: 600;
+    }
+
+    svg {
+      transition: transform 200ms var(--nahom-ease);
+    }
+  }
+
+  &__empty {
+    padding: 2rem 1rem;
+    border: 1px dashed var(--nahom-border-strong);
+    border-radius: 1rem;
+    text-align: center;
+
+    h5 {
+      font-size: 0.9375rem;
+    }
+  }
+
+  @media (max-width: 1199.98px) {
+    &__head,
+    &__row {
+      grid-template-columns: 5.25rem minmax(0, 2fr) 7.25rem minmax(0, 1fr) 7.75rem 3.75rem;
+    }
+
+    &__org,
+    &__head > :nth-child(5) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    &__head {
+      display: none;
+    }
+
+    &__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.125rem 0.75rem;
+      padding: 0.625rem 0.875rem;
+
+      &:first-of-type {
+        border-top: 0;
+      }
+    }
+
+    &__title {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    &__type {
+      justify-self: end;
+    }
+
+    &__action {
+      display: none;
+    }
+
+    time {
+      text-align: right;
+    }
   }
 }

@@ -1,19 +1,20 @@
 import React from 'react'
 import { useDashboard } from '../../hooks/useDashboard.js'
+import Glyph from '../../../../components/common/Glyph'
 
 const KpiWidget = () => {
   const { kpis, loading } = useDashboard()
 
   if (loading || !kpis) {
     return (
-      <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+      <div style={{ padding: '14px', textAlign: 'center', color: 'var(--text-muted)' }}>
         Loading KPIs...
       </div>
     )
   }
 
   const renderSection = (title, items) => (
-    <div style={{ marginBottom: '20px' }}>
+    <div style={{ marginBottom: '14px' }}>
       <h3 style={{ marginBottom: '10px', color: 'var(--body-color)' }} className="fw-semibold fs-6">
         {title}
       </h3>
@@ -21,17 +22,17 @@ const KpiWidget = () => {
         {items.map((item, index) => (
           <div key={index} className="card kpi-card card-hover" style={item.style || {}}>
             <div className="kpi-title">
-              <i
+              <Glyph
                 className={item.icon}
                 style={{ color: item.iconColor || 'var(--primary)', marginRight: '6px' }}
-              ></i>
+              />
               {item.label}
             </div>
             <div className="kpi-value">{item.value}</div>
             {item.trend && (
               <div className={`kpi-trend ${item.trendColor || 'text-success'}`}>
                 {item.trendIcon && (
-                  <i className={item.trendIcon} style={{ marginRight: '6px' }}></i>
+                  <Glyph className={item.trendIcon} style={{ marginRight: '6px' }} />
                 )}
                 {item.trend}
               </div>
@@ -85,7 +86,6 @@ const KpiWidget = () => {
           iconColor: 'var(--warning)',
           trend: kpis.maintenanceTasks,
           trendColor: 'text-warning',
-          style: { borderBottom: '4px solid var(--warning)' },
         },
       ])}
 

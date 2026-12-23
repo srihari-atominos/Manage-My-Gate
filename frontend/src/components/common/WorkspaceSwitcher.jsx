@@ -1,8 +1,7 @@
 import React from 'react'
 import { CDropdown, CDropdownToggle, CDropdownMenu, CDropdownItem } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
 import { useNavigate } from 'react-router-dom'
-import { cilBuilding, cilPlus } from '@coreui/icons'
+import { Building2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useWorkspaceSwitcher from '../../features/workspace/hooks/useWorkspaceSwitcher.js'
 
@@ -30,7 +29,7 @@ export const WorkspaceSwitcher = () => {
   if (!hasMultipleWorkspaces && !activeWorkspace.isPlatform) {
     return (
       <div className="app-workspace-switcher__static" id="workspace-current-badge">
-        <CIcon icon={cilBuilding} className="me-2" size="lg" />
+        <Building2 size={17} aria-hidden="true" />
         <span className="d-none d-md-inline text-truncate" style={{ maxWidth: '160px' }}>
           {activeWorkspace.name || t('workspace.defaultName', { defaultValue: 'Workspace' })}
         </span>
@@ -39,14 +38,14 @@ export const WorkspaceSwitcher = () => {
   }
 
   return (
-    <CDropdown variant="nav-item" className="app-workspace-switcher">
+    <CDropdown className="app-workspace-switcher">
       <CDropdownToggle
         caret={true}
         className="app-workspace-switcher__toggle"
         style={{ cursor: 'pointer' }}
         id="workspace-switcher-toggle"
       >
-        <CIcon icon={cilBuilding} className="me-2" size="lg" />
+        <Building2 size={17} aria-hidden="true" />
         <span className="d-none d-md-inline text-truncate" style={{ maxWidth: '160px' }}>
           {activeWorkspace.name
             ? activeWorkspace.villaId &&

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
 import toast from 'react-hot-toast'
 import { CFormLabel, CFormInput, CButton, CFormSelect } from '@coreui/react'
+import Glyph from '../../../components/common/Glyph'
 
 export const GuardInviteVisitorForm = ({
   dbVillas = [],
@@ -172,10 +174,10 @@ export const GuardInviteVisitorForm = ({
   return (
     <div className="card invite-form-card">
       <h3 className="invite-form-title">
-        <i
+        <Glyph
           className="fa-solid fa-user-plus"
           style={{ color: 'var(--primary)', marginRight: '8px' }}
-        ></i>
+        />
         Invite Walk-in Visitor
       </h3>
 
@@ -204,69 +206,25 @@ export const GuardInviteVisitorForm = ({
             <CFormLabel style={{ fontWeight: '600', fontSize: '13px', marginBottom: '8px' }}>
               Verification Method
             </CFormLabel>
-            <div
-              style={{
-                display: 'flex',
-                gap: '8px',
-                marginBottom: '16px',
-                backgroundColor: '#F1F5F9',
-                padding: '4px',
-                borderRadius: '8px',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => {
+            <FeatureTabs
+              size="sm"
+              className="feature-tabs--fill"
+              label="Options"
+              items={[
+                { id: 'id_proof', name: 'By ID Proof' },
+                { id: 'vehicle', name: 'By Vehicle Plate' },
+              ]}
+              activeId={walkInType}
+              onSelect={(id) => {
+                if (id === 'id_proof') {
                   setWalkInType('id_proof')
                   setVehicleNumber('')
-                }}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: walkInType === 'id_proof' ? '#fff' : 'transparent',
-                  color:
-                    walkInType === 'id_proof'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: walkInType === 'id_proof' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                By ID Proof
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+                } else {
                   setWalkInType('vehicle')
                   setIdProofNumber('')
-                }}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: walkInType === 'vehicle' ? '#fff' : 'transparent',
-                  color:
-                    walkInType === 'vehicle'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: walkInType === 'vehicle' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                By Vehicle Plate
-              </button>
-            </div>
+                }
+              }}
+            />
           </div>
 
           <div
@@ -333,7 +291,7 @@ export const GuardInviteVisitorForm = ({
                   placeholder="e.g. MH-12-AB-1234 or 22-BH-1234-AB"
                   value={vehicleNumber}
                   onChange={(e) => setVehicleNumber(e.target.value)}
-                  style={{ textTransform: 'uppercase' }}
+                  style={{ textTransform: 'none' }}
                   required
                 />
               </div>
@@ -355,7 +313,7 @@ export const GuardInviteVisitorForm = ({
               onClick={() => setInviteMethod('villa')}
               style={{ flex: 1, fontWeight: '600', fontSize: '13px' }}
             >
-              <i className="fa-solid fa-home" style={{ marginRight: '6px' }}></i>
+              <Glyph className="fa-solid fa-home" style={{ marginRight: '6px' }} />
               Invite by Villa
             </CButton>
             <CButton
@@ -364,7 +322,7 @@ export const GuardInviteVisitorForm = ({
               onClick={() => setInviteMethod('admin')}
               style={{ flex: 1, fontWeight: '600', fontSize: '13px' }}
             >
-              <i className="fa-solid fa-user-shield" style={{ marginRight: '6px' }}></i>
+              <Glyph className="fa-solid fa-user-shield" style={{ marginRight: '6px' }} />
               Invite for Admin
             </CButton>
           </div>
@@ -496,7 +454,7 @@ export const GuardInviteVisitorForm = ({
                         fontSize: '12px',
                         color: 'var(--danger)',
                         padding: '6px',
-                        backgroundColor: '#FEF2F2',
+                        backgroundColor: 'var(--nahom-error-light)',
                         borderRadius: '6px',
                       }}
                     >
@@ -610,9 +568,9 @@ export const GuardInviteVisitorForm = ({
               !visitorName.trim() ||
               (inviteMethod === 'villa' ? !selectedResidentId : !selectedAdminId)
             }
-            style={{ fontWeight: '700', padding: '10px 24px' }}
+            style={{ fontWeight: '700', padding: '10px 16px' }}
           >
-            <i className="fa-solid fa-paper-plane" style={{ marginRight: '8px' }}></i>
+            <Glyph className="fa-solid fa-paper-plane" style={{ marginRight: '8px' }} />
             Send Approval Request
           </CButton>
         </div>

@@ -42,7 +42,8 @@ export const useSecurityScanner = () => {
         message: 'Exit recorded successfully. Booking completed.',
       })
     } catch (err) {
-      const errorMsg = err.response?.data?.message || err.message || 'Failed to record exit check-out.'
+      const errorMsg =
+        err.response?.data?.message || err.message || 'Failed to record exit check-out.'
       setScanResult({
         success: false,
         message: errorMsg,
@@ -52,69 +53,72 @@ export const useSecurityScanner = () => {
     }
   }, [])
 
-  const processCheckIn = useCallback(async (tokenOrId) => {
-    setLoading(true)
-    setError(null)
-    setLastToken(tokenOrId)
+  const processCheckIn = useCallback(
+    async (tokenOrId) => {
+      setLoading(true)
+      setError(null)
+      setLastToken(tokenOrId)
 
-    if (scannerMode === 'exit') {
-      return await processCheckOut(tokenOrId)
-    }
-
-    try {
-      const response = await checkInBooking(tokenOrId)
-      setScanResult({
-        success: true,
-        isExit: false,
-        booking: response?.booking || response?.pass || response || { _id: tokenOrId },
-        resident: response?.resident || null,
-        facility: response?.facility || null,
-        pass: response?.pass || null,
-        guard: response?.guard || null,
-        organisation: response?.organisation || null,
-        message: response?.message || 'Check-in successful.',
-      })
-    } catch (err) {
-      const errData = err.response?.data || {}
-      const details = errData.details || errData.data || {}
-      const errorCode = errData.code || details.code
-      const isAlreadyCheckedIn =
-        err.response?.status === 409 &&
-        (errorCode === 'ALREADY_CHECKED_IN' ||
-          errData.message?.toLowerCase().includes('already checked in'))
-
-      if (isAlreadyCheckedIn) {
-        // Visitor Management Pattern: user is inside, present Check-Out option
-        setScanResult({
-          success: false,
-          canCheckOut: true,
-          status: 'ALREADY_CHECKED_IN',
-          token: tokenOrId,
-          booking: {
-            bookingId: details.reservationNumber || details.bookingId || tokenOrId,
-            reservationNumber: details.reservationNumber || details.bookingId || tokenOrId,
-            checkedInAt: details.checkedInAt,
-          },
-          resident: {
-            name: details.residentName || 'Resident',
-            unitNumber: details.unitNumber || 'N/A',
-          },
-          facility: {
-            name: details.facilityName || 'Amenity',
-          },
-          message: errData.message || 'Pass has already been checked in. Record exit now?',
-        })
-      } else {
-        const errorMsg = errData.message || err.message || 'Failed to check in.'
-        setScanResult({
-          success: false,
-          message: errorMsg,
-        })
+      if (scannerMode === 'exit') {
+        return await processCheckOut(tokenOrId)
       }
-    } finally {
-      setLoading(false)
-    }
-  }, [scannerMode, processCheckOut])
+
+      try {
+        const response = await checkInBooking(tokenOrId)
+        setScanResult({
+          success: true,
+          isExit: false,
+          booking: response?.booking || response?.pass || response || { _id: tokenOrId },
+          resident: response?.resident || null,
+          facility: response?.facility || null,
+          pass: response?.pass || null,
+          guard: response?.guard || null,
+          organisation: response?.organisation || null,
+          message: response?.message || 'Check-in successful.',
+        })
+      } catch (err) {
+        const errData = err.response?.data || {}
+        const details = errData.details || errData.data || {}
+        const errorCode = errData.code || details.code
+        const isAlreadyCheckedIn =
+          err.response?.status === 409 &&
+          (errorCode === 'ALREADY_CHECKED_IN' ||
+            errData.message?.toLowerCase().includes('already checked in'))
+
+        if (isAlreadyCheckedIn) {
+          // Visitor Management Pattern: user is inside, present Check-Out option
+          setScanResult({
+            success: false,
+            canCheckOut: true,
+            status: 'ALREADY_CHECKED_IN',
+            token: tokenOrId,
+            booking: {
+              bookingId: details.reservationNumber || details.bookingId || tokenOrId,
+              reservationNumber: details.reservationNumber || details.bookingId || tokenOrId,
+              checkedInAt: details.checkedInAt,
+            },
+            resident: {
+              name: details.residentName || 'Resident',
+              unitNumber: details.unitNumber || 'N/A',
+            },
+            facility: {
+              name: details.facilityName || 'Amenity',
+            },
+            message: errData.message || 'Pass has already been checked in. Record exit now?',
+          })
+        } else {
+          const errorMsg = errData.message || err.message || 'Failed to check in.'
+          setScanResult({
+            success: false,
+            message: errorMsg,
+          })
+        }
+      } finally {
+        setLoading(false)
+      }
+    },
+    [scannerMode, processCheckOut],
+  )
 
   const handleScan = useCallback(
     (data) => {

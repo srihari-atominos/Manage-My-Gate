@@ -1,12 +1,9 @@
-import React, { useRef, useEffect } from 'react'
+import { useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CSpinner } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilBell } from '@coreui/icons'
 import useNotifications from '../hooks/useNotifications.js'
-import NotificationItem from './NotificationItem.jsx'
+import NotificationPanel from './NotificationPanel.jsx'
 import '../styles/_notification.scss'
 
 /**
@@ -21,19 +18,11 @@ export const NotificationPopover = ({ isOpen, onClose }) => {
   const { t } = useTranslation()
   const popoverRef = useRef(null)
 
-  const {
-    notifications,
-    status,
-    hasMore,
-    fetchNextPage,
-    handleMarkAsRead,
-    handleMarkAllAsRead,
-    handleDelete,
-  } = useNotifications()
+  const { unreadCount } = useNotifications()
 
-  // Handle click outside to close popover
+  // Close on a click outside or Escape
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) return undefined
 
     const handleClickOutside = (event) => {
       if (
@@ -45,27 +34,24 @@ export const NotificationPopover = ({ isOpen, onClose }) => {
       }
     }
 
+    const handleKey = (event) => {
+      if (event.key !== 'Escape') return
+      onClose()
+      document.getElementById('notification-bell-trigger-btn')?.focus()
+    }
+
+    document.addEventListener('keydown', handleKey)
     document.addEventListener('mousedown', handleClickOutside)
     document.addEventListener('touchstart', handleClickOutside)
 
     return () => {
+      document.removeEventListener('keydown', handleKey)
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('touchstart', handleClickOutside)
     }
   }, [isOpen, onClose])
 
   if (!isOpen) return null
-
-  const handleMarkAllClick = (e) => {
-    e.preventDefault()
-    handleMarkAllAsRead()
-  }
-
-  const handleLoadMoreClick = (e) => {
-    e.stopPropagation()
-    e.preventDefault()
-    fetchNextPage()
-  }
 
   return (
     <div
@@ -77,66 +63,23 @@ export const NotificationPopover = ({ isOpen, onClose }) => {
       {/* Popover Header */}
       <div className="popover-header">
         <h6>{t('notification.title')}</h6>
-        {notifications.some((n) => !n.isRead) && (
-          <button
-            type="button"
-            className="mark-all-btn"
-            onClick={handleMarkAllClick}
-            id="mark-all-notifications-read-popover"
-          >
-            {t('notification.markAllRead')}
-          </button>
+        {unreadCount > 0 && (
+          <span className="notification-unread">
+            {t('notification.unreadCount', { count: unreadCount })}
+          </span>
         )}
       </div>
 
-      {/* Popover Body (List container) */}
-      <div className="popover-body">
-        {notifications.length === 0 ? (
-          <div className="notification-empty-state">
-            <CIcon icon={cilBell} size="xl" className="empty-icon" />
-            <p>{t('notification.empty')}</p>
+      <NotificationPanel
+        onClose={onClose}
+        footer={
+          <div className="popover-footer">
+            <Link to="/notifications" className="view-all-link" onClick={onClose}>
+              {t('notification.viewAll')}
+            </Link>
           </div>
-        ) : (
-          <div className="notification-list-container">
-            {notifications.map((notification) => (
-              <NotificationItem
-                key={notification.id || notification._id}
-                notification={notification}
-                onMarkAsRead={handleMarkAsRead}
-                onDelete={handleDelete}
-                onClose={onClose}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Load More/Spinner section */}
-        {status === 'loading' && (
-          <div className="d-flex justify-content-center p-3">
-            <CSpinner color="primary" size="sm" />
-          </div>
-        )}
-
-        {status !== 'loading' && hasMore && (
-          <div className="notification-load-more-container">
-            <button
-              type="button"
-              className="load-more-btn"
-              onClick={handleLoadMoreClick}
-              id="load-more-notifications-popover"
-            >
-              {t('notification.loadMore')}
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Popover Footer */}
-      <div className="popover-footer">
-        <Link to="/notifications" className="view-all-link" onClick={onClose}>
-          {t('notification.viewAll')}
-        </Link>
-      </div>
+        }
+      />
     </div>
   )
 }

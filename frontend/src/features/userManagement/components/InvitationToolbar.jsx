@@ -1,8 +1,8 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { CFormInput, CFormSelect, CButton, CSpinner } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilReload, cilSearch } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilReload, cilSearch } from '../../../components/common/coreIcons'
 import { useTranslation } from 'react-i18next'
 
 /**
