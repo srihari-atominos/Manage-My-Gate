@@ -288,6 +288,8 @@ export const en: Record<string, string> = {
   'enter_password': 'Enter your password',
   'enter_security_code': 'Enter Security Code',
   'enter_verification_code': 'Enter Verification Code',
+  'show_verification_code': 'Show verification code',
+  'hide_verification_code': 'Hide verification code',
   'entry': 'Entry',
   'error': 'Error',
   'evidence_visit_schedule': 'Evidence & Visit Schedule',

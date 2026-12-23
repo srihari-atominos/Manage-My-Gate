@@ -270,6 +270,8 @@ export const te: Record<string, string> = {
   'enter_password': 'మీ పాస్‌వర్డ్‌ను నమోదు చేయండి',
   'enter_security_code': 'భద్రతా కోడ్‌ను నమోదు చేయండి',
   'enter_verification_code': 'ధృవీకరణ కోడ్‌ను నమోదు చేయండి',
+  'show_verification_code': 'ధృవీకరణ కోడ్‌ను చూపించు',
+  'hide_verification_code': 'ధృవీకరణ కోడ్‌ను దాచు',
   'entry': 'ప్రవేశం',
   'error': 'లోపం',
   'evidence_visit_schedule': 'సాక్ష్యాలు & సందర్శన షెడ్యూల్',

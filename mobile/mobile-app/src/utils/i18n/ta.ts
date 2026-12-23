@@ -270,6 +270,8 @@ export const ta: Record<string, string> = {
   'enter_password': 'உங்கள் கடவுச்சொல்லை உள்ளிடவும்',
   'enter_security_code': 'பாதுகாப்புக் குறியீட்டை உள்ளிடவும்',
   'enter_verification_code': 'சரிபார்ப்புக் குறியீட்டை உள்ளிடவும்',
+  'show_verification_code': 'சரிபார்ப்புக் குறியீட்டைக் காட்டு',
+  'hide_verification_code': 'சரிபார்ப்புக் குறியீட்டை மறை',
   'entry': 'நுழைவு',
   'error': 'பிழை',
   'evidence_visit_schedule': 'சான்றுகள் மற்றும் வருகை அட்டவணை',

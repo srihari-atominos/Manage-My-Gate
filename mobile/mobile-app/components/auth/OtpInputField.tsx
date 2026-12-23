@@ -14,6 +14,11 @@ export interface OtpInputFieldProps {
   variant?: 'card' | 'light' | 'navy';
   /** Focus the first code cell once it is shown. */
   autoFocus?: boolean;
+  /**
+   * Hide the typed digits behind dots, the way a password field does. The real code is still
+   * held in `value`; only what the cells draw changes, so paste and auto-fill keep working.
+   */
+  masked?: boolean;
 }
 
 export const OtpInputField = ({
@@ -25,6 +30,7 @@ export const OtpInputField = ({
   cellClassName,
   variant = 'card',
   autoFocus = false,
+  masked = false,
 }: OtpInputFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -54,6 +60,7 @@ export const OtpInputField = ({
       const char = safeValue[i] || '';
       const isCurrentFocus = safeValue.length === i && isFocused;
       const isFilled = Boolean(char);
+      const displayChar = isFilled && masked ? '•' : char;
 
       const borderColor = error
         ? colors.destructive
@@ -88,7 +95,9 @@ export const OtpInputField = ({
         >
           <Text
             style={{
-              fontSize: length >= 6 ? 19 : 22,
+              // A dot sits visually smaller than a digit, so draw it a little larger to keep
+              // the filled cells looking the same weight either way.
+              fontSize: (length >= 6 ? 19 : 22) + (displayChar === '•' ? 5 : 0),
               fontFamily: fontFamily.bold,
               color: isNavy ? '#FFFFFF' : colors.foreground,
               textAlign: 'center',
@@ -96,7 +105,7 @@ export const OtpInputField = ({
               includeFontPadding: false,
             }}
           >
-            {char}
+            {displayChar}
           </Text>
         </View>
       );

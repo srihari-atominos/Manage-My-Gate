@@ -219,6 +219,9 @@ export default function LoginScreen() {
   const [emailOtpCode, setEmailOtpCode] = React.useState('');
   const [resendCooldown, setResendCooldown] = React.useState(0);
   const [showPassword, setShowPassword] = React.useState(false);
+  // The verification code is hidden by default, like a password, so it cannot be read
+  // over the shoulder or caught by a screen recording. The eye reveals it on demand.
+  const [showOtpCode, setShowOtpCode] = React.useState(false);
   const [isSubmittingBasic, setIsSubmittingBasic] = React.useState(false);
   const [isSubmittingPhone, setIsSubmittingPhone] = React.useState(false);
   const hasNavigatedRef = React.useRef(false);
@@ -265,6 +268,12 @@ export default function LoginScreen() {
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 350);
     return () => clearTimeout(timer);
   }, [otpSent]);
+
+  // Every fresh code starts hidden again: leaving the previous one revealed would defeat the
+  // point after the person taps Change, or moves between the email and phone tabs.
+  React.useEffect(() => {
+    setShowOtpCode(false);
+  }, [otpSent, authMode]);
 
 
 
@@ -853,9 +862,30 @@ export default function LoginScreen() {
   ) => (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
-        <Text className="text-xs font-semibold text-foreground">
-          {t('enter_verification_code', 'Enter verification code')}
-        </Text>
+        <View className="flex-row items-center gap-1.5 flex-shrink mr-2">
+          <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
+            {t('enter_verification_code', 'Enter verification code')}
+          </Text>
+          <TouchableOpacity
+            className="min-h-[2.75rem] justify-center"
+            onPress={() => setShowOtpCode((prev) => !prev)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showOtpCode }}
+            accessibilityLabel={
+              showOtpCode
+                ? t('hide_verification_code', 'Hide verification code')
+                : t('show_verification_code', 'Show verification code')
+            }
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          >
+            {showOtpCode ? (
+              <EyeOff size={16} color="rgba(241, 245, 249, 0.75)" />
+            ) : (
+              <Eye size={16} color="rgba(241, 245, 249, 0.75)" />
+            )}
+          </TouchableOpacity>
+        </View>
         {resendCooldown > 0 ? (
           <Text className="text-2xs font-medium text-muted-foreground">
             {t('resend_in', 'Resend in')} {resendCooldown}s
@@ -873,7 +903,15 @@ export default function LoginScreen() {
           </TouchableOpacity>
         )}
       </View>
-      <OtpInputField length={length} value={code} onValueChange={onCodeChange} variant="navy" error={Boolean(error)} autoFocus />
+      <OtpInputField
+        length={length}
+        value={code}
+        onValueChange={onCodeChange}
+        variant="navy"
+        error={Boolean(error)}
+        autoFocus
+        masked={!showOtpCode}
+      />
     </View>
   );
 
