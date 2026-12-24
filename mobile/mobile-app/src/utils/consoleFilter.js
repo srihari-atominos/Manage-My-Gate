@@ -25,6 +25,12 @@ const IGNORED_WARNINGS = [
   // React Native internal: a native-driven Animated value reports a change after its JS listener
   // was removed (usually during unmount). Dev-only, harmless, and not raised by app code.
   'Sending `onAnimatedValueUpdate` with no listeners registered',
+  // NativeWind runtime (react-native-css-interop): a Dimensions "change" event can fire
+  // between a component's render and its mount commit, so the library's viewport observable
+  // dispatches a useReducer update against a fiber React has not mounted yet. The update is
+  // still applied on mount — dev-only noise, not raised by app code, and unchanged in
+  // react-native-css-interop 0.2.7 (verified byte-identical), so there is nothing to upgrade to.
+  "Can't perform a React state update on a component that hasn't mounted yet",
 ];
 
 LogBox.ignoreLogs(IGNORED_WARNINGS);

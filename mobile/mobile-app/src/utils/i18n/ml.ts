@@ -270,6 +270,8 @@ export const ml: Record<string, string> = {
   'enter_password': 'നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക',
   'enter_security_code': 'സുരക്ഷാ കോഡ് നൽകുക',
   'enter_verification_code': 'സ്ഥിരീകരണ കോഡ് നൽകുക',
+  'show_verification_code': 'സ്ഥിരീകരണ കോഡ് കാണിക്കുക',
+  'hide_verification_code': 'സ്ഥിരീകരണ കോഡ് മറയ്ക്കുക',
   'entry': 'പ്രവേശനം',
   'error': 'പിശക്',
   'evidence_visit_schedule': 'തെളിവുകളും സന്ദർശന ഷെഡ്യൂളും',

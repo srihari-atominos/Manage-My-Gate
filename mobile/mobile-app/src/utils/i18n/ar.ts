@@ -285,6 +285,8 @@ export const ar: Record<string, string> = {
   'enter_password': 'أدخل كلمة المرور الخاصة بك',
   'enter_security_code': 'أدخل رمز الأمان',
   'enter_verification_code': 'أدخل رمز التحقق',
+  'show_verification_code': 'إظهار رمز التحقق',
+  'hide_verification_code': 'إخفاء رمز التحقق',
   'entry': 'دخول',
   'error': 'خطأ',
   'evidence_visit_schedule': 'الإثباتات وجدول الزيارة',

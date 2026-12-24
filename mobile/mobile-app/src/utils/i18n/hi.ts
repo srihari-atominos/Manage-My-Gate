@@ -270,6 +270,8 @@ export const hi: Record<string, string> = {
   'enter_password': 'अपना अनुमति-पत्रवर्ड दर्ज करें',
   'enter_security_code': 'सुरक्षा कोड दर्ज करें',
   'enter_verification_code': 'सत्यापन कोड दर्ज करें',
+  'show_verification_code': 'सत्यापन कोड दिखाएं',
+  'hide_verification_code': 'सत्यापन कोड छिपाएं',
   'entry': 'प्रवेश',
   'error': 'त्रुटि',
   'evidence_visit_schedule': 'साक्ष्य और यात्रा अनुसूची',

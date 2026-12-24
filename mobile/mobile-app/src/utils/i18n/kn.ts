@@ -270,6 +270,8 @@ export const kn: Record<string, string> = {
   'enter_password': 'ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ',
   'enter_security_code': 'ಭದ್ರತಾ ಕೋಡ್ ನಮೂದಿಸಿ',
   'enter_verification_code': 'ಪರಿಶೀಲನಾ ಕೋಡ್ ನಮೂದಿಸಿ',
+  'show_verification_code': 'ಪರಿಶೀಲನಾ ಕೋಡ್ ತೋರಿಸಿ',
+  'hide_verification_code': 'ಪರಿಶೀಲನಾ ಕೋಡ್ ಮರೆಮಾಡಿ',
   'entry': 'ಪ್ರವೇಶ',
   'error': 'ದೋಷ',
   'evidence_visit_schedule': 'ಸಾಕ್ಷ್ಯಗಳು ಮತ್ತು ಭೇಟಿಯ ವೇಳಾಪಟ್ಟಿ',

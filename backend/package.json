@@ -13,7 +13,10 @@
     "test:governance": "node --test tests/features/scheduler/governanceScheduler.test.js tests/features/rbac/governanceRbac.test.js tests/features/poll/pollScheduling.service.test.js tests/features/noticeBoard/noticeGovernance.service.test.js tests/features/poll/pollGovernance.service.test.js tests/features/outbox/governanceOutbox.service.test.js tests/features/e2e/governanceE2E.test.js tests/features/communityEngagement/communityEngagementGateway.test.js tests/features/communityEngagement/communityEngagementCron.test.js",
     "test:websocket": "node --test tests/socketRoleRoomAliases.test.mjs tests/websocket_multi_instance_redis_verification.test.mjs tests/websocket_tenant_isolation_remediation.test.mjs tests/sec03_1_websocket_tenant_isolation.test.mjs",
     "evaluate:ai": "node scripts/evaluate-ai-assistant.mjs",
-    "migrate:azure-blob": "node scripts/migrate-uploads-to-azure.mjs"
+    "migrate:azure-blob": "node scripts/migrate-uploads-to-azure.mjs",
+    "demo:seed": "node scripts/demo/seedDemoData.mjs",
+    "demo:purge": "node scripts/demo/purgeDemoData.mjs",
+    "demo:status": "node scripts/demo/statusDemoData.mjs"
   },
   "keywords": [],
   "author": "",

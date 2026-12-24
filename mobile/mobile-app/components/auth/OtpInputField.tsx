@@ -15,8 +15,13 @@ export interface OtpInputFieldProps {
   variant?: 'card' | 'light' | 'navy';
   /** Focus the first code cell once it is shown. */
   autoFocus?: boolean;
-  /** Show dots instead of digits until the eye icon is tapped. On by default. */
+  /** Show dots instead of digits until the built-in eye icon is tapped. On by default. */
   maskable?: boolean;
+  /**
+   * Optional controlled override: when provided, hides digits when true and shows them when false
+   * (suppressing the built-in eye button so callers can provide their own toggle).
+   */
+  masked?: boolean;
 }
 
 export const OtpInputField = ({
@@ -29,6 +34,7 @@ export const OtpInputField = ({
   variant = 'card',
   autoFocus = false,
   maskable = true,
+  masked,
 }: OtpInputFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
   // The code stays hidden until the person taps the eye.
@@ -56,10 +62,14 @@ export const OtpInputField = ({
     const cells = [];
     const safeValue = value || '';
 
+    const isControlledMasked = masked !== undefined;
+    const isHidden = isControlledMasked ? masked : maskable && !isRevealed;
+
     for (let i = 0; i < length; i++) {
       const char = safeValue[i] || '';
       const isCurrentFocus = safeValue.length === i && isFocused;
       const isFilled = Boolean(char);
+      const displayChar = isFilled && isHidden ? '•' : char;
 
       const borderColor = error
         ? colors.destructive
@@ -93,14 +103,16 @@ export const OtpInputField = ({
           className={cellClassName}>
           <Text
             style={{
-              fontSize: length >= 6 ? 19 : 22,
+              // A dot sits visually smaller than a digit, so draw it a little larger to keep
+              // the filled cells looking the same weight either way.
+              fontSize: (length >= 6 ? 19 : 22) + (displayChar === '•' ? 5 : 0),
               fontFamily: fontFamily.bold,
               color: isNavy ? '#FFFFFF' : colors.foreground,
               textAlign: 'center',
               lineHeight: length >= 6 ? 24 : 28,
               includeFontPadding: false,
             }}>
-            {char && maskable && !isRevealed ? '•' : char}
+            {displayChar}
           </Text>
         </View>
       );
@@ -146,7 +158,7 @@ export const OtpInputField = ({
           onBlur={() => setIsFocused(false)}
         />
       </Pressable>
-      {maskable ? (
+      {maskable && masked === undefined ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={isRevealed ? 'Hide code' : 'Show code'}

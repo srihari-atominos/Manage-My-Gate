@@ -853,7 +853,7 @@ export default function LoginScreen() {
   ) => (
     <View className="gap-3">
       <View className="flex-row items-center justify-between">
-        <Text className="text-xs font-semibold text-foreground">
+        <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
           {t('enter_verification_code', 'Enter verification code')}
         </Text>
         {resendCooldown > 0 ? (
@@ -873,7 +873,15 @@ export default function LoginScreen() {
           </TouchableOpacity>
         )}
       </View>
-      <OtpInputField length={length} value={code} onValueChange={onCodeChange} variant="navy" error={Boolean(error)} autoFocus />
+      <OtpInputField
+        key={`${authMode}-${otpSent ? 'sent' : 'idle'}`}
+        length={length}
+        value={code}
+        onValueChange={onCodeChange}
+        variant="navy"
+        error={Boolean(error)}
+        autoFocus
+      />
     </View>
   );
 
