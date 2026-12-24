@@ -42,8 +42,8 @@ export function normalizePhone(rawPhone, defaultCountry = 'IN') {
 }
 
 /**
- * All stored spellings a phone may have: E.164 plus the legacy bare national
- * digits (visitor records before E.164). Used for exact-match lookups such as blacklist.
+ * All stored spellings a phone may have: E.164, E.164 without its + (blacklist entries saved by
+ * earlier releases), and the legacy bare national digits (visitor records before E.164). Used for exact-match lookups such as blacklist.
  * @param {string} rawPhone
  * @param {string} [defaultCountry='IN']
  * @returns {string[]}
@@ -54,6 +54,7 @@ export function phoneVariants(rawPhone, defaultCountry = 'IN') {
   const e164 = normalizePhone(rawPhone, defaultCountry);
   if (e164) {
     variants.add(e164);
+    variants.add(e164.slice(1));
     const parsed = parsePhoneNumberFromString(e164);
     if (parsed?.nationalNumber) variants.add(String(parsed.nationalNumber));
   }

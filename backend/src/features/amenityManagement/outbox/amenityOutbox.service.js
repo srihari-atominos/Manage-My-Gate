@@ -2,9 +2,12 @@ import amenityOutboxEventRepository from './amenityOutboxEvent.repository.js';
 import notificationService from '../../notification/notification.service.js';
 import logger from '../../../utils/logger.utils.js';
 
+// `admin_calander` is the retired spelling; databases seeded before the rename may still hold it.
+const STAFF_PERMISSIONS = ['amenities:admin_calendar', 'amenities:booking_queue', 'amenities:admin_calander'];
+
 /**
  * Amenity staff to notify in a community: members whose role grants
- * amenities:admin_calander, plus Community Admins.
+ * the booking calendar or queue, plus Community Admins.
  */
 const amenityStaffRecipients = async (orgId) => {
   const mongoose = (await import('mongoose')).default;
@@ -13,9 +16,9 @@ const amenityStaffRecipients = async (orgId) => {
   const Role = mongoose.models.Role || (await import('../../role/role.model.js')).default;
   const OrgMembership = mongoose.models.OrgMembership || (await import('../../orgMembership/orgMembership.model.js')).default;
 
-  const perm = await Permission.findOne({ name: 'amenities:admin_calander' }).select('_id').lean();
-  const grantedRoleIds = perm
-    ? (await RolePermission.find({ permissionId: perm._id }).select('roleId').lean()).map((rp) => rp.roleId)
+  const perms = await Permission.find({ name: { $in: STAFF_PERMISSIONS } }).select('_id').lean();
+  const grantedRoleIds = perms.length
+    ? (await RolePermission.find({ permissionId: { $in: perms.map((p) => p._id) } }).select('roleId').lean()).map((rp) => rp.roleId)
     : [];
   const roles = await Role.find({
     orgId,
@@ -79,13 +82,16 @@ export class AmenityOutboxService {
     const { eventType, payload, orgId, aggregateId } = event;
 
     switch (eventType) {
-      case 'RESERVATION_CONFIRMED':
+      case 'RESERVATION_CONFIRMED': {
+        const payAfterApproval = Boolean(payload?.payAfterApproval) && Number(payload?.balanceAmount) > 0;
         if (payload?.residentId) {
           await notificationService.createNotification({
             recipientId: payload.residentId,
             orgId,
-            title: 'Amenity Reservation Confirmed',
-            body: `Your reservation #${payload.reservationNumber || 'amenity booking'} has been confirmed.`,
+            title: payAfterApproval ? 'Amenity Booking Approved: Payment Due' : 'Amenity Reservation Confirmed',
+            body: payAfterApproval
+              ? `Your reservation #${payload.reservationNumber || 'amenity booking'} is approved. Pay ₹${Number(payload.balanceAmount)} to receive your access pass.`
+              : `Your reservation #${payload.reservationNumber || 'amenity booking'} has been confirmed.`,
             type: 'SUCCESS',
             actionUrl: `/resident/amenities/reservations/${payload.reservationId || aggregateId}`,
             metadata: { reservationId: payload.reservationId || aggregateId, eventType },
@@ -97,6 +103,7 @@ export class AmenityOutboxService {
           reservationNumber: payload?.reservationNumber,
         });
         break;
+      }
 
       case 'RESERVATION_CANCELLED':
         if (payload?.residentId) {

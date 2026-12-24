@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import Animated from 'react-native-reanimated';
 import { Check, ChevronRight, X, type LucideIcon } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
@@ -51,7 +52,7 @@ export function SheetSurface({
   const { colors } = useTheme();
   const { sheetMaxWidth } = useResponsive();
   return (
-    <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
+    <KeyboardAvoidingContainer className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
       {backdrop}
       <View
         className={cn('w-full overflow-hidden rounded-t-3xl bg-background shadow-2xl', className)}
@@ -60,7 +61,7 @@ export function SheetSurface({
         <GrabHandle />
         {children}
       </View>
-    </View>
+    </KeyboardAvoidingContainer>
   );
 }
 

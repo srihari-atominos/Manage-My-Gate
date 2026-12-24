@@ -58,6 +58,8 @@ export interface AmenityCreationFormState {
   paymentMode?: PaymentCollectionMode;
   advanceType?: 'FIXED' | 'PERCENT';
   advanceValue?: number | string;
+  /** Only used when the facility needs admin approval. */
+  paymentCollectWhen?: 'AT_BOOKING' | 'AFTER_APPROVAL';
 
   // Pricing & Policies
   pricingType: AmenityPricingType;
@@ -128,6 +130,8 @@ export function mapAmenityCreationPayloadStrategy(
     mode: paymentMode,
     advanceType: form.advanceType || 'PERCENT',
     advanceValue: paymentMode === 'ADVANCE' ? Math.max(0, parseFloat(String(form.advanceValue || 0)) || 0) : 0,
+    collectWhen:
+      form.requiresApproval && form.paymentCollectWhen === 'AFTER_APPROVAL' ? 'AFTER_APPROVAL' : 'AT_BOOKING',
   };
 
   const effectiveIsDraft = Boolean(isDraft || (form.status as string) === 'draft');

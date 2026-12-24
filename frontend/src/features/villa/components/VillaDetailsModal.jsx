@@ -31,6 +31,7 @@ import apiClient from '../../../services/apiClient'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import AppLoader from '../../../components/common/AppLoader'
+import RemoveResidentModal from './RemoveResidentModal'
 
 export const VillaDetailsModal = ({ visible, onClose, villaId, onEdit }) => {
   const { t } = useTranslation()
@@ -40,6 +41,7 @@ export const VillaDetailsModal = ({ visible, onClose, villaId, onEdit }) => {
   const { selectedVilla, selectedVillaLoading } = useSelector((state) => state.villa)
   const { roles } = useSelector((state) => state.roleBuilder || { roles: [] })
   const tenantRoles = roles ? roles.filter((r) => r.isTenantRole).map((r) => r.name) : []
+  const [residentToRemove, setResidentToRemove] = useState(null)
 
   // Custom hook containing state selectors and dispatch controller wrappers
   const {
@@ -189,19 +191,10 @@ export const VillaDetailsModal = ({ visible, onClose, villaId, onEdit }) => {
     }
   }
 
-  const handleRemoveResident = async (userId) => {
-    if (
-      !window.confirm(
-        t(
-          'villas.details.confirmRemove',
-          'Are you sure you want to remove this resident from the unit?',
-        ),
-      )
-    ) {
-      return
-    }
+  const handleRemoveResident = async (userId, override) => {
     try {
-      await removeResident(villaId, userId)
+      await removeResident(villaId, userId, override)
+      setResidentToRemove(null)
       toast.success(t('villas.details.removeSuccess', 'Resident removed successfully'))
       dispatch(fetchVillaByIdAsync(villaId))
     } catch (err) {
@@ -221,341 +214,359 @@ export const VillaDetailsModal = ({ visible, onClose, villaId, onEdit }) => {
   }
 
   return (
-    <CModal
-      visible={visible}
-      onClose={onClose}
-      size="lg"
-      alignment="center"
-      className="villa-details-modal"
-    >
-      {selectedVillaLoading || !selectedVilla ? (
-        <CModalBody className="text-center py-5">
-          <AppLoader variant="block" />
-          <div>{t('villas.details.loading', 'Loading unit details...')}</div>
-        </CModalBody>
-      ) : (
-        <>
-          <CModalHeader>
-            <div className="d-flex align-items-center justify-content-between w-100 pe-3">
-              <CModalTitle className="modal-title-custom mb-0">
-                {t('villas.details.titlePattern', {
-                  number: selectedVilla.villa.unitNumber,
-                  defaultValue: `${selectedVilla.villa.unitNumber} Details`,
-                })}
-              </CModalTitle>
-              {canUpdate && onEdit && (
-                <CButton
-                  color="primary"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onEdit(selectedVilla.villa)}
-                >
-                  {t('villas.details.editUnit', 'Edit Details')}
-                </CButton>
-              )}
-            </div>
-          </CModalHeader>
-          <CModalBody>
-            <CRow className="mb-4">
-              <CCol sm={3}>
-                <div className="text-muted small">
-                  {t('villas.details.blockOrBuilding', 'BLOCK/BUILDING')}
-                </div>
-                <div className="fw-bold">{selectedVilla.villa.blockOrBuilding || '—'}</div>
-              </CCol>
-              <CCol sm={3}>
-                <div className="text-muted small">{t('villas.details.type', 'TYPE')}</div>
-                <div className="fw-bold">
-                  {t(`villas.types.${selectedVilla.villa.type}`, selectedVilla.villa.type)}
-                </div>
-              </CCol>
-              <CCol sm={3}>
-                <div className="text-muted small">
-                  {t('villas.details.status', 'OCCUPANCY STATUS')}
-                </div>
-                <div>
-                  <CBadge
-                    color={
-                      selectedVilla.villa.status === 'Vacant'
-                        ? 'secondary'
-                        : selectedVilla.villa.status === 'Occupied'
-                          ? 'success'
-                          : 'info'
-                    }
+    <>
+      <CModal
+        visible={visible}
+        onClose={onClose}
+        size="lg"
+        alignment="center"
+        className="villa-details-modal"
+      >
+        {selectedVillaLoading || !selectedVilla ? (
+          <CModalBody className="text-center py-5">
+            <AppLoader variant="block" />
+            <div>{t('villas.details.loading', 'Loading unit details...')}</div>
+          </CModalBody>
+        ) : (
+          <>
+            <CModalHeader>
+              <div className="d-flex align-items-center justify-content-between w-100 pe-3">
+                <CModalTitle className="modal-title-custom mb-0">
+                  {t('villas.details.titlePattern', {
+                    number: selectedVilla.villa.unitNumber,
+                    defaultValue: `${selectedVilla.villa.unitNumber} Details`,
+                  })}
+                </CModalTitle>
+                {canUpdate && onEdit && (
+                  <CButton
+                    color="primary"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onEdit(selectedVilla.villa)}
                   >
-                    {t(
-                      `villas.statusTypes.${selectedVilla.villa.status}`,
-                      selectedVilla.villa.status,
-                    )}
-                  </CBadge>
-                </div>
-              </CCol>
-              <CCol sm={3}>
-                <div className="text-muted small">
-                  {t('villas.details.floorArea', 'FLOOR AREA')}
-                </div>
-                <div className="fw-bold">
-                  {selectedVilla.villa.floorAreaSqFt
-                    ? `${selectedVilla.villa.floorAreaSqFt} Sq Ft`
-                    : '—'}
-                </div>
-              </CCol>
-            </CRow>
-
-            <CRow>
-              {/* Left Column: Residents Directory */}
-              <CCol md={canUpdate ? 6 : 12} className={canUpdate ? 'border-end pe-md-4' : ''}>
-                <h5 className="mb-3 text-primary directory-header">
-                  {t('villas.details.directory', 'Residents Directory')}
-                </h5>
-
-                {selectedVilla.residents.length === 0 ? (
-                  <div className="text-center py-4 text-muted small bg-body-secondary rounded">
-                    {t('villas.details.noResidents', 'No residents registered to this unit yet.')}
-                  </div>
-                ) : (
-                  <div className="directory-scroller">
-                    {selectedVilla.residents.map((res) => {
-                      const residentId = res._id || res.id
-                      const isEditing = editingUserId === residentId
-
-                      const isPrimary =
-                        selectedVilla.villa.primaryResidentId &&
-                        (String(selectedVilla.villa.primaryResidentId) === String(residentId) ||
-                          String(selectedVilla.villa.primaryResidentId._id) === String(residentId))
-
-                      return (
-                        <div
-                          key={residentId}
-                          className="resident-list-item d-flex flex-column p-2 mb-2 border rounded bg-body"
-                        >
-                          <div className="d-flex align-items-center justify-content-between">
-                            <div className="d-flex align-items-center gap-2">
-                              <div className="resident-avatar">
-                                {res.name
-                                  ? res.name.charAt(0).toUpperCase()
-                                  : res.email
-                                    ? res.email.charAt(0).toUpperCase()
-                                    : 'U'}
-                              </div>
-                              <div>
-                                <div className="resident-name fw-semibold small">
-                                  {res.name || res.email?.split('@')[0]}
-                                  {isPrimary && (
-                                    <CBadge color="primary" size="sm" className="ms-2">
-                                      {t('villas.details.primaryBadge', 'Primary')}
-                                    </CBadge>
-                                  )}
-                                </div>
-                                <div className="resident-email text-muted">{res.email}</div>
-                              </div>
-                            </div>
-                            <div className="d-flex flex-column align-items-end gap-1">
-                              <CBadge color={getStatusBadgeColor(res.status)} size="sm">
-                                {res.status}
-                              </CBadge>
-                              <CBadge color="info" size="sm">
-                                {t(`villas.details.roles.${res.residentType}`, res.residentType)}
-                              </CBadge>
-                            </div>
-                          </div>
-
-                          {/* Residency Type Editor / Actions Panel */}
-                          {canUpdate && (
-                            <div className="mt-2 border-top pt-2">
-                              {isEditing ? (
-                                <div className="d-flex align-items-center gap-1">
-                                  <CFormSelect
-                                    size="sm"
-                                    value={editResidencyType}
-                                    onChange={(e) => setEditResidencyType(e.target.value)}
-                                    className="inline-select"
-                                  >
-                                    <option value="" disabled>
-                                      Choose...
-                                    </option>
-                                    {tenantRoles.map((type) => (
-                                      <option key={type} value={type}>
-                                        {type}
-                                      </option>
-                                    ))}
-                                  </CFormSelect>
-                                  <CButton
-                                    size="sm"
-                                    color="success"
-                                    onClick={() => handleSaveResidencyType(residentId)}
-                                    className="text-white py-1 px-2 inline-btn"
-                                  >
-                                    {t('villas.details.save', 'Save')}
-                                  </CButton>
-                                  <CButton
-                                    size="sm"
-                                    color="light"
-                                    onClick={() => setEditingUserId(null)}
-                                    className="py-1 px-2 inline-btn"
-                                  >
-                                    {t('villas.details.cancel', 'Cancel')}
-                                  </CButton>
-                                </div>
-                              ) : (
-                                <div className="d-flex gap-2">
-                                  <CButton
-                                    color="link"
-                                    className="p-0 text-decoration-none inline-btn"
-                                    onClick={() => startEditResidencyType(res)}
-                                  >
-                                    {t('villas.details.editType', 'Edit Type')}
-                                  </CButton>
-                                  <span className="text-muted separator">|</span>
-                                  {!isPrimary ? (
-                                    <>
-                                      <CButton
-                                        color="link"
-                                        className="p-0 text-decoration-none inline-btn text-primary"
-                                        onClick={() => handleSetPrimaryResident(residentId)}
-                                      >
-                                        {t('villas.details.setPrimary', 'Set Primary')}
-                                      </CButton>
-                                      <span className="text-muted separator">|</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <CButton
-                                        color="link"
-                                        className="p-0 text-decoration-none inline-btn text-warning"
-                                        onClick={() => handleSetPrimaryResident(null)}
-                                      >
-                                        {t('villas.details.unsetPrimary', 'Unset Primary')}
-                                      </CButton>
-                                      <span className="text-muted separator">|</span>
-                                    </>
-                                  )}
-                                  <CButton
-                                    color="link"
-                                    className="p-0 text-decoration-none inline-btn text-danger"
-                                    onClick={() => handleRemoveResident(residentId)}
-                                  >
-                                    {t('villas.details.remove', 'Remove')}
-                                  </CButton>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
+                    {t('villas.details.editUnit', 'Edit Details')}
+                  </CButton>
                 )}
-              </CCol>
-
-              {/* Right Column: Tabbed Assignment Controls */}
-              {canUpdate && (
-                <CCol md={6} className="ps-md-4 mt-4 mt-md-0">
-                  <CNav variant="tabs" className="mb-3">
-                    <CNavItem>
-                      <CNavLink
-                        active={activeTab === 1}
-                        onClick={() => setActiveTab(1)}
-                        className="nav-link-custom"
-                      >
-                        {t('villas.details.tabs.assignExisting', 'Assign Existing')}
-                      </CNavLink>
-                    </CNavItem>
-                  </CNav>
-
-                  {/* Tab Content 1: Assign Existing Workspace User */}
-                  {activeTab === 1 && (
-                    <div>
-                      {assignError && (
-                        <CAlert color="danger" className="py-2 small">
-                          {assignError}
-                        </CAlert>
+              </div>
+            </CModalHeader>
+            <CModalBody>
+              <CRow className="mb-4">
+                <CCol sm={3}>
+                  <div className="text-muted small">
+                    {t('villas.details.blockOrBuilding', 'BLOCK/BUILDING')}
+                  </div>
+                  <div className="fw-bold">{selectedVilla.villa.blockOrBuilding || '—'}</div>
+                </CCol>
+                <CCol sm={3}>
+                  <div className="text-muted small">{t('villas.details.type', 'TYPE')}</div>
+                  <div className="fw-bold">
+                    {t(`villas.types.${selectedVilla.villa.type}`, selectedVilla.villa.type)}
+                  </div>
+                </CCol>
+                <CCol sm={3}>
+                  <div className="text-muted small">
+                    {t('villas.details.status', 'OCCUPANCY STATUS')}
+                  </div>
+                  <div>
+                    <CBadge
+                      color={
+                        selectedVilla.villa.status === 'Vacant'
+                          ? 'secondary'
+                          : selectedVilla.villa.status === 'Occupied'
+                            ? 'success'
+                            : 'info'
+                      }
+                    >
+                      {t(
+                        `villas.statusTypes.${selectedVilla.villa.status}`,
+                        selectedVilla.villa.status,
                       )}
-                      <CForm onSubmit={handleAssignExistingSubmit}>
-                        <div className="mb-3">
-                          <CFormLabel htmlFor="assign-user-select" className="small fw-semibold">
-                            {t('villas.details.selectUser', 'Select User')}
-                          </CFormLabel>
-                          <CFormSelect
-                            id="assign-user-select"
-                            value={assignUserId}
-                            onChange={(e) => setAssignUserId(e.target.value)}
-                            size="sm"
-                            required
+                    </CBadge>
+                  </div>
+                </CCol>
+                <CCol sm={3}>
+                  <div className="text-muted small">
+                    {t('villas.details.floorArea', 'FLOOR AREA')}
+                  </div>
+                  <div className="fw-bold">
+                    {selectedVilla.villa.floorAreaSqFt
+                      ? `${selectedVilla.villa.floorAreaSqFt} Sq Ft`
+                      : '—'}
+                  </div>
+                </CCol>
+              </CRow>
+
+              <CRow>
+                {/* Left Column: Residents Directory */}
+                <CCol md={canUpdate ? 6 : 12} className={canUpdate ? 'border-end pe-md-4' : ''}>
+                  <h5 className="mb-3 text-primary directory-header">
+                    {t('villas.details.directory', 'Residents Directory')}
+                  </h5>
+
+                  {selectedVilla.residents.length === 0 ? (
+                    <div className="text-center py-4 text-muted small bg-body-secondary rounded">
+                      {t('villas.details.noResidents', 'No residents registered to this unit yet.')}
+                    </div>
+                  ) : (
+                    <div className="directory-scroller">
+                      {selectedVilla.residents.map((res) => {
+                        const residentId = res._id || res.id
+                        const isEditing = editingUserId === residentId
+
+                        const isPrimary =
+                          selectedVilla.villa.primaryResidentId &&
+                          (String(selectedVilla.villa.primaryResidentId) === String(residentId) ||
+                            String(selectedVilla.villa.primaryResidentId._id) ===
+                              String(residentId))
+
+                        return (
+                          <div
+                            key={residentId}
+                            className="resident-list-item d-flex flex-column p-2 mb-2 border rounded bg-body"
                           >
-                            <option value="">
-                              {t('villas.details.chooseUser', 'Choose a user...')}
-                            </option>
-                            {workspaceUsers
-                              .filter(
-                                (u) =>
-                                  !selectedVilla.residents.some(
-                                    (r) => (r._id || r.id) === (u._id || u.id),
-                                  ),
-                              )
-                              .map((u) => (
-                                <option key={u._id || u.id} value={u._id || u.id}>
-                                  {u.name || u.email} ({u.email})
-                                </option>
-                              ))}
-                          </CFormSelect>
-                        </div>
-                        <div className="mb-3">
-                          <CFormLabel htmlFor="assign-residency-type" className="small fw-semibold">
-                            {t('villas.details.residencyType', 'Residency Type')}
-                          </CFormLabel>
-                          <CFormSelect
-                            id="assign-residency-type"
-                            value={residencyType}
-                            onChange={(e) => setResidencyType(e.target.value)}
-                            size="sm"
-                            required
-                          >
-                            <option value="" disabled>
-                              {t('villas.details.chooseType', 'Choose...')}
-                            </option>
-                            {tenantRoles.map((type) => (
-                              <option key={type} value={type}>
-                                {type}
-                              </option>
-                            ))}
-                          </CFormSelect>
-                        </div>
-                        <div className="mb-3">
-                          <CFormCheck
-                            id="assign-primary-check"
-                            label={t('villas.details.markPrimary', 'Designate as Primary Resident')}
-                            checked={isPrimaryResident}
-                            onChange={(e) => setIsPrimaryResident(e.target.checked)}
-                            className="form-check-custom"
-                          />
-                        </div>
-                        <CButton
-                          type="submit"
-                          color="primary"
-                          size="sm"
-                          className="w-100 fw-semibold"
-                          disabled={assigning || !assignUserId}
-                        >
-                          {assigning
-                            ? t('villas.details.assigning', 'Assigning...')
-                            : t('villas.details.assignUserBtn', 'Assign User')}
-                        </CButton>
-                      </CForm>
+                            <div className="d-flex align-items-center justify-content-between">
+                              <div className="d-flex align-items-center gap-2">
+                                <div className="resident-avatar">
+                                  {res.name
+                                    ? res.name.charAt(0).toUpperCase()
+                                    : res.email
+                                      ? res.email.charAt(0).toUpperCase()
+                                      : 'U'}
+                                </div>
+                                <div>
+                                  <div className="resident-name fw-semibold small">
+                                    {res.name || res.email?.split('@')[0]}
+                                    {isPrimary && (
+                                      <CBadge color="primary" size="sm" className="ms-2">
+                                        {t('villas.details.primaryBadge', 'Primary')}
+                                      </CBadge>
+                                    )}
+                                  </div>
+                                  <div className="resident-email text-muted">{res.email}</div>
+                                </div>
+                              </div>
+                              <div className="d-flex flex-column align-items-end gap-1">
+                                <CBadge color={getStatusBadgeColor(res.status)} size="sm">
+                                  {res.status}
+                                </CBadge>
+                                <CBadge color="info" size="sm">
+                                  {t(`villas.details.roles.${res.residentType}`, res.residentType)}
+                                </CBadge>
+                              </div>
+                            </div>
+
+                            {/* Residency Type Editor / Actions Panel */}
+                            {canUpdate && (
+                              <div className="mt-2 border-top pt-2">
+                                {isEditing ? (
+                                  <div className="d-flex align-items-center gap-1">
+                                    <CFormSelect
+                                      size="sm"
+                                      value={editResidencyType}
+                                      onChange={(e) => setEditResidencyType(e.target.value)}
+                                      className="inline-select"
+                                    >
+                                      <option value="" disabled>
+                                        Choose...
+                                      </option>
+                                      {tenantRoles.map((type) => (
+                                        <option key={type} value={type}>
+                                          {type}
+                                        </option>
+                                      ))}
+                                    </CFormSelect>
+                                    <CButton
+                                      size="sm"
+                                      color="success"
+                                      onClick={() => handleSaveResidencyType(residentId)}
+                                      className="text-white py-1 px-2 inline-btn"
+                                    >
+                                      {t('villas.details.save', 'Save')}
+                                    </CButton>
+                                    <CButton
+                                      size="sm"
+                                      color="light"
+                                      onClick={() => setEditingUserId(null)}
+                                      className="py-1 px-2 inline-btn"
+                                    >
+                                      {t('villas.details.cancel', 'Cancel')}
+                                    </CButton>
+                                  </div>
+                                ) : (
+                                  <div className="d-flex gap-2">
+                                    <CButton
+                                      color="link"
+                                      className="p-0 text-decoration-none inline-btn"
+                                      onClick={() => startEditResidencyType(res)}
+                                    >
+                                      {t('villas.details.editType', 'Edit Type')}
+                                    </CButton>
+                                    <span className="text-muted separator">|</span>
+                                    {!isPrimary ? (
+                                      <>
+                                        <CButton
+                                          color="link"
+                                          className="p-0 text-decoration-none inline-btn text-primary"
+                                          onClick={() => handleSetPrimaryResident(residentId)}
+                                        >
+                                          {t('villas.details.setPrimary', 'Set Primary')}
+                                        </CButton>
+                                        <span className="text-muted separator">|</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <CButton
+                                          color="link"
+                                          className="p-0 text-decoration-none inline-btn text-warning"
+                                          onClick={() => handleSetPrimaryResident(null)}
+                                        >
+                                          {t('villas.details.unsetPrimary', 'Unset Primary')}
+                                        </CButton>
+                                        <span className="text-muted separator">|</span>
+                                      </>
+                                    )}
+                                    <CButton
+                                      color="link"
+                                      className="p-0 text-decoration-none inline-btn text-danger"
+                                      onClick={() => setResidentToRemove(residentId)}
+                                    >
+                                      {t('villas.details.remove', 'Remove')}
+                                    </CButton>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
                   )}
                 </CCol>
-              )}
-            </CRow>
-          </CModalBody>
-          <CModalFooter>
-            <CButton color="secondary" size="sm" onClick={onClose}>
-              {t('villas.details.close', 'Close')}
-            </CButton>
-          </CModalFooter>
-        </>
+
+                {/* Right Column: Tabbed Assignment Controls */}
+                {canUpdate && (
+                  <CCol md={6} className="ps-md-4 mt-4 mt-md-0">
+                    <CNav variant="tabs" className="mb-3">
+                      <CNavItem>
+                        <CNavLink
+                          active={activeTab === 1}
+                          onClick={() => setActiveTab(1)}
+                          className="nav-link-custom"
+                        >
+                          {t('villas.details.tabs.assignExisting', 'Assign Existing')}
+                        </CNavLink>
+                      </CNavItem>
+                    </CNav>
+
+                    {/* Tab Content 1: Assign Existing Workspace User */}
+                    {activeTab === 1 && (
+                      <div>
+                        {assignError && (
+                          <CAlert color="danger" className="py-2 small">
+                            {assignError}
+                          </CAlert>
+                        )}
+                        <CForm onSubmit={handleAssignExistingSubmit}>
+                          <div className="mb-3">
+                            <CFormLabel htmlFor="assign-user-select" className="small fw-semibold">
+                              {t('villas.details.selectUser', 'Select User')}
+                            </CFormLabel>
+                            <CFormSelect
+                              id="assign-user-select"
+                              value={assignUserId}
+                              onChange={(e) => setAssignUserId(e.target.value)}
+                              size="sm"
+                              required
+                            >
+                              <option value="">
+                                {t('villas.details.chooseUser', 'Choose a user...')}
+                              </option>
+                              {workspaceUsers
+                                .filter(
+                                  (u) =>
+                                    !selectedVilla.residents.some(
+                                      (r) => (r._id || r.id) === (u._id || u.id),
+                                    ),
+                                )
+                                .map((u) => (
+                                  <option key={u._id || u.id} value={u._id || u.id}>
+                                    {u.name || u.email} ({u.email})
+                                  </option>
+                                ))}
+                            </CFormSelect>
+                          </div>
+                          <div className="mb-3">
+                            <CFormLabel
+                              htmlFor="assign-residency-type"
+                              className="small fw-semibold"
+                            >
+                              {t('villas.details.residencyType', 'Residency Type')}
+                            </CFormLabel>
+                            <CFormSelect
+                              id="assign-residency-type"
+                              value={residencyType}
+                              onChange={(e) => setResidencyType(e.target.value)}
+                              size="sm"
+                              required
+                            >
+                              <option value="" disabled>
+                                {t('villas.details.chooseType', 'Choose...')}
+                              </option>
+                              {tenantRoles.map((type) => (
+                                <option key={type} value={type}>
+                                  {type}
+                                </option>
+                              ))}
+                            </CFormSelect>
+                          </div>
+                          <div className="mb-3">
+                            <CFormCheck
+                              id="assign-primary-check"
+                              label={t(
+                                'villas.details.markPrimary',
+                                'Designate as Primary Resident',
+                              )}
+                              checked={isPrimaryResident}
+                              onChange={(e) => setIsPrimaryResident(e.target.checked)}
+                              className="form-check-custom"
+                            />
+                          </div>
+                          <CButton
+                            type="submit"
+                            color="primary"
+                            size="sm"
+                            className="w-100 fw-semibold"
+                            disabled={assigning || !assignUserId}
+                          >
+                            {assigning
+                              ? t('villas.details.assigning', 'Assigning...')
+                              : t('villas.details.assignUserBtn', 'Assign User')}
+                          </CButton>
+                        </CForm>
+                      </div>
+                    )}
+                  </CCol>
+                )}
+              </CRow>
+            </CModalBody>
+            <CModalFooter>
+              <CButton color="secondary" size="sm" onClick={onClose}>
+                {t('villas.details.close', 'Close')}
+              </CButton>
+            </CModalFooter>
+          </>
+        )}
+      </CModal>
+      {residentToRemove && (
+        <RemoveResidentModal
+          key={residentToRemove}
+          villaId={villaId}
+          userId={residentToRemove}
+          onClose={() => setResidentToRemove(null)}
+          onConfirm={handleRemoveResident}
+        />
       )}
-    </CModal>
+    </>
   )
 }
 

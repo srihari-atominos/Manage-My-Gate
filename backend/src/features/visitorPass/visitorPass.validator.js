@@ -66,9 +66,10 @@ export const createPassRules = [
     .trim(),
 
   // Guest passes must carry a phone number: it is what tells two visitors with the same name apart
-  // (and what the blacklist check keys on). Delivery / cab / service passes may not have one.
+  // (and what the blacklist check keys on). Delivery / cab / service passes may not have one, and a
+  // group pass is issued to an event: its people are listed in groupGuests, not visitorDetails.
   body('visitorDetails.phone')
-    .if((value, { req }) => ['GUEST', 'ADMIN_GUEST'].includes(req.body?.passType))
+    .if((value, { req }) => ['GUEST', 'ADMIN_GUEST'].includes(req.body?.passType) && req.body?.isGroupPass !== true)
     .notEmpty()
     .withMessage('Visitor phone number is required for guest passes'),
 

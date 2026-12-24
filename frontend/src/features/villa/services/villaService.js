@@ -142,9 +142,35 @@ export const updateResidencyType = async (villaId, userId, residencyType) => {
 /**
  * Unassigns/removes a resident from the unit.
  */
-export const removeResident = async (villaId, userId) => {
-  const response = await apiClient.delete(`/villas/${villaId}/residents/${userId}`)
+export const removeResident = async (villaId, userId, override) => {
+  const response = await apiClient.delete(`/villas/${villaId}/residents/${userId}`, {
+    params: override,
+  })
   return response.data
+}
+
+/**
+ * Outstanding dues of a resident on this unit.
+ */
+export const fetchResidentDues = async (villaId, userId) => {
+  const response = await apiClient.get(`/villas/${villaId}/residents/${userId}/dues`)
+  return response.data?.data ?? response.data
+}
+
+/**
+ * Downloads the no-dues certificate PDF.
+ */
+export const downloadNoDuesCertificate = async (villaId, userId) => {
+  const response = await apiClient.get(
+    `/villas/${villaId}/residents/${userId}/no-dues-certificate`,
+    { responseType: 'blob' },
+  )
+  const url = URL.createObjectURL(response.data)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'no-dues-certificate.pdf'
+  link.click()
+  URL.revokeObjectURL(url)
 }
 
 /**

@@ -1,5 +1,15 @@
 import { body, param, query } from 'express-validator';
 
+/**
+ * A device-local path (file://, content://, blob:) only exists on the phone/browser that picked the
+ * image, so it can never be shown to anyone else. Images must be uploaded first
+ * (POST /facilities/image) and referenced by the returned server URL.
+ */
+const isShareableImageRef = (value) =>
+  typeof value === 'string' && !/^\s*(file|content|blob|ph|assets-library):/i.test(value);
+const LOCAL_IMAGE_MESSAGE =
+  'Image must be an uploaded image URL. Device-local file paths (file://, content://, blob:) are not allowed; upload the photo first.';
+
 export const createFacilityRules = [
   body('name').notEmpty().withMessage('Facility name is required').isString().trim(),
   body('code').notEmpty().withMessage('Facility code is required').isString().trim(),
@@ -22,8 +32,9 @@ export const createFacilityRules = [
   }),
   body('category').optional().isString().trim(),
   body('images').optional().isArray().withMessage('Images must be an array of strings'),
-  body('images.*').optional().isString().withMessage('Image item must be a string'),
-  body('imageUrl').optional().isString().trim(),
+  body('images.*').optional().isString().withMessage('Image item must be a string')
+    .bail().custom(isShareableImageRef).withMessage(LOCAL_IMAGE_MESSAGE),
+  body('imageUrl').optional().isString().trim().custom(isShareableImageRef).withMessage(LOCAL_IMAGE_MESSAGE),
   body('openDays').optional().isArray().withMessage('openDays must be an array of numbers (0-6)'),
   body('openDays.*').optional().isInt({ min: 0, max: 6 }).withMessage('Each open day must be 0-6'),
   body('operatingHours')
@@ -115,6 +126,7 @@ export const createFacilityRules = [
   body('checkOutTime').optional().matches(/^([01]\d|2[0-3]):[0-5]\d$/).withMessage('checkOutTime must be HH:MM'),
   body('maxNights').optional().isInt({ min: 1 }).withMessage('maxNights must be at least 1'),
   body('paymentPolicy.mode').optional().isIn(['FULL', 'ADVANCE', 'PAY_AT_GATE']).withMessage('paymentPolicy.mode must be FULL, ADVANCE or PAY_AT_GATE'),
+  body('paymentPolicy.collectWhen').optional().isIn(['AT_BOOKING', 'AFTER_APPROVAL']).withMessage('paymentPolicy.collectWhen must be AT_BOOKING or AFTER_APPROVAL'),
   body('paymentPolicy.advanceType').optional().isIn(['FIXED', 'PERCENT']).withMessage('paymentPolicy.advanceType must be FIXED or PERCENT'),
   body('paymentPolicy.advanceValue').optional().isFloat({ min: 0 }).withMessage('paymentPolicy.advanceValue cannot be negative'),
   body('paymentPolicy').optional().custom((p) => !(p?.advanceType === 'PERCENT' && Number(p?.advanceValue) > 100)).withMessage('An advance percentage cannot exceed 100'),
@@ -204,8 +216,9 @@ export const updateFacilityRules = [
     }),
   body('category').optional().isString().trim(),
   body('images').optional().isArray().withMessage('Images must be an array of strings'),
-  body('images.*').optional().isString().withMessage('Image item must be a string'),
-  body('imageUrl').optional().isString().trim(),
+  body('images.*').optional().isString().withMessage('Image item must be a string')
+    .bail().custom(isShareableImageRef).withMessage(LOCAL_IMAGE_MESSAGE),
+  body('imageUrl').optional().isString().trim().custom(isShareableImageRef).withMessage(LOCAL_IMAGE_MESSAGE),
   body('openDays').optional().isArray().withMessage('openDays must be an array of numbers (0-6)'),
   body('openDays.*').optional().isInt({ min: 0, max: 6 }).withMessage('Each open day must be 0-6'),
   body('operatingHours')
@@ -296,6 +309,7 @@ export const updateFacilityRules = [
   body('checkOutTime').optional().matches(/^([01]\d|2[0-3]):[0-5]\d$/).withMessage('checkOutTime must be HH:MM'),
   body('maxNights').optional().isInt({ min: 1 }).withMessage('maxNights must be at least 1'),
   body('paymentPolicy.mode').optional().isIn(['FULL', 'ADVANCE', 'PAY_AT_GATE']).withMessage('paymentPolicy.mode must be FULL, ADVANCE or PAY_AT_GATE'),
+  body('paymentPolicy.collectWhen').optional().isIn(['AT_BOOKING', 'AFTER_APPROVAL']).withMessage('paymentPolicy.collectWhen must be AT_BOOKING or AFTER_APPROVAL'),
   body('paymentPolicy.advanceType').optional().isIn(['FIXED', 'PERCENT']).withMessage('paymentPolicy.advanceType must be FIXED or PERCENT'),
   body('paymentPolicy.advanceValue').optional().isFloat({ min: 0 }).withMessage('paymentPolicy.advanceValue cannot be negative'),
   body('paymentPolicy').optional().custom((p) => !(p?.advanceType === 'PERCENT' && Number(p?.advanceValue) > 100)).withMessage('An advance percentage cannot exceed 100'),

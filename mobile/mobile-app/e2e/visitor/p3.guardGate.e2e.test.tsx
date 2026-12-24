@@ -10,7 +10,7 @@ import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';
 import { typeInto } from '../helpers/ui';
-import { simulateScan } from '../helpers/camera';
+import { openScannerAndScan } from '../helpers/camera';
 import { apiAs, createGuestPassAs, revokePassAs } from '../helpers/backend';
 import { collection, oid, closeDb } from '../helpers/db';
 
@@ -48,7 +48,7 @@ describe('P3 guard gate — verify and admit pre-approved visitors', () => {
     const pass = await createGuestPassAs('residentA', { visitorDetails: { name: 'Scan Sam', phone: '9844444444' } });
     const view = await openConsole();
 
-    await simulateScan(qrFor(pass, 'Scan Sam'));
+    await openScannerAndScan(view, qrFor(pass, 'Scan Sam'));
 
     expect(await view.findByText('Scan Sam')).toBeOnTheScreen();
     expect(view.getByText(/A-101/)).toBeOnTheScreen();
@@ -86,7 +86,7 @@ describe('P3 guard gate — verify and admit pre-approved visitors', () => {
     // Revoked after the QR was shared; the QR still carries the pass id.
     await revokePassAs('residentA', pass._id);
 
-    await simulateScan(qrFor(pass, 'Revoked Ravi'));
+    await openScannerAndScan(view, qrFor(pass, 'Revoked Ravi'));
 
     expect(await view.findByText(/revoked/i)).toBeOnTheScreen();
     expect(view.queryByLabelText('Confirm Gate Entry')).toBeNull();
@@ -96,7 +96,7 @@ describe('P3 guard gate — verify and admit pre-approved visitors', () => {
   describe('refusals decided by the backend at confirmation are shown to the guard', () => {
     const expectRefusal = async (pass: Pass, name: string, status: number, message: RegExp) => {
       const view = await openConsole();
-      await simulateScan(qrFor(pass, name));
+      await openScannerAndScan(view, qrFor(pass, name));
       await view.findByText(name);
 
       const entry = await confirmEntry(view);

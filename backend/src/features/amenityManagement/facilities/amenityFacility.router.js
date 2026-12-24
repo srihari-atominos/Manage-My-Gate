@@ -11,11 +11,24 @@ import validate from '../../../middlewares/validator.middleware.js';
 import isAuthenticated from '../../../middlewares/auth.middleware.js';
 import tenantContext from '../../../middlewares/tenant.middleware.js';
 import authorizePermission from '../../../middlewares/rbac.middleware.js';
+import { syncMulterUploadToAzure } from '../../../middlewares/azureUploadSync.middleware.js';
+import { facilityImageUpload, facilityImageSignatureValidator } from './amenityFacility.upload.middleware.js';
 
 const router = Router();
 
 // Protect all facility endpoints with Authentication and Tenant Context
 router.use(isAuthenticated, tenantContext);
+
+// POST /image - Upload a facility cover photo; returns the server URL to store in `imageUrl`/`images`.
+// Registered before the `/:facilityId` routes. Allowed for anyone who can create or edit facilities.
+router.post(
+  '/image',
+  authorizePermission('amenities', ['amenities', 'create', 'update']),
+  facilityImageUpload.single('image'),
+  facilityImageSignatureValidator,
+  syncMulterUploadToAzure('amenities'),
+  amenityFacilityController.uploadImage
+);
 
 // POST / - Create facility
 router.post(

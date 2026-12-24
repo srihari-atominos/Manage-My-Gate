@@ -3,6 +3,12 @@
  * Mocks stop at native/platform boundaries; everything app-level runs for real.
  */
 
+// Screens wait on a real backend and on real pauses (the scanner holds its success state before closing).
+require('@testing-library/react-native').configure({ asyncUtilTimeout: 4000 });
+
+// Idempotency keys must be unique across suites too: they all talk to the same backend.
+jest.mock('expo-crypto', () => ({ randomUUID: () => require('crypto').randomUUID() }));
+
 // ── Secure storage: in-memory, per suite (replaces jest.setup's constant-token mock) ──
 jest.mock('expo-secure-store', () => {
   const mem = new Map<string, string>();
@@ -154,4 +160,9 @@ beforeEach(() => {
     nav.redirects.length = 0;
     nav.params = {};
   }
+});
+
+// Tells the network layer (env.js) that this file is done.
+afterAll(() => {
+  (globalThis as any).__e2eFinished = true;
 });

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, Modal, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
+import { View, Modal, Alert, ActivityIndicator } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
@@ -8,6 +10,9 @@ import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { useTranslation } from '@/src/utils/i18n';
 import authService from '@/src/features/auth/services/authService';
 import { useTheme } from '@/lib/theme';
+
+const EMAIL_OTP_LENGTH = 6;
+const SMS_OTP_LENGTH = 4;
 
 interface ContactChangeWizardModalProps {
   visible: boolean;
@@ -23,11 +28,15 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
   onSuccess,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // The server sends 6-digit codes by email and 4-digit codes by SMS.
+  const [currentOtpLength, setCurrentOtpLength] = useState(EMAIL_OTP_LENGTH);
+  const newOtpLength = type === 'email' ? EMAIL_OTP_LENGTH : SMS_OTP_LENGTH;
   const [currentOtp, setCurrentOtp] = useState('');
   const [updateAuthToken, setUpdateAuthToken] = useState<string | null>(null);
   const [newContact, setNewContact] = useState('');
@@ -51,7 +60,9 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
     setLoading(true);
     setErrorMsg(null);
     try {
-      await authService.requestCurrentContactOtp();
+      const res = await authService.requestCurrentContactOtp();
+      const sentTo = (res as any)?.data?.type || (res as any)?.type;
+      setCurrentOtpLength(sentTo === 'phone' ? SMS_OTP_LENGTH : EMAIL_OTP_LENGTH);
       setStep(2);
     } catch (err: any) {
       setErrorMsg(err?.response?.data?.message || err.message);
@@ -61,8 +72,8 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
   };
 
   const handleVerifyCurrentOtp = async () => {
-    if (!currentOtp || currentOtp.length < 6) {
-      setErrorMsg('Please enter a valid 6-digit OTP.');
+    if (currentOtp.length !== currentOtpLength) {
+      setErrorMsg(`Please enter a valid ${currentOtpLength}-digit OTP.`);
       return;
     }
     setLoading(true);
@@ -100,8 +111,8 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
   };
 
   const handleFinalSubmit = async () => {
-    if (!newOtp || newOtp.length < 6) {
-      setErrorMsg('Please enter a valid 6-digit OTP.');
+    if (newOtp.length !== newOtpLength) {
+      setErrorMsg(`Please enter a valid ${newOtpLength}-digit OTP.`);
       return;
     }
     if (!updateAuthToken) return;
@@ -140,8 +151,8 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
       statusBarTranslucent
     >
       <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View className="max-h-[90%] min-h-[50%] w-full max-w-[640px] self-center rounded-t-3xl bg-popover px-5 pb-8 pt-2 shadow-2xl">
+        <KeyboardAvoidingContainer>
+          <View className="max-h-[90%] min-h-[50%] w-full max-w-[640px] self-center rounded-t-3xl bg-popover px-5 pt-2 shadow-2xl" style={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}>
             <SheetGrabHandle onClose={handleClose} />
             
             <View className="flex-row items-center justify-between mt-4 mb-2">
@@ -172,7 +183,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
                 <Text className="text-center text-sm font-medium text-muted-foreground">
                   Enter the OTP sent to your current {isEmail ? 'email address' : 'phone number'}.
                 </Text>
-                <OtpInputField value={currentOtp} onValueChange={setCurrentOtp} length={6}  />
+                <OtpInputField value={currentOtp} onValueChange={setCurrentOtp} length={currentOtpLength} />
                 <Button variant="default" onPress={handleVerifyCurrentOtp} disabled={loading}>
                   {loading ? <ActivityIndicator color={colors.onPrimary} /> : 'Verify Current Contact'}
                 </Button>
@@ -204,7 +215,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
                 <Text className="text-center text-sm font-medium text-muted-foreground">
                   Enter the verification OTP sent to your NEW {isEmail ? 'email' : 'phone'}.
                 </Text>
-                <OtpInputField value={newOtp} onValueChange={setNewOtp} length={6}  />
+                <OtpInputField value={newOtp} onValueChange={setNewOtp} length={newOtpLength} />
                 <Button variant="default" onPress={handleFinalSubmit} disabled={loading}>
                   {loading ? <ActivityIndicator color={colors.onPrimary} /> : 'Update Profile'}
                 </Button>
@@ -215,7 +226,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
               Cancel
             </Button>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAvoidingContainer>
       </View>
     </Modal>
   );

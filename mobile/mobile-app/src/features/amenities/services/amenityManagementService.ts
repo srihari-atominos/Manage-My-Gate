@@ -4,6 +4,7 @@
  * Routes to /api/v2 cleanly without /api/v1 duplication and preserves all global apiClient interceptors.
  */
 
+import { Platform } from 'react-native';
 import apiClient, { getApiBaseUrl } from '../../../services/apiClient';
 import {
   ApiResponse,
@@ -161,6 +162,31 @@ export const amenityManagementService = {
     const url = getAmenityV2Url(`/facilities/${id}`);
     const response = await apiClient.get<ApiResponse<ApiAmenityFacility>>(url);
     return extractEnvelope(response);
+  },
+
+  /**
+   * Uploads a facility cover photo and returns the server URL to store in `imageUrl` / `images`.
+   * Never save the picked file's own uri (file://, content://, blob:): it only exists on this device,
+   * so every other user would see a broken image.
+   */
+  async uploadFacilityImage(image: { uri: string; name?: string; type?: string; file?: any }): Promise<string> {
+    const url = getAmenityV2Url('/facilities/image');
+    let type = image.type === 'image/jpg' ? 'image/jpeg' : image.type || 'image/jpeg';
+    const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
+    const base = (image.name || 'facility').replace(/\.[^/.]+$/, '');
+    const name = `${base}.${ext}`;
+    const form = new FormData();
+    if (Platform.OS === 'web') {
+      let file: any = image.file;
+      if (!file) file = await (await fetch(image.uri)).blob();
+      form.append('image', file, name);
+    } else {
+      form.append('image', { uri: image.uri, name, type } as any);
+    }
+    const response = await apiClient.post<ApiResponse<{ url: string }>>(url, form);
+    const uploaded = extractEnvelope<{ url: string }>(response)?.data?.url;
+    if (!uploaded) throw new Error('The image upload did not return a URL.');
+    return uploaded;
   },
 
   async createFacility(payload: Partial<ApiAmenityFacility>): Promise<ApiResponse<ApiAmenityFacility>> {

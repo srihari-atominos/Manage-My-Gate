@@ -58,6 +58,8 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
   const paymentSummary =
     form.pricingType === 'FREE'
       ? null
+      : form.requiresApproval && form.paymentCollectWhen === 'AFTER_APPROVAL'
+      ? t('amenity_review_pay_after_approval', 'Paid after an admin approves the booking')
       : form.paymentMode === 'ADVANCE'
       ? t('amenity_review_pay_advance', 'Advance {value} when booking, balance later', {
           value: form.advanceType === 'FIXED' ? `₹${form.advanceValue}` : `${form.advanceValue}%`,

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, ScrollView, Modal, Platform, Alert, KeyboardAvoidingView, Pressable, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Modal, Platform, Alert, Pressable, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { X, Users, Upload, Plus, Trash2, CheckCircle2, AlertTriangle, FileSpreadsheet, Download, FileText } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as XLSX from 'xlsx';
@@ -64,6 +66,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
   orgId,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const isNarrowPhone = windowWidth < 390;
   const sheetHeight = Math.min(Math.round(windowHeight * 0.92), Platform.OS === 'web' ? 720 : windowHeight);
@@ -397,15 +400,14 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={false} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={onClose} />
           <View
-            style={{ height: sheetHeight, width: '100%', maxWidth: 560 }}
-            className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
+            style={{ height: sheetHeight, maxHeight: '100%', width: '100%', maxWidth: 560, paddingBottom: Math.max(insets.bottom, 12) }}
+            className="flex-col rounded-t-3xl bg-popover px-4 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
           >
           {/* Header */}
           <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border/60 pb-4">
@@ -713,7 +715,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
           )}
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingContainer>
   </Modal>
 );
 };

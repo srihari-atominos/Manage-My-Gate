@@ -307,6 +307,8 @@ const amenityFacilitySchema = new mongoose.Schema(
       mode: { type: String, enum: ['FULL', 'ADVANCE', 'PAY_AT_GATE'], default: 'FULL' },
       advanceType: { type: String, enum: ['FIXED', 'PERCENT'], default: 'PERCENT' },
       advanceValue: { type: Number, default: 0, min: [0, 'Advance cannot be negative'] },
+      // For facilities that need approval: pay when booking, or only once an admin approves.
+      collectWhen: { type: String, enum: ['AT_BOOKING', 'AFTER_APPROVAL'], default: 'AT_BOOKING' },
     },
     status: {
       type: String,

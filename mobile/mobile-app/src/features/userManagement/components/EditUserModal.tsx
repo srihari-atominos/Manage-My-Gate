@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Modal, Pressable, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { View, Modal, Pressable, ScrollView, Alert } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, User as UserIcon, Mail } from 'lucide-react-native';
 import { UserData } from '../services/userService';
@@ -56,8 +57,7 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
@@ -145,7 +145,7 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 }

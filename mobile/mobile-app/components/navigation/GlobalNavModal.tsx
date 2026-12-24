@@ -78,8 +78,8 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
       defaultTitle: 'COMMUNITY & DIRECTORY',
       items: [
         { id: 'cd-engagement', labelKey: 'community_engagement', defaultLabel: 'Community Engagement', route: '/(resident)/community-engagement', icon: Megaphone, permission: 'notices:polls' },
-        { id: 'cd-directory', labelKey: 'community_directory', defaultLabel: 'Community Directory', route: '/(resident)/directory/index', icon: Users, permission: 'directory:read' },
-        { id: 'cd-notes', labelKey: 'all_community_notes', defaultLabel: 'All Community Notes', route: '/(resident)/notes/index', icon: Sparkles, permission: 'directory:notes' },
+        { id: 'cd-directory', labelKey: 'community_directory', defaultLabel: 'Community Directory', route: '/(resident)/directory', icon: Users, permission: 'directory:read' },
+        { id: 'cd-notes', labelKey: 'all_community_notes', defaultLabel: 'All Community Notes', route: '/(resident)/notes', icon: Sparkles, permission: 'directory:notes' },
       ],
     },
     {

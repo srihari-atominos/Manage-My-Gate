@@ -222,6 +222,7 @@ const amenityReservationSchema = new mongoose.Schema(
       advanceAmount: { type: Number, default: 0 },
       dueNowAmount: { type: Number, default: 0 },
       balanceAmount: { type: Number, default: 0 },
+      payAfterApproval: { type: Boolean, default: false },
     },
     // Price still to be paid (online before the slot, or collected at the gate).
     balanceAmount: {

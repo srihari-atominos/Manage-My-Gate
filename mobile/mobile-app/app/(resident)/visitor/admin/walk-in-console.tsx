@@ -45,7 +45,6 @@ export default function AdminWalkInConsoleScreen() {
   const [residentName, setResidentName] = useState<string | undefined>(undefined);
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
   const [registerLoading, setRegisterLoading] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
   const fetchMetrics = useCallback(async () => {
@@ -78,7 +77,6 @@ export default function AdminWalkInConsoleScreen() {
     residentId?: string;
     residentName?: string;
   }) => {
-    setFormError(null);
     setFormSuccess(null);
     setRegisterLoading(true);
 
@@ -91,6 +89,7 @@ export default function AdminWalkInConsoleScreen() {
         entryType: 'WALK_IN',
         snapshot: {
           visitorName: data.visitorName,
+          phone: data.phone?.trim() || undefined,
           idProofNumber: data.idProofNumber,
           vehicleNumber: data.vehicleNumber,
         },
@@ -106,7 +105,9 @@ export default function AdminWalkInConsoleScreen() {
       setActiveTab('PENDING');
       loadData();
     } catch (err: any) {
-      setFormError(err?.message || 'Failed to initiate walk-in request');
+      const detail = err?.response?.data?.details?.[0]?.message;
+      // The card shows this and keeps what was typed, so the admin can correct it and retry.
+      throw new Error(detail || err?.response?.data?.message || err?.message || 'Failed to initiate walk-in request');
     } finally {
       setRegisterLoading(false);
     }
@@ -183,7 +184,6 @@ export default function AdminWalkInConsoleScreen() {
               selectedResidentId={residentId}
               selectedResidentName={residentName}
               formSuccess={formSuccess}
-              formError={formError}
             />
           </ScrollView>
         )}

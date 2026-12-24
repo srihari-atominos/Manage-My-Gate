@@ -444,7 +444,11 @@ class ComplaintService {
       }).session(session);
       
       if (existingPass) {
-        await visitorPassService.revokePass(existingPass._id, session);
+        await visitorPassService.revokePass(existingPass._id, orgId, session, {
+          actorId: adminId,
+          canManagePasses: true,
+          reason: 'Complaint reassigned',
+        });
       }
 
       // Create new pass if Vendor assignment

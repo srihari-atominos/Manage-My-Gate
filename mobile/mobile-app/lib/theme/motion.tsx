@@ -29,10 +29,22 @@ export function timing(duration: number = motion.duration.base) {
   return { duration, easing: standardEasing, reduceMotion: ReduceMotion.System };
 }
 
+// Not a real hook: Reanimated reads the OS setting once at app start and returns that constant.
+const readReducedMotion = useReducedMotion;
+
+/**
+ * Drops an `entering`/`exiting`/`layout` animation when the OS "Reduce Motion" (iOS) or
+ * "Remove animations" (Android) setting is on. Reanimated's own skipping leaves the view
+ * at its first frame there, i.e. invisible, so the animation must not be attached at all.
+ */
+export function unlessReducedMotion<T>(animation: T): T | undefined {
+  return readReducedMotion() ? undefined : animation;
+}
+
 /**
  * Entering-animation presets for `Animated.View entering={...}`.
  * `index` staggers siblings (list rows, dashboard sections).
- * With Reduce Motion on, Reanimated skips these and renders the final state.
+ * With Reduce Motion on, `enter.*` returns undefined and the final state renders at once.
  */
 const presets = {
   fade: (index = 0) =>
@@ -71,7 +83,7 @@ type EnterPreset = keyof typeof presets;
 function safePreset(name: EnterPreset) {
   return (index = 0) => {
     try {
-      return presets[name](index);
+      return unlessReducedMotion(presets[name](index));
     } catch {
       return undefined;
     }

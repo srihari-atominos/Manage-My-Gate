@@ -109,6 +109,7 @@ const amenityReservationHoldSchema = new mongoose.Schema(
       advanceAmount: { type: Number, default: 0 },
       dueNowAmount: { type: Number, default: 0 },
       balanceAmount: { type: Number, default: 0 },
+      payAfterApproval: { type: Boolean, default: false },
     },
     // Staff member who created the hold on the resident's behalf (null when self-booked).
     bookedBy: {

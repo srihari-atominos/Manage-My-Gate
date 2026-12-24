@@ -1,14 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
-  Linking,
+    Linking,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   View,
 } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import {
@@ -910,8 +909,7 @@ export default function ExpenseDetailsScreen() {
 
       {/* Modal: Outcome Feedback */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade" onRequestClose={() => { /* the UPI outcome must be answered; Back does not dismiss it */ }}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        <KeyboardAvoidingContainer
           className="flex-1 justify-end"
           style={{ backgroundColor: colors.overlay }}
         >
@@ -965,7 +963,7 @@ export default function ExpenseDetailsScreen() {
             </View>
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAvoidingContainer>
       </Modal>
 
       {/* Modern Standardized Mark Expense Paid Sheet */}

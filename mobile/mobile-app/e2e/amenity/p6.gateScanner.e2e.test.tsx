@@ -54,7 +54,7 @@ const openScanner = async () => {
 
 const scan = async (view: any, token: string) => {
   await typeInto(view, 'Enter Pass Token or QR Code...', token);
-  fireEvent.press(view.getByLabelText('Search Pass Code'));
+  fireEvent.press(view.getByLabelText('Verify pass code'));
   await waitFor(() => expect(lastCall('POST', '/passes/check-in')).toBeTruthy(), { timeout: 15000 });
 };
 

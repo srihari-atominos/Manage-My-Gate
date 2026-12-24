@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
-import { KeyboardLiftContext } from '@/components/layout/KeyboardAwareScrollView';
-import { useKeyboard } from '@/components/layout/useKeyboard';
+import { View } from 'react-native';
+import { useBackInterceptor } from '@/components/navigation/useBackInterceptor';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '@/components/ui/text';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { CommunityEngagementFlowHeader } from './CommunityEngagementFlowHeader';
@@ -66,17 +66,6 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
   const [cancelModalVisible, setCancelModalVisible] = useState(false);
   const [stepError, setStepError] = useState<string | null>(null);
   const [savingDraft, setSavingDraft] = useState(false);
-  const { height: windowHeight } = useWindowDimensions();
-  const { keyboardShown, keyboardHeight } = useKeyboard();
-  const [wizardHeight, setWizardHeight] = useState<number | null>(null);
-  const androidKeyboardPadding =
-    Platform.OS === 'android' &&
-    keyboardShown &&
-    keyboardHeight > 0 &&
-    wizardHeight !== null &&
-    wizardHeight >= windowHeight - 80
-      ? keyboardHeight
-      : 0;
 
   // Initialize with initialType or existing item for edit on mount
   useEffect(() => {
@@ -162,6 +151,14 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
     }
   };
 
+  // Android back: previous step, or the "discard?" question on the first step.
+  useBackInterceptor(() => {
+    if (loadingItem) return false;
+    if (isFirstStep) handleClose();
+    else goBack();
+    return true;
+  });
+
   const handleConfirmCancel = () => {
     setCancelModalVisible(false);
     reset();
@@ -180,15 +177,7 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
   }
 
   return (
-    <KeyboardLiftContext.Provider value>
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={0}
-      onLayout={(e) => {
-        const h = e?.nativeEvent?.layout?.height;
-        if (h && h > 0) setWizardHeight(h);
-      }}
-      style={androidKeyboardPadding > 0 ? { paddingBottom: androidKeyboardPadding } : undefined}
+    <KeyboardAvoidingContainer
       className="flex-1 bg-background"
     >
       <View className="flex-1">
@@ -311,8 +300,7 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
           onCancel={() => setCancelModalVisible(false)}
         />
       </View>
-    </KeyboardAvoidingView>
-    </KeyboardLiftContext.Provider>
+    </KeyboardAvoidingContainer>
   );
 };
 

@@ -11,18 +11,21 @@ import StaffPassScreen from '@/app/(resident)/visitor/staff-pass';
 import { renderScreen, nav } from '../helpers/render';
 import { signInAs, ActorInfo } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';
-import { tap, typeInto, typePhone } from '../helpers/ui';
+import { tap, holdToConfirm, typeInto, typePhone } from '../helpers/ui';
 import { collection, oid, closeDb } from '../helpers/db';
 
 afterAll(closeDb);
 
 const MINUTE = 60 * 1000;
 
+/** One-time cab and delivery passes are valid for the whole of the chosen day ("Valid all day"). */
+const endOfToday = () => new Date().setHours(23, 59, 59, 999);
+
 type View = Awaited<ReturnType<typeof renderScreen>>;
 
 /** Submits the wizard's last step and returns the persisted pass, asserting the UI shows its code. */
 const generateAndLoadPass = async (view: View, resident: ActorInfo) => {
-  await tap(view, 'Generate Pass');
+  await holdToConfirm(view, 'Hold to Generate Pass');
   await waitFor(() => expect(findCalls('POST', '/visitor-pass').length).toBe(1));
   const create = lastCall('POST', '/visitor-pass')!;
   expect({ status: create.status, body: create.status === 201 ? 'ok' : create.responseBody }).toEqual({ status: 201, body: 'ok' });
@@ -67,45 +70,39 @@ describe('P1 other pass types — resident wizards → backend', () => {
     const view = await renderScreen(<InviteVisitorScreen />);
 
     await typeInto(view, 'e.g. Housewarming Party, Team Lunch', 'Empty Party');
-    await tap(view, 'Generate Pass');
+    await holdToConfirm(view, 'Hold to Generate Pass');
 
     expect(await view.findByText('Please add at least one guest to the group list.')).toBeOnTheScreen();
     expect(findCalls('POST', '/visitor-pass')).toHaveLength(0);
   });
 
-  it('cab pass: stores the vehicle plate and a short arrival window', async () => {
+  it('cab pass: stores the vehicle plate and is valid all day', async () => {
     const residentA = await signInAs('residentA');
     const view = await renderScreen(<CabPassScreen />);
 
     await typeInto(view, 'e.g. KA-01-MJ-4920', 'ka-01-mj-4920');
 
-    const startedAt = Date.now();
     const { pass } = await generateAndLoadPass(view, residentA);
     expect(pass).toMatchObject({ passType: 'CAB', vehicleDetails: expect.objectContaining({ number: 'KA-01-MJ-4920' }) });
-    const validFor = new Date(pass.validity.endDate).getTime() - startedAt;
-    expect(validFor).toBeGreaterThan(10 * MINUTE);
-    expect(validFor).toBeLessThanOrEqual(60 * MINUTE);
+    expect(new Date(pass.validity.endDate).getTime()).toBe(endOfToday());
   });
 
-  it('delivery pass: stores the partner and order and expires after the chosen hour', async () => {
+  it('delivery pass: stores the partner and order and is valid all day', async () => {
     const residentA = await signInAs('residentA');
     const view = await renderScreen(<DeliveryPassScreen />);
 
     await typeInto(view, 'e.g. #ORD-992014', 'ORD-1001');
 
-    const startedAt = Date.now();
     const { pass } = await generateAndLoadPass(view, residentA);
     expect(pass).toMatchObject({
       passType: 'DELIVERY',
       deliveryDetails: expect.objectContaining({ orderId: 'ORD-1001' }),
     });
     expect(pass.deliveryDetails.partner).toBeTruthy();
-    const validFor = new Date(pass.validity.endDate).getTime() - startedAt;
-    expect(validFor).toBeGreaterThan(55 * MINUTE);
-    expect(validFor).toBeLessThanOrEqual(65 * MINUTE);
+    expect(new Date(pass.validity.endDate).getTime()).toBe(endOfToday());
   });
 
-  it('service pass: stores the recurring weekdays, daily slot and date range', async () => {
+  it('service pass: stores the recurring weekdays and date range', async () => {
     const residentA = await signInAs('residentA');
     const view = await renderScreen(<StaffPassScreen />);
 
@@ -117,7 +114,6 @@ describe('P1 other pass types — resident wizards → backend', () => {
     expect(pass).toMatchObject({
       passType: 'SERVICE',
       visitorDetails: expect.objectContaining({ name: 'Sunita Devi', phone: '+919876500002' }),
-      validity: expect.objectContaining({ timeWindowStart: '07:00', timeWindowEnd: '20:00' }),
     });
     expect([...pass.validity.allowedDays].sort()).toEqual([1, 2, 3, 4, 5, 6]);
     expect(pass.usageLimit.maxUses).toBeGreaterThan(1);

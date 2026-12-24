@@ -25,7 +25,7 @@ const latestNotification = async (who: Actor, title: string, bodyIncludes: strin
 
 describe('P10 visitor notifications → right person, right screen', () => {
   it('walk-in request alerts the host and opens their walk-in approvals', async () => {
-    const w = await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Notify Nia' } });
+    const w = await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Notify Nia', phone: '9866666601' } });
     expect(w.status).toBe(201);
 
     const note = await latestNotification('residentA', 'Gate Approval Required', 'Notify Nia');

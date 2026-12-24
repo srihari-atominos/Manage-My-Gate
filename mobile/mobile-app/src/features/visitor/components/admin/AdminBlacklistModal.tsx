@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions } from 'react-native';
+import { View, Modal, TouchableOpacity, Pressable, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -77,9 +78,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="fade" transparent statusBarTranslucent={true} onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={0}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
@@ -187,7 +186,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

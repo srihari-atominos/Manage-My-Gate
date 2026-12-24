@@ -726,7 +726,7 @@ function GateConsoleScreenContent() {
         gateName: t('default_gate_name', 'Main gate'),
         snapshot: {
           visitorName: data.visitorName,
-          phone: data.phone?.replace(/\D/g, ''),
+          phone: data.phone?.trim() || undefined,
           idProofNumber: data.idProofNumber,
           vehicleNumber: data.vehicleNumber,
           photoUrl,

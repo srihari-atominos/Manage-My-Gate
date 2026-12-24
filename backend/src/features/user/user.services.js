@@ -1843,13 +1843,8 @@ export class UserService {
     try {
       // Internal audit search (non-disclosing)
       if (email || mobile) {
-        const searchConditions = [];
-        if (email) searchConditions.push({ email: email.toLowerCase() });
-        // The user model stores the number as `phone`; searching a non-existent `mobile` field never matched
-        const normalizedMobile = mobile ? normalizePhone(mobile) : null;
-        if (normalizedMobile) searchConditions.push({ phone: normalizedMobile });
-
-        const existingUser = await userRepository.findOne({ $or: searchConditions });
+        const existingUser =
+          (await userRepository.findByEmail(email)) || (await userRepository.findByPhone(mobile));
         if (existingUser) {
           logger.info(`[Public Deletion Request] Matched existing user ID: ${existingUser._id}. Pending verification ticket generated.`);
           userEvents.emit('USER_UPDATED', { userId: existingUser._id, action: 'deletion_requested', email, mobile });

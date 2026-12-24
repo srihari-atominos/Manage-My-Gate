@@ -11,7 +11,7 @@ import { store } from '@/src/store/store';
 import { setAdminQueueTab, setAdminQueueSearch } from '@/src/features/amenities/store/amenityBookingSlice';
 import { renderScreen, nav } from '../helpers/render';
 import { signInAs } from '../helpers/session';
-import { lastCall, resetApiLog } from '../helpers/api';
+import { findCalls, lastCall, resetApiLog } from '../helpers/api';
 import { typeInto, expectVisible } from '../helpers/ui';
 import { closeDb, oid } from '../helpers/db';
 import { bookAs, amenityApiAs, amenityCollection, walletBalance, HoldInput } from '../helpers/amenity';
@@ -130,7 +130,7 @@ describe('P7a cancel and cash', () => {
     const { reservation } = await bookAs('residentB', { facilityKey: 'court', daysAhead: 3, start: '18:50', end: '19:50' }, { paymentMethod: 'WALLET' });
     const before = await walletBalance('residentB');
     const view = await openQueue('UPCOMING', reservation.reservationNumber);
-    expect(lastCall('GET', '/amenity-management/reservations')!.url).toContain(`search=${reservation.reservationNumber}`);
+    expect(findCalls('GET', '/amenity-management/reservations').map((call) => call.url).join(' ')).toContain(`search=${reservation.reservationNumber}`);
     await openBooking(view, reservation._id);
     fireEvent.press(view.getByTestId('admin-booking-cancel'));
 

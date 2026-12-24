@@ -6,9 +6,9 @@
  * Fully supports AmenityFacility (Phase 6A/6B) and preserves backwards compatibility with legacy Amenity.
  */
 
+import { AmenityImage } from './AmenityImage';
 import React from 'react';
-import { getImageUrl } from '@/src/utils/imageUrl';
-import { View, Image } from 'react-native';
+import { View } from 'react-native';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -115,13 +115,15 @@ export function AmenityCatalogCard({
       >
         {/* Image-led hero: photo, soft navy scrim, name and availability */}
         <View className="relative h-44 w-full overflow-hidden bg-navy">
-          {imageUrl ? (
-            <Image accessible={false} source={{ uri: getImageUrl(imageUrl) }} className="h-full w-full" resizeMode="cover" />
-          ) : (
-            <View className="h-full w-full items-center justify-center opacity-40">
-              <Building2 size={40} color={colors.onNavy} />
-            </View>
-          )}
+          <AmenityImage
+            uri={imageUrl}
+            className="h-full w-full"
+            fallback={
+              <View className="h-full w-full items-center justify-center opacity-40">
+                <Building2 size={40} color={colors.onNavy} />
+              </View>
+            }
+          />
 
           {/* Soft navy scrim keeps the overlaid text legible on any photo */}
           <View pointerEvents="none" className="absolute inset-0 bg-navy/20" />

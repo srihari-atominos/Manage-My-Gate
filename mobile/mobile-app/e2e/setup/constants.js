@@ -20,6 +20,7 @@ const cacheDir = path.resolve(__dirname, '..', cfg.cache);
 module.exports = {
   suite,
   port,
+  staticOtp: '246810',
   apiUrl: `http://127.0.0.1:${port}/api/v1`,
   apiV2Url: `http://127.0.0.1:${port}/api/v2`,
   socketUrl: `http://127.0.0.1:${port}`,

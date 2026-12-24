@@ -106,7 +106,13 @@ export interface AmenityFacility {
   /** INVENTORY_TOOLS: longest loan and whether returns are inspected */
   maxLoanHours?: number;
   requiresInspection?: boolean;
-  paymentPolicy?: { mode: AmenityPaymentMode; advanceType?: 'FIXED' | 'PERCENT'; advanceValue?: number };
+  paymentPolicy?: {
+    mode: AmenityPaymentMode;
+    advanceType?: 'FIXED' | 'PERCENT';
+    advanceValue?: number;
+    /** On facilities needing approval: pay when booking, or once an admin approves. */
+    collectWhen?: 'AT_BOOKING' | 'AFTER_APPROVAL';
+  };
   cancellationPolicy?: { isAllowed?: boolean; refundCutoffHours?: number; refundPercentage?: number };
 }
 
@@ -121,6 +127,8 @@ export interface AmenityAmountSchedule {
   advanceAmount: number;
   dueNowAmount: number;
   balanceAmount: number;
+  /** Nothing is paid until an admin approves the booking. */
+  payAfterApproval?: boolean;
 }
 
 // Resource Domain Model

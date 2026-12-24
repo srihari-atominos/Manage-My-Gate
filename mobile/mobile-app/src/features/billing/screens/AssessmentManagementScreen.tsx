@@ -7,9 +7,8 @@ import {
   Pressable,
   TouchableOpacity,
   Modal,
-  Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
@@ -578,7 +577,7 @@ export function AssessmentManagementScreen() {
         onRequestClose={() => {
           if (!isExecutingRun) setShowRunConfirmModal(false);
         }}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <KeyboardAvoidingContainer style={{ flex: 1 }}>
         <Pressable
           accessibilityRole="button"
           className="flex-1 items-center justify-center p-4 active:opacity-70"
@@ -732,7 +731,7 @@ export function AssessmentManagementScreen() {
             </View>
           </Pressable>
         </Pressable>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
       </Modal>
 
       {/* Confirmation Modal for Delete Assessment Rule */}

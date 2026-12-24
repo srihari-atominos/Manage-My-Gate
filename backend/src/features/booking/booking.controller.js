@@ -4,7 +4,7 @@ import HttpError from '../../utils/httpError.utils.js';
 
 const hasBookingOperatorPermission = (req) => {
   const permissions = req.tenantPermissions || req.user?.permissions || [];
-  return ['amenities:scanner', 'amenities:admin_calander', 'amenities:dashboard']
+  return ['amenities:scanner', 'amenities:admin_calendar', 'amenities:admin_calander', 'amenities:booking_queue', 'amenities:dashboard']
     .some((permission) => permissions.includes(permission));
 };
 

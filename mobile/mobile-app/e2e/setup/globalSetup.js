@@ -22,13 +22,20 @@ const waitForBackend = async (timeoutMs = 60000) => {
   throw new Error(`Backend did not start on port ${E2E.port}. See ${E2E.backendLogFile}`);
 };
 
-const login = async (email, password) => {
-  const res = await fetch(`${E2E.apiUrl}/auth/login`, {
+const post = async (route, payload) => {
+  const res = await fetch(`${E2E.apiUrl}${route}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Client-Type': 'APP' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(payload),
   });
-  const body = await res.json();
+  return { res, body: await res.json() };
+};
+
+/** Signs in with an emailed code, the way the app does. Password sign-in no longer exists (410). */
+const login = async (email) => {
+  const sent = await post('/auth/login/email-otp', { email });
+  if (!sent.res.ok) throw new Error(`E2E code request failed for ${email}: ${sent.res.status} ${sent.body?.message}`);
+  const { res, body } = await post('/auth/login/email-otp/verify', { email, code: E2E.staticOtp });
   if (!res.ok || !body?.data?.token) {
     throw new Error(`E2E login failed for ${email}: ${res.status} ${body?.message}`);
   }
@@ -47,6 +54,10 @@ module.exports = async () => {
 
   const env = {
     ...process.env,
+    // Never reach a real SMS, email or voice provider from a test run, whatever backend/.env holds.
+    MSG91_AUTH_KEY: '',
+    GOOGLE_REFRESH_TOKEN: '',
+    FISH_AUDIO_API_KEY: '',
     PORT: String(E2E.port),
     NODE_ENV: 'test',
     MONGODB_URI: E2E.mongoUri,
@@ -68,6 +79,11 @@ module.exports = async () => {
     stdio: ['ignore', 'ignore', 'inherit'],
   });
 
+  // Seeded actors sign in with a fixed code (see otp.services.js, review accounts).
+  const seeded = JSON.parse(fs.readFileSync(E2E.fixtureFile, 'utf8'));
+  env.REVIEW_IDENTIFIERS = Object.values(seeded.actors).map((a) => a.email).join(',');
+  env.REVIEW_STATIC_OTP = E2E.staticOtp;
+
   const logFd = fs.openSync(E2E.backendLogFile, 'w');
   const backend = spawn(process.execPath, ['server.js'], {
     cwd: E2E.backendDir,
@@ -82,7 +98,7 @@ module.exports = async () => {
   const fixture = JSON.parse(fs.readFileSync(E2E.fixtureFile, 'utf8'));
   fixture.sessions = {};
   for (const [actor, info] of Object.entries(fixture.actors)) {
-    fixture.sessions[actor] = await login(info.email, fixture.password);
+    fixture.sessions[actor] = await login(info.email);
   }
   fs.writeFileSync(E2E.fixtureFile, JSON.stringify(fixture, null, 2));
 };

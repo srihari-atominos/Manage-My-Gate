@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
 import { fontFamily, radius } from '../../lib/theme/tokens';
@@ -14,6 +15,8 @@ export interface OtpInputFieldProps {
   variant?: 'card' | 'light' | 'navy';
   /** Focus the first code cell once it is shown. */
   autoFocus?: boolean;
+  /** Show dots instead of digits until the eye icon is tapped. On by default. */
+  maskable?: boolean;
 }
 
 export const OtpInputField = ({
@@ -25,8 +28,11 @@ export const OtpInputField = ({
   cellClassName,
   variant = 'card',
   autoFocus = false,
+  maskable = true,
 }: OtpInputFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
+  // The code stays hidden until the person taps the eye.
+  const [isRevealed, setIsRevealed] = useState(false);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handlePress = () => {
@@ -58,12 +64,12 @@ export const OtpInputField = ({
       const borderColor = error
         ? colors.destructive
         : isCurrentFocus
-        ? colors.primary
-        : isNavy
-        ? 'rgba(255, 255, 255, 0.22)'
-        : isFilled
-        ? colors.foreground
-        : colors.input;
+          ? colors.primary
+          : isNavy
+            ? 'rgba(255, 255, 255, 0.22)'
+            : isFilled
+              ? colors.foreground
+              : colors.input;
 
       cells.push(
         <View
@@ -79,13 +85,12 @@ export const OtpInputField = ({
             backgroundColor: isNavy
               ? 'rgba(255, 255, 255, 0.08)'
               : error
-              ? colors.dangerSoft
-              : colors.card,
+                ? colors.dangerSoft
+                : colors.card,
             borderWidth: isCurrentFocus ? 2 : 1.5,
             borderColor,
           }}
-          className={cellClassName}
-        >
+          className={cellClassName}>
           <Text
             style={{
               fontSize: length >= 6 ? 19 : 22,
@@ -94,9 +99,8 @@ export const OtpInputField = ({
               textAlign: 'center',
               lineHeight: length >= 6 ? 24 : 28,
               includeFontPadding: false,
-            }}
-          >
-            {char}
+            }}>
+            {char && maskable && !isRevealed ? '•' : char}
           </Text>
         </View>
       );
@@ -104,38 +108,55 @@ export const OtpInputField = ({
     return cells;
   };
 
-  return (
-    <Pressable
-      accessibilityRole="button"
-      className={cn('flex-row items-center justify-between relative w-full', className, 'active:opacity-70')}
-      onPress={handlePress}
-    >
-      <View pointerEvents="none" className="flex-row items-center justify-center w-full gap-2">
-        {renderCells()}
-      </View>
+  const eyeColor = isNavy ? 'rgba(255, 255, 255, 0.8)' : colors.mutedForeground;
 
-      <TextInput
-        ref={inputRef}
-        value={value}
-        onChangeText={onValueChange}
-        maxLength={length}
-        keyboardType="number-pad"
-        accessibilityLabel={`Enter ${length}-digit verification code`}
-        textContentType="oneTimeCode"
-        autoComplete="one-time-code"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          opacity: 0.01,
-          zIndex: 20,
-        }}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-      />
-    </Pressable>
+  return (
+    <View className="w-full flex-row items-center gap-2">
+      <Pressable
+        accessibilityRole="button"
+        className={cn(
+          'relative flex-1 flex-row items-center justify-between',
+          className,
+          'active:opacity-70'
+        )}
+        onPress={handlePress}>
+        <View pointerEvents="none" className="w-full flex-row items-center justify-center gap-2">
+          {renderCells()}
+        </View>
+
+        <TextInput
+          ref={inputRef}
+          value={value}
+          onChangeText={onValueChange}
+          maxLength={length}
+          keyboardType="number-pad"
+          accessibilityLabel={`Enter ${length}-digit verification code`}
+          textContentType="oneTimeCode"
+          autoComplete="one-time-code"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            opacity: 0.01,
+            zIndex: 20,
+          }}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+        />
+      </Pressable>
+      {maskable ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isRevealed ? 'Hide code' : 'Show code'}
+          hitSlop={8}
+          onPress={() => setIsRevealed((shown) => !shown)}
+          className="h-11 w-11 items-center justify-center rounded-full active:opacity-60">
+          {isRevealed ? <EyeOff size={20} color={eyeColor} /> : <Eye size={20} color={eyeColor} />}
+        </Pressable>
+      ) : null}
+    </View>
   );
 };
 

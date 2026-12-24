@@ -1,6 +1,6 @@
 import { runSoon } from '@/src/utils/runSoon';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, ScrollView, RefreshControl, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/src/store/store';
@@ -292,7 +292,7 @@ export function WalletScreen() {
           onClose={() => setShowTopUpSheet(false)}
           title="Top Up Maintenance Wallet"
         >
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="w-full">
+          <View className="w-full">
             <View className="py-2 gap-4">
               {/* Apple Review Guideline 3.1.3(e) Goods and Services Outside of the App notice */}
               <View className="bg-muted rounded-xl p-3 flex-row items-center gap-3">
@@ -393,7 +393,7 @@ export function WalletScreen() {
                 {isGatewayReady ? <Icon as={ChevronRight} size={18} className="text-primary-foreground shrink-0" /> : null}
               </Button>
             </View>
-          </KeyboardAvoidingView>
+          </View>
         </BottomSheet>
 
         {/* Refund always returns via Razorpay to the original payment account. */}
@@ -402,7 +402,7 @@ export function WalletScreen() {
           onClose={closeRefundSheet}
           title={t('refund_wallet_balance', 'Refund Wallet Balance')}
         >
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="w-full">
+          <View className="w-full">
             <View className="py-2 gap-4">
               {refundErrorMessage ? (
                 <ErrorBanner
@@ -482,7 +482,7 @@ export function WalletScreen() {
                 </Text>
               </Button>
             </View>
-          </KeyboardAvoidingView>
+          </View>
         </BottomSheet>
 
         {/* Razorpay WebView Checkout Modal for Top-Up */}

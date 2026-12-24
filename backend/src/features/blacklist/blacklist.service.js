@@ -2,12 +2,16 @@ import { restoreLocalFromBlob } from '../../services/blobStorage.service.js';
 import { deleteBlobForLocalPath } from '../../services/blobStorage.service.js';
 import blacklistRepository from './blacklist.repository.js';
 import blacklistEvents from './blacklist.events.js';
+import notificationService from '../notification/notification.service.js';
+import Role from '../role/role.model.js';
+import OrgMembership from '../orgMembership/orgMembership.model.js';
 import HttpError from '../../utils/httpError.utils.js';
 import fs from 'fs';
 import faceServiceClient from '../staffFaceProfile/faceService.client.js';
 import { encryptEmbedding, decryptEmbedding } from '../staffFaceProfile/staffFaceProfile.crypto.js';
 import { readSimilaritySetting } from '../../utils/faceThreshold.utils.js';
 import logger from '../../utils/logger.utils.js';
+import { normalizePhone as toE164 } from '../../utils/phone.utils.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -29,7 +33,8 @@ export class BlacklistService {
     const normalizedData = {
       ...data,
       name: normalizeName(data.name),
-      phone: normalizePhone(data.phone) || undefined,
+      // E.164 with its leading +, the form visitors' numbers are stored and matched in.
+      phone: toE164(data.phone) || normalizePhone(data.phone) || undefined,
       idProofNumber: normalizeIdProof(data.idProofNumber) || undefined,
       plate: data.plate ? String(data.plate).trim().toUpperCase() : undefined,
     };
@@ -105,6 +110,55 @@ export class BlacklistService {
    */
   async checkMatch(orgId, query) {
     return await blacklistRepository.findMatch(orgId, query);
+  }
+
+  /**
+   * Tell the Community Admins that a blacklisted visitor was refused.
+   * Fire-and-forget: it never throws, so an alert problem cannot change the refusal itself.
+   * Repeats for the same entry and source within an hour produce a single alert.
+   */
+  async notifyBlockedAttempt(orgId, { entry, visitorName, hostId, source }) {
+    try {
+      const roles = await Role.find({ orgId, name: 'Community Admin' }).select('_id').lean();
+      if (!roles.length) return;
+      const roleIds = roles.map((role) => role._id);
+      const memberships = await OrgMembership.find({
+        orgId,
+        status: 'Active',
+        $or: [{ roleId: { $in: roleIds } }, { roleIds: { $in: roleIds } }],
+      })
+        .select('userId')
+        .lean();
+      const recipients = [...new Set(memberships.map((membership) => String(membership.userId)))];
+      const hour = Math.floor(Date.now() / 3_600_000);
+
+      const results = await Promise.allSettled(
+        recipients.map((recipientId) =>
+          notificationService.createNotification({
+            recipientId,
+            orgId,
+            title: 'Blacklisted Visitor Blocked',
+            body: `${visitorName || entry.name || 'A visitor'} was blocked during ${source}. Reason on file: ${entry.reason || 'not given'}.`,
+            actionUrl: '#/visitor-management',
+            type: 'WARNING',
+            dedupKey: `blacklist-blocked:${entry._id}:${source}:${recipientId}:${hour}`,
+            metadata: {
+              type: 'BLACKLIST_BLOCKED',
+              blacklistId: String(entry._id),
+              hostId: hostId ? String(hostId) : null,
+              source,
+            },
+          })
+        )
+      );
+      for (const result of results) {
+        if (result.status === 'rejected') {
+          logger.error(`[Blacklist] Blocked-visitor alert failed: ${result.reason?.message}`);
+        }
+      }
+    } catch (err) {
+      logger.error(`[Blacklist] Blocked-visitor alert failed: ${err?.message}`);
+    }
   }
 
   /**

@@ -244,8 +244,8 @@ export const useVilla = () => {
   )
 
   const removeResident = useCallback(
-    async (villaId, userId) => {
-      const result = await dispatch(removeResidentThunk({ villaId, userId }))
+    async (villaId, userId, override) => {
+      const result = await dispatch(removeResidentThunk({ villaId, userId, override }))
       if (removeResidentThunk.fulfilled.match(result)) {
         dispatch(fetchVillaByIdAsync(villaId))
         return result.payload

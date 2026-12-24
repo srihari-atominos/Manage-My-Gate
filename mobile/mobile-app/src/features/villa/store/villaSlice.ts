@@ -4,6 +4,7 @@ import villaService, {
   VillaPayload,
   BatchGenerateParams,
 } from '../services/villaService';
+import type { DuesOverride } from '../services/villaService';
 
 export interface ResidentSubdocument {
   _id?: string;
@@ -230,9 +231,12 @@ export const updateResidencyTypeThunk = createAsyncThunk(
 
 export const removeResidentThunk = createAsyncThunk(
   'villa/removeResident',
-  async ({ villaId, userId }: { villaId: string; userId: string }, { rejectWithValue }) => {
+  async (
+    { villaId, userId, override }: { villaId: string; userId: string; override?: DuesOverride },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await villaService.removeResident(villaId, userId);
+      const response = await villaService.removeResident(villaId, userId, override);
       return { villaId, userId, data: response };
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || error.message || 'Failed to remove resident');

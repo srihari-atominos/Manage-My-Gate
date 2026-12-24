@@ -1,5 +1,6 @@
 import React from 'react';
-import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, View, ModalProps as RNModalProps } from 'react-native';
+import { Modal as RNModal, Pressable, View, ModalProps as RNModalProps } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '../ui/text';
 import { X } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
@@ -39,8 +40,8 @@ export const Modal = ({
       {...props}
     >
       {/* Moves the dialog up when the keyboard opens, so its fields and buttons stay visible. */}
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
+        keyboardGap={16}
         className={cn('flex-1 items-center justify-center p-4', className)}
       >
         <Pressable
@@ -80,7 +81,7 @@ export const Modal = ({
           )}
           {children}
         </Animated.View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </RNModal>
   );
 };

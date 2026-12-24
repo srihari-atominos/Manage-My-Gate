@@ -1,8 +1,9 @@
+import { useBackInterceptor } from '@/components/navigation/useBackInterceptor';
 import { useKeyboard } from '@/components/layout/useKeyboard';
 import { SubmitStatusButton } from '@/components/ui/SubmitStatusButton';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, ScrollView, Alert, Pressable, Platform, Image as RNImage, KeyboardAvoidingView, Keyboard } from 'react-native';
+import { View, ScrollView, Alert, Pressable, Platform, Image as RNImage, Keyboard } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -380,6 +381,13 @@ export function ResidentRaiseTicketScreen() {
       setStep((prev) => (prev - 1) as any);
     }
   };
+
+  // Android back goes to the previous step instead of discarding the ticket.
+  useBackInterceptor(() => {
+    if (step === 1 || submitSucceeded || submittedTicket) return false;
+    if (!isSubmitting) handlePrevStep();
+    return true;
+  });
 
   // Convert Base64/DataURL to Blob for web upload
   const dataURLtoFile = (dataurl: string, filename: string) => {
@@ -921,10 +929,7 @@ export function ResidentRaiseTicketScreen() {
 
         {/* STICKY BOTTOM ACTION FOOTER (hidden while typing so the form keeps its room) */}
         {!keyboardShown ? (
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
-        >
+        <View>
           <View
             className="z-30 bg-card px-4 tablet:px-6 pt-3 shadow-md"
             style={{ paddingBottom: Math.max(insets.bottom, 16) }}
@@ -963,7 +968,7 @@ export function ResidentRaiseTicketScreen() {
               )}
             </ResponsiveContainer>
           </View>
-        </KeyboardAvoidingView>
+        </View>
         ) : null}
 
         {/* LIVE WEB CAMERA VIEWFINDER MODAL */}

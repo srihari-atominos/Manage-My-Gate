@@ -99,6 +99,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
         {/* Guest Phone + Integrated Contact Picker */}
         <PhoneInput
           label={t('phone_number', 'Phone Number')}
+          required
           value={details.phone}
           onChangeText={(phone: string) => onDetailsChange({ ...details, phone })}
           testID="guest-phone"

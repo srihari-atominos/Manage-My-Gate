@@ -53,3 +53,19 @@ test('blacklist rules normalize phone', async () => {
   const { req } = await runRules(createBlacklistRules, { orgId: 'x', name: 'N', reason: 'r', phone: '98765 43210' });
   assert.equal(req.body.phone, '+919876543210');
 });
+
+test('guest passes need a phone number, group passes do not', async () => {
+  const phoneErrors = async (body) =>
+    (await runRules(createPassRules, body)).errors.filter((e) => e.path === 'visitorDetails.phone').length;
+  assert.equal(await phoneErrors({ passType: 'GUEST', visitorDetails: { name: 'Sam' } }), 1);
+  assert.equal(await phoneErrors({ passType: 'ADMIN_GUEST', visitorDetails: { name: 'Sam' } }), 1);
+  assert.equal(await phoneErrors({ passType: 'DELIVERY', visitorDetails: { name: 'Swiggy' } }), 0);
+  assert.equal(
+    await phoneErrors({ passType: 'GUEST', isGroupPass: true, visitorDetails: { name: 'Birthday' }, groupGuests: [{ name: 'A' }] }),
+    0,
+  );
+});
+
+test('phoneVariants finds entries stored without the leading +', () => {
+  assert.ok(phoneVariants('+919877777777').includes('919877777777'));
+});

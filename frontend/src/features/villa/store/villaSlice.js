@@ -191,9 +191,9 @@ export const updateResidencyTypeThunk = createAsyncThunk(
 
 export const removeResidentThunk = createAsyncThunk(
   'villa/removeResident',
-  async ({ villaId, userId }, { dispatch, rejectWithValue }) => {
+  async ({ villaId, userId, override }, { dispatch, rejectWithValue }) => {
     try {
-      const response = await villaService.removeResident(villaId, userId)
+      const response = await villaService.removeResident(villaId, userId, override)
       dispatch(fetchVillaStatsAsync())
       return response
     } catch (error) {

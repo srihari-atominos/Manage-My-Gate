@@ -22,11 +22,14 @@ export interface PricingAndPolicyData {
   paymentMode?: PaymentCollectionMode;
   advanceType?: 'FIXED' | 'PERCENT';
   advanceValue?: number | string;
+  paymentCollectWhen?: 'AT_BOOKING' | 'AFTER_APPROVAL';
   maxBookingsPerDay?: number | string;
 }
 
 export interface PricingAndPolicyStepProps {
   archetype: AmenityArchetype;
+  /** Bookings wait for an admin's approval, so the payment time can be chosen. */
+  requiresApproval?: boolean;
   data: PricingAndPolicyData;
   onChange: (data: PricingAndPolicyData) => void;
   errors?: Partial<Record<keyof PricingAndPolicyData, string>>;
@@ -34,6 +37,7 @@ export interface PricingAndPolicyStepProps {
 
 export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
   archetype,
+  requiresApproval = false,
   data,
   onChange,
   errors = {},
@@ -42,6 +46,8 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
   const currentPricingType = data.pricingType || 'FREE';
   const paymentMode: PaymentCollectionMode = data.paymentMode || 'FULL';
   const advanceType = data.advanceType || 'PERCENT';
+  const collectWhen = data.paymentCollectWhen || 'AT_BOOKING';
+  const hasDeposit = Number(data.securityDeposit) > 0;
   // How the rate is charged (matches the server's pricing for each facility type).
   const rateUnit =
     currentPricingType === 'DAILY'
@@ -168,9 +174,10 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
       </View>
 
       {/* When the price is paid */}
-      {currentPricingType !== 'FREE' ? (
+      {currentPricingType !== 'FREE' || (requiresApproval && hasDeposit) ? (
         <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
           <Text className="text-sm font-bold text-foreground">{t('amenity_create_pay_title', 'When is it paid?')}</Text>
+          {currentPricingType !== 'FREE' ? (
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label={t('amenity_create_pay_full', 'In full when booking')}
@@ -191,6 +198,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
               testID="pay-mode-PAY_AT_GATE"
             />
           </View>
+          ) : null}
           {paymentMode === 'ADVANCE' ? (
             <View className="gap-2">
               <View className="flex-row flex-wrap gap-2">
@@ -220,6 +228,32 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
                 error={errors.advanceValue}
                 testID="create-advance-value"
               />
+            </View>
+          ) : null}
+          {requiresApproval ? (
+            <View className="gap-2">
+              <Text className="text-xs font-semibold text-foreground">
+                {t('amenity_create_collect_when', 'This amenity needs approval. When do residents pay?')}
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                <Chip
+                  label={t('amenity_create_collect_now', 'Pay now')}
+                  selected={collectWhen === 'AT_BOOKING'}
+                  onPress={() => onChange({ ...data, paymentCollectWhen: 'AT_BOOKING' })}
+                  testID="collect-when-AT_BOOKING"
+                />
+                <Chip
+                  label={t('amenity_create_collect_after', 'Pay after approval')}
+                  selected={collectWhen === 'AFTER_APPROVAL'}
+                  onPress={() => onChange({ ...data, paymentCollectWhen: 'AFTER_APPROVAL' })}
+                  testID="collect-when-AFTER_APPROVAL"
+                />
+              </View>
+              <Text variant="muted" className="text-xs">
+                {collectWhen === 'AFTER_APPROVAL'
+                  ? t('amenity_create_collect_after_sub', 'Residents book without paying. They are asked to pay once an admin approves. A rejected request costs them nothing.')
+                  : t('amenity_create_collect_now_sub', 'Residents pay when they request the booking. If an admin rejects it, the money goes back to their wallet.')}
+              </Text>
             </View>
           ) : null}
           <Text variant="muted" className="text-xs">

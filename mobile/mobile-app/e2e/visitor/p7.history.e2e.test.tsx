@@ -57,7 +57,7 @@ describe('P7 history & audit logs', () => {
 
       const walkIn = await apiAs('guardA', 'POST', '/visitor-log/walk-in', {
         residentId: actor('residentA').id,
-        snapshot: { visitorName: 'Audit Walkin' },
+        snapshot: { visitorName: 'Audit Walkin', phone: '9866666602' },
       });
       await apiAs('residentA', 'PATCH', `/visitor-log/walk-in/${walkIn.body.data._id}/resolve`, { action: 'REJECT' });
     });

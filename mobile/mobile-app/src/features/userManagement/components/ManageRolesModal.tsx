@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, Modal, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { View, ScrollView, Modal, Pressable } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Key, Check } from 'lucide-react-native';
 import { Button } from '@/components/common/Button';
@@ -70,8 +71,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
@@ -164,7 +164,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

@@ -8,6 +8,7 @@ import React from 'react';
 import { waitFor, fireEvent } from '@testing-library/react-native';
 import AmenityBookingRoute from '@/app/(resident)/amenities/booking/[id]';
 import { store } from '@/src/store/store';
+import amenityManagementService from '@/src/features/amenities/services/amenityManagementService';
 import { resetV2BookingState } from '@/src/features/amenities/store/amenityBookingSlice';
 import { renderScreen, nav } from '../helpers/render';
 import { signInAs } from '../helpers/session';
@@ -54,12 +55,19 @@ const next = async (view: any) => {
     if (!n) throw new Error('no step indicator: ' + JSON.stringify(visibleTexts(view)));
     return n;
   }, { timeout: 15000 });
-  await tap(view, /^(Continue|Create Hold & Proceed)$/);
+  await tap(view, /^(Continue|Review & Continue|Create Hold & Proceed)$/);
   await waitFor(() => expect(currentStep(view)).toBeGreaterThan(from), { timeout: 15000 });
 };
 const createHold = async (view: any) => {
   await next(view);
   await waitFor(() => expect(lastCall('POST', '/amenity-management/holds')?.status).toBe(201), { timeout: 15000 });
+};
+/** Leaves the wizard through its own "leave" dialog so the slot is free for other tests. */
+const releaseHeldTime = async (view: any) => {
+  const holdId = lastCall('POST', '/amenity-management/holds')!.responseBody.data.hold._id;
+  await fireEvent.press(view.getByLabelText('Go back to previous step'));
+  await tap(view, 'Leave & Release Hold');
+  await waitFor(() => expect(lastCall('POST', `/holds/${holdId}/expire`)?.status).toBe(200), { timeout: 15000 });
 };
 const reservationFromConfirm = () => lastCall('POST', '/reservations/confirm')!.responseBody.data.reservation;
 const noLegacyBooking = () => expect(findCalls('POST', '/amenity-bookings')).toHaveLength(0);
@@ -70,10 +78,8 @@ describe('P5a booking wizard: pay from the wallet (court, full payment)', () => 
     const before = await walletBalance('residentB');
     const view = await openBooking('court', 7);
 
-    await next(view); // schedule → players
-    await next(view); // players → review
-    await expectVisible(view, 'Review Booking Details');
-    await createHold(view);
+    await createHold(view); // details → review & pay
+    await expectVisible(view, 'Your time is held');
 
     await expectVisible(view, 'Pay ₹300 from wallet');
     expect(view.getByText('Due now')).toBeOnTheScreen();
@@ -94,8 +100,6 @@ describe('P5a booking wizard: advance + balance (party hall)', () => {
     await signInAs('residentA');
     const view = await openBooking('hall', 25);
     await expectVisible(view, 'Full Day');
-    await next(view);
-    await next(view);
     await createHold(view);
 
     await expectVisible(view, 'Pay ₹3,250 from wallet');
@@ -115,8 +119,6 @@ describe('P5a booking wizard: pay at the gate (lawn sessions)', () => {
     const view = await openBooking('hallSessions', 9);
     await expectVisible(view, 'Available sessions');
     await tap(view, 'Evening');
-    await next(view);
-    await next(view);
     await createHold(view);
 
     await expectVisible(view, 'Nothing now');
@@ -134,11 +136,8 @@ describe('P5a booking wizard: overnight stay and multi-day loan', () => {
   it('books a two-night stay from check-in to check-out', async () => {
     await signInAs('residentA');
     const view = await openBooking('guestRoom', 2);
-    await next(view); // suite (single suite auto-selected) → check-in
     await expectVisible(view, 'Nights');
-    fireEvent.press(view.getByLabelText('Increase count'));
-    await next(view);
-    await next(view);
+    await fireEvent.press(view.getAllByLabelText('Increase count')[0]); // nights come before the party size
     await createHold(view);
 
     const hold = lastCall('POST', '/amenity-management/holds')!;
@@ -151,11 +150,8 @@ describe('P5a booking wizard: overnight stay and multi-day loan', () => {
   it('lends tools for several days with the deposit due now', async () => {
     await signInAs('residentB');
     const view = await openBooking('tools', 5);
-    await next(view); // equipment (single kit auto-selected) → schedule
     await expectVisible(view, 'Return');
     await tap(view, 'After 2 day(s)');
-    await next(view);
-    await next(view);
     await createHold(view);
 
     const hold = lastCall('POST', '/amenity-management/holds')!;
@@ -169,8 +165,6 @@ describe('P5a booking wizard: online payment and leaving', () => {
   it('pays online and shows the booking the server created from the verified payment', async () => {
     await signInAs('residentA');
     const view = await openBooking('court', 7);
-    await next(view);
-    await next(view);
     await createHold(view);
     await tap(view, 'Pay online');
     await tap(view, 'Pay ₹300 online');
@@ -193,15 +187,46 @@ describe('P5a booking wizard: online payment and leaving', () => {
     noLegacyBooking();
   });
 
-  it('releases the held time when the resident leaves the payment step', async () => {
+  it('stays on the details with the reason when the time cannot be held', async () => {
     await signInAs('residentB');
-    const view = await openBooking('court', 7);
-    await next(view);
-    await next(view);
+    const view = await openBooking('court', 6);
+    const holdSpy = jest.spyOn(amenityManagementService, 'createHold').mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 409, data: { success: false, message: 'Someone just took this time.' } },
+    });
+    await tap(view, /^Review & Continue$/);
+
+    await expectVisible(view, /Someone just took this time/);
+    expect(view.queryByText('Confirm booking')).toBeNull();
+    holdSpy.mockRestore();
+    await createHold(view);
+    await expectVisible(view, 'Your time is held');
+    await releaseHeldTime(view);
+  });
+
+  it('gives the held time back when the resident changes the details', async () => {
+    await signInAs('residentA');
+    const view = await openBooking('court', 6);
     await createHold(view);
     const holdId = lastCall('POST', '/amenity-management/holds')!.responseBody.data.hold._id;
 
-    fireEvent.press(view.getByLabelText('Go back to previous step'));
+    await fireEvent.press(view.getByLabelText('Change details'));
+    await waitFor(() => expect(lastCall('POST', `/holds/${holdId}/expire`)?.status).toBe(200), { timeout: 15000 });
+    expect((await (await amenityCollection('reservation_holds')).findOne({ _id: oid(holdId) }))!.status).toBe('EXPIRED');
+
+    // The very same time can be held again.
+    await createHold(view);
+    await expectVisible(view, 'Your time is held');
+    await releaseHeldTime(view);
+  });
+
+  it('releases the held time when the resident leaves the payment step', async () => {
+    await signInAs('residentB');
+    const view = await openBooking('court', 7);
+    await createHold(view);
+    const holdId = lastCall('POST', '/amenity-management/holds')!.responseBody.data.hold._id;
+
+    await fireEvent.press(view.getByLabelText('Go back to previous step'));
     await tap(view, 'Leave & Release Hold');
     await waitFor(() => expect(lastCall('POST', `/holds/${holdId}/expire`)?.status).toBe(200), { timeout: 15000 });
     const hold = await (await amenityCollection('reservation_holds')).findOne({ _id: oid(holdId) });

@@ -1,7 +1,7 @@
+import { AmenityImage } from './AmenityImage';
 import React from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
-import { getImageUrl } from '@/src/utils/imageUrl';
-import { View, Image, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Text } from '@/components/ui/text';
 import { AmenityFacility } from '../types/amenityDomain.types';
@@ -101,18 +101,15 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
       >
         {/* Hero Cover Image Header */}
         <View className="h-44 w-full relative bg-muted overflow-hidden">
-          {imageUrl ? (
-            <Image
-              accessible={false}
-              source={{ uri: getImageUrl(imageUrl) }}
-              className="w-full h-full"
-              resizeMode="cover"
-            />
-          ) : (
-            <View className="w-full h-full items-center justify-center bg-primary/10">
-              <Building2 size={44} className="text-primary/50" />
-            </View>
-          )}
+          <AmenityImage
+            uri={imageUrl}
+            className="w-full h-full"
+            fallback={
+              <View className="w-full h-full items-center justify-center bg-primary/10">
+                <Building2 size={44} className="text-primary/50" />
+              </View>
+            }
+          />
 
           {/* Top Badges Row */}
           <View className="absolute top-3 inset-x-3 flex-row justify-between items-center gap-2 z-10">

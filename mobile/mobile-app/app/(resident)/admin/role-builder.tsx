@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { View, ScrollView, FlatList, RefreshControl, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ScrollView, FlatList, RefreshControl, TouchableOpacity, Alert, Modal } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { ChevronLeft, ChevronRight, Plus, Hash, X, ShieldCheck } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
@@ -343,8 +344,7 @@ export default function RoleBuilderScreen() {
 
       {/* Quick Jump To Page Modal (matching User Management exactly) */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={showPageJumpModal} transparent statusBarTranslucent={true} animationType="fade" onRequestClose={() => setShowPageJumpModal(false)}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        <KeyboardAvoidingContainer
           style={{ flex: 1 }}
         >
           <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
@@ -389,7 +389,7 @@ export default function RoleBuilderScreen() {
               </View>
             </View>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAvoidingContainer>
       </Modal>
     </ScreenShell>
   );

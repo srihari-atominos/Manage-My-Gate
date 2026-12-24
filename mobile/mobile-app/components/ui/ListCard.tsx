@@ -191,8 +191,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           ) : null}
         </View>
 
-        {/* Badges */}
-        {(status || secondaryBadge) && (
+        {/* Badges (cards with their own right-hand content show them in the footer row instead) */}
+        {hasBadges && !hasSplitFooter && (
           <View className="ms-2 shrink-0 items-end justify-center gap-1">
             {status ? (
               <StatusBadge label={status.label} variant={status.variant} size="sm" />

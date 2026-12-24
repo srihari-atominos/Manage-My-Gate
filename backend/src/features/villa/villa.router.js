@@ -287,4 +287,34 @@ router.delete(
   villaController.removeResident
 );
 
+/**
+ * @swagger
+ * /villas/{id}/residents/{userId}/dues:
+ *   get:
+ *     summary: Outstanding dues of a resident on this unit
+ */
+router.get(
+  '/:id/residents/:userId/dues',
+  correlationIdMiddleware,
+  isAuthenticated,
+  tenantContext,
+  authorizePermission('villas', 'update'),
+  villaController.getResidentDues
+);
+
+/**
+ * @swagger
+ * /villas/{id}/residents/{userId}/no-dues-certificate:
+ *   get:
+ *     summary: No-dues certificate (PDF)
+ */
+router.get(
+  '/:id/residents/:userId/no-dues-certificate',
+  correlationIdMiddleware,
+  isAuthenticated,
+  tenantContext,
+  authorizePermission('villas', 'update'),
+  villaController.downloadNoDuesCertificate
+);
+
 export default router;

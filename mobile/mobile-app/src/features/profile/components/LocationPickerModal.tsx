@@ -6,9 +6,9 @@ import {
   Pressable,
   ScrollView,
   TextInput as RNTextInput,
-  Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import {
   X,
   MapPin,
@@ -52,6 +52,7 @@ export function LocationPickerModal({
   onSelectLocation,
 }: LocationPickerModalProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
 
   const [step, setStep] = useState<PickerStep>('country');
@@ -219,8 +220,7 @@ export function LocationPickerModal({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         className="flex-1 justify-end"
         style={{ backgroundColor: colors.overlay }}
       >
@@ -592,7 +592,7 @@ export function LocationPickerModal({
           </ScrollView>
 
           {/* Footer action row if a selection is in progress */}
-          <View className="flex-row items-center justify-between gap-2 border-t border-border bg-popover px-4 pb-10 pt-4">
+          <View className="flex-row items-center justify-between gap-2 border-t border-border bg-popover px-4 pt-4" style={{ paddingBottom: Math.max(insets.bottom, 12) + 12 }}>
             <Button
               variant="outline"
               size="default"
@@ -617,7 +617,7 @@ export function LocationPickerModal({
             ) : null}
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 }

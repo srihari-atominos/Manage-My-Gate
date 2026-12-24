@@ -6,10 +6,10 @@ import {
   Pressable,
   ScrollView,
   useWindowDimensions,
-  KeyboardAvoidingView,
-  Platform,
+    Platform,
   Switch,
 } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from './text';
 import { Button } from './button';
 import { Chip } from '../common/Chip';
@@ -113,8 +113,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
         className="flex-1 items-center justify-end"
       >
@@ -496,7 +495,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
             </Button>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

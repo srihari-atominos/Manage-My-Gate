@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   RefreshCw,
 } from 'lucide-react-native';
+import { useBackInterceptor } from '@/components/navigation/useBackInterceptor';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { Text } from '@/components/ui/text';
@@ -303,6 +304,13 @@ export default function RecordExpenseScreen() {
     }
   };
 
+
+  // Android back returns to the receipt step instead of discarding the entered details.
+  useBackInterceptor(() => {
+    if (currentSlide === 0) return false;
+    setCurrentSlide(0);
+    return true;
+  });
 
   const handleNextSlide = () => {
     setCurrentSlide(1);

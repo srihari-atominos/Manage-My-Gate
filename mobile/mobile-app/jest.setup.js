@@ -24,6 +24,11 @@ jest.mock('expo-crypto', () => ({
     mockUuidCounter += 1;
     return `00000000-0000-4000-8000-${String(mockUuidCounter).padStart(12, '0')}`;
   }),
+  getRandomBytes: jest.fn(() => new Uint8Array(16)),
+  getRandomBytesAsync: jest.fn().mockResolvedValue(new Uint8Array(16)),
+  digestStringAsync: jest.fn().mockResolvedValue('mock-hash'),
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  CryptoEncoding: { HEX: 'hex', BASE64: 'base64' },
 }));
 
 // Global Mocks for Jest environment
@@ -121,15 +126,6 @@ jest.mock('expo-file-system/legacy', () => ({
   downloadAsync: jest.fn().mockResolvedValue({ uri: 'file:///cache/download' }),
 }));
 
-
-jest.mock('expo-crypto', () => ({
-  randomUUID: jest.fn(() => '10000000-1000-4000-8000-100000000000'),
-  getRandomBytes: jest.fn(() => new Uint8Array(16)),
-  getRandomBytesAsync: jest.fn().mockResolvedValue(new Uint8Array(16)),
-  digestStringAsync: jest.fn().mockResolvedValue('mock-hash'),
-  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
-  CryptoEncoding: { HEX: 'hex', BASE64: 'base64' },
-}));
 
 jest.mock('expo-router', () => ({ useRouter: jest.fn(() => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), replace: jest.fn() })), useLocalSearchParams: jest.fn(() => ({})), usePathname: jest.fn(() => ''), Link: 'Link' }));
 

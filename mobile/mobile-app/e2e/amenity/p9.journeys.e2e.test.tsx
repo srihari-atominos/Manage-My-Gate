@@ -75,7 +75,7 @@ const guardScans = async (reservationNumber: string) => {
   await signInAs('guardA');
   const view = await renderScreen(<ScannerScreen />);
   await typeInto(view, 'Enter Pass Token or QR Code...', reservationNumber);
-  await fireEvent.press(view.getByLabelText('Search Pass Code'));
+  await fireEvent.press(view.getByLabelText('Verify pass code'));
   await waitFor(() => expect(lastCall('POST', '/passes/check-in')).toBeTruthy(), { timeout: 15000 });
   return view;
 };

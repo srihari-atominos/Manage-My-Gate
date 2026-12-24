@@ -7,6 +7,11 @@ export const tap = async (view: View, text: string | RegExp) => {
   await fireEvent.press(await view.findByText(text));
 };
 
+/** Confirms a press-and-hold button the way a screen reader does: with its "activate" action. */
+export const holdToConfirm = async (view: View, label: string | RegExp) => {
+  await fireEvent(await view.findByLabelText(label), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+};
+
 /** Types into the input identified by its placeholder. */
 export const typeInto = async (view: View, placeholder: string | RegExp, value: string) => {
   await fireEvent.changeText(await view.findByPlaceholderText(placeholder), value);

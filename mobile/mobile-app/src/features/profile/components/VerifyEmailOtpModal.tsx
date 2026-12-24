@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Modal, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Modal, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { OtpInputField } from '@/components/auth/OtpInputField';
@@ -32,6 +34,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
   devCode = null,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const [otp, setOtp] = useState('');
   const [countdown, setCountdown] = useState(60);
@@ -79,13 +82,12 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="flex-1" onPress={onClose} />
-          <View className="w-full max-w-[640px] self-center overflow-hidden rounded-t-3xl bg-popover px-5 pb-8 pt-2 shadow-2xl">
+          <View className="w-full max-w-[640px] self-center overflow-hidden rounded-t-3xl bg-popover px-5 pt-2 shadow-2xl" style={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}>
             <SheetGrabHandle onClose={onClose} />
 
             {/* Header Icon & Title */}
@@ -185,7 +187,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

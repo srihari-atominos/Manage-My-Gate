@@ -266,7 +266,7 @@ function AdminGateLogsContent() {
                 key={log._id}
                 log={log}
                 onForceCheckout={handleOpenForceCheckout}
-                onPress={handleOpenDetails}
+                onPress={log.rawPass ? handleOpenDetails : undefined}
               />
             );
             // Only the first rows animate in; later rows of the paginated list render immediately.

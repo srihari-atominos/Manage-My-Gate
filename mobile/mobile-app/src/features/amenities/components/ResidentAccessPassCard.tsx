@@ -208,8 +208,12 @@ export function ResidentAccessPassCard({
         </View>
         <Text variant="muted" className="max-w-xs text-center text-xs text-muted-foreground">
           {reservation.bookingStatus === 'PENDING_APPROVAL'
-            ? 'Access pass will be generated upon reservation approval.'
-            : reservation.accessStatus === 'NOT_APPLICABLE'
+            ? reservation.amountSchedule?.payAfterApproval
+              ? 'After approval, pay the amount due to receive your access pass.'
+              : 'Access pass will be generated upon reservation approval.'
+            : reservation.amountSchedule?.payAfterApproval && Number(reservation.balanceAmount) > 0
+              ? `Pay ₹${Number(reservation.balanceAmount)} to receive your access pass.`
+              : reservation.accessStatus === 'NOT_APPLICABLE'
               ? 'No digital access pass is required for this facility.'
               : 'Access pass unavailable.'}
         </Text>

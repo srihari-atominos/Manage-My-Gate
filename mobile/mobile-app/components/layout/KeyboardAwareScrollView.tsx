@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
   StyleSheet,
 } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useKeyboard } from './useKeyboard';
 
 /**
@@ -17,6 +18,9 @@ import { useKeyboard } from './useKeyboard';
  * twice and forms could be scrolled far past their last field.
  */
 export const KeyboardLiftContext = React.createContext(false);
+
+// Test doubles of the safe-area module may not export the context.
+const InsetsContext = SafeAreaInsetsContext ?? React.createContext(null);
 
 export interface KeyboardAwareScrollViewProps extends ScrollViewProps {
   children: React.ReactNode;
@@ -54,6 +58,9 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
     const touchStartRef = useRef<{ x: number; y: number } | null>(null);
     const { height: windowHeight } = useWindowDimensions();
     const { keyboardHeight } = useKeyboard();
+    // Android reports the keyboard height without the navigation bar it also covers.
+    const bottomInset = React.useContext(InsetsContext)?.bottom ?? 0;
+    const navigationBarHeight = Platform.OS === 'android' ? bottomInset : 0;
     // Android only: how far the keyboard actually covers this scroll view. iOS uses
     // automaticallyAdjustKeyboardInsets, which already reserves exactly that space; adding padding
     // on top of it left a keyboard-sized gap at the bottom and let forms scroll far past their end.
@@ -73,7 +80,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
       scrollNode.measureInWindow((_sx: number, scrollYOnScreen: number, _sw: number, scrollHeightOnScreen: number) => {
         if (!scrollHeightOnScreen || scrollHeightOnScreen <= 0) return;
         const scrollBottom = scrollYOnScreen + scrollHeightOnScreen;
-        const keyboardTop = kbHeight > 0 ? windowHeight - kbHeight : scrollBottom;
+        const keyboardTop = kbHeight > 0 ? windowHeight - kbHeight - navigationBarHeight : scrollBottom;
 
         if (Platform.OS !== 'ios' && !liftedByParent && kbHeight > 0 && scrollBottom > keyboardTop + 16) {
           const overlap = Math.round(scrollBottom - keyboardTop);
@@ -100,7 +107,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
           }
         });
       });
-    }, [enableAutoScroll, extraScrollHeight, keyboardHeight, liftedByParent, windowHeight]);
+    }, [enableAutoScroll, extraScrollHeight, keyboardHeight, liftedByParent, navigationBarHeight, windowHeight]);
 
     useEffect(() => {
       if (needsKeyboardPadding && keyboardShownRef.current) {

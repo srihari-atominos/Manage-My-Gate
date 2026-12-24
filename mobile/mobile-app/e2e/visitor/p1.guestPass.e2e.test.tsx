@@ -8,7 +8,7 @@ import InviteVisitorScreen from '@/app/(resident)/visitor/invite';
 import { renderScreen } from '../helpers/render';
 import { signInAs } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';
-import { tap, typeInto, typePhone } from '../helpers/ui';
+import { tap, holdToConfirm, typeInto, typePhone } from '../helpers/ui';
 import { collection, oid, closeDb } from '../helpers/db';
 
 afterAll(closeDb);
@@ -22,7 +22,7 @@ describe('P1 guest pass — resident invite wizard → backend', () => {
 
     await typeInto(view, 'e.g. Ramesh Chandra', 'Kiran Guest');
     await typePhone(view, 'guest-phone', '9876543210');
-    await tap(view, 'Generate Pass');
+    await holdToConfirm(view, 'Hold to Generate Pass');
 
     await waitFor(() => expect(findCalls('POST', '/visitor-pass').length).toBe(1));
     const create = lastCall('POST', '/visitor-pass')!;
@@ -48,9 +48,10 @@ describe('P1 guest pass — resident invite wizard → backend', () => {
       usageLimit: expect.objectContaining({ maxUses: 1, currentUses: 0 }),
     });
 
-    // "Arriving Now (Valid 4 Hours)" — the default slot — must expire 4 hours after issue.
-    const validForMs = new Date(stored!.validity.endDate).getTime() - new Date(stored!.createdAt).getTime();
-    expect(Math.abs(validForMs - 4 * 60 * 60 * 1000)).toBeLessThan(5 * 60 * 1000);
+    // A guest pass covers the whole of the chosen visit date (today by default).
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 59, 999);
+    expect(new Date(stored!.validity.endDate).getTime()).toBe(endOfToday.getTime());
 
     const token = await (await collection('visitorpasstokens')).findOne({ passId: oid(pass._id) });
     expect(token).toMatchObject({ shortKey: pass.shortKey, orgId: oid(residentA.orgId) });
@@ -60,9 +61,20 @@ describe('P1 guest pass — resident invite wizard → backend', () => {
     await signInAs('residentA');
     const view = await renderScreen(<InviteVisitorScreen />);
 
-    await tap(view, 'Generate Pass');
+    await holdToConfirm(view, 'Hold to Generate Pass');
 
     expect(await view.findByText('Please enter the guest name.')).toBeOnTheScreen();
+    expect(findCalls('POST', '/visitor-pass')).toHaveLength(0);
+  });
+
+  it('asks for the guest phone number, which the backend requires, before sending anything', async () => {
+    await signInAs('residentA');
+    const view = await renderScreen(<InviteVisitorScreen />);
+
+    await typeInto(view, 'e.g. Ramesh Chandra', 'No Phone');
+    await holdToConfirm(view, 'Hold to Generate Pass');
+
+    expect(await view.findByText('Please enter the guest phone number.')).toBeOnTheScreen();
     expect(findCalls('POST', '/visitor-pass')).toHaveLength(0);
   });
 
@@ -73,7 +85,7 @@ describe('P1 guest pass — resident invite wizard → backend', () => {
 
     await typeInto(view, 'e.g. Ramesh Chandra', 'Short Phone');
     await typePhone(view, 'guest-phone', '12345');
-    await tap(view, 'Generate Pass');
+    await holdToConfirm(view, 'Hold to Generate Pass');
 
     expect(await view.findByText('Please enter a valid phone number.')).toBeOnTheScreen();
     expect(findCalls('POST', '/visitor-pass')).toHaveLength(0);

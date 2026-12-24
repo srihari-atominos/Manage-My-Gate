@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
-import { View, Modal, Pressable, ScrollView, Image, Alert, Linking, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Modal, Pressable, ScrollView, Image, Alert, Linking } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { X, Users, User as UserIcon, MessageCircle, Send, Phone, MessageSquare } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
@@ -149,8 +150,7 @@ export const ResidentDirectoryModal = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
@@ -403,7 +403,7 @@ export const ResidentDirectoryModal = ({
           </View>
         ) : null}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

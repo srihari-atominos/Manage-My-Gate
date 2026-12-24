@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import * as Location from 'expo-location';
 import { View, ScrollView, Modal, Pressable, Alert, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -70,6 +71,7 @@ interface SelectedAvatarFile {
 }
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const dispatch = useDispatch();
   const { t, tRole } = useTranslation();
@@ -1165,7 +1167,7 @@ export default function ProfileScreen() {
             <Text accessibilityRole="header" className="py-2 text-center text-lg font-bold tracking-tight text-foreground">
               {t('profile_photo_options', 'Update Profile Photo')}
             </Text>
-            <View className="gap-3 px-4 pb-5 pt-1">
+            <View className="gap-3 px-4 pt-1" style={{ paddingBottom: Math.max(insets.bottom, 12) + 8 }}>
               <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
                 {/* Option 1: Live Camera */}
                 <Pressable

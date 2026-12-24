@@ -6,6 +6,7 @@ import logger, { loggerStorage } from '../../utils/logger.utils.js';
 import OrgMembership from '../orgMembership/orgMembership.model.js';
 import User from '../user/user.model.js';
 import Villa from './villa.model.js';
+import { getResidentDues } from './residentDues.service.js';
 
 export class VillaService {
   async checkVillaExists(villaNumber, organisationId, session = null) {
@@ -862,7 +863,7 @@ const staffData = isStaffMember
     }
   }
 
-  async removeResident(villaId, userId, orgId) {
+  async removeResident(villaId, userId, orgId, { acknowledgeDues = false, reason = '', actorId = null } = {}) {
     const correlationId = loggerStorage.getStore() || 'N/A';
     logger.info(`removeResident request received`, { villaId, userId, orgId, correlationId });
 
@@ -885,8 +886,24 @@ const staffData = isStaffMember
       });
 
       if (residentToRemove) {
+        // Moving out with unpaid dues needs an explicit, explained override.
+        const dues = await getResidentDues({ villaId: villa._id, userId, orgId, session });
+        const overrideReason = String(reason || '').trim();
+        if (dues.hasDues && !(acknowledgeDues && overrideReason)) {
+          throw new HttpError(
+            409,
+            `This resident still owes Rs. ${dues.totalOutstanding.toLocaleString('en-IN')} on this unit. Collect the dues, or confirm removal and give a reason.`,
+            dues
+          );
+        }
+
         if (!villa.history) villa.history = [];
         villa.history.push({
+          ...(dues.hasDues && {
+            duesAtMoveOut: dues.totalOutstanding,
+            duesOverrideReason: overrideReason,
+            duesOverrideBy: actorId,
+          }),
           userId: residentToRemove.userId?._id || residentToRemove.userId,
           residencyType: residentToRemove.residencyType,
           moveInDate: residentToRemove.assignedAt || new Date(),

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { store } from '@/src/store/store';
-import { updateTokenAndUser } from '@/src/features/auth/store/authSlice';
+import { bootstrapAuth, updateTokenAndUser } from '@/src/features/auth/store/authSlice';
 import storage from '@/src/utils/storage';
 
 const E2E = require('../setup/constants');
@@ -59,6 +59,11 @@ export const signInAs = async (name: Actor) => {
   await storage.setItem('refreshToken', session.refreshToken);
   await storage.setItem('user', JSON.stringify(user));
   store.dispatch(updateTokenAndUser({ token: session.token, refreshToken: session.refreshToken, user }));
+  // The step above only refreshes a session; a restored one is also marked signed in, which opens the live connection.
+  store.dispatch({
+    type: bootstrapAuth.fulfilled.type,
+    payload: { token: session.token, refreshToken: session.refreshToken, user: (store.getState() as any).auth.user },
+  });
   return actor(name);
 };
 

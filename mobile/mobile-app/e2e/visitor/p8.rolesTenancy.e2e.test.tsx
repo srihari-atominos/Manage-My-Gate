@@ -80,11 +80,11 @@ describe('P8 roles & tenancy', () => {
       residentAPass = await createGuestPassAs('residentA', { visitorDetails: { name: 'Guarded Pass' } });
       const other = await createGuestPassAs('residentA', { visitorDetails: { name: 'Inside Pass' } });
       insideLog = (await apiAs('guardA', 'POST', '/visitor-log/pre-approved', { passId: other._id })).body.data._id;
-      for (const who of ['residentA', 'guardA', 'guardOther']) {
-        const res = await apiAs('adminA', 'POST', '/blacklist', { orgId: actor('adminA').orgId, name: `Probe for ${who}`, reason: 'x' });
+      for (const [i, who] of ['residentA', 'guardA', 'guardOther'].entries()) {
+        const res = await apiAs('adminA', 'POST', '/blacklist', { orgId: actor('adminA').orgId, name: `Probe for ${who}`, phone: `987600010${i}`, reason: 'x' });
         blacklistIds[who] = res.body.data._id;
       }
-      pendingWalkIn = (await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Probe Walkin' } })).body.data._id;
+      pendingWalkIn = (await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Probe Walkin', phone: '9866666602' } })).body.data._id;
     });
 
     const orgA = () => actor('adminA').orgId;
@@ -98,7 +98,7 @@ describe('P8 roles & tenancy', () => {
       ['resident checks a visitor out', 'residentA', 'PATCH', () => `/visitor-log/${insideLog}/checkout`, {}],
       ['guard creates a visitor pass', 'guardA', 'POST', () => '/visitor-pass', () => ({})],
       ['guard revokes a resident’s pass', 'guardA', 'PATCH', () => `/visitor-pass/${residentAPass._id}/status`, { status: 'REVOKED' }],
-      ['resident adds to the blacklist', 'residentA', 'POST', () => '/blacklist', () => ({ orgId: orgA(), name: 'Resident Ban', reason: 'x' })],
+      ['resident adds to the blacklist', 'residentA', 'POST', () => '/blacklist', () => ({ orgId: orgA(), name: 'Resident Ban', phone: '9876000199', reason: 'x' })],
       ['resident removes a blacklist entry', 'residentA', 'DELETE', () => `/blacklist/${blacklistIds.residentA}`, undefined],
       ['guard removes a blacklist entry', 'guardA', 'DELETE', () => `/blacklist/${blacklistIds.guardA}`, undefined],
       ['another community removes a blacklist entry', 'guardOther', 'DELETE', () => `/blacklist/${blacklistIds.guardOther}`, undefined],
@@ -111,21 +111,23 @@ describe('P8 roles & tenancy', () => {
       ['another community reads the gate walk-in board', 'guardOther', 'GET', () => `/visitor-log/org/${orgA()}/walk-ins`, undefined],
     ];
 
-    it.each(cases)('%s → refused', async (_label, who, method, path, body) => {
+    it.each(cases)('%s → refused', async (label, who, method, path, body) => {
       let payload = typeof body === 'function' ? body() : body;
       if (payload?.passId === 'set-in-test') payload = { passId: residentAPass._id };
-      if (payload?.residentId === 'set-in-test') payload = { residentId: actor('residentB').id, snapshot: { visitorName: 'X' } };
+      if (payload?.residentId === 'set-in-test') payload = { residentId: actor('residentB').id, snapshot: { visitorName: 'X', phone: '9866666603' } };
       if (method === 'POST' && path() === '/visitor-pass') {
         payload = {
           passType: 'GUEST',
           villaId: fixture().villas['A-102'],
-          visitorDetails: { name: 'Sneaky' },
+          visitorDetails: { name: 'Sneaky', phone: '9866666604' },
           validity: { startDate: new Date().toISOString(), endDate: new Date(Date.now() + 3600_000).toISOString() },
         };
       }
       const res = await apiAs(who, method, path(), payload);
-      // Refused means the backend said no (401/403) — not that the target happened to be missing.
-      expect({ status: [401, 403].includes(res.status) ? 'refused' : res.status, body: res.body?.message }).toMatchObject({ status: 'refused' });
+      // Refused means the backend said no (401/403), not that the target happened to be missing. Across
+      // communities a 404 is also right: it hides that the record exists (it does, see the test below).
+      const refusals = label.startsWith('another community') ? [401, 403, 404] : [401, 403];
+      expect({ status: refusals.includes(res.status) ? 'refused' : res.status, body: res.body?.message }).toMatchObject({ status: 'refused' });
     });
 
     it('treats visitor-supplied names as text when matching the blacklist', async () => {
@@ -134,7 +136,7 @@ describe('P8 roles & tenancy', () => {
       const pass = await apiAs('residentA', 'POST', '/visitor-pass', {
         passType: 'GUEST',
         villaId: actor('residentA').villaId,
-        visitorDetails: { name: 'Ravi (Jr' },
+        visitorDetails: { name: 'Ravi (Jr', phone: '9866666605' },
         validity: { startDate: new Date().toISOString(), endDate: new Date(Date.now() + 3600_000).toISOString() },
       });
       expect(pass.status).toBe(201);
@@ -163,7 +165,7 @@ describe('P8 roles & tenancy', () => {
       spy.emit('join_room', `user:${actor('residentA').id}`);
       await new Promise((r) => setTimeout(r, 300));
 
-      await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Private Visit' } });
+      await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Private Visit', phone: '9866666602' } });
       await new Promise((r) => setTimeout(r, 800));
 
       spy.close();
@@ -180,7 +182,7 @@ describe('P8 roles & tenancy', () => {
       outsider.emit('join_room', `org:${actor('adminA').orgId}:guards`);
       await new Promise((r) => setTimeout(r, 300));
 
-      const w = await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Guard Room Probe' } });
+      const w = await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Guard Room Probe', phone: '9866666602' } });
       await apiAs('residentA', 'PATCH', `/visitor-log/walk-in/${w.body.data._id}/resolve`, { action: 'REJECT' });
       await new Promise((r) => setTimeout(r, 800));
 
@@ -191,7 +193,7 @@ describe('P8 roles & tenancy', () => {
     it('still delivers alerts to the rightful resident and guards', async () => {
       const resident = await connectAs('residentA');
       const guard = await connectAs('guardA');
-      const w = await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Rightful' } });
+      const w = await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Rightful', phone: '9866666602' } });
       await resident.waitForEvent('GATE_APPROVAL_REQUEST', (p) => p._id === w.body.data._id);
       await apiAs('residentA', 'PATCH', `/visitor-log/walk-in/${w.body.data._id}/resolve`, { action: 'APPROVE' });
       await guard.waitForEvent('GATE_APPROVAL_RESOLVED', (p) => p._id === w.body.data._id);
