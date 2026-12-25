@@ -4,6 +4,7 @@
  * ZERO client-side price formulas.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -122,7 +123,7 @@ export function BookingReviewStep({
       {/* Maker-Checker / Approval Notice */}
       {requiresApproval ? (
         <View className="p-4 rounded-2xl bg-warning-soft border border-warning/20 flex-row items-start gap-3">
-          <AlertCircle size={18} className="text-warning mt-0.5" />
+          <Icon as={AlertCircle} size={18} className="text-warning mt-0.5" />
           <View className="flex-1">
             <Text className="font-bold text-xs text-warning">
               Administrative Approval Required
@@ -134,7 +135,7 @@ export function BookingReviewStep({
         </View>
       ) : (
         <View className="p-4 rounded-2xl bg-success-soft border border-success/20 flex-row items-center gap-3">
-          <ShieldCheck size={18} className="text-success" />
+          <Icon as={ShieldCheck} size={18} className="text-success" />
           <Text className="text-xs text-success font-medium flex-1">
             Instant Confirmation: Your booking will be automatically confirmed upon successful hold.
           </Text>
@@ -143,7 +144,7 @@ export function BookingReviewStep({
 
       {/* Pre-Hold Notice */}
       <View className="p-3 rounded-xl bg-muted flex-row items-center gap-2">
-        <Sparkles size={16} className="text-primary" />
+        <Icon as={Sparkles} size={16} className="text-primary" />
         <Text variant="muted" className="text-2xs text-muted-foreground flex-1">
           Tapping 'Create Hold & Proceed' will place a temporary lock on the selected slot.
         </Text>

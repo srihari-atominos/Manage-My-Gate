@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useRef, useState } from 'react';
 import { Animated, TouchableOpacity, View } from 'react-native';
 import { Building2, Check, ChevronRight, Mail, MailOpen, Trash2 } from 'lucide-react-native';
@@ -98,8 +99,8 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
           isSelected
             ? 'bg-card border-primary'
             : isUnread
-            ? 'bg-card border-border/90'
-            : 'bg-card border-border/80'
+            ? 'bg-card border-border'
+            : 'bg-card border-border'
         }`}
       >
         {/* Selection Checkbox */}
@@ -119,8 +120,8 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
         )}
 
         {/* Notification Type Icon Wrapper */}
-        <View className="p-3 rounded-2xl bg-secondary border border-border/60 shrink-0 mt-0.5">
-          {isInvite ? <Building2 size={20} color="#FF6A00" /> : icon}
+        <View className="p-3 rounded-2xl bg-secondary border border-border shrink-0 mt-0.5">
+          {isInvite ? <Icon as={Building2} size={20} className="text-primary" /> : icon}
         </View>
 
         {/* Content Section */}
@@ -151,13 +152,13 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
             </View>
           ) : null}
 
-          <Text className="text-[0.75rem] text-muted-foreground mt-1 leading-[1.0625rem]" numberOfLines={3}>
+          <Text className="text-[0.75rem] text-muted-foreground mt-1 leading-[1.0625rem]">
             {notification.body || ''}
           </Text>
 
           {/* Invitation Action Buttons & View Details */}
           {isInvite ? (
-            <View className="flex-col gap-2 mt-3 pt-2.5 border-t border-border/50">
+            <View className="flex-col gap-2 mt-3 pt-2.5 border-t border-border">
               {isInviteAccepted ? (
                 <View className="flex-row items-center gap-2">
                   <StatusBadge
@@ -179,8 +180,8 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                     className="h-8 px-3 rounded-lg flex-1"
                   >
                     <View className="flex-row items-center justify-center gap-1">
-                      <Check size={13} color="#FFFFFF" />
-                      <Text className="text-white text-xs font-bold font-sans">
+                      <Icon as={Check} size={13} className="text-primary-foreground" />
+                      <Text className="text-primary-foreground text-xs font-bold">
                         {t('accept', 'Accept')}
                       </Text>
                     </View>
@@ -195,7 +196,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                 <Text className="text-[0.6875rem] font-bold text-primary">
                   {t('view_details', 'View details')}
                 </Text>
-                <ChevronRight size={12} color="#FF6A00" />
+                <Icon as={ChevronRight} size={12} className="text-primary" />
               </TouchableOpacity>
             </View>
           ) : notification.actionUrl ? (
@@ -203,7 +204,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
               <Text className="text-[0.6875rem] font-bold text-primary">
                 {t('view_details', 'View details')}
               </Text>
-              <ChevronRight size={12} color="#FF6A00" />
+              <Icon as={ChevronRight} size={12} className="text-primary" />
             </View>
           ) : null}
         </View>
@@ -219,7 +220,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                 }}
                 disabled={isDeleting}
                 activeOpacity={0.7}
-                className="p-1.5 rounded-full bg-secondary/80 border border-border/40"
+                className="p-1.5 rounded-full bg-secondary/80 border border-border"
                 accessibilityRole="button"
                 accessibilityLabel={
                   isUnread
@@ -228,9 +229,9 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                 }
               >
                 {isUnread ? (
-                  <MailOpen size={14} className="text-primary" />
+                  <Icon as={MailOpen} size={14} className="text-primary" />
                 ) : (
-                  <Mail size={14} className="text-muted-foreground" />
+                  <Icon as={Mail} size={14} className="text-muted-foreground" />
                 )}
               </TouchableOpacity>
             )}
@@ -238,11 +239,11 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
               onPress={handleAnimatedDelete}
               disabled={isDeleting}
               activeOpacity={0.7}
-              className="p-1.5 rounded-full bg-secondary/80 border border-border/40"
+              className="p-1.5 rounded-full bg-secondary/80 border border-border"
               accessibilityRole="button"
               accessibilityLabel={t('delete_notification', 'Delete notification')}
             >
-              <Trash2 size={14} className="text-muted-foreground" />
+              <Icon as={Trash2} size={14} className="text-muted-foreground" />
             </TouchableOpacity>
           </View>
         )}

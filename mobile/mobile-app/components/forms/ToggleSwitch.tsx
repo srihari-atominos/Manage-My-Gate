@@ -27,7 +27,7 @@ export const ToggleSwitch = ({
       {(label || description) ? (
         <View className={cn('min-w-0 flex-1 pe-4', disabled && 'opacity-50')}>
           {label && (
-            <Text className="font-sans text-sm font-semibold text-foreground">
+            <Text className=" text-sm font-semibold text-foreground">
               {label}
             </Text>
           )}

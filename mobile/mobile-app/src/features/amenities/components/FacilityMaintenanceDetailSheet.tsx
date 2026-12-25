@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -112,7 +113,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
                 {amenity.name}
               </Text>
               <View className="flex-row items-center gap-1 mt-1">
-                <MapPin size={13} className="text-muted-foreground shrink-0" />
+                <Icon as={MapPin} size={13} className="text-muted-foreground shrink-0" />
                 <Text className="text-xs font-medium text-muted-foreground flex-1">
                   {amenity.location || 'Community Facilities'}
                 </Text>
@@ -132,15 +133,15 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
           </View>
 
           {/* Archetype & Code Info Row */}
-          <View className="flex-row items-center gap-2 pt-2 border-t border-border/40">
-            <View className="bg-card px-3 py-1 rounded-lg flex-row items-center gap-2 border border-border/60">
+          <View className="flex-row items-center gap-2 pt-2 border-t border-border">
+            <View className="bg-card px-3 py-1 rounded-lg flex-row items-center gap-2 border border-border">
               {renderArchetypeIcon()}
               <Text className="text-2xs font-bold text-foreground">
                 {archetypeMeta.label || amenity.category || amenity.type || 'Facility'}
               </Text>
             </View>
             {amenity.code ? (
-              <View className="bg-card px-3 py-1 rounded-lg border border-border/60">
+              <View className="bg-card px-3 py-1 rounded-lg border border-border">
                 <Text className="text-2xs font-semibold text-muted-foreground">
                   Code: {amenity.code}
                 </Text>
@@ -171,14 +172,14 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
               className="flex-row items-center gap-1 px-3 py-1 rounded-lg bg-primary/10 border border-primary/20 min-h-[2.75rem]"
               accessibilityLabel="Add maintenance window"
             >
-              <Plus size={13} className="text-primary" />
+              <Icon as={Plus} size={13} className="text-primary" />
               <Text className="text-xs font-bold text-primary-ink">Add Window</Text>
             </TouchableOpacity>
           </View>
 
           {/* Loading State */}
           {loading && (
-            <View className="p-6 rounded-2xl bg-card border border-border/60 items-center justify-center gap-2 shadow-sm">
+            <View className="p-6 rounded-2xl bg-card border border-border items-center justify-center gap-2 shadow-sm">
               <AppLoader variant="inline" />
               <Text className="text-xs font-medium text-muted-foreground">
                 Loading maintenance...
@@ -189,7 +190,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
           {/* Error State */}
           {!loading && error && (
             <View className="p-4 rounded-2xl bg-danger-soft gap-2 items-center text-center">
-              <AlertTriangle size={20} className="text-destructive" />
+              <Icon as={AlertTriangle} size={20} className="text-destructive" />
               <Text className="text-xs font-semibold text-destructive text-center">
                 {error || 'Unable to load maintenance windows.'}
               </Text>
@@ -203,8 +204,8 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
 
           {/* Empty State */}
           {!loading && !error && taskList.length === 0 && (
-            <View className="p-6 rounded-2xl bg-card border border-border/60 items-center justify-center gap-2 shadow-sm">
-              <CheckCircle2 size={32} className="text-success" />
+            <View className="p-6 rounded-2xl bg-card border border-border items-center justify-center gap-2 shadow-sm">
+              <Icon as={CheckCircle2} size={32} className="text-success" />
               <Text className="text-sm font-bold text-foreground text-center">
                 No scheduled maintenance windows.
               </Text>
@@ -225,13 +226,13 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
                 return (
                   <View
                     key={String(task._id || idx)}
-                    className="p-4 rounded-3xl bg-card border border-border/60 gap-3 shadow-sm"
+                    className="p-4 rounded-3xl bg-card border border-border gap-3 shadow-sm"
                   >
                     {/* Window Header: Title & Badges */}
                     <View className="flex-row items-start justify-between gap-2">
                       <View className="flex-row items-center gap-2 flex-1">
                         <View className="p-2 rounded-xl bg-primary/10 border border-primary/20">
-                          <Wrench size={14} className="text-primary" />
+                          <Icon as={Wrench} size={14} className="text-primary" />
                         </View>
                         <View className="flex-1">
                           <Text
@@ -250,7 +251,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
                       <View className="flex-row items-center gap-1">
                         {isTaskRecurring && (
                           <View className="px-2 py-0.5 rounded-md bg-info-soft border border-info/20 flex-row items-center gap-1">
-                            <Repeat size={10} className="text-info" />
+                            <Icon as={Repeat} size={10} className="text-info" />
                             <Text className="text-2xs font-bold text-info">
                               Series
                             </Text>
@@ -269,20 +270,20 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
                     {/* Window Schedule Details: Date & Time */}
                     <View className="p-3 rounded-xl bg-muted gap-2">
                       <View className="flex-row items-center gap-2">
-                        <Calendar size={12} className="text-muted-foreground shrink-0" />
+                        <Icon as={Calendar} size={12} className="text-muted-foreground shrink-0" />
                         <Text className="text-xs font-semibold text-foreground">
                           {formatDateDisplay(task.startDate, task.endDate)}
                         </Text>
                       </View>
                       <View className="flex-row items-center gap-2">
-                        <Clock size={12} className="text-muted-foreground shrink-0" />
+                        <Icon as={Clock} size={12} className="text-muted-foreground shrink-0" />
                         <Text className="text-xs font-semibold text-muted-foreground">
                           {formatTimeDisplay(task.startTime, task.endTime)}
                         </Text>
                       </View>
                       {task.assignedStaff ? (
-                        <View className="flex-row items-center gap-2 pt-1 border-t border-border/30">
-                          <Users size={12} className="text-muted-foreground shrink-0" />
+                        <View className="flex-row items-center gap-2 pt-1 border-t border-border">
+                          <Icon as={Users} size={12} className="text-muted-foreground shrink-0" />
                           <Text className="text-xs text-muted-foreground">
                             Assigned Staff: <Text className="font-semibold text-foreground">{task.assignedStaff}</Text>
                           </Text>
@@ -301,7 +302,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
                     ) : null}
 
                     {/* Window Action Buttons Row */}
-                    <View className="flex-row items-center gap-2 pt-1 border-t border-border/40">
+                    <View className="flex-row items-center gap-2 pt-1 border-t border-border">
                       <Button
                         variant="outline"
                         size="sm"
@@ -309,7 +310,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
                         className="flex-1 flex-row items-center justify-center gap-2 border-border active:bg-secondary/60"
                         accessibilityLabel={`Edit window ${taskTitle}`}
                       >
-                        <Edit2 size={12} className="text-foreground" />
+                        <Icon as={Edit2} size={12} className="text-foreground" />
                         <Text className="text-xs font-bold text-foreground">Edit</Text>
                       </Button>
 
@@ -320,7 +321,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
                         className="flex-1 flex-row items-center justify-center gap-2"
                         accessibilityLabel={`Cancel window ${taskTitle}`}
                       >
-                        <Trash2 size={14} className="text-white" />
+                        <Icon as={Trash2} size={14} className="text-white" />
                         <Text className="text-xs font-bold text-white">Cancel</Text>
                       </Button>
                     </View>
@@ -334,12 +335,12 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
           {taskToCancel && (
             <View className="p-4 rounded-2xl bg-destructive/10 border border-destructive/30 gap-3 mt-1">
               <View className="flex-row items-center gap-2">
-                <Trash2 size={16} className="text-destructive" />
+                <Icon as={Trash2} size={16} className="text-destructive" />
                 <Text className="text-sm font-bold text-destructive">
                   Cancel Maintenance Window?
                 </Text>
               </View>
-              <View className="bg-card/90 p-3 rounded-xl border border-border/60 gap-1">
+              <View className="bg-card/90 p-3 rounded-xl border border-border gap-1">
                 <Text className="text-xs text-muted-foreground">
                   Task: <Text className="font-bold text-foreground">{taskToCancel.title || taskToCancel.reason || 'Maintenance'}</Text>
                 </Text>
@@ -380,7 +381,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
         </View>
 
         {/* ── 3. Bottom Actions Row ─────────────────────────────────── */}
-        <View className="pt-3 border-t border-border/60 gap-3">
+        <View className="pt-3 border-t border-border gap-3">
           <Button
             variant="default"
             size="default"
@@ -388,7 +389,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
             className="w-full flex-row items-center justify-center gap-2"
             accessibilityLabel="Add Maintenance Window"
           >
-            <Plus size={16} className="text-primary-foreground" />
+            <Icon as={Plus} size={16} className="text-primary-foreground" />
             <Text className="text-sm font-bold text-primary-foreground">Add Maintenance Window</Text>
           </Button>
 

@@ -1,57 +1,65 @@
 /**
- * Premium Screen Transition Animations
+ * Screen Transition Animations
  *
- * iOS-inspired parallax slide transitions with subtle fade and scale effects.
- * Uses react-native-screens customAnimation API with react-native-reanimated.
+ * Every navigator in the app spreads one of these into its Stack
+ * `screenOptions`, so transition feel is set in this file and nowhere else.
  *
- * Provides a unified animation config object to be spread into
- * Stack screenOptions across all layout files.
+ * The app-wide default is a soft 400ms cross-fade: pages dissolve into one
+ * another instead of sliding, which keeps the shared header band and the global
+ * bottom navigation bar visually still while only the page content changes.
  */
 import { Platform } from 'react-native';
 
+/** How long a page cross-fade runs, in ms. */
+export const PAGE_FADE_DURATION = 400;
+
 /**
- * Premium slide transition with parallax depth effect.
+ * The app-wide page transition: a smooth 400ms cross-fade.
  *
- * Forward: new screen slides in from the right with a slight upscale,
- *          while the current screen slides left with a gentle fade and downscale.
- * Backward: reverses the above with the same smooth curve.
- *
- * This mimics the premium feel of iOS native navigation but works cross-platform.
+ * Fading rather than sliding means the persistent chrome (header band, bottom
+ * nav) does not appear to travel with the page, and a screen that opens on a
+ * skeleton dissolves into its loaded content without a lateral jump.
  */
-export const premiumScreenTransition: any = Platform.select({
-  // Short push/pop (forward and back) so navigation feels immediate; swipe-back still works.
+export const pageFadeTransition: any = Platform.select({
   ios: {
-    animation: 'simple_push',
-    animationDuration: 170,
+    animation: 'fade',
+    animationDuration: PAGE_FADE_DURATION,
     gestureEnabled: true,
     gestureDirection: 'horizontal',
     fullScreenGestureEnabled: true,
   },
   android: {
-    animation: 'slide_from_right',
+    animation: 'fade',
+    animationDuration: PAGE_FADE_DURATION,
     gestureEnabled: true,
     gestureDirection: 'horizontal',
-    animationDuration: 140,
   },
   web: {
     animation: 'fade',
+    animationDuration: PAGE_FADE_DURATION,
     gestureEnabled: false,
-    animationDuration: 100,
   },
   default: {
-    animation: 'slide_from_right',
+    animation: 'fade',
+    animationDuration: PAGE_FADE_DURATION,
     gestureEnabled: true,
-    animationDuration: 160,
   },
 }) as any;
 
 /**
- * Fade-in transition for modal-like or overlay screens.
+ * Kept as the name every navigator already imports. It now resolves to the
+ * shared 400ms cross-fade above.
+ */
+export const premiumScreenTransition: any = pageFadeTransition;
+
+/**
+ * Fade for modal-like or overlay screens. Same curve and duration as a page so
+ * overlays and pages feel like one system.
  */
 export const fadeScreenTransition: any = {
   animation: 'fade',
   gestureEnabled: true,
-  animationDuration: 180,
+  animationDuration: PAGE_FADE_DURATION,
 };
 
 /**
@@ -65,10 +73,8 @@ export const slideUpTransition: any = {
 };
 
 /**
- * No animation for instant tab switches (dashboard ↔ view-all ↔ settings).
- * Keeps gesture disabled since these are tab replacements, not stack pushes.
+ * Previously "no animation", used for tab-style switches between the dashboard
+ * and its sibling root screens. Those now cross-fade with every other page so
+ * the whole app transitions alike; the export stays for call sites.
  */
-export const instantTransition: any = {
-  animation: 'none',
-  gestureEnabled: false,
-};
+export const instantTransition: any = pageFadeTransition;

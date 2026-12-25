@@ -127,10 +127,12 @@ export function ReceiptCameraCaptureModal({
         <View className="flex-1 bg-black">{body()}</View>
 
         <View className="items-center gap-3 bg-black px-6 pt-4" style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}>
-          {error ? <Text className="text-center text-xs text-red-400">{error}</Text> : null}
+          {error ? <Text className="text-center text-xs text-[#FFB4B4]">{error}</Text> : null}
           {preview ? (
             <View className="w-full flex-row gap-3">
-              <Button variant="outline" className="flex-1" onPress={() => setPreview(null)}><Icon as={RefreshCcw} size={16} className="text-foreground" /><Text className="ml-2 text-sm font-bold text-foreground">Retake</Text></Button>
+              {/* The camera UI is black in both themes, so this pins white rather than
+                  taking the theme's foreground, which is near-black in light. */}
+              <Button variant="on-ink" className="flex-1" onPress={() => setPreview(null)}><Icon as={RefreshCcw} size={16} className="text-white" /><Text className="ml-2 text-sm font-bold text-white">Retake</Text></Button>
               <Button className="flex-1" onPress={usePhoto}><Icon as={Check} size={16} className="text-primary-foreground" /><Text className="ml-2 text-sm font-bold text-primary-foreground">Use Photo</Text></Button>
             </View>
           ) : permission?.granted ? (

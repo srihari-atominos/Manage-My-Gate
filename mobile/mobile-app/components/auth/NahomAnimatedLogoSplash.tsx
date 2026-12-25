@@ -202,7 +202,7 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
               transform: [{ translateX: homTranslateX }],
             }}
           >
-            <Text className="text-4xl font-extrabold tracking-tight text-primary">
+            <Text className="text-4xl font-extrabold tracking-tight text-[#FF8A24]">
               O
             </Text>
           </Animated.View>

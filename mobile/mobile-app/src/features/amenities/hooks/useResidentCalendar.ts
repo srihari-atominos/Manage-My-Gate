@@ -102,7 +102,7 @@ export function useResidentCalendar() {
       if (!targetId) return;
 
       router.push({
-        pathname: '/(resident)/amenities/booking/[id]',
+        pathname: '/(resident)/amenities/booking/[id]' as any,
         params: { id: targetId },
       });
     },

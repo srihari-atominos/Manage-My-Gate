@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { CalendarDays, MapPin, Users } from 'lucide-react-native';
@@ -25,7 +26,7 @@ export const EventCard: React.FC<{ event: CommunityEvent; onPress: () => void }>
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${event.title}, ${formatEventWhen(event.startDateTime, event.endDateTime)}`}
-      className="bg-card border border-border/80 rounded-2xl p-3.5 mb-2.5 gap-1.5 active:opacity-75"
+      className="bg-card border border-border rounded-2xl p-3.5 mb-2.5 gap-1.5 active:opacity-75"
     >
       <View className="flex-row items-start justify-between gap-2">
         <Text className="flex-1 text-sm font-bold text-foreground" numberOfLines={2}>
@@ -40,21 +41,21 @@ export const EventCard: React.FC<{ event: CommunityEvent; onPress: () => void }>
         ) : null}
       </View>
       <View className="flex-row items-center gap-1.5">
-        <CalendarDays size={13} className="text-muted-foreground" />
+        <Icon as={CalendarDays} size={13} className="text-muted-foreground" />
         <Text variant="muted" className="text-xs">
           {formatEventWhen(event.startDateTime, event.endDateTime)}
         </Text>
       </View>
       {event.location ? (
         <View className="flex-row items-center gap-1.5">
-          <MapPin size={13} className="text-muted-foreground" />
+          <Icon as={MapPin} size={13} className="text-muted-foreground" />
           <Text variant="muted" className="text-xs flex-1" numberOfLines={1}>
             {event.location}
           </Text>
         </View>
       ) : null}
       <View className="flex-row items-center gap-1.5">
-        <Users size={13} className="text-muted-foreground" />
+        <Icon as={Users} size={13} className="text-muted-foreground" />
         <Text variant="muted" className="text-xs">
           {event.seatsTaken} going{event.seatsLeft !== null ? ` · ${event.seatsLeft} seat${event.seatsLeft === 1 ? '' : 's'} left` : ''}
         </Text>

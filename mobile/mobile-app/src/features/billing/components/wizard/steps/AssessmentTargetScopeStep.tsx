@@ -107,7 +107,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
       />
 
       {/* ── CHARGE TO RESIDENT ROLES CHECKBOXES ───────────────────────── */}
-      <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+      <View className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
         <View className="flex-row items-center justify-between gap-3">
           <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Charge To Resident Roles * ({checkedRoles.length} selected)
@@ -222,7 +222,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── SPECIFIC UNITS QUICK FILTER PRESETS & CHECKLIST ─────────────── */}
       {isSpecificUnits && (
-        <View className="gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="gap-4 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1 flex-row items-center gap-2">
               <Icon as={Filter} size={16} className="text-muted-foreground" />
@@ -347,7 +347,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── SCOPE CHECKLIST SELECTOR TABLE ───────────────────────────── */}
       {showScopeTable && (
-        <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-3">
             <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {isSpecificUsers ? 'Select Residents' : 'Granular Unit Exclusion'} ({selectedIds.length} active)
@@ -409,7 +409,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
                           {row.label}
                         </Text>
                         {row.sub ? (
-                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                             {row.sub}
                           </Text>
                         ) : null}

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -39,12 +40,12 @@ export const CategoryDistributionCard: React.FC<CategoryDistributionCardProps> =
   }, [normalizedList]);
 
   return (
-    <View className={cn('gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+    <View className={cn('gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs', className)}>
       {/* Header */}
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1 min-w-0 flex-row items-center gap-3">
           <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <Layers size={18} className="text-primary" />
+            <Icon as={Layers} size={18} className="text-primary" />
           </View>
           <Text className="flex-1 text-base font-bold tracking-tight text-foreground" numberOfLines={2}>
             Pass Type Distribution

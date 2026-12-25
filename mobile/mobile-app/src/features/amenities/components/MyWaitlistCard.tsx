@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -68,9 +69,9 @@ export function MyWaitlistCard() {
   if (visible.length === 0) return null;
 
   return (
-    <View className="bg-card border border-amber-500/30 rounded-2xl p-3 gap-2">
+    <View className="bg-card border border-warning/30 rounded-2xl p-3 gap-2">
       <View className="flex-row items-center gap-2">
-        <Hourglass size={15} className="text-amber-600" />
+        <Icon as={Hourglass} size={15} className="text-warning" />
         <Text className="text-sm font-bold text-foreground">{t('amenity_my_waitlist', 'My waiting list')}</Text>
       </View>
       {visible.map((entry) => {
@@ -79,7 +80,7 @@ export function MyWaitlistCard() {
           ? Math.max(1, Math.ceil((new Date(entry.offerExpiresAt).getTime() - now) / 60000))
           : null;
         return (
-          <View key={entry.id} className="flex-row items-center justify-between gap-2 rounded-xl border border-border/70 px-3 py-2">
+          <View key={entry.id} className="flex-row items-center justify-between gap-2 rounded-xl border border-border px-3 py-2">
             <View className="flex-1 min-w-0">
               <Text numberOfLines={1} className="text-xs font-bold text-foreground">
                 {entry.facilityName}
@@ -87,7 +88,7 @@ export function MyWaitlistCard() {
               <Text numberOfLines={1} variant="muted" className="text-[0.6875rem]">
                 {entry.windowLabel}
               </Text>
-              <Text className={`text-[0.6875rem] font-semibold ${offered ? 'text-emerald-600' : 'text-muted-foreground'}`}>
+              <Text className={`text-[0.6875rem] font-semibold ${offered ? 'text-success' : 'text-muted-foreground'}`}>
                 {offered
                   ? t('amenity_waitlist_offer', 'Free now! Held for you for {n} min', { n: minsLeft ?? 15 })
                   : entry.position

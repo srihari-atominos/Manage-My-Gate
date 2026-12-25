@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -53,8 +54,8 @@ export const NFCScanIndicator = ({
         style={animatedStyle}
         className={cn('mb-4 h-24 w-24 items-center justify-center rounded-full', config.bg)}
       >
-        <Smartphone size={32} className={cn('absolute -ml-6', config.color)} />
-        <Wifi size={40} className={cn('absolute ml-6 rotate-90', config.color)} />
+        <Icon as={Smartphone} size={32} className={cn('absolute -ml-6', config.color)} />
+        <Icon as={Wifi} size={40} className={cn('absolute ml-6 rotate-90', config.color)} />
       </Animated.View>
       <Text className="text-lg font-bold tracking-tight text-foreground">
         NFC Scanner

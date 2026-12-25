@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, TouchableOpacity, Image, Alert, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -142,7 +143,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
 
           <View className="flex-1 min-w-0 gap-2">
             <View className="flex-row items-center gap-2">
-              <CheckCircle2 size={16} className="text-success shrink-0" />
+              <Icon as={CheckCircle2} size={16} className="text-success shrink-0" />
               <Text className="flex-1 text-xs font-bold text-foreground" numberOfLines={1}>
                 {photo.name || t('live_photo_ready', 'Live Gate Photo Ready')}
               </Text>
@@ -157,11 +158,11 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
                 disabled={disabled || loading}
                 activeOpacity={0.7}
                 hitSlop={6}
-                className="min-h-[2.25rem] flex-row items-center gap-2 px-3 rounded-lg bg-card border border-border/60"
+                className="min-h-[2.25rem] flex-row items-center gap-2 px-3 rounded-lg bg-card border border-border"
                 accessibilityRole="button"
                 accessibilityLabel="Retake Photo"
               >
-                <RefreshCcw size={13} className="text-foreground" />
+                <Icon as={RefreshCcw} size={13} className="text-foreground" />
                 <Text className="text-2xs font-bold text-foreground">{t('retake', 'Retake')}</Text>
               </TouchableOpacity>
 
@@ -174,7 +175,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Remove Photo"
               >
-                <Trash2 size={13} className="text-danger" />
+                <Icon as={Trash2} size={13} className="text-danger" />
                 <Text className="text-2xs font-bold text-danger">{t('remove', 'Remove')}</Text>
               </TouchableOpacity>
             </View>
@@ -190,7 +191,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Capture Visitor Photo with Live Camera"
           >
-            <Camera size={18} className="text-primary-ink" />
+            <Icon as={Camera} size={18} className="text-primary-ink" />
             <Text className="text-sm font-bold text-primary-ink">
               {t('take_live_visitor_photo', 'Take Live Photo at Gate')}
             </Text>
@@ -204,7 +205,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Choose from Gallery"
           >
-            <ImageIcon size={14} className="text-muted-foreground" />
+            <Icon as={ImageIcon} size={14} className="text-muted-foreground" />
             <Text className="text-xs font-medium text-muted-foreground">
               {t('choose_from_gallery', 'Or choose from photo library')}
             </Text>

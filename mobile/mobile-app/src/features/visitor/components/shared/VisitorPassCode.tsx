@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useCallback } from 'react';
 import { View, TouchableOpacity, Clipboard, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -33,7 +34,7 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
   return (
     <View className="bg-muted rounded-2xl p-4 items-center justify-center gap-3">
       <View className="flex-row items-center gap-2">
-        <KeyRound size={16} className="text-muted-foreground" />
+        <Icon as={KeyRound} size={16} className="text-muted-foreground" />
         <Text className="text-xs font-semibold text-muted-foreground">
           {label}
         </Text>
@@ -42,7 +43,7 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
       <TouchableOpacity
         onPress={handleCopy}
         activeOpacity={0.7}
-        className="min-h-touch flex-row items-center gap-3 bg-card border border-border/60 px-5 py-3 rounded-xl shadow-xs"
+        className="min-h-touch flex-row items-center gap-3 bg-card border border-border px-5 py-3 rounded-xl shadow-xs"
         accessibilityRole="button"
         accessibilityLabel={`Copy pass code ${code}`}
       >
@@ -52,9 +53,9 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
 
         <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center">
           {copied ? (
-            <Check size={16} className="text-success" />
+            <Icon as={Check} size={16} className="text-success" />
           ) : (
-            <Copy size={16} className="text-primary" />
+            <Icon as={Copy} size={16} className="text-primary" />
           )}
         </View>
       </TouchableOpacity>

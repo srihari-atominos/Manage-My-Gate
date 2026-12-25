@@ -108,7 +108,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({
   };
 
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs">
+    <View className="mb-3 overflow-hidden rounded-2xl bg-card border border-border shadow-xs">
       {/* 1. Publisher & Category Header */}
       <TouchableOpacity
         onPress={() => onPress(poll)}
@@ -132,7 +132,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({
                 </Text>
               </View>
             </View>
-            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {formatRelativeTime(poll.createdAt)} • {t('official_ballot', 'Official Ballot')}
             </Text>
           </View>
@@ -229,7 +229,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({
       </View>
 
       {/* 4. Ballot Context Chips */}
-      <View className="flex-row flex-wrap items-center gap-2 border-t border-border/60 px-4 py-3">
+      <View className="flex-row flex-wrap items-center gap-2 border-t border-border px-4 py-3">
         {isAnonymous ? (
           <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Lock size={12} color={colors.mutedForeground} />

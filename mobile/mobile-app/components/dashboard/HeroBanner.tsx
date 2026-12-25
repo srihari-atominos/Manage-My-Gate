@@ -36,6 +36,7 @@ import {
   Megaphone,
   Users,
   ContactRound,
+  ArrowRight,
 } from 'lucide-react-native';
 import apiClient from '../../src/services/apiClient';
 
@@ -60,16 +61,27 @@ export interface BannerItem {
   resolvedRoute?: string;
 }
 
-/** Gradient palette per banner (brand navy and orange, plus a module accent). */
-const BANNER_PALETTES: Record<string, { from: string; to: string; accent: string }> = {
-  '1': { from: '#FF8A24', to: '#FF5E1A', accent: '#FFD2A8' },
-  '2': { from: '#101D35', to: '#2B4A7A', accent: '#FF8A24' },
-  '3': { from: '#0F3D4A', to: '#128C7E', accent: '#FFB36B' },
-  '4': { from: '#2E2A6B', to: '#5B4FD1', accent: '#FFB36B' },
-  '5': { from: '#7A2E10', to: '#FF7A3D', accent: '#FFE1C4' },
-  '6': { from: '#6B1732', to: '#E23F67', accent: '#FFC2D1' },
-  '7': { from: '#15305E', to: '#2F6FD6', accent: '#9EC5FF' },
-  '8': { from: '#0B4F3E', to: '#14A37A', accent: '#B8F2DA' },
+/**
+ * One banner world: the ink card surface plus the brand orange. Module identity
+ * comes from the icon, exactly as it does on the feature tiles and the amenity
+ * covers, so a banner can never introduce a hue the rest of the app does not use.
+ */
+const BANNER_PALETTE: { from: string; to: string; accent: string } = {
+  from: '#14161A',
+  to: '#1E232B',
+  accent: '#FF8A24',
+};
+
+/**
+ * Shown only when a photograph fails to load. It used to be a flat black
+ * rectangle, which on a plain canvas read as a hole in the page. It gets a
+ * mixed ink-to-ember wash instead, so the banner carries the app's own accent
+ * and sits on either canvas as a deliberate object.
+ */
+const NOTICE_PALETTE: { from: string; to: string; accent: string } = {
+  from: '#171C26',
+  to: '#8A3F0B',
+  accent: '#FFB056',
 };
 
 // Bundled royalty-free Unsplash photographs (Unsplash License: free commercial & app use,
@@ -283,6 +295,11 @@ interface HeroBannerProps {
   onBannerPress?: (banner: BannerItem & { resolvedRoute?: string }) => void;
   /** Width the carousel may use. Defaults to the window width minus the screen gutters. */
   availableWidth?: number;
+  /**
+   * Advance on a timer. Off by default: the banners are one per feature the
+   * role can open, and they stay where the user left them until swiped.
+   */
+  autoPlay?: boolean;
 }
 
 /** Space between slides while swiping. The card itself stays flush with the content edges. */
@@ -376,7 +393,7 @@ const PagerDot: React.FC<Omit<SlideMotionProps, 'children'>> = ({ index, pageWid
   );
 };
 
-export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, availableWidth }) => {
+export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, availableWidth, autoPlay = false }) => {
   const user = useSelector((state: any) => state.auth?.user ?? null);
   const { width: windowWidth } = useWindowDimensions();
   const { gutter, isTablet } = useResponsive();
@@ -388,7 +405,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
   );
   // One page = card + trailing gap, so slides are separated while swiping.
   const BANNER_WIDTH = CARD_WIDTH + SLIDE_GAP;
-  const BANNER_HEIGHT = Math.round(CARD_WIDTH * (732 / 1600));
+  // The photo's own ratio, but never shorter than the text needs: icon row,
+  // title, a two-line subtitle and the Explore chip. At the bare 2.185:1 ratio
+  // a narrow phone clipped the chip in half.
+  const BANNER_MIN_HEIGHT = 190;
+  const BANNER_HEIGHT = Math.max(Math.round(CARD_WIDTH * (732 / 1600)), BANNER_MIN_HEIGHT);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -452,14 +473,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
             const imgUrl = rawImg && rawImg.startsWith('/') && baseOrigin ? `${baseOrigin}${rawImg}` : rawImg;
             return {
               id: `pinned-notice-${n._id}`,
-              image: imgUrl ? { uri: imgUrl } : require('../../assets/images/banners/banner_community.png'),
+              // No picture attached: use the community photo, not drawn art.
+              image: imgUrl ? { uri: imgUrl } : require('../../assets/images/banners/photo_community.jpg'),
               titleKey: `pinned_notice_${n._id}`,
               defaultTitle: n.title || 'Pinned Notice',
               subTitleKey: 'pinned_notice_label',
               defaultSubTitle: 'Pinned Notice',
               icon: Megaphone,
-              bgGradientClass: 'bg-amber-600',
-              isPinnedCard: !imgUrl,
+              bgGradientClass: 'bg-warning',
               isUploadedImage: Boolean(imgUrl),
               roleRoutes: [],
               resolvedRoute: `/(resident)/notices/${n._id}`,
@@ -470,14 +491,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
           .filter((p: any) => p?.isPinned && (!p?.status || p.status === 'Active'))
           .map((p: any) => ({
             id: `pinned-poll-${p._id}`,
-            image: require('../../assets/images/banners/banner_community.png'),
+            image: require('../../assets/images/banners/photo_directory.jpg'),
             titleKey: `pinned_poll_${p._id}`,
             defaultTitle: p.question || 'Pinned Poll',
             subTitleKey: 'pinned_poll_label',
             defaultSubTitle: 'Pinned Poll',
             icon: Sparkles,
-            bgGradientClass: 'bg-indigo-600',
-            isPinnedCard: true,
+            bgGradientClass: 'bg-info',
             roleRoutes: [],
             resolvedRoute: `/(resident)/polls/${p._id}`,
           }));
@@ -503,7 +523,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
         resolvedRoute: matched.route,
       };
     }).filter(Boolean) as (BannerItem & { resolvedRoute: string })[];
-    return [...pinnedBanners, ...base];
+    // Features first; a pinned notice or poll follows them.
+    return [...base, ...pinnedBanners];
   }, [user, pinnedBanners]);
 
   // Clean auto-scroll scheduler that pauses during interaction and resets cooldown
@@ -512,7 +533,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    if (visibleBanners.length <= 1) return;
+    if (!autoPlay || visibleBanners.length <= 1) return;
 
     timerRef.current = setInterval(() => {
       if (isInteractingRef.current) return;
@@ -526,7 +547,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
         return nextIndex;
       });
     }, 5000);
-  }, [visibleBanners.length, BANNER_WIDTH]);
+  }, [autoPlay, visibleBanners.length, BANNER_WIDTH]);
 
   const pauseAutoScroll = useCallback(() => {
     isInteractingRef.current = true;
@@ -696,7 +717,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
           scrollEventThrottle={16}
           style={{ width: BANNER_WIDTH, marginRight: -SLIDE_GAP }}>
           {visibleBanners.map((banner, slideIndex) => {
-            const isFailed = failedImages[banner.id] || (banner as any).isPinnedCard;
+            const isFailed = failedImages[banner.id];
             const IconComponent = banner.icon;
 
             return (
@@ -711,12 +732,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                 <BannerSlideMotion index={slideIndex} pageWidth={BANNER_WIDTH} scrollX={scrollX}>
                   <View
                     style={{ height: BANNER_HEIGHT }}
-                    className="w-full overflow-hidden rounded-3xl bg-navy">
+                    className="w-full overflow-hidden rounded-3xl bg-card-ink shadow-ink">
                     {!isFailed ? (
                       <BannerParallax index={slideIndex} pageWidth={BANNER_WIDTH} scrollX={scrollX}>
                         <BannerArt
                           id={banner.id}
-                          palette={BANNER_PALETTES[banner.id] ?? BANNER_PALETTES['1']}
+                          palette={BANNER_PALETTE}
                           icon={banner.icon ?? Building2}
                           width={CARD_WIDTH}
                           height={BANNER_HEIGHT}
@@ -758,7 +779,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                           <BannerArt
                             id={banner.id}
                             variant="scrim"
-                            palette={BANNER_PALETTES[banner.id] ?? BANNER_PALETTES['1']}
+                            palette={BANNER_PALETTE}
                             icon={banner.icon ?? Building2}
                             width={CARD_WIDTH}
                             height={BANNER_HEIGHT}
@@ -769,7 +790,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                     {!isFailed ? (
                       <View pointerEvents="none" className="absolute inset-0 justify-between p-5">
                         <View className="flex-row items-start justify-between">
-                          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                          <View className="h-11 w-11 items-center justify-center rounded-full bg-white/20">
                             {IconComponent ? (
                               <Icon as={IconComponent} size={22} className="text-white" />
                             ) : null}
@@ -783,20 +804,37 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                             {t(banner.titleKey, banner.defaultTitle)}
                           </Text>
                           {banner.subTitleKey ? (
-                            <Text numberOfLines={1} className="font-medium text-xs text-white/85">
+                            <Text numberOfLines={2} className="font-medium text-xs leading-4 text-white/85">
                               {t(banner.subTitleKey, banner.defaultSubTitle || '')}
                             </Text>
                           ) : null}
-                          <View className="mt-2 flex-row items-center gap-1 self-start rounded-full bg-white px-3 py-2">
-                            <Text className="font-bold text-xs text-navy">{t('explore', 'Explore')}</Text>
-                            <Text className="font-bold text-xs text-primary-ink">→</Text>
+                          <View className="mt-2 flex-row items-center gap-1.5 self-start rounded-full bg-primary px-4 py-2.5">
+                            <Text className="font-bold text-xs text-primary-foreground">{t('explore', 'Explore')}</Text>
+                            <Icon as={ArrowRight} size={14} className="text-primary-foreground" />
                           </View>
                         </View>
                       </View>
                     ) : (
-                      <View className="h-full w-full justify-between bg-navy p-4">
+                      <View className="h-full w-full">
+                        {/* The wash is a backdrop, not a sibling: laid out in
+                            the flow it took the whole card and pushed the
+                            title and subtitle past the clipped edge, so the
+                            slide rendered as artwork with no words on it. */}
+                        <View
+                          pointerEvents="none"
+                          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                        >
+                          <BannerArt
+                            id={`notice-${banner.id}`}
+                            palette={NOTICE_PALETTE}
+                            icon={banner.icon ?? Building2}
+                            width={CARD_WIDTH}
+                            height={BANNER_HEIGHT}
+                          />
+                        </View>
+                        <View className="h-full w-full justify-between p-4">
                         <View className="flex-row items-center justify-between">
-                          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary">
+                          <View className="h-11 w-11 items-center justify-center rounded-full bg-primary">
                             {IconComponent ? (
                               <Icon
                                 as={IconComponent}
@@ -817,11 +855,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                           </Text>
                           {banner.subTitleKey ? (
                             <Text
-                              className="font-medium text-xs text-navy-foreground/80"
-                              numberOfLines={1}>
+                              className="font-medium text-xs leading-4 text-navy-foreground/80"
+                              numberOfLines={2}>
                               {t(banner.subTitleKey, banner.defaultSubTitle || '')}
                             </Text>
                           ) : null}
+                        </View>
                         </View>
                       </View>
                     )}

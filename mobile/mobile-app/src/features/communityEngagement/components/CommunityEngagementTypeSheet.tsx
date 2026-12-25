@@ -69,7 +69,7 @@ export const CommunityEngagementTypeSheet: React.FC<CommunityEngagementTypeSheet
                 'flex-row items-center gap-4 rounded-2xl border p-4',
                 isSelected
                   ? 'border-primary bg-primary/10'
-                  : 'border-border/60 bg-card active:bg-muted'
+                  : 'border-border bg-card active:bg-muted'
               )}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
@@ -83,7 +83,7 @@ export const CommunityEngagementTypeSheet: React.FC<CommunityEngagementTypeSheet
               >
                 <IconComp
                   size={24}
-                  color={isSelected ? colors.onPrimary : colors.primary}
+                  color={isSelected ? colors.onPrimary : colors.primaryInk}
                 />
               </View>
 

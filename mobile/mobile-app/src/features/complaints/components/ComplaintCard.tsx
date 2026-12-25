@@ -100,7 +100,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
       accessibilityRole="button"
       accessibilityLabel={`View ticket ${complaint.complaintNumber}: ${complaint.title}`}
       className={cn(
-        'rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
+        'rounded-2xl bg-card border border-border p-4 shadow-xs',
         isPendingConfirmation && 'border-warning/50'
       )}
     >
@@ -124,7 +124,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
           <Text className="text-start text-sm font-bold tracking-tight text-foreground" numberOfLines={1}>
             {complaint.title}
           </Text>
-          <Text className="mt-0.5 text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
+          <Text className="mt-0.5 text-start text-xs font-medium text-muted-foreground" numberOfLines={2}>
             #{complaint.complaintNumber} · {t('category', 'Category')}:{' '}
             <Text className="text-xs font-semibold text-foreground">{translateText(complaint.category)}</Text>
           </Text>
@@ -151,13 +151,13 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
           {locationStr ? (
             <View className="flex-row items-center gap-2">
               <Icon as={MapPin} size={12} className="shrink-0 text-muted-foreground" />
-              <Text className="min-w-0 flex-1 text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
+              <Text className="min-w-0 flex-1 text-start text-xs font-medium text-muted-foreground" numberOfLines={2}>
                 {locationStr}
               </Text>
             </View>
           ) : null}
           {complaint.residentName ? (
-            <Text className="text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="text-start text-xs font-medium text-muted-foreground" numberOfLines={2}>
               {t('resident', 'Resident')}:{' '}
               <Text className="text-xs font-semibold text-foreground">{complaint.residentName}</Text>
             </Text>
@@ -169,16 +169,18 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
 
       {/* 4. Action needed notice */}
       {isPendingConfirmation ? (
-        <View className="mt-3 flex-row items-center gap-3 rounded-xl bg-warning-soft p-3">
-          <Icon as={Sparkles} size={16} className="shrink-0 text-warning" />
+        <View className="mt-3 flex-row items-center gap-3 rounded-2xl bg-warning-soft border border-warning/25 p-3">
+          <Icon as={Sparkles} size={16} className="shrink-0 text-warning-ink" />
           <Text className="min-w-0 flex-1 text-start text-xs font-semibold text-foreground">
             {residentView
               ? t('work_done_confirm', 'Work finished. Tap to confirm it is fixed')
               : t('work_done_waiting_resident', 'Work submitted. Waiting for the resident to confirm')}
           </Text>
           {onConfirmPress ? (
+            /* The one call to action on the card uses the brand pill, so a
+               second solid amber never competes with it. */
             <Button
-              variant="warning-solid"
+              variant="default"
               size="sm"
               onPress={(e: any) => {
                 e?.stopPropagation?.();
@@ -192,10 +194,10 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
       ) : null}
 
       {/* 5. Footer: assignee & actions */}
-      <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+      <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <View className="min-w-[7.5rem] flex-1 flex-row items-center gap-2">
           <Icon as={UserCheck} size={14} className="shrink-0 text-muted-foreground" />
-          <Text className="min-w-0 flex-1 text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
+          <Text className="min-w-0 flex-1 text-start text-xs font-medium text-muted-foreground" numberOfLines={2}>
             {t('assigned', 'Assigned')}:{' '}
             <Text className={cn('text-xs font-semibold', isUnassigned ? 'text-muted-foreground' : 'text-foreground')}>
               {complaint.assignedTechnicianName || complaint.vendor || t('unassigned', 'Unassigned')}

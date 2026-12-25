@@ -80,7 +80,7 @@ export function AdminCalendarView({
   }, [startDate, todayString]);
 
   return (
-    <View className={cn('rounded-2xl bg-card border border-border/60 p-3 shadow-sm', className)}>
+    <View className={cn('rounded-2xl bg-card border border-border p-3 shadow-sm', className)}>
       {/* Compact Month Navigation Bar */}
       <View className="mb-2 flex-row items-center justify-between">
         {/* Previous Month Button */}

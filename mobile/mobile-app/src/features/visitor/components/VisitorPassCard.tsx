@@ -38,7 +38,9 @@ const mapPassStatusVariant = (status: string, isInside?: boolean): StatusVariant
 
 const getInitials = (name?: string): string => {
   if (!name || !name.trim()) return 'VP';
-  const parts = name.trim().split(/\s+/);
+  // "Mohan (Ola)" is MO, not "M(": punctuation never makes an initial.
+  const parts = name.replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').trim().split(/\s+/);
+  if (!parts[0]) return 'VP';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[1][0]).toUpperCase();
 };
@@ -79,7 +81,8 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
     <View
       className={cn(
         'gap-3',
-        flat ? 'rounded-2xl bg-muted p-4' : 'rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
+        // `flat` sits inside a white panel: a bordered row rather than a grey well.
+        flat ? 'rounded-2xl bg-card border border-border p-4' : 'rounded-3xl bg-card border border-border p-4 shadow-sm',
         className,
       )}
     >
@@ -90,7 +93,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
         className="flex-row items-center gap-3"
       >
         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-          <Text className="text-sm font-bold text-primary-ink">{initials}</Text>
+          <Text skipTranslate className="text-sm font-bold text-primary-ink">{initials}</Text>
         </View>
 
         <View className="min-w-0 flex-1">
@@ -105,7 +108,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
         <StatusBadge label={badgeLabel} variant={badgeVariant} size="sm" />
       </PressableScale>
 
-      <View className={cn('flex-row items-center justify-end border-t pt-3', flat ? 'border-border' : 'border-border/60')}>
+      <View className="flex-row items-center justify-end">
         <Button
           variant="secondary"
           size="sm"

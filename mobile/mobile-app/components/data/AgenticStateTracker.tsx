@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -32,15 +33,15 @@ export const AgenticStateTracker = ({
 
   const StateIcon = () => {
     switch (state) {
-      case 'running': return <Activity size={20} className="text-info" />;
-      case 'completed': return <CheckCircle size={20} className="text-success" />;
-      case 'failed': return <XCircle size={20} className="text-danger" />;
-      default: return <Clock size={20} className="text-muted-foreground" />;
+      case 'running': return <Icon as={Activity} size={20} className="text-info" />;
+      case 'completed': return <Icon as={CheckCircle} size={20} className="text-success" />;
+      case 'failed': return <Icon as={XCircle} size={20} className="text-danger" />;
+      default: return <Icon as={Clock} size={20} className="text-muted-foreground" />;
     }
   };
 
   return (
-    <View className={cn('rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}>
+    <View className={cn('rounded-2xl bg-card border border-border p-4 shadow-xs', className)}>
       <View className="flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -51,7 +52,7 @@ export const AgenticStateTracker = ({
               {agentName}
             </Text>
             {lastActive && (
-              <Text numberOfLines={1} className="mt-0.5 text-xs font-medium text-muted-foreground">
+              <Text numberOfLines={2} className="mt-0.5 text-xs font-medium text-muted-foreground">
                 Last active: {lastActive}
               </Text>
             )}

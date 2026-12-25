@@ -192,7 +192,7 @@ export function AllNotesScreen() {
       iconName="Sparkles"
       showBackButton={true}
     >
-      <View className="flex-1 bg-background pt-3" style={columnStyle}>
+      <View className="flex-1 bg-background pt-2" style={columnStyle}>
         {/* Navigation Segmented Control */}
         <EnterView index={0} className="mb-4">
           <SegmentedControl
@@ -231,7 +231,7 @@ export function AllNotesScreen() {
                   <View className="flex-row items-start gap-1.5">
                     {myActiveNote.emoji ? (
                       <View className="mt-0.5">
-                        <NoteIcon name={myActiveNote.emoji} color={colors.primary} />
+                        <NoteIcon name={myActiveNote.emoji} color={colors.primaryInk} />
                       </View>
                     ) : null}
                     <Text className="min-w-0 flex-1 text-base font-bold leading-snug text-foreground">
@@ -240,9 +240,9 @@ export function AllNotesScreen() {
                   </View>
                 </View>
               ) : (
-                <View className="flex-row items-center gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+                <View className="flex-row items-center gap-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
                   <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
-                    <Sparkles size={20} color={colors.primary} />
+                    <Sparkles size={20} color={colors.primaryInk} />
                   </View>
                   <View className="min-w-0 flex-1 gap-0.5">
                     <Text className="text-sm font-bold text-foreground">
@@ -257,11 +257,11 @@ export function AllNotesScreen() {
             </EnterView>
 
             {/* Composer panel: presets + custom input */}
-            <EnterView index={2} className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView index={2} className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
               {/* Quick Presets */}
               <View className="gap-3">
                 <View className="flex-row items-center gap-2">
-                  <Sparkles size={16} color={colors.primary} />
+                  <Sparkles size={16} color={colors.primaryInk} />
                   <Text className="text-lg font-bold tracking-tight text-foreground">
                     {myActiveNote ? t('replace_note_idea_header', 'Replace Note with Idea') : t('quick_idea_presets_header', 'Quick Idea Presets')}
                   </Text>
@@ -382,14 +382,14 @@ export function AllNotesScreen() {
                   <Animated.View
                     key={note._id || note.id}
                     entering={noteIndex <= 8 ? enter.rise(noteIndex + 1) : undefined}
-                    className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
+                    className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs"
                   >
                     {/* Header Row: Avatar + Author Info + Expiry & Controls */}
                     <View className="flex-row items-start justify-between">
                       <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                         {/* Avatar initials */}
                         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                          <Text className="text-base font-bold text-primary-ink">{initial}</Text>
+                          <Text skipTranslate className="text-base font-bold text-primary-ink">{initial}</Text>
                         </View>
                         {/* Name + Badge + Unit */}
                         <View className="min-w-0 flex-1 justify-center">
@@ -397,7 +397,7 @@ export function AllNotesScreen() {
                             <Text className="text-sm font-bold tracking-tight text-foreground">{authorName}</Text>
                             <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                           </View>
-                          <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                          <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
                             {authorUnit}{phoneNum ? ` • ${phoneNum}` : ''}
                           </Text>
                         </View>
@@ -430,7 +430,7 @@ export function AllNotesScreen() {
                       <View className="flex-row items-start gap-1.5">
                         {note.emoji ? (
                           <View className="mt-0.5">
-                            <NoteIcon name={note.emoji} color={colors.primary} />
+                            <NoteIcon name={note.emoji} color={colors.primaryInk} />
                           </View>
                         ) : null}
                         <Text className="min-w-0 flex-1 text-sm font-medium leading-relaxed text-foreground">
@@ -483,9 +483,9 @@ export function AllNotesScreen() {
                 );
               })
             ) : (
-              <EnterView index={1} className="items-center justify-center gap-2 rounded-3xl bg-card border border-border/60 px-4 py-12 shadow-sm">
+              <EnterView index={1} className="items-center justify-center gap-2 rounded-3xl bg-card border border-border px-4 py-12 shadow-sm">
                 <View className="mb-2 h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                  <Sparkles size={28} color={colors.primary} />
+                  <Sparkles size={28} color={colors.primaryInk} />
                 </View>
                 <Text className="text-center text-lg font-bold tracking-tight text-foreground">
                   {t('no_active_notes_title', 'No active community notes')}

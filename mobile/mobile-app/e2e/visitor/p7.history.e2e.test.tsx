@@ -4,8 +4,8 @@
  */
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react-native';
-import VisitorHistoryScreen from '@/app/(resident)/visitor/history';
-import AdminGateLogsScreen from '@/app/(resident)/visitor/admin-logs';
+import VisitorHistoryScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/history';
+import AdminGateLogsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin-logs';
 import { downloadCSVFile } from '@/src/utils/downloadHelper';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';

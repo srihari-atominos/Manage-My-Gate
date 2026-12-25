@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useMemo } from 'react';
 import * as Location from 'expo-location';
 import {
@@ -243,11 +244,11 @@ export function LocationPickerModal({
                   className="size-9 items-center justify-center rounded-full bg-muted active:bg-secondary"
                   accessibilityLabel="Go Back"
                 >
-                  <ArrowLeft size={16} className="text-foreground" />
+                  <Icon as={ArrowLeft} size={16} className="text-foreground" />
                 </Pressable>
               ) : (
                 <View className="size-9 items-center justify-center rounded-xl bg-primary/10">
-                  <MapPin size={18} className="text-primary" />
+                  <Icon as={MapPin} size={18} className="text-primary" />
                 </View>
               )}
               <View className="flex-1">
@@ -256,7 +257,7 @@ export function LocationPickerModal({
                   {step === 'state' && t('select_state', 'Select State / Region')}
                   {step === 'city' && t('select_city', 'Select City / Area')}
                 </Text>
-                <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                <Text className="text-xs text-muted-foreground" numberOfLines={2}>
                   {step === 'country' && t('choose_country_desc', 'Select your country or use current GPS')}
                   {step === 'state' && `${selectedCountry?.name}`}
                   {step === 'city' && `${selectedState?.name}, ${selectedCountry?.name}`}
@@ -271,7 +272,7 @@ export function LocationPickerModal({
               className="size-9 items-center justify-center rounded-full bg-muted active:bg-secondary"
               accessibilityLabel="Close"
             >
-              <X size={16} className="text-muted-foreground" />
+              <Icon as={X} size={16} className="text-muted-foreground" />
             </Pressable>
           </View>
 
@@ -289,7 +290,7 @@ export function LocationPickerModal({
               </Text>
             </Pressable>
 
-            <ChevronRight size={12} className="text-muted-foreground/60" />
+            <Icon as={ChevronRight} size={12} className="text-muted-foreground/60" />
 
             <Pressable
               accessibilityState={{ selected: step === 'state' }}
@@ -303,7 +304,7 @@ export function LocationPickerModal({
               </Text>
             </Pressable>
 
-            <ChevronRight size={12} className="text-muted-foreground/60" />
+            <Icon as={ChevronRight} size={12} className="text-muted-foreground/60" />
 
             <View className={`px-3 py-1 rounded-lg ${step === 'city' ? 'bg-secondary' : 'bg-transparent'}`}>
               <Text className={`text-xs font-semibold ${step === 'city' ? 'text-primary-ink' : 'text-muted-foreground'}`}>
@@ -326,7 +327,7 @@ export function LocationPickerModal({
                   {isDetectingLocation ? (
                     <AppLoader variant="inline" />
                   ) : (
-                    <LocateFixed size={18} className="text-primary" />
+                    <Icon as={LocateFixed} size={18} className="text-primary" />
                   )}
                 </View>
                 <View className="flex-1">
@@ -340,7 +341,7 @@ export function LocationPickerModal({
                   </Text>
                 </View>
               </View>
-              <Navigation size={15} className="text-primary shrink-0" />
+              <Icon as={Navigation} size={15} className="text-primary shrink-0" />
             </Pressable>
 
             {locationError && (
@@ -376,7 +377,7 @@ export function LocationPickerModal({
           {/* Search Bar */}
           <View className="px-5 py-2">
             <View className="min-h-touch flex-row items-center rounded-xl border border-input bg-card px-3 py-2">
-              <Search size={16} className="text-muted-foreground me-2" />
+              <Icon as={Search} size={16} className="text-muted-foreground me-2" />
               <RNTextInput
                 accessibilityLabel={"Search locations"}
                 value={searchQuery}
@@ -394,7 +395,7 @@ export function LocationPickerModal({
               />
               {searchQuery ? (
                 <Pressable accessibilityLabel={'Clear search'} onPress={() => setSearchQuery('')} hitSlop={12} accessibilityRole="button" className="p-1 active:opacity-70">
-                  <X size={14} className="text-muted-foreground" />
+                  <Icon as={X} size={14} className="text-muted-foreground" />
                 </Pressable>
               ) : null}
             </View>
@@ -419,20 +420,20 @@ export function LocationPickerModal({
                       key={`${item.formatted}-${idx}`}
                       onPress={() => handleSelectQuickLocation(item.formatted)}
                       accessibilityRole="button"
-                      className="min-h-[3.25rem] flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-3 active:bg-secondary"
+                      className="min-h-[3.25rem] flex-row items-center justify-between rounded-xl border border-border bg-card p-3 active:bg-secondary"
                     >
                       <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
-                        <MapPin size={15} className="text-primary shrink-0" />
+                        <Icon as={MapPin} size={15} className="text-primary shrink-0" />
                         <View className="flex-1">
                           <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
                             {item.city || item.state || item.country}
                           </Text>
-                          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                          <Text className="text-xs text-muted-foreground" numberOfLines={2}>
                             {item.formatted}
                           </Text>
                         </View>
                       </View>
-                      <ChevronRight size={15} className="text-muted-foreground" />
+                      <Icon as={ChevronRight} size={15} className="text-muted-foreground" />
                     </Pressable>
                   ))}
                 </View>
@@ -456,7 +457,7 @@ export function LocationPickerModal({
                       className={`min-h-[3.25rem] flex-row items-center justify-between p-3 rounded-xl border ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
-                          : 'bg-card border-border/60 active:bg-secondary'
+                          : 'bg-card border-border active:bg-secondary'
                       }`}
                     >
                       <View className="flex-row items-center gap-3">
@@ -473,7 +474,7 @@ export function LocationPickerModal({
                         <Text className="text-xs text-muted-foreground font-medium">
                           {c.states.length} {t('states', 'regions')}
                         </Text>
-                        <ChevronRight size={15} className="text-muted-foreground" />
+                        <Icon as={ChevronRight} size={15} className="text-muted-foreground" />
                       </View>
                     </Pressable>
                   );
@@ -504,11 +505,11 @@ export function LocationPickerModal({
                       className={`min-h-[3.25rem] flex-row items-center justify-between p-3 rounded-xl border ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
-                          : 'bg-card border-border/60 active:bg-secondary'
+                          : 'bg-card border-border active:bg-secondary'
                       }`}
                     >
                       <View className="flex-row items-center gap-3">
-                        <Building2 size={16} className="text-muted-foreground" />
+                        <Icon as={Building2} size={16} className="text-muted-foreground" />
                         <Text className="text-sm font-semibold text-foreground">
                           {s.name}
                         </Text>
@@ -517,7 +518,7 @@ export function LocationPickerModal({
                         <Text className="text-xs text-muted-foreground font-medium">
                           {s.cities.length} {t('cities', 'cities')}
                         </Text>
-                        <ChevronRight size={15} className="text-muted-foreground" />
+                        <Icon as={ChevronRight} size={15} className="text-muted-foreground" />
                       </View>
                     </Pressable>
                   );
@@ -569,19 +570,19 @@ export function LocationPickerModal({
                       className={`min-h-[3.25rem] flex-row items-center justify-between p-3 rounded-xl border ${
                           isSelected
                             ? 'bg-primary/10 border-primary'
-                            : 'bg-card border-border/60 active:bg-secondary'
+                            : 'bg-card border-border active:bg-secondary'
                         }`}
                       >
                         <View className="flex-row items-center gap-3">
-                          <MapPin size={16} className="text-primary" />
+                          <Icon as={MapPin} size={16} className="text-primary" />
                           <Text className="text-sm font-semibold text-foreground">
                             {city}
                           </Text>
                         </View>
                         {isSelected ? (
-                          <Check size={16} className="text-primary" />
+                          <Icon as={Check} size={16} className="text-primary" />
                         ) : (
-                          <ChevronRight size={15} className="text-muted-foreground" />
+                          <Icon as={ChevronRight} size={15} className="text-muted-foreground" />
                         )}
                       </Pressable>
                     );

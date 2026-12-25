@@ -30,11 +30,11 @@ export const SliderInput = ({
     <View className={cn('w-full py-2', className)}>
       <View className="flex-row items-center justify-between mb-2">
         {Boolean(label) && (
-          <Text className="font-sans text-xs font-semibold text-foreground">
+          <Text className=" text-xs font-semibold text-foreground">
             {label}
           </Text>
         )}
-        <Text className="font-sans text-sm font-bold text-primary-ink">
+        <Text className=" text-sm font-bold text-primary-ink">
           {value}
         </Text>
       </View>

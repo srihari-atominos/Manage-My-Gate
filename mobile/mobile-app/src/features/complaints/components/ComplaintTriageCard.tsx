@@ -82,7 +82,7 @@ export const ComplaintTriageCard: React.FC<ComplaintTriageCardProps> = ({
           <View className="flex-row items-center justify-between gap-2">
             <View className="min-w-0 flex-1 flex-row items-center gap-2">
               <Icon as={User} size={14} className="shrink-0 text-muted-foreground" />
-              <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                 {item.residentName || 'Resident'}
               </Text>
             </View>

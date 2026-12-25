@@ -249,13 +249,13 @@ export function StaffVendorDirectoryScreen() {
                       hitSlop={4}
                       className={cn(
                         'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
-                        isActive ? 'bg-primary' : 'bg-card'
+                        isActive ? 'bg-chip' : 'border border-border bg-card'
                       )}
                     >
                       <Text
                         className={cn(
                           'text-xs',
-                          isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                          isActive ? 'font-bold text-chip-foreground' : 'font-semibold text-muted-foreground'
                         )}
                       >
                         {dept}
@@ -270,7 +270,7 @@ export function StaffVendorDirectoryScreen() {
           {/* STAFF & VENDORS LIST FEED */}
           <EnterView index={2} className="px-4 tablet:px-6 pt-1">
             {filteredTechnicians.length === 0 ? (
-              <View className="mt-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="mt-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <EmptyState
                   icon={Users}
                   title="No Staff Found"
@@ -284,7 +284,7 @@ export function StaffVendorDirectoryScreen() {
                 const isBusy = (tech.activeJobsCount || 0) > 0;
 
                 return (
-                  <View key={tech._id} className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+                  <View key={tech._id} className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
                     {/* Header Row: Avatar, Name, Specialization & Badges */}
                     <View className="flex-row items-center gap-3">
                       <View
@@ -297,7 +297,7 @@ export function StaffVendorDirectoryScreen() {
                       </View>
 
                       <View className="min-w-0 flex-1">
-                        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{tech.name}</Text>
+                        <Text className="text-sm font-bold text-foreground" numberOfLines={2}>{tech.name}</Text>
                         <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
                           {tech.specialization || tech.department} • {tech.type}
                         </Text>
@@ -319,7 +319,7 @@ export function StaffVendorDirectoryScreen() {
                     </View>
 
                     {/* Contact Details */}
-                    <View className="flex-row items-center justify-between gap-2 border-t border-border/60 pt-3">
+                    <View className="flex-row items-center justify-between gap-2 border-t border-border pt-3">
                       <View className="min-w-0 flex-1">
                         <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>{tech.phone}</Text>
                         {tech.email ? (

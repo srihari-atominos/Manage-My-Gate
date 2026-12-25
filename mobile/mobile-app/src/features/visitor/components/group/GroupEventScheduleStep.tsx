@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -74,7 +75,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       {/* Banner */}
       <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
         <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-          <Users size={20} className="text-primary" />
+          <Icon as={Users} size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
           <Text className="text-sm font-bold text-foreground">
@@ -87,7 +88,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       </View>
 
       {/* Card 1: Event Details */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('event_details', '1. Event Details')}
@@ -105,7 +106,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           onChangeText={(text) => onChange({ ...data, eventTitle: text })}
           placeholder="e.g. Housewarming Party, Team Lunch"
           autoCapitalize="words"
-          leftIcon={<Sparkles size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Sparkles} size={16} className="text-muted-foreground" />}
         />
 
         {/* Expected Passes / Headcount */}
@@ -117,12 +118,12 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           keyboardType="numeric"
           inputClassName="font-mono"
           helperText={t('passes_note', 'Determines the total entry barcode limit for this gathering.')}
-          leftIcon={<Users size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Users} size={16} className="text-muted-foreground" />}
         />
       </View>
 
       {/* Card 2: Event Timing (3-Column Side-by-Side Grid with Generous Spacing) */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between mb-1">
           <Text className="text-sm font-bold text-foreground">
             {t('event_date_label', '2. Event Date')}
@@ -133,7 +134,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
             accessibilityRole="button"
             accessibilityLabel={t('select_event_date', 'Select event date')}
           >
-            <Calendar size={14} className="text-primary" />
+            <Icon as={Calendar} size={14} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
               {data.visitDate || toLocalDateKey()}
             </Text>
@@ -179,7 +180,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                           : 'bg-muted/20 border-border active:bg-muted/40'
                       }`}
                     >
-                      <Calendar size={15} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                      <Icon as={Calendar} size={15} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                       <Text
                         numberOfLines={1}
                         adjustsFontSizeToFit
@@ -222,7 +223,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       </View>
 
       {/* Card 3: Guest List (Inline 1-Step Addition with Clean Spacing) */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             3. Guest List ({guests.length} Added)
@@ -242,7 +243,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           placeholder="e.g. Ananya Roy"
           value={newGuestName}
           onChangeText={setNewGuestName}
-          leftIcon={<User size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={User} size={16} className="text-muted-foreground" />}
         />
 
         <PhoneInput
@@ -265,20 +266,20 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           onPress={handleAddGuest}
           className="h-10 rounded-xl flex-row items-center justify-center gap-2"
         >
-          <UserPlus size={15} className="text-foreground" />
+          <Icon as={UserPlus} size={15} className="text-foreground" />
           <Text className="text-xs font-bold text-foreground">Add Guest to List</Text>
         </Button>
 
         {/* Added Guests Chip List */}
         {guests.length > 0 && (
-          <View className="gap-2 pt-2 border-t border-border/60">
+          <View className="gap-2 pt-2 border-t border-border">
             {guests.map((g) => (
               <View
                 key={g.id}
                 className="flex-row items-center justify-between bg-muted/30 border border-border px-3 py-2 rounded-xl"
               >
                 <View className="flex-row items-center gap-2">
-                  <User size={14} className="text-primary" />
+                  <Icon as={User} size={14} className="text-primary" />
                   <Text className="text-xs font-semibold text-foreground">{g.name}</Text>
                   {g.phone ? (
                     <Text variant="muted" className="text-2xs">({g.phone})</Text>
@@ -291,7 +292,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                     onPress={() => onRemoveGuest(g.id)}
                     className="p-1 min-h-[2.75rem] min-w-[2.75rem] justify-center items-center"
                   >
-                    <Trash2 size={14} className="text-destructive" />
+                    <Icon as={Trash2} size={14} className="text-destructive" />
                   </PressableScale>
                 ) : null}
               </View>

@@ -70,7 +70,7 @@ export const PasswordInput = forwardRef<any, PasswordInputProps>(
                 )}
                 <Text
                   className={cn(
-                    'font-sans text-2xs font-medium',
+                    ' text-2xs font-medium',
                     chip.met ? 'text-success' : 'text-muted-foreground'
                   )}
                 >

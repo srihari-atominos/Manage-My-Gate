@@ -1,15 +1,25 @@
 import * as React from 'react';
 import { View, Pressable, Platform, ScrollView } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { motion } from '../../lib/theme/tokens';
+import { haptics } from '../../lib/theme/haptics';
+import { useReducedMotion } from '../../lib/theme/motion';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Text } from './text';
 import { Icon } from './icon';
 import { cn } from '../../lib/utils';
 import { getStatusSemanticType, getStatusTabStyle } from './statusTabColors';
 
+// The segmented control: a white rail carrying one ink pill. The selected
+// segment is the darkest thing on the screen, so it is never in doubt.
 const tabBarVariants = cva('my-1 flex-row', {
   variants: {
     variant: {
-      pill: 'rounded-full bg-muted p-1',
+      pill: 'rounded-full bg-chip-track border border-border p-1.5 shadow-sm',
       underline: 'border-b border-border',
     },
   },
@@ -38,12 +48,15 @@ const tabItemVariants = cva(
       {
         variant: 'pill',
         isActive: true,
-        className: 'bg-primary shadow-xs',
+        // No fill here: on an equal-width rail a single indicator slides
+        // behind the items instead (see SlidingIndicator). The fallback
+        // branches below re-add it where the rail cannot be measured.
+        className: '',
       },
       {
         variant: 'pill',
         isActive: false,
-        className: 'bg-transparent active:bg-card/50',
+        className: 'bg-transparent active:bg-muted',
       },
       {
         variant: 'underline',
@@ -63,7 +76,7 @@ const tabItemVariants = cva(
   }
 );
 
-const tabTextVariants = cva('text-center text-xs', {
+const tabTextVariants = cva('text-center text-sm', {
   variants: {
     variant: {
       pill: '',
@@ -71,7 +84,7 @@ const tabTextVariants = cva('text-center text-xs', {
     },
     isActive: {
       true: 'font-bold',
-      false: 'text-muted-foreground font-medium',
+      false: 'text-muted-foreground font-semibold',
     },
   },
   defaultVariants: {
@@ -79,6 +92,9 @@ const tabTextVariants = cva('text-center text-xs', {
     isActive: false,
   },
 });
+
+/** `p-1.5` on the rail in `tabBarVariants`, in px. */
+const RAIL_PADDING = 6;
 
 export interface TabItem {
   key: string;
@@ -96,6 +112,43 @@ export interface TabBarProps extends VariantProps<typeof tabBarVariants> {
   className?: string;
 }
 
+/**
+ * The one ink pill, moving. On an equal-width rail the selected segment is a
+ * single element that springs from one slot to the next, so the eye follows
+ * the selection instead of seeing it blink somewhere else.
+ */
+const SlidingIndicator: React.FC<{ count: number; index: number; railWidth: number }> = ({
+  count,
+  index,
+  railWidth,
+}) => {
+  const reduceMotion = useReducedMotion();
+  const slotWidth = count > 0 ? railWidth / count : 0;
+  const x = useSharedValue(index * slotWidth);
+
+  React.useEffect(() => {
+    const target = index * slotWidth;
+    x.value = reduceMotion ? target : withSpring(target, motion.spring.gentle);
+  }, [index, slotWidth, reduceMotion, x]);
+
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+
+  if (slotWidth <= 0) return null;
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      className="absolute rounded-full bg-chip shadow-md"
+      // Absolute children sit against the parent's padding edge, so the rail's
+      // own padding has to be applied here by hand.
+      style={[
+        { left: RAIL_PADDING, top: RAIL_PADDING, bottom: RAIL_PADDING, width: slotWidth },
+        style,
+      ]}
+    />
+  );
+};
+
 export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarProps>(
   (
     {
@@ -111,12 +164,26 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
   ) => {
     // Preserve familiar pill treatment, but let dense filters scroll horizontally.
     const isScrollable = tabs.length > 3;
+    const [railWidth, setRailWidth] = React.useState(0);
+    const activeIndex = Math.max(0, tabs.findIndex((t) => t.key === activeTab));
 
     // Check if the tabs are lifecycle status tabs (ACTIVE, PENDING, EXPIRED, etc.)
     const hasStatusTabs = tabs.some((t) => {
       const s = getStatusSemanticType(t.key || t.label);
       return s !== 'default' && s !== 'all';
     });
+
+    // The indicator can only slide where every slot is the same width and no
+    // segment paints its own status colour.
+    const slides = variant === 'pill' && !isScrollable && !hasStatusTabs && tabs.length > 0;
+
+    const handleTabChange = React.useCallback(
+      (key: string) => {
+        if (key !== activeTab) haptics.select();
+        onTabChange(key);
+      },
+      [activeTab, onTabChange]
+    );
 
     const renderTabs = () => tabs.map((tab) => {
           const isActive = activeTab === tab.key;
@@ -129,9 +196,10 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
           return (
             <Pressable
               key={tab.key}
-              onPress={() => onTabChange(tab.key)}
+              onPress={() => handleTabChange(tab.key)}
               className={cn(
                 tabItemVariants({ variant, isActive }),
+                !slides && variant === 'pill' && isActive && !isStatusTab && 'bg-chip shadow-md',
                 isScrollable && variant === 'pill' && 'min-w-[3.5rem] flex-none shrink-0 px-4 py-2',
                 Platform.select({ web: isScrollable ? 'whitespace-nowrap shrink-0' : undefined }),
                 isStatusTab && variant === 'pill' && isActive && `border ${statusStyle?.containerClass} shadow-none`, 'min-h-[2.75rem] justify-center', 'active:opacity-70')}
@@ -149,7 +217,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
                       ? isStatusTab
                         ? statusStyle?.textClass
                         : variant === 'pill'
-                        ? 'text-primary-foreground'
+                        ? 'text-chip-foreground'
                         : 'text-primary'
                       : 'text-muted-foreground'
                   )}
@@ -158,9 +226,11 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
 
               <Text
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
                 className={cn(
                   tabTextVariants({ variant, isActive }),
-                  isActive && (variant === 'pill' ? 'text-primary-foreground' : 'text-foreground'),
+                  isActive && (variant === 'pill' ? 'text-chip-foreground' : 'text-foreground'),
                   Platform.select({ web: 'whitespace-nowrap' }),
                   isStatusTab && isActive && statusStyle?.textClass
                 )}
@@ -183,8 +253,16 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
       <View
         ref={ref}
         className={cn(tabBarVariants({ variant }), className)}
+        onLayout={
+          slides
+            ? (e) => setRailWidth(e.nativeEvent.layout.width - RAIL_PADDING * 2)
+            : undefined
+        }
         {...props}
       >
+        {slides ? (
+          <SlidingIndicator count={tabs.length} index={activeIndex} railWidth={railWidth} />
+        ) : null}
         {isScrollable ? (
           <ScrollView
             horizontal

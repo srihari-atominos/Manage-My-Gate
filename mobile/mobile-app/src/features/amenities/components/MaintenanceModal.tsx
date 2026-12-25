@@ -383,7 +383,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
               !watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
             } min-h-[2.75rem]`}
           >
-            <Calendar size={15} className={!watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
+            <Icon as={Calendar} size={15} className={!watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
               className={`text-xs font-bold ${
                 !watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'
@@ -402,7 +402,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
               watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
             } min-h-[2.75rem]`}
           >
-            <Repeat size={15} className={watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
+            <Icon as={Repeat} size={15} className={watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
               className={`text-xs font-bold ${
                 watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'
@@ -494,10 +494,10 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
         {/* ===================== RECURRING CONTROLS (AMENITY UPKEEP SCHEDULE) ===================== */}
         {watch('isRecurring') ? (
-          <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
-            <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
+          <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
+            <View className="flex-row items-center justify-between border-b border-border pb-3">
               <View className="flex-row items-center gap-2">
-                <Repeat size={15} className="text-primary" />
+                <Icon as={Repeat} size={15} className="text-primary" />
                 <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
                   Recurring Upkeep Schedule
                 </Text>
@@ -533,7 +533,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                     className={`flex-1 py-2 rounded-xl border items-center justify-center ${
                       isSelected
                         ? 'bg-primary border-primary'
-                        : 'bg-secondary/60 border-border/60'
+                        : 'bg-secondary/60 border-border'
                     } min-h-[2.75rem]`}
                   >
                     <Text
@@ -671,11 +671,11 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                         activeOpacity={0.7}
                         className={`w-11 h-11 rounded-lg border items-center justify-center ${
                           (Number(watch('dayOfMonth')) || 1) <= 1
-                            ? 'bg-muted border-border/50 opacity-40'
+                            ? 'bg-muted border-border opacity-40'
                             : 'bg-card border-border active:bg-muted'
                         } min-h-[2.75rem] min-w-[2.75rem]`}
                       >
-                        <Minus size={13} className="text-foreground" />
+                        <Icon as={Minus} size={13} className="text-foreground" />
                       </TouchableOpacity>
                       <View className="min-w-[3.4375rem] items-center justify-center px-2 py-1 bg-background rounded-lg border border-border">
                         <Text className="text-xs font-bold text-foreground">
@@ -690,7 +690,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                         activeOpacity={0.7}
                         className="w-11 h-11 rounded-lg border border-border bg-card items-center justify-center active:bg-muted min-h-[2.75rem] min-w-[2.75rem]"
                       >
-                        <Plus size={13} className="text-foreground" />
+                        <Icon as={Plus} size={13} className="text-foreground" />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -701,7 +701,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {/* If Yearly: Anniversary Notice */}
             {watch('frequency') === 'YEARLY' && (
               <View className="p-3 bg-secondary/50 rounded-xl flex-row items-center gap-2">
-                <Calendar size={14} className="text-primary shrink-0" />
+                <Icon as={Calendar} size={14} className="text-primary shrink-0" />
                 <Text className="text-2xs text-muted-foreground flex-1">
                   Anniversary recurrence scheduled on <Text className="font-bold text-foreground">{getFormattedAnniversary(startDateVal)}</Text> each year.
                 </Text>
@@ -724,7 +724,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
             {/* Live Recurrence Plain-English Summary */}
             <View className="p-3 bg-primary/5 rounded-xl border border-primary/20 flex-row items-center gap-2">
-              <CheckCircle2 size={15} className="text-primary shrink-0" />
+              <Icon as={CheckCircle2} size={15} className="text-primary shrink-0" />
               <Text className="text-xs text-primary-ink font-semibold flex-1">
                 {(() => {
                   const freq = watch('frequency');
@@ -757,7 +757,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
           <View className="gap-3">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <Calendar size={15} className="text-primary" />
+                <Icon as={Calendar} size={15} className="text-primary" />
                 <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
                   Maintenance Windows ({windows.length})
                 </Text>
@@ -768,7 +768,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                 activeOpacity={0.7}
                 className="flex-row items-center gap-1 px-3 py-2 bg-primary/10 rounded-xl border border-primary/20 min-h-[2.75rem]"
               >
-                <Plus size={13} className="text-primary" />
+                <Icon as={Plus} size={13} className="text-primary" />
                 <Text className="text-xs font-bold text-primary-ink">+ Add Date Window</Text>
               </TouchableOpacity>
             </View>
@@ -776,9 +776,9 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {windows.map((w, idx) => (
               <View
                 key={w.id}
-                className="rounded-2xl bg-card border border-border/60 p-3 shadow-sm gap-3"
+                className="rounded-2xl bg-card border border-border p-3 shadow-sm gap-3"
               >
-                <View className="flex-row items-center justify-between pb-1 border-b border-border/50">
+                <View className="flex-row items-center justify-between pb-1 border-b border-border">
                   <Text className="text-xs font-bold text-foreground">
                     Window #{idx + 1}
                   </Text>
@@ -825,7 +825,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                       placeholder="00:00"
                       value={w.startTime}
                       onChangeText={(val) => handleUpdateWindow(w.id, { startTime: val })}
-                      leftIcon={<Clock size={15} className="text-muted-foreground" />}
+                      leftIcon={<Icon as={Clock} size={15} className="text-muted-foreground" />}
                     />
                   </View>
                   <View className="flex-1">
@@ -834,7 +834,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                       placeholder="17:00"
                       value={w.endTime}
                       onChangeText={(val) => handleUpdateWindow(w.id, { endTime: val })}
-                      leftIcon={<Clock size={15} className="text-muted-foreground" />}
+                      leftIcon={<Icon as={Clock} size={15} className="text-muted-foreground" />}
                     />
                   </View>
                 </View>
@@ -889,7 +889,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                     placeholder="08:00"
                     value={value}
                     onChangeText={onChange}
-                    leftIcon={<Clock size={16} className="text-muted-foreground" />}
+                    leftIcon={<Icon as={Clock} size={16} className="text-muted-foreground" />}
                   />
                 )}
               />
@@ -904,7 +904,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                     placeholder="18:00"
                     value={value}
                     onChangeText={onChange}
-                    leftIcon={<Clock size={16} className="text-muted-foreground" />}
+                    leftIcon={<Icon as={Clock} size={16} className="text-muted-foreground" />}
                   />
                 )}
               />

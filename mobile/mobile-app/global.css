@@ -63,109 +63,158 @@
     letter-spacing: 0px !important;
   }
   /* ==========================================================================
-     NAHOM "RESIDENCE" THEME — single source of truth for colour.
+     NAHOM "RESIDENCE PRO" THEME — single source of truth for colour.
      Every colour in the app resolves from these variables (via tailwind.config.js
      and lib/theme/tokens.ts, which mirrors them for JS-only props such as icon
      `color`). To re-skin the app, edit the values here and the mirrored hex
-     values in lib/theme/tokens.ts. See NAHOM_DESIGN_SYSTEM.md.
+     values in lib/theme/tokens.ts. See NAHOM_MOBILE_DESIGN_SYSTEM.md.
 
-     Values are HSL triplets so Tailwind opacity modifiers (bg-primary/10) work.
+     The world: a plain canvas — pure white in light, near-black in dark — with
+     content grouped by hairlines and typography rather than floating cards.
+     Only the things that must read as objects keep a surface: the near-black
+     "ink" panels, photography, and the floating dock. NAHOM orange is the one
+     accent that tells you where to press. Values are HSL triplets so Tailwind
+     opacity modifiers (bg-primary/10) work.
+
+     `--card` deliberately equals `--background`. A group is drawn with
+     `--border` hairlines, not with a raised white rectangle. Use `--elevated`
+     only where something genuinely floats above the page (dock, sheets, menus).
      ========================================================================== */
   :root {
     /* Canvas & surfaces */
-    --background: 0 0% 100%;            /* #FFFFFF white canvas */
-    --foreground: 220 32% 15%;          /* #172033 primary text */
-    --card: 0 0% 100%;                  /* #FFFFFF primary surface */
-    --card-foreground: 220 32% 15%;
-    --popover: 0 0% 100%;               /* sheets, menus, dialogs */
-    --popover-foreground: 220 32% 15%;
-    --surface-sunken: 20 100% 97%;      /* #FFF7F4 wells, input fills, track backgrounds */
+    --background: 0 0% 100%;            /* #FFFFFF plain white canvas */
+    --foreground: 220 26% 12%;          /* #171C26 primary text */
+    --card: 0 0% 100%;                  /* == background: groups are flat, not raised */
+    --card-foreground: 220 26% 12%;
+    --elevated: 0 0% 100%;              /* things that genuinely float: dock, sheets, menus */
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 26% 12%;
+    --surface-sunken: 220 14% 97%;      /* #F7F8F9 wells, input fills, track backgrounds */
+
+    /* Ink: the near-black panel used for hero cards and feature tiles */
+    --card-ink: 220 13% 9%;             /* #14161A */
+    --card-ink-soft: 217 18% 14%;       /* #1E232B raised block inside an ink panel */
+    --card-ink-foreground: 0 0% 100%;
+
+    /* Chip: the high-contrast "selected" pill (segmented tabs, active filters) */
+    --chip: 220 13% 9%;                 /* #14161A */
+    --chip-foreground: 0 0% 100%;
+    --chip-track: 0 0% 100%;            /* the rail the chip slides along */
 
     /* Brand */
     --primary: 28 100% 57%;             /* #FF8A24 brand orange */
     --primary-foreground: 219 54% 14%;  /* navy ink on orange: 7:1 contrast */
     --primary-strong: 18 100% 62%;      /* #FF7A3D gradient partner / pressed */
-    --primary-ink: 22 92% 36%;          /* #B0510A orange that is readable as text on light surfaces */
-    --navy: 219 54% 14%;                /* #101D35 hero surfaces */
-    --navy-soft: 216 54% 20%;           /* #172B4D */
+    --primary-ink: 26 90% 32%;          /* #9B4708 orange that is readable as text on paper */
+    --navy: 220 13% 9%;                 /* #14161A hero surfaces are ink now */
+    --navy-soft: 217 18% 14%;           /* #1E232B */
     --navy-foreground: 0 0% 100%;
 
     /* Neutrals */
-    --secondary: 20 100% 97%;           /* #FFF7F4 secondary background */
-    --secondary-foreground: 216 54% 20%;
-    --muted: 220 20% 96%;               /* #F5F7FA */
-    --muted-foreground: 218 12% 43%;    /* #606B7B secondary text, 5.4:1 on canvas, 4.5:1+ on tints */
-    --accent: 216 54% 20%;              /* #172B4D */
+    --secondary: 220 14% 96%;           /* #F4F5F7 quiet pill on white */
+    --secondary-foreground: 220 13% 9%;
+    --muted: 220 14% 96%;               /* #F4F5F7 */
+    --muted-foreground: 218 12% 40%;    /* #59616F secondary text, 4.5:1+ on white and on soft tints */
+    --accent: 220 13% 9%;               /* #14161A */
     --accent-foreground: 0 0% 100%;
-    --border: 216 20% 93%;              /* #ECEFF3 cool hairline */
-    --input: 216 18% 87%;               /* #DDE2EA control outline */
+    /* The hairline is now the main way content is grouped, so it has to read
+       clearly on pure white without turning into a box. */
+    --border: 220 13% 90%;              /* #E1E4E9 */
+    --border-strong: 220 13% 84%;       /* #CFD4DC group boundary */
+    --input: 220 13% 85%;               /* #D3D8DE control outline */
     --ring: 28 100% 57%;
 
     /* Semantic */
-    --destructive: 0 65% 47%;           /* #C62A2A 5.6:1 with white */
+    --destructive: 0 65% 43%;           /* #B42424 6.5:1 with white, 4.5:1+ on danger-soft */
     --destructive-foreground: 0 0% 100%;
-    --success: 155 80% 27%;             /* #0E7C50 5.2:1 with white */
-    --success-soft: 155 70% 94%;
+    --success: 155 80% 25%;             /* #0C7249 4.5:1+ on paper */
+    /* Ink for text sitting ON a solid --success fill. White works here because
+       the light-mode green is dark (6.0:1); in dark mode the green inverts to a
+       pale mint and white on it falls to 1.9:1, so that theme flips to ink.
+       Never hard-code white on a success fill — use this. */
+    --success-foreground: 0 0% 100%;
+    --success-soft: 155 46% 92%;        /* #E3F5EC */
     --warning: 36 78% 56%;              /* #E9A23B fills only */
-    --warning-ink: 32 90% 31%;          /* #965508 amber that is readable as text */
-    --warning-soft: 40 100% 93%;
-    --info: 214 72% 42%;                /* #1E5FB8 */
-    --info-soft: 214 90% 94%;
-    --danger: 0 65% 47%;                /* #C62A2A */
-    --danger-soft: 0 80% 95%;
+    --warning-ink: 32 90% 26%;          /* #7E4707 amber that is readable as text on paper and on warning-soft */
+    --warning-soft: 37 72% 92%;         /* #FAEFDD */
+    --info: 214 72% 40%;                /* #1C5AAF */
+    --info-foreground: 0 0% 100%;       /* text on a solid info fill; see --success-foreground */
+    --info-soft: 215 60% 93%;           /* #E4ECF8 */
+    --danger: 0 65% 43%;                /* #B42424 */
+    --danger-soft: 8 65% 94%;           /* #FAE8E4 */
 
-    --radius: 1rem;                     /* 16px base; see borderRadius scale */
+    --radius: 1.25rem;                  /* 20px base; see borderRadius scale */
 
     --chart-1: 28 100% 57%;
-    --chart-2: 216 54% 30%;
+    --chart-2: 220 13% 20%;
     --chart-3: 38 92% 50%;
-    --chart-4: 152 60% 40%;
-    --chart-5: 214 72% 52%;
+    --chart-4: 152 60% 36%;
+    --chart-5: 214 72% 48%;
   }
 
   .dark:root {
-    --background: 222 47% 11%;          /* #0F172A */
-    --foreground: 210 40% 96%;          /* #F1F5F9 */
-    --card: 220 38% 15%;                /* #182135 */
-    --card-foreground: 210 40% 96%;
-    --popover: 220 36% 18%;             /* #1D273E */
-    --popover-foreground: 210 40% 96%;
-    --surface-sunken: 222 45% 9%;
+    /* Canvas & surfaces */
+    --background: 220 10% 6%;           /* #0E0F11 plain dark canvas */
+    --foreground: 220 14% 96%;          /* #F3F4F6 */
+    --card: 220 10% 6%;                 /* == background: groups are flat, not raised */
+    --card-foreground: 220 14% 96%;
+    --elevated: 220 11% 12%;            /* dock, sheets, menus lift off the canvas */
+    --popover: 220 11% 12%;             /* #1B1D21 */
+    --popover-foreground: 220 14% 96%;
+    --surface-sunken: 220 10% 10%;      /* #16181B */
 
-    --primary: 28 100% 60%;             /* #FF9533 slightly lifted for dark canvas */
+    /* Ink panels sit a step ABOVE the canvas in dark, not below it */
+    /* Lifted clear of --card (#15181D): in dark the ink tile sits *on* a card,
+       so it has to be the lighter of the two or the glyph disc disappears. */
+    --card-ink: 220 10% 20%;            /* #2E3135 */
+    --card-ink-soft: 220 10% 26%;       /* #3C4046 */
+    --card-ink-foreground: 0 0% 100%;
+
+    /* Chip inverts: a warm-white pill on the dark rail */
+    --chip: 220 14% 96%;                /* #F3F4F6 */
+    --chip-foreground: 220 13% 9%;
+    --chip-track: 220 10% 14%;
+
+    /* Brand */
+    --primary: 28 100% 60%;             /* #FF9533 lifted for the dark canvas */
     --primary-foreground: 219 54% 14%;
     --primary-strong: 18 100% 64%;
-    --primary-ink: 28 100% 68%;         /* orange text on dark surfaces */
-    --navy: 220 42% 17%;                /* hero surfaces sit one step above the canvas */
-    --navy-soft: 220 38% 22%;
+    --primary-ink: 28 100% 68%;         /* #FFAD5C orange text on dark surfaces */
+    --navy: 220 10% 20%;                /* hero surfaces sit one step above the canvas */
+    --navy-soft: 220 10% 26%;
     --navy-foreground: 0 0% 100%;
 
-    --secondary: 221 36% 20%;           /* #212C45 */
-    --secondary-foreground: 214 32% 91%;
-    --muted: 221 36% 20%;
-    --muted-foreground: 216 18% 68%;    /* #A0ABBC */
-    --accent: 221 36% 26%;
+    /* Neutrals */
+    --secondary: 220 10% 15%;           /* #212427 */
+    --secondary-foreground: 220 14% 96%;
+    --muted: 220 10% 14%;               /* #1F2124 */
+    --muted-foreground: 216 13% 70%;    /* #A9B0BC */
+    --accent: 220 10% 22%;
     --accent-foreground: 0 0% 100%;
-    --border: 221 32% 24%;              /* #2A3651 */
-    --input: 221 28% 30%;
+    --border: 220 9% 19%;               /* #2C2E33 hairline that reads on the dark canvas */
+    --border-strong: 220 9% 26%;        /* #3C3F46 group boundary */
+    --input: 220 9% 26%;                /* #3C3F46 */
     --ring: 28 100% 60%;
 
-    --destructive: 0 72% 48%;           /* fill: 5:1 with white */
+    /* Semantic */
+    --destructive: 0 72% 52%;
     --destructive-foreground: 0 0% 100%;
     --success: 152 60% 55%;
-    --success-soft: 152 45% 16%;
+    --success-foreground: 155 54% 6%;   /* #07160F — 9.1:1 on the pale mint fill */
+    --success-soft: 154 42% 13%;
     --warning: 38 95% 60%;
     --warning-ink: 38 95% 60%;
-    --warning-soft: 34 60% 16%;
-    --info: 214 90% 68%;
-    --info-soft: 216 50% 20%;
+    --warning-soft: 34 55% 14%;
+    --info: 214 90% 70%;
+    --info-foreground: 216 60% 8%;
+    --info-soft: 216 45% 18%;
     --danger: 0 90% 72%;
-    --danger-soft: 0 45% 18%;
+    --danger-soft: 0 42% 16%;
 
     --chart-1: 28 100% 60%;
-    --chart-2: 214 90% 68%;
+    --chart-2: 214 90% 70%;
     --chart-3: 38 95% 60%;
     --chart-4: 152 60% 55%;
-    --chart-5: 262 80% 72%;
+    --chart-5: 262 80% 74%;
   }
 }

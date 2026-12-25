@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect } from 'react';
 import { View, Pressable } from 'react-native';
 import { ShieldCheck, CheckSquare, Square, QrCode } from 'lucide-react-native';
@@ -40,7 +41,7 @@ export const StaffFaceConsentSheet: React.FC<StaffFaceConsentSheetProps> = ({
         <View className="p-4 rounded-2xl bg-card border border-border mb-3">
           <View className="flex-row items-center justify-between mb-2">
             <View className="flex-row items-center">
-              <ShieldCheck size={18} className="text-primary me-2" />
+              <Icon as={ShieldCheck} size={18} className="text-primary me-2" />
               <Text className="text-sm font-bold text-foreground">
                 {t('staff_face_privacy_notice', 'Privacy & Data Protection')}
               </Text>
@@ -55,8 +56,8 @@ export const StaffFaceConsentSheet: React.FC<StaffFaceConsentSheetProps> = ({
             )}
           </Text>
 
-          <View className="flex-row items-center mt-3 pt-3 border-t border-border/60">
-            <QrCode size={15} className="text-muted-foreground me-2" />
+          <View className="flex-row items-center mt-3 pt-3 border-t border-border">
+            <Icon as={QrCode} size={15} className="text-muted-foreground me-2" />
             <Text className="text-xs text-muted-foreground flex-1 text-start">
               {t(
                 'staff_face_qr_alternative',
@@ -74,9 +75,9 @@ export const StaffFaceConsentSheet: React.FC<StaffFaceConsentSheetProps> = ({
           className="flex-row items-start p-3 rounded-xl bg-muted/50 border border-border mb-4"
         >
           {accepted ? (
-            <CheckSquare size={20} className="text-primary me-2.5 mt-0.5" />
+            <Icon as={CheckSquare} size={20} className="text-primary me-2.5 mt-0.5" />
           ) : (
-            <Square size={20} className="text-muted-foreground me-2.5 mt-0.5" />
+            <Icon as={Square} size={20} className="text-muted-foreground me-2.5 mt-0.5" />
           )}
           <Text className="text-xs text-foreground flex-1 leading-5 text-start">
             {t(

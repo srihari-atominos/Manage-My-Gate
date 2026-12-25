@@ -10,9 +10,9 @@ import { formatINR } from '../utils/financeFormatters';
 type Tone = 'good' | 'watch' | 'bad';
 
 const TONE: Record<Tone, { dot: string; text: string }> = {
-  good: { dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' },
-  watch: { dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-400' },
-  bad: { dot: 'bg-rose-500', text: 'text-rose-700 dark:text-rose-400' },
+  good: { dot: 'bg-success', text: 'text-success dark:text-success' },
+  watch: { dot: 'bg-warning', text: 'text-warning dark:text-warning' },
+  bad: { dot: 'bg-danger', text: 'text-danger dark:text-danger' },
 };
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -121,7 +121,7 @@ export const TodayCard: React.FC<TodayCardProps> = ({
       ) : error && !today ? (
         <Pressable onPress={onRetry} accessibilityRole="button" accessibilityLabel="Retry loading today's summary">
           <Text className="text-sm text-destructive">{error}</Text>
-          <Text className="mt-1 font-semibold text-sm text-primary">Tap to try again</Text>
+          <Text className="mt-1 font-semibold text-sm text-primary-ink">Tap to try again</Text>
         </Pressable>
       ) : (
         <View className="gap-2">
@@ -155,15 +155,15 @@ export const TodayCard: React.FC<TodayCardProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Send reminders to homes that haven't paid">
           <Icon as={BellRing} size={15} className="text-primary-foreground" />
-          <Text className="font-semibold text-sm text-primary-foreground">Send reminders</Text>
+          <Text numberOfLines={1} className="shrink font-bold text-xs text-primary-foreground">Send reminders</Text>
         </Pressable>
         <Pressable
           onPress={onOpenTracker}
-          className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 px-3 py-2.5"
+          className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border px-2 py-2.5"
           accessibilityRole="button"
           accessibilityLabel="Open the collection tracker">
           <Icon as={Grid3x3} size={15} className="text-foreground" />
-          <Text className="font-semibold text-sm text-foreground">Collection tracker</Text>
+          <Text numberOfLines={1} className="shrink font-bold text-xs text-foreground">Collection tracker</Text>
         </Pressable>
       </View>
     </FinanceCard>

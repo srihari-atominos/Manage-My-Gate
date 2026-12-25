@@ -1,10 +1,12 @@
 import React, { useState, useMemo, useCallback } from 'react';
+import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { View, ScrollView, FlatList, RefreshControl } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { StatStrip } from '@/components/ui/StatStrip';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -179,15 +181,12 @@ export const StaffDirectoryScreen: React.FC = () => {
       headerRight={
         <View className="flex-row items-center gap-2">
           {hasManagePermission && (
-            <Button
-              size="sm"
-              variant="default"
-              leftIcon={Plus}
+            <HeaderActionButton
+              icon={Plus}
+              label={t('staff_dir_add', 'Add Staff')}
+              skipTranslate
               onPress={handleOpenCreate}
-              accessibilityLabel="Add New Staff Member"
-            >
-              {t('staff_dir_add', 'Add Staff')}
-            </Button>
+            />
           )}
         </View>
       }
@@ -200,13 +199,6 @@ export const StaffDirectoryScreen: React.FC = () => {
       </View>
 
       {/* Search & Filter Header */}
-      <SearchFilterBar
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder={t('staff_dir_search', 'Search by name, phone, or code...')}
-        onFilterPress={() => setShowFilterSheet(true)}
-        activeFilterCount={activeFilterCount}
-      />
 
       {/* Horizontal Quick Department Filter Chips */}
       <View className="px-4 py-2">
@@ -235,42 +227,31 @@ export const StaffDirectoryScreen: React.FC = () => {
       </View>
 
       {/* Metrics Row: Total Staff, On-Site, Active, Vendors */}
-      <EnterView index={1} className="flex-row items-stretch gap-2 px-4 py-2">
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
-            {metrics.total}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_total', 'Total Staff')}
-          </Text>
-        </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
-            {onSiteCount}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_on_site', 'On-Site')}
-          </Text>
-        </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-info" numberOfLines={1}>
-            {metrics.active}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_active', 'Active')}
-          </Text>
-        </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
-            {metrics.vendor}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_vendors', 'Vendors')}
-          </Text>
-        </View>
+      <EnterView index={1} className="px-4 py-2">
+        <StatStrip
+          columns={4}
+          items={[
+            { label: t('staff_dir_total', 'Total Staff'), value: metrics.total },
+            { label: t('staff_dir_on_site', 'On-Site'), value: onSiteCount },
+            { label: t('staff_dir_active', 'Active'), value: metrics.active },
+            { label: t('staff_dir_vendors', 'Vendors'), value: metrics.vendor },
+          ]}
+        />
       </EnterView>
 
       {/* Main Staff Registry List */}
+      {/* Pinned above the list: in the list header it scrolled away
+          with the first rows and could not be reached again. */}
+      <View className="px-screen pb-2 pt-3 tablet:px-6">
+        <SearchFilterBar
+            className="px-0 py-0 border-0"
+                  searchValue={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  searchPlaceholder={t('staff_dir_search', 'Search by name, phone, or code...')}
+                  onFilterPress={() => setShowFilterSheet(true)}
+                  activeFilterCount={activeFilterCount}
+                />
+      </View>
       <FlatList
         {...scrollHandlerProps}
         className="flex-1"
@@ -312,7 +293,7 @@ export const StaffDirectoryScreen: React.FC = () => {
           isLoading ? (
             <SkeletonLoader count={4} />
           ) : (
-            <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border p-4 shadow-sm">
             <EmptyState
               title={t('staff_dir_empty_title', 'No Staff Members Found')}
               description={
@@ -320,8 +301,6 @@ export const StaffDirectoryScreen: React.FC = () => {
                   ? t('staff_dir_empty_filtered', 'Try adjusting your search criteria or resetting filters.')
                   : t('staff_dir_empty_none', 'No staff members have been registered in this community yet.')
               }
-              actionLabel={hasManagePermission && !searchQuery && activeFilterCount === 0 ? 'Add Staff' : undefined}
-              onAction={hasManagePermission && !searchQuery && activeFilterCount === 0 ? handleOpenCreate : undefined}
             />
             </View>
           )

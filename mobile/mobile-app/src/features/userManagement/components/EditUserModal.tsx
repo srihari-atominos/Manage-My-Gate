@@ -66,7 +66,7 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
             style={{ maxWidth: sheetMaxWidth }}
           >
             {/* Header */}
-            <View className="flex-row items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
+            <View className="flex-row items-center justify-between gap-3 border-b border-border px-5 py-4">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
                   <Icon as={UserIcon} size={18} className="text-primary" />
@@ -98,7 +98,7 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
                 <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('email_label', 'Email Address')}</Text>
                 <View className="min-h-[3.25rem] flex-row items-center gap-3 rounded-xl bg-muted px-4">
                   <Icon as={Mail} size={16} className="text-muted-foreground" />
-                  <Text className="min-w-0 flex-1 text-sm font-medium text-muted-foreground" numberOfLines={1}>{user.email}</Text>
+                  <Text className="min-w-0 flex-1 text-sm font-medium text-muted-foreground" numberOfLines={2}>{user.email}</Text>
                 </View>
                 <Text className="mt-2 text-2xs font-medium text-muted-foreground">Email cannot be changed.</Text>
               </View>
@@ -130,7 +130,7 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
 
             {/* Footer */}
             <View
-              className="border-t border-border/60 px-5 pt-4"
+              className="border-t border-border px-5 pt-4"
               style={{ paddingBottom: Math.max(insets.bottom, 16) }}
             >
               <Button

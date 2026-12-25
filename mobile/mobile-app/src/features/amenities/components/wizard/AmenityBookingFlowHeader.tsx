@@ -6,12 +6,13 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { ArrowLeft, X, Shield } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { AmenityArchetype } from '../../types/amenityDomain.types';
 import { getArchetypeMeta } from '../../utils/amenityPresentation';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme';
+import { BackButton } from '@/components/ui/BackButton';
 import { FlowTypePill } from '@/components/ui/FlowTypePill';
 
 export interface AmenityBookingFlowHeaderProps {
@@ -40,44 +41,38 @@ export const AmenityBookingFlowHeader: React.FC<AmenityBookingFlowHeaderProps> =
   return (
     <View
       className="gap-3 border-b border-border bg-card px-4 pb-3"
-      style={{ paddingTop: Math.max(insets.top, 12) }}
+      style={{ paddingTop: Math.max(insets.top, 12) + 4 }}
     >
-      <View className="flex-row items-center justify-between">
+      <View className="min-h-11 flex-row items-center justify-between">
         <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2">
-          {canGoBack && onBack ? (
-            <TouchableOpacity
-              onPress={onBack}
-              activeOpacity={0.7}
-              className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted"
-              accessibilityRole="button"
-              accessibilityLabel="Go back to previous step"
-            >
-              <ArrowLeft size={20} color={colors.foreground} />
-            </TouchableOpacity>
-          ) : (
-            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-              <Shield size={20} color={colors.primary} />
-            </View>
-          )}
+          {/* The first step used to put a decorative shield here and leave the
+              only exit as an X on the far right. Back is always present, and on
+              the first step it leaves the wizard. */}
+          <BackButton
+            onPress={canGoBack && onBack ? onBack : onCancel}
+            accessibilityLabel={canGoBack && onBack ? 'Go back to previous step' : 'Go back'}
+          />
 
           <FlowTypePill label={archetypeMeta.label} />
 
           {facilityName ? (
-            <Text className="min-w-0 shrink text-xs font-semibold text-muted-foreground" numberOfLines={1}>
+            <Text className="min-w-0 shrink text-xs font-semibold text-muted-foreground" numberOfLines={2}>
               • {facilityName}
             </Text>
           ) : null}
         </View>
 
-        <TouchableOpacity
-          onPress={onCancel}
-          activeOpacity={0.7}
-          className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted"
-          accessibilityRole="button"
-          accessibilityLabel="Cancel booking wizard"
-        >
-          <X size={20} color={colors.foreground} />
-        </TouchableOpacity>
+        {canGoBack && onBack ? (
+          <TouchableOpacity
+            onPress={onCancel}
+            activeOpacity={0.7}
+            className="size-10 shrink-0 items-center justify-center rounded-full bg-muted"
+            accessibilityRole="button"
+            accessibilityLabel="Cancel booking wizard"
+          >
+            <X size={18} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <View>

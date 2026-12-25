@@ -282,7 +282,7 @@ export function PublicVisitorPassScreen() {
             keyboardShouldPersistTaps="handled"
           >
             {/* Hero Verified Pass Card */}
-            <View className="bg-card border border-border/60 rounded-3xl p-5 shadow-sm items-center">
+            <View className="bg-card border border-border rounded-3xl p-5 shadow-sm items-center">
               {/* Community Branding Header */}
               <View className="w-full flex-row items-center justify-between pb-4 mb-4 border-b border-border">
                 <View className="flex-row items-center">

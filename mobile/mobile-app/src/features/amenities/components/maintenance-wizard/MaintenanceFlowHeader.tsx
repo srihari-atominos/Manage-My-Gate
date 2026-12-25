@@ -1,10 +1,12 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { ArrowLeft, X, Wrench } from 'lucide-react-native';
+import { X, Wrench } from 'lucide-react-native';
 import { getArchetypeMeta } from '../../utils/amenityPresentation';
 import { FlowTypePill } from '@/components/ui/FlowTypePill';
+import { BackButton } from '@/components/ui/BackButton';
 
 export interface MaintenanceFlowHeaderProps {
   category?: string;
@@ -29,33 +31,30 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
 
   return (
     <View className="bg-card border-b border-border px-4 pb-3 gap-2"
-      style={{ paddingTop: Math.max(insets.top, 12) }}>
-      <View className="flex-row items-center justify-between">
+      style={{ paddingTop: Math.max(insets.top, 12) + 4 }}>
+      <View className="min-h-11 flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
-          {canGoBack && onBack ? (
-            <TouchableOpacity
-              onPress={onBack}
-              activeOpacity={0.7}
-              className="w-11 h-11 rounded-full bg-muted items-center justify-center min-h-[2.75rem] min-w-[2.75rem]"
-              accessibilityRole="button"
-              accessibilityLabel="Go back to previous step"
-            >
-              <ArrowLeft size={18} className="text-foreground" />
-            </TouchableOpacity>
-          ) : null}
+          {/* Always present: on the first step there is no previous step, so
+              back leaves the wizard rather than leaving the corner empty. */}
+          <BackButton
+            onPress={canGoBack && onBack ? onBack : onCancel}
+            accessibilityLabel={canGoBack && onBack ? 'Go back to previous step' : 'Go back'}
+          />
 
           <FlowTypePill icon={Wrench} label={archetypeMeta.label || category} />
         </View>
 
-        <TouchableOpacity
-          onPress={onCancel}
-          activeOpacity={0.7}
-          className="w-11 h-11 rounded-full bg-muted items-center justify-center min-h-[2.75rem] min-w-[2.75rem]"
-          accessibilityRole="button"
-          accessibilityLabel="Cancel maintenance wizard"
-        >
-          <X size={18} className="text-foreground" />
-        </TouchableOpacity>
+        {canGoBack && onBack ? (
+          <TouchableOpacity
+            onPress={onCancel}
+            activeOpacity={0.7}
+            className="size-10 items-center justify-center rounded-full bg-muted"
+            accessibilityRole="button"
+            accessibilityLabel="Cancel maintenance wizard"
+          >
+            <Icon as={X} size={18} className="text-muted-foreground" />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <View className="mt-1">

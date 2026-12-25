@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Check, ChevronRight, RotateCcw, Send } from 'lucide-react-native';
@@ -138,7 +139,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
   return (
     <View
       testID={`ai-interactive-options-${messageId}`}
-      className="mt-3 gap-2 border-t border-border/40 pt-3 w-full"
+      className="mt-3 gap-2 border-t border-border pt-3 w-full"
     >
       {/* Header Row: Title & Clear CTA */}
       <View className="flex-row items-center justify-between">
@@ -155,7 +156,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Clear selection"
           >
-            <RotateCcw size={10} className="text-muted-foreground" />
+            <Icon as={RotateCcw} size={10} className="text-muted-foreground" />
             <Text className="text-2xs font-medium text-muted-foreground">Clear</Text>
           </Pressable>
         )}
@@ -182,7 +183,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                 className={`min-h-touch p-3 rounded-xl border w-full ${
                   isSelected
                     ? 'border-primary bg-primary/10'
-                    : 'border-border/60 bg-card active:bg-secondary'
+                    : 'border-border bg-card active:bg-secondary'
                 } flex-row items-center justify-between`}
               >
                 <View className="flex-1 min-w-0 me-3">
@@ -229,13 +230,13 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                   className={`w-6 h-6 rounded-full items-center justify-center shrink-0 border ${
                     isSelected
                       ? 'bg-primary border-primary'
-                      : 'border-border/80 bg-card'
+                      : 'border-border bg-card'
                   }`}
                 >
                   {isSelected ? (
                     <Check size={12} color={colors.onPrimary} strokeWidth={3} />
                   ) : (
-                    <ChevronRight size={13} className="text-muted-foreground" />
+                    <Icon as={ChevronRight} size={13} className="text-muted-foreground" />
                   )}
                 </View>
               </Pressable>

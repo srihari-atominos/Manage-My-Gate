@@ -169,7 +169,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
           {/* 2. Two-Pane Body */}
           <View className="flex-1 flex-row">
             {/* Left Pane: Category Navigation List */}
-            <View className="w-[36%] max-w-[220px] border-e border-border/60">
+            <View className="w-[36%] max-w-[220px] border-e border-border">
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerClassName="py-1"
@@ -467,7 +467,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
               <RotateCcw size={16} color={colors.mutedForeground} />
               <Text
                 className="text-sm font-semibold text-muted-foreground"
-                numberOfLines={1}
+                numberOfLines={2}
                 minimumFontScale={0.75}
               >
                 {translateText(clearLabel)}

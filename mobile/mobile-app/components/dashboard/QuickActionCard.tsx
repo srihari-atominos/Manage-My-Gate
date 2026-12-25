@@ -55,17 +55,24 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
           scaleTo={0.95}
           accessibilityRole="button"
           accessibilityLabel={subtitle ? `${label} ${subtitle}` : label}>
+          {/* The lead action is an ink panel: the darkest thing in the grid,
+              so the eye lands on it before anything else. */}
           <View
-            className={cn('items-start justify-between rounded-3xl px-4 py-4 border border-border/40', tint || 'bg-primary/10')}
+            className={cn('items-start justify-between rounded-3xl px-4 py-4', tint || 'bg-card-ink shadow-ink')}
             style={{ minHeight: 140 }}>
-            <PremiumIconTile iconName={iconName} color={color} />
+            <PremiumIconTile iconName={iconName} color={color} variant="orange" />
             <Text
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.85}
-              className="w-full text-left text-base font-bold leading-5 text-foreground mt-auto pt-3">
+              className="w-full text-left text-base font-bold leading-5 text-card-ink-foreground mt-auto pt-3">
               {label}
             </Text>
+            {subtitle ? (
+              <Text numberOfLines={1} className="w-full text-left text-2xs font-medium text-white/60">
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
         </PressableScale>
       </Animated.View>
@@ -82,9 +89,14 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
         <View
           className={cn(
             'w-full items-center gap-1 px-0.5 py-2',
-            isPad && 'gap-3 rounded-3xl border border-border/60 bg-card px-3 py-5 shadow-xs'
+            isPad && 'gap-3 rounded-3xl border border-border bg-card px-3 py-5 shadow-sm'
           )}>
-          <PremiumIconTile iconName={iconName} color={color} size={isPad ? PAD_ICON_TILE : undefined} />
+          <PremiumIconTile
+            iconName={iconName}
+            color={color}
+            variant={featured ? 'orange' : 'mono'}
+            size={isPad ? PAD_ICON_TILE : undefined}
+          />
           <View className={cn('min-h-[2rem] w-full items-center justify-start', isPad && 'min-h-[3rem]')}>
             <Text
               numberOfLines={2}

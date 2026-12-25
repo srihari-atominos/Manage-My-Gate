@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -88,7 +89,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
       {/* Prominent Publish Error Banner */}
       {publishError ? (
         <View accessibilityRole="alert" className="bg-danger-soft border border-danger/20 rounded-xl p-4 flex-row items-start gap-3">
-          <AlertCircle size={20} className="text-danger shrink-0 mt-0.5" />
+          <Icon as={AlertCircle} size={20} className="text-danger shrink-0 mt-0.5" />
           <View className="flex-1 gap-1">
             <Text className="text-sm font-bold text-danger">
               Unable to Publish Facility
@@ -103,7 +104,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
       {/* Warning Banner if Location is missing */}
       {!form.location?.trim() && (
         <View className="bg-danger-soft border border-danger/20 rounded-xl p-4 flex-row items-center gap-3">
-          <AlertCircle size={18} className="text-danger shrink-0" />
+          <Icon as={AlertCircle} size={18} className="text-danger shrink-0" />
           <Text className="text-xs text-foreground font-semibold flex-1">
             Location / Zone is required to publish this facility. Return to Basic Information to enter location.
           </Text>
@@ -133,7 +134,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
               </View>
 
               <View className="shrink-0 flex-row items-center gap-2 px-3 py-1 rounded-full bg-primary">
-                <IconComp size={12} className="text-primary-foreground" />
+                <Icon as={IconComp as any} size={12} className="text-primary-foreground" />
                 <Text className="text-xs font-bold text-primary-foreground">
                   {archetypeMeta.label}
                 </Text>
@@ -141,7 +142,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
             </View>
           </View>
         ) : (
-          <View className="p-4 pb-3 flex-row items-start justify-between gap-3 border-b border-border/60">
+          <View className="p-4 pb-3 flex-row items-start justify-between gap-3 border-b border-border">
             <View className="gap-1 flex-1 min-w-0">
               <Text className="text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
                 {form.name || 'Unnamed Facility'}
@@ -158,7 +159,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
             </View>
 
             <View className="shrink-0 flex-row items-center gap-2 px-3 py-1 rounded-full bg-primary/10">
-              <IconComp size={13} className="text-primary" />
+              <Icon as={IconComp as any} size={13} className="text-primary" />
               <Text className="text-xs font-bold text-primary-ink">
                 {archetypeMeta.label}
               </Text>
@@ -168,9 +169,9 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
         <View className="p-4 gap-4">
           {/* Location & Status Row */}
-          <View className="flex-row items-center justify-between gap-3 pb-3 border-b border-border/60">
+          <View className="flex-row items-center justify-between gap-3 pb-3 border-b border-border">
             <View className="flex-1 min-w-0 flex-row items-center gap-2">
-              <MapPin
+              <Icon as={MapPin}
                 size={16}
                 className={form.location?.trim() ? 'text-muted-foreground' : 'text-danger'}
               />
@@ -193,7 +194,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
           {/* Operating Hours */}
           <View className="flex-row items-start gap-3">
-            <Clock size={18} className="text-primary mt-0.5 shrink-0" />
+            <Icon as={Clock} size={18} className="text-primary mt-0.5 shrink-0" />
             <View className="flex-1 gap-0.5">
               <Text className="text-xs font-bold text-foreground">
                 Operating Schedule
@@ -210,7 +211,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
           {/* Archetype Specific Attributes */}
           {form.archetype === 'SHARED_CAPACITY' && (
             <View className="flex-row items-start gap-3">
-              <Building2 size={18} className="text-primary mt-0.5 shrink-0" />
+              <Icon as={Building2} size={18} className="text-primary mt-0.5 shrink-0" />
               <View className="flex-1 gap-0.5">
                 <Text className="text-xs font-bold text-foreground">
                   Capacity & Quotas
@@ -227,7 +228,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
           {form.archetype === 'EXCLUSIVE_HOURLY' && (
             <View className="flex-row items-start gap-3">
-              <Clock size={18} className="text-primary mt-0.5 shrink-0" />
+              <Icon as={Clock} size={18} className="text-primary mt-0.5 shrink-0" />
               <View className="flex-1 gap-0.5">
                 <Text className="text-xs font-bold text-foreground">
                   Slots & Turnaround
@@ -247,7 +248,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
           {form.archetype === 'EVENT_SPACE' && (
             <View className="flex-row items-start gap-3">
-              <ShieldCheck size={18} className="text-primary mt-0.5 shrink-0" />
+              <Icon as={ShieldCheck} size={18} className="text-primary mt-0.5 shrink-0" />
               <View className="flex-1 gap-0.5">
                 <Text className="text-xs font-bold text-foreground">
                   Event Policies
@@ -267,7 +268,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
           {form.archetype === 'ROOM_RESOURCE' && (
             <View className="flex-row items-start gap-3">
-              <Building2 size={18} className="text-primary mt-0.5 shrink-0" />
+              <Icon as={Building2} size={18} className="text-primary mt-0.5 shrink-0" />
               <View className="flex-1 gap-0.5">
                 <Text className="text-xs font-bold text-foreground">
                   Sub-Room Resources
@@ -284,7 +285,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
           {form.archetype === 'INVENTORY_TOOLS' && (
             <View className="flex-row items-start gap-3">
-              <ShieldCheck size={18} className="text-primary mt-0.5 shrink-0" />
+              <Icon as={ShieldCheck} size={18} className="text-primary mt-0.5 shrink-0" />
               <View className="flex-1 gap-0.5">
                 <Text className="text-xs font-bold text-foreground">
                   Inventory Controls
@@ -303,8 +304,8 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
           )}
 
           {/* Pricing & Deposit */}
-          <View className="flex-row items-start gap-3 pt-4 border-t border-border/60">
-            <CircleDollarSign size={18} className="text-primary mt-0.5 shrink-0" />
+          <View className="flex-row items-start gap-3 pt-4 border-t border-border">
+            <Icon as={CircleDollarSign} size={18} className="text-primary mt-0.5 shrink-0" />
             <View className="flex-1 gap-0.5">
               <Text className="text-xs font-bold text-foreground">
                 Pricing & Security Deposit
@@ -347,7 +348,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
       {/* Confirmation Readiness Note */}
       <View className="bg-success-soft p-4 rounded-xl border border-success/20 flex-row gap-3 items-center">
-        <Check size={20} className="text-success shrink-0" />
+        <Icon as={Check} size={20} className="text-success shrink-0" />
         <Text className="text-xs font-semibold text-foreground flex-1">
           All specifications validated. Tap 'Publish Facility' to make this amenity live in the resident catalog.
         </Text>

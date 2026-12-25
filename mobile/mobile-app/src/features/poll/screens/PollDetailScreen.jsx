@@ -168,7 +168,7 @@ export default function PollDetailScreen() {
     >
       <ResponsiveContainer size="reading" className="py-4">
         {/* Top Poll Card Header */}
-        <EnterView index={0} className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+        <EnterView index={0} className="mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
           <View className="mb-2 flex-row items-start justify-between">
             <View className="me-3 min-w-0 flex-1">
               <Text accessibilityRole="header" className="text-lg font-bold leading-snug tracking-tight text-foreground">
@@ -189,7 +189,7 @@ export default function PollDetailScreen() {
           </View>
 
           {/* Target Audience / Metadata pill row */}
-          <View className="mt-2 flex-row flex-wrap gap-2 border-t border-border/60 pt-3">
+          <View className="mt-2 flex-row flex-wrap gap-2 border-t border-border pt-3">
             <View className="rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-medium text-muted-foreground">
                 {t('audience', 'Audience')}: {poll.targetAudience?.targetType || t('all_community_residents', 'ALL RESIDENTS')}
@@ -289,7 +289,7 @@ export default function PollDetailScreen() {
           canSeeResults ? (
             <PollResultsView poll={poll} results={results} />
           ) : (
-            <View className="mb-4 items-center justify-center rounded-3xl bg-card border border-border/60 px-4 py-8 shadow-sm">
+            <View className="mb-4 items-center justify-center rounded-3xl bg-card border border-border px-4 py-8 shadow-sm">
               <Lock size={28} color={colors.subtle} />
               <Text className="mt-2 text-sm font-bold text-foreground">{t('results_are_hidden', 'Results are Hidden')}</Text>
               <Text className="mt-1 px-4 text-center text-xs font-medium text-muted-foreground">

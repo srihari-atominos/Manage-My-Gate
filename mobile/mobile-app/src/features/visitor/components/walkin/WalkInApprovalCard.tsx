@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, TouchableOpacity, Image } from 'react-native';
@@ -27,7 +28,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
   const { t, translateText } = useTranslation();
   const { colors } = useTheme();
   return (
-    <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+    <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
       {/* Clickable Header Banner & Visitor Info */}
       <TouchableOpacity
         onPress={() => onPressDetails(item)}
@@ -39,20 +40,20 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
         <View className="flex-row items-center justify-between gap-2">
           <View className="flex-1 min-w-0 flex-row items-center gap-3">
             <View className="w-9 h-9 rounded-xl bg-warning-soft items-center justify-center shrink-0">
-              <ShieldAlert size={16} className="text-warning" />
+              <Icon as={ShieldAlert} size={16} className="text-warning" />
             </View>
             <View className="flex-1 min-w-0">
               <Text numberOfLines={1} className="text-micro font-bold uppercase tracking-widest text-warning">
                 {t('gate_walkin_request', 'Gate Walk-In Request')}
               </Text>
-              <Text numberOfLines={1} className="text-2xs font-medium text-muted-foreground">
+              <Text numberOfLines={2} className="text-2xs font-medium text-muted-foreground">
                 {translateText(item.gateName)}
               </Text>
             </View>
           </View>
 
           <View className="flex-row items-center gap-2 bg-warning-soft px-3 py-1 rounded-full shrink-0">
-            <Clock size={12} className="text-warning" />
+            <Icon as={Clock} size={12} className="text-warning" />
             <Text className="text-2xs font-bold text-warning">
               {t('waiting', 'Waiting')} {item.waitingDurationMinutes}{t('mins_unit', 'm')}
             </Text>
@@ -77,7 +78,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
             </View>
           ) : (
             <View className="w-14 h-14 rounded-xl bg-primary/10 items-center justify-center">
-              <User size={24} className="text-primary" />
+              <Icon as={User} size={24} className="text-primary" />
             </View>
           )}
 
@@ -90,7 +91,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
             </Text>
             {item.vehicleNo ? (
               <View className="flex-row items-center gap-1 mt-0.5">
-                <Car size={14} className="text-muted-foreground" />
+                <Icon as={Car} size={14} className="text-muted-foreground" />
                 <Text className="text-xs font-semibold text-foreground">
                   {item.vehicleNo}
                 </Text>
@@ -119,7 +120,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
             onPress={() => onLeaveAtGate(item)}
             className="flex-1 px-2 gap-1"
           >
-            <PackageCheck size={18} className="text-warning" />
+            <Icon as={PackageCheck} size={18} className="text-warning" />
             <Text>{t('at_gate', 'At Gate')}</Text>
           </Button>
         ) : null}
@@ -129,7 +130,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
           onPress={() => onApprove(item)}
           className="flex-1 px-2 gap-1"
         >
-          <Check size={18} color={brand.white} />
+          <Check size={18} color={colors.successForeground} />
           <Text>{t('approve', 'Approve')}</Text>
         </Button>
       </View>

@@ -52,7 +52,7 @@ export function MobileStandbyWaitlistWidget() {
   };
 
   return (
-    <View className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+    <View className="mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
       <View className="mb-3 flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-xl bg-warning-soft">
@@ -62,7 +62,7 @@ export function MobileStandbyWaitlistWidget() {
             <Text className="text-base font-bold tracking-tight text-foreground" numberOfLines={1}>
               Standby Waitlist Queue
             </Text>
-            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>
               Real-time priority claim monitoring
             </Text>
           </View>

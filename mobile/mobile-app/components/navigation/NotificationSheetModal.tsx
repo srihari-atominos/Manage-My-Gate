@@ -143,13 +143,13 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
             accessibilityState={{ selected: activeTab === 'all' }}
             className={cn(
               'min-h-9 justify-center rounded-full px-4',
-              activeTab === 'all' ? 'bg-primary' : 'bg-card'
+              activeTab === 'all' ? 'bg-chip' : 'border border-border bg-card'
             , 'active:opacity-70')}
           >
             <Text
               className={cn(
                 'text-xs font-bold',
-                activeTab === 'all' ? 'text-primary-foreground' : 'text-muted-foreground'
+                activeTab === 'all' ? 'text-chip-foreground' : 'text-muted-foreground'
               )}
             >
               {t('all', 'All')} ({items.length})
@@ -163,13 +163,13 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
             accessibilityState={{ selected: activeTab === 'unread' }}
             className={cn(
               'min-h-9 justify-center rounded-full px-4',
-              activeTab === 'unread' ? 'bg-primary' : 'bg-card'
+              activeTab === 'unread' ? 'bg-chip' : 'border border-border bg-card'
             , 'active:opacity-70')}
           >
             <Text
               className={cn(
                 'text-xs font-bold',
-                activeTab === 'unread' ? 'text-primary-foreground' : 'text-muted-foreground'
+                activeTab === 'unread' ? 'text-chip-foreground' : 'text-muted-foreground'
               )}
             >
               {t('unread', 'Unread')} ({unreadCount})
@@ -208,7 +208,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
                     className={cn(
                       'flex-row items-start gap-3 p-4',
                       !notification.isRead && 'bg-secondary',
-                      rowIndex < filteredItems.length - 1 && 'border-b border-border/60'
+                      rowIndex < filteredItems.length - 1 && 'border-b border-border'
                     )}
                   >
                     {/* Notification Type Icon */}

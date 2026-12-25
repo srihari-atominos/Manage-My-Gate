@@ -186,7 +186,7 @@ export function RaiseTicketForm() {
         <SimilarComplaints title={typedTitle || ''} category={selectedCategory} />
 
         {/* Section 1: Issue Classification */}
-        <View className="mb-4 gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="mb-4 gap-4 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Issue Classification</Text>
 
           {/* Category Dropdown */}
@@ -239,7 +239,7 @@ export function RaiseTicketForm() {
         </View>
 
         {/* Section 2: Issue Details */}
-        <View className="mb-4 gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="mb-4 gap-4 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Incident Details</Text>
 
           {/* Title Input */}
@@ -335,7 +335,7 @@ export function RaiseTicketForm() {
         </View>
 
         {/* Section 3: Photo Attachments */}
-        <View className="mb-4 gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="mb-4 gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <View>
             <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Photo Attachments</Text>
             <Text className="mt-0.5 text-xs font-medium text-muted-foreground">

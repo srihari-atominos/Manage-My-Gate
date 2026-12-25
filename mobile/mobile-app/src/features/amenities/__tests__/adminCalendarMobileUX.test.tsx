@@ -146,7 +146,7 @@ import { AdminReservationCard } from '../components/AdminReservationCard';
 import { AdminAvailabilitySummary } from '../components/AdminAvailabilitySummary';
 import { AdminActiveFilterChips } from '../components/AdminActiveFilterChips';
 import { AdminCalendarFilterDrawer } from '../components/AdminCalendarFilterDrawer';
-import AdminAmenityCalendarScreen from '../../../../app/(resident)/amenities/admin-calendar';
+import AdminAmenityCalendarScreen from '../../../../app/(resident)/(home,menu,people,preferences)/amenities/admin-calendar';
 import { AmenityBooking } from '../store/amenityBookingSlice';
 import {
   calculateFacilityAvailability,

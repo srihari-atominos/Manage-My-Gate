@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -63,7 +64,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
         </Text>
         {isEditing || selectedAmenity ? (
           <View className="p-3 bg-muted rounded-2xl flex-row items-center gap-3">
-            <Building2 size={18} className="text-primary" />
+            <Icon as={Building2} size={18} className="text-primary" />
             <View className="flex-1">
               <Text className="text-sm font-bold text-foreground">
                 {selectedAmenity?.name || 'Community Facility'}
@@ -102,10 +103,10 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
                 className={`px-3 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
-                    : 'bg-card border-border/60'
+                    : 'bg-card border-border'
                 } min-h-[2.75rem]`}
               >
-                <IconComponent size={14} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                <Icon as={IconComponent as any} size={14} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                 <Text
                   className={`text-xs font-semibold ${
                     isSelected ? 'text-primary-ink font-bold' : 'text-foreground'

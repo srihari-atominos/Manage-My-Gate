@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -130,19 +131,19 @@ export default function EventDetailScreen({ eventId }: { eventId: string }) {
               <Text variant="muted" className="text-xs">{event.cancelReason}</Text>
             ) : null}
             <View className="flex-row items-center gap-2">
-              <CalendarDays size={16} className="text-primary" />
+              <Icon as={CalendarDays} size={16} className="text-primary" />
               <Text className="flex-1 text-sm font-semibold text-foreground">
                 {formatEventWhen(event.startDateTime, event.endDateTime)}
               </Text>
             </View>
             {event.location ? (
               <View className="flex-row items-center gap-2">
-                <MapPin size={16} className="text-primary" />
+                <Icon as={MapPin} size={16} className="text-primary" />
                 <Text className="flex-1 text-sm text-foreground">{event.location}</Text>
               </View>
             ) : null}
             <View className="flex-row items-center gap-2">
-              <Users size={16} className="text-primary" />
+              <Icon as={Users} size={16} className="text-primary" />
               <Text className="flex-1 text-sm text-foreground">
                 {event.seatsTaken} going{event.maybe ? ` · ${event.maybe} maybe` : ''}
                 {event.seatsLeft !== null ? ` · ${event.seatsLeft} seat${event.seatsLeft === 1 ? '' : 's'} left` : ''}
@@ -162,11 +163,11 @@ export default function EventDetailScreen({ eventId }: { eventId: string }) {
                   <Text className="text-sm text-foreground">{t('bring_guests', 'Guests you are bringing')}</Text>
                   <View className="flex-row items-center gap-3">
                     <Button size="sm" variant="outline" disabled={guests <= 0} onPress={() => setGuests((g) => Math.max(0, g - 1))} accessibilityLabel="Fewer guests">
-                      <Minus size={14} className="text-foreground" />
+                      <Icon as={Minus} size={14} className="text-foreground" />
                     </Button>
                     <Text className="text-base font-bold w-6 text-center text-foreground">{guests}</Text>
                     <Button size="sm" variant="outline" disabled={guests >= maxGuests} onPress={() => setGuests((g) => Math.min(maxGuests, g + 1))} accessibilityLabel="More guests">
-                      <Plus size={14} className="text-foreground" />
+                      <Icon as={Plus} size={14} className="text-foreground" />
                     </Button>
                   </View>
                 </View>
@@ -213,7 +214,7 @@ export default function EventDetailScreen({ eventId }: { eventId: string }) {
           ) : null}
 
           {notice ? (
-            <Text className={`mt-3 text-xs font-semibold ${notice.ok ? 'text-emerald-600' : 'text-destructive'}`} accessibilityLiveRegion="polite">
+            <Text className={`mt-3 text-xs font-semibold ${notice.ok ? 'text-success' : 'text-destructive'}`} accessibilityLiveRegion="polite">
               {notice.text}
             </Text>
           ) : null}
@@ -221,7 +222,7 @@ export default function EventDetailScreen({ eventId }: { eventId: string }) {
           {!cancelled && !ended ? (
             <Button variant="outline" className="mt-3" onPress={addToCalendar}>
               <View className="flex-row items-center gap-2">
-                <CalendarPlus size={16} className="text-foreground" />
+                <Icon as={CalendarPlus} size={16} className="text-foreground" />
                 <Text className="font-semibold">{t('add_to_calendar', 'Add to my calendar')}</Text>
               </View>
             </Button>
@@ -233,7 +234,7 @@ export default function EventDetailScreen({ eventId }: { eventId: string }) {
                 <View className="flex-row gap-2">
                   <Button variant="outline" className="flex-1" onPress={() => router.navigate({ pathname: '/(resident)/events/create' as any, params: { eventId: event.id } })}>
                     <View className="flex-row items-center gap-2">
-                      <Pencil size={14} className="text-foreground" />
+                      <Icon as={Pencil} size={14} className="text-foreground" />
                       <Text className="font-semibold">{t('edit_event', 'Edit')}</Text>
                     </View>
                   </Button>

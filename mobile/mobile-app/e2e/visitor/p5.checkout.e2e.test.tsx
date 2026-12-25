@@ -4,8 +4,8 @@
  */
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react-native';
-import GateConsoleScreen from '@/app/(resident)/visitor/gate-console';
-import VisitorDashboardScreen from '@/app/(resident)/visitor/index';
+import GateConsoleScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/gate-console';
+import VisitorDashboardScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/index';
 import { InsideVisitorsView } from '@/src/features/visitor/components/guard/InsideVisitorsView';
 import { encodeAppBarcode } from '@/src/utils/appBarcodeProtocol';
 import { renderScreen } from '../helpers/render';

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -42,10 +43,10 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
         </Text>
       </View>
 
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
-            <Users size={20} className="text-primary" />
+            <Icon as={Users} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
@@ -70,7 +71,7 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
         </Text>
       </View>
 
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Guest Quota Per Booking
         </Text>
@@ -105,7 +106,7 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
 
       {/* Shared Engine Behavior Note */}
       <View className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex-row gap-3 items-start">
-        <ShieldCheck size={18} className="text-primary mt-0.5 shrink-0" />
+        <Icon as={ShieldCheck} size={18} className="text-primary mt-0.5 shrink-0" />
         <View className="flex-1 gap-1">
           <Text className="text-xs font-bold text-primary-ink">
             Headcount Bucket Allocation

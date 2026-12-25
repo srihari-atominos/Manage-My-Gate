@@ -32,3 +32,5 @@ export * from './RowsPerPageDropdown';
 export * from './DraggableSpeedDial';
 export * from './iconRegistry';
 
+export * from './SectionGroup';
+export * from './BackButton';

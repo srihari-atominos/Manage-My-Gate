@@ -35,7 +35,7 @@ export const ResidentFeedbackSheet: React.FC<ResidentFeedbackSheetProps> = ({
           </View>
         ) : (
           ratedComplaints.map((c) => (
-            <View key={c._id} className="mb-3 gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <View key={c._id} className="mb-3 gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
               <View className="flex-row items-center justify-between gap-2">
                 <View className="rounded-md bg-primary/10 px-2 py-1">
                   <Text className="text-2xs font-bold text-primary-ink">{c.complaintNumber}</Text>
@@ -48,7 +48,7 @@ export const ResidentFeedbackSheet: React.FC<ResidentFeedbackSheetProps> = ({
               <View className="h-px bg-border" />
 
               <View className="flex-row items-center justify-between gap-2">
-                <Text numberOfLines={1} className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
+                <Text numberOfLines={2} className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
                   By {c.residentName || 'Resident'}{c.location?.flat ? ` (Flat ${c.location.flat})` : ''}
                 </Text>
                 <Text className="text-2xs font-medium text-muted-foreground">

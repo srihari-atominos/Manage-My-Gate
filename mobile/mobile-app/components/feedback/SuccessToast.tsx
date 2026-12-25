@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { CheckCircle, Trash2, X } from 'lucide-react-native';
@@ -44,15 +45,15 @@ export const SuccessToast = ({
       accessibilityRole="alert"
       className={cn(
         'flex-row items-center gap-3 rounded-2xl p-3',
-        isNeutral ? 'bg-card border border-border/60' : 'bg-success-soft',
+        isNeutral ? 'bg-card border border-border' : 'bg-success-soft',
         className
       )}
     >
       <View className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card">
         {isNeutral ? (
-          <Trash2 size={18} className="text-muted-foreground" />
+          <Icon as={Trash2} size={18} className="text-muted-foreground" />
         ) : (
-          <CheckCircle size={18} className="text-success" />
+          <Icon as={CheckCircle} size={18} className="text-success" />
         )}
       </View>
       <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
@@ -60,7 +61,7 @@ export const SuccessToast = ({
       </Text>
       {onDismiss ? (
         <Pressable onPress={onDismiss} accessibilityRole="button" accessibilityLabel="Dismiss message" hitSlop={12} className="p-1 active:opacity-70">
-          <X size={16} className="text-muted-foreground" />
+          <Icon as={X} size={16} className="text-muted-foreground" />
         </Pressable>
       ) : null}
     </Animated.View>

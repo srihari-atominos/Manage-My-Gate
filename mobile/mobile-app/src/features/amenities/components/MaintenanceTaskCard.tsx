@@ -82,7 +82,7 @@ export function MaintenanceTaskCard({
       onPress={() => onEdit?.(task)}
       className={cn('mb-3', className)}
     >
-      <View className="flex-row justify-end gap-2 pt-2 border-t border-border/40 mt-1">
+      <View className="flex-row justify-end gap-2 pt-2 border-t border-border mt-1">
         {onEdit && statusRaw !== 'cancelled' && statusRaw !== 'completed' && (
           <Button
             variant="outline"

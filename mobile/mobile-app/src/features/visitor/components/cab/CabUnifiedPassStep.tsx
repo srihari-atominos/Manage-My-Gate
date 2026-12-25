@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -86,7 +87,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
       {/* Quick Summary Pill Banner */}
       <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
         <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-          <Car size={20} className="text-primary" />
+          <Icon as={Car} size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
           <Text className="text-sm font-bold text-foreground">
@@ -99,7 +100,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
       </View>
 
       {/* Card 1: Provider Selection */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('select_provider', '1. Select Provider')}
@@ -126,9 +127,9 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                 }`}
               >
                 {provider.icon === 'Bike' ? (
-                  <Bike size={16} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                  <Icon as={Bike} size={16} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                 ) : (
-                  <Car size={16} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                  <Icon as={Car} size={16} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                 )}
                 <Text
                   className={`text-xs font-semibold ${
@@ -139,7 +140,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                 </Text>
                 {isSelected ? (
                   <View className="w-4 h-4 rounded-full bg-primary items-center justify-center ms-0.5">
-                    <Check size={10} className="text-primary-foreground" />
+                    <Icon as={Check} size={10} className="text-primary-foreground" />
                   </View>
                 ) : null}
               </PressableScale>
@@ -155,14 +156,14 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
               value={customProviderName}
               onChangeText={onCustomProviderChange}
               placeholder="e.g. City Taxi, FastTrack, Airport Shuttle"
-              leftIcon={<Car size={16} className="text-muted-foreground" />}
+              leftIcon={<Icon as={Car} size={16} className="text-muted-foreground" />}
             />
           </View>
         ) : null}
       </View>
 
       {/* Card 2: Vehicle & Driver Registration */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('vehicle_details', '2. Vehicle Details')}
         </Text>
@@ -188,7 +189,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                     : 'bg-muted/30 border-border'
                 }`}
               >
-                <IconComp size={15} className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
+                <Icon as={IconComp as any} size={15} className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
                 <Text
                   numberOfLines={1}
                   adjustsFontSizeToFit
@@ -214,7 +215,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
           autoCorrect={false}
           inputClassName="font-mono text-sm"
           helperText={t('plate_sub', 'Helps boom barrier ANPR cameras match and auto-open gate')}
-          leftIcon={<Car size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Car} size={16} className="text-muted-foreground" />}
         />
 
         {/* Driver Phone Input (Optional) */}
@@ -236,7 +237,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
       </View>
 
       {/* Card 3: Arrival Timing Window */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between mb-1">
           <Text className="text-sm font-bold text-foreground">
             {t('visit_date_label', '3. Visit Date')}
@@ -317,13 +318,13 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                           : 'bg-muted/20 border-border active:bg-muted/40'
                       }`}
                     >
-                      <Calendar size={15} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                      <Icon as={Calendar} size={15} className={isSelected ? 'text-primary-ink' : 'text-muted-foreground'} />
                       <Text
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.85}
                         className={`text-xs font-semibold text-center ${
-                          isSelected ? 'text-primary font-bold' : 'text-foreground'
+                          isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                         }`}
                       >
                         {preset.label}
@@ -390,7 +391,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
             </View>
 
             <View className="p-3 bg-muted/30 border border-border rounded-xl flex-row items-center gap-2">
-              <Zap size={16} className="text-amber-500 shrink-0" />
+              <Icon as={Zap} size={16} className="text-warning shrink-0" />
               <Text className="text-[0.6875rem] text-muted-foreground flex-1">
                 Cab pass stays valid all day on your selected commute days.
               </Text>

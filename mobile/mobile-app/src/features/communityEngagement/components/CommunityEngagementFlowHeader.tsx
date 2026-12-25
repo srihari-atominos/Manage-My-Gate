@@ -1,11 +1,11 @@
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { ArrowLeft, Bell, BarChart3 } from 'lucide-react-native';
+import { Bell, BarChart3 } from 'lucide-react-native';
 import { EngagementContentType } from '../types/communityEngagement.types';
-import { useTheme } from '@/lib/theme';
 import { FlowTypePill } from '@/components/ui/FlowTypePill';
+import { BackButton } from '@/components/ui/BackButton';
 
 export interface CommunityEngagementFlowHeaderProps {
   contentType: EngagementContentType;
@@ -31,26 +31,20 @@ export const CommunityEngagementFlowHeader: React.FC<CommunityEngagementFlowHead
   const typeLabel = isNotice ? 'Notice' : 'Poll';
 
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
 
   return (
     <View
-      className="gap-2 border-b border-border/60 bg-card px-4 pb-3 tablet:px-6"
-      style={{ paddingTop: Math.max(insets.top, 12) }}
+      className="gap-2 border-b border-border bg-card px-4 pb-3 tablet:px-6"
+      style={{ paddingTop: Math.max(insets.top, 12) + 4 }}
     >
       {/* Top action row */}
-      <View className="flex-row items-center justify-between gap-2">
+      <View className="min-h-11 flex-row items-center justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           {onBack ? (
-            <TouchableOpacity
+            <BackButton
               onPress={onBack}
-              activeOpacity={0.7}
-              className="h-touch w-touch items-center justify-center rounded-full border border-border/60 bg-card shadow-xs"
-              accessibilityRole="button"
               accessibilityLabel={stepIndex > 0 ? 'Go back to previous step' : 'Go back'}
-            >
-              <ArrowLeft size={20} color={colors.foreground} />
-            </TouchableOpacity>
+            />
           ) : null}
 
           <View className="min-w-0 flex-1">

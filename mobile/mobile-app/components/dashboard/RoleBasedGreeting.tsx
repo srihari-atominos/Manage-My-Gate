@@ -381,7 +381,7 @@ export const RoleBasedGreeting: React.FC<RoleBasedGreetingProps> = ({
   ) : null;
 
   const locationPillClass =
-    'min-h-touch max-w-full flex-row items-center gap-2 self-start rounded-full bg-muted px-4';
+    'min-h-touch max-w-full flex-row items-center gap-2 self-start rounded-full bg-card border border-border px-4 shadow-2xs';
 
   return (
     <>

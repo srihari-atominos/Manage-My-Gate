@@ -18,7 +18,6 @@ import {
   Square,
   MessageSquare,
   SquarePen,
-  ChevronDown,
   ArrowUp,
   AudioLines,
   Volume2,
@@ -35,6 +34,7 @@ import { AiDataConsentModal } from './AiDataConsentModal';
 import { grantAiConsent, hasAiConsent, peekAiConsent } from '../utils/aiConsent';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { BackButton } from '@/components/ui/BackButton';
 
 const VoiceAssistantModalContent: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth?.user);
@@ -321,18 +321,10 @@ const VoiceAssistantModalContent: React.FC = () => {
       >
         {/* Header: close · title · actions (one compact row) */}
         <View
-          className="flex-row items-center gap-2 border-b border-border/40 px-3 pb-2"
+          className="flex-row items-center gap-2 border-b border-border px-3 pb-2"
           style={{ paddingTop: Math.max(insets.top, 12) + 4 }}
         >
-          <Pressable
-            onPress={handleClose}
-            hitSlop={6}
-            className="h-10 w-10 items-center justify-center rounded-full active:bg-muted"
-            accessibilityRole="button"
-            accessibilityLabel="Close assistant"
-          >
-            <ChevronDown size={24} color={colors.foreground} strokeWidth={2.25} />
-          </Pressable>
+          <BackButton onPress={handleClose} accessibilityLabel="Close assistant" />
 
           {/* Title is centred on the whole bar, independent of the buttons on each side. */}
           <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 flex-row items-center justify-center gap-1.5" style={{ height: 40 }}>
@@ -403,7 +395,7 @@ const VoiceAssistantModalContent: React.FC = () => {
             )}
             {Boolean(lastNavigatedScreen) && (
               <View className="mb-2 flex-row items-center justify-center gap-2 self-center rounded-full bg-primary/10 px-3 py-2">
-                <Compass size={14} color={colors.primary} />
+                <Compass size={14} color={colors.primaryInk} />
                 <Text className="text-xs font-semibold text-primary-ink">{lastNavigatedScreen}</Text>
               </View>
             )}
@@ -427,7 +419,7 @@ const VoiceAssistantModalContent: React.FC = () => {
           {isEmptyChat && (
             <View className="flex-1 items-center justify-center px-6 py-10" testID="ai-welcome">
               <View className="mb-4 h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                <Sparkles size={24} color={colors.primary} />
+                <Sparkles size={24} color={colors.primaryInk} />
               </View>
               {greetingLine ? (
                 <Text className="mb-1 text-center text-base font-semibold text-muted-foreground">{greetingLine}</Text>
@@ -500,13 +492,13 @@ const VoiceAssistantModalContent: React.FC = () => {
                 <Pressable
                   key={s.title}
                   onPress={() => handleQuickPrompt(s.prompt)}
-                  className="rounded-2xl border border-border/60 bg-card px-4 py-3 active:bg-muted"
+                  className="rounded-2xl border border-border bg-card px-4 py-3 active:bg-muted"
                   style={{ minWidth: 150 }}
                   accessibilityRole="button"
                   accessibilityLabel={`${s.title}, ${s.detail}`}
                 >
-                  <Text numberOfLines={1} className="text-sm font-bold text-foreground">{s.title}</Text>
-                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{s.detail}</Text>
+                  <Text numberOfLines={2} className="text-sm font-bold text-foreground">{s.title}</Text>
+                  <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">{s.detail}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -522,7 +514,7 @@ const VoiceAssistantModalContent: React.FC = () => {
                 onDone={() => finishDictation(true)}
               />
             ) : (
-            <View className="flex-row items-end gap-1 rounded-[26px] border border-border/60 bg-muted px-1.5 py-1.5">
+            <View className="flex-row items-end gap-1 rounded-[26px] border border-border bg-muted px-1.5 py-1.5">
               <Pressable
                 onPress={isVoiceMode ? handleMicButtonPress : startDictation}
                 accessibilityState={{ selected: isListening }}

@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { waitFor, fireEvent } from '@testing-library/react-native';
-import SettingsRoute from '@/app/(resident)/amenities/settings';
+import SettingsRoute from '@/app/(resident)/(home,menu,people,preferences)/amenities/settings';
 import { renderScreen, nav } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';
 import { lastCall, findCalls, resetApiLog } from '../helpers/api';

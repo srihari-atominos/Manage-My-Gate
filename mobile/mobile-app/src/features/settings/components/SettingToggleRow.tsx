@@ -36,7 +36,7 @@ export const SettingToggleRow = ({
   return (
     <View
       className={cn(
-        'min-h-[3.25rem] flex-row items-center justify-between py-2',
+        'min-h-[3.25rem] flex-row items-center justify-between px-4 py-2.5',
         !isLastItem && 'border-b border-border',
         disabled && 'opacity-50',
         className
@@ -64,7 +64,7 @@ export const SettingToggleRow = ({
             {label}
           </Text>
           {description ? (
-            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {description}
             </Text>
           ) : null}

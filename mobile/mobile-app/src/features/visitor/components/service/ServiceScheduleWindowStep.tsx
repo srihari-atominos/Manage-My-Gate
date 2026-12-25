@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -82,7 +83,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
       showsVerticalScrollIndicator={false}
     >
       {/* Card 1: Pass Validity Duration */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between flex-wrap gap-2 mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('pass_validity_duration', '1. Pass Validity Duration')}
@@ -93,7 +94,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
             accessibilityRole="button"
             accessibilityLabel={t('select_end_date', 'Select validity end date')}
           >
-            <Calendar size={13} className="text-primary shrink-0" />
+            <Icon as={Calendar} size={13} className="text-primary shrink-0" />
             <Text numberOfLines={1} className="text-2xs font-bold text-primary-ink">
               {dateRange.startDate} → {dateRange.endDate}
             </Text>
@@ -133,7 +134,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                     adjustsFontSizeToFit
                     minimumFontScale={0.85}
                     className={`text-xs font-semibold text-center leading-tight ${
-                      isSelected ? 'text-primary' : 'text-foreground'
+                      isSelected ? 'text-primary-ink' : 'text-foreground'
                     }`}
                   >
                     {p.label}
@@ -144,7 +145,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                     minimumFontScale={0.8}
                     variant={isSelected ? undefined : 'muted'}
                     className={`text-[0.625rem] text-center leading-tight ${
-                      isSelected ? 'text-primary/80 font-medium' : ''
+                      isSelected ? 'text-primary-ink font-medium' : ''
                     }`}
                   >
                     {p.desc}
@@ -157,7 +158,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
       </View>
 
       {/* Card 2: Allowed Weekdays */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('allowed_days', '2. Allowed Entry Days')}
@@ -168,7 +169,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
             onPress={toggleAllDays}
             className="flex-row items-center gap-1 px-3 py-1 bg-primary/10 rounded-lg min-h-[2.75rem]"
           >
-            <CheckCheck size={12} className="text-primary" />
+            <Icon as={CheckCheck} size={12} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
               {isAllWeekdays ? t('clear_all', 'Clear All') : t('select_all_days', 'Select All Days')}
             </Text>

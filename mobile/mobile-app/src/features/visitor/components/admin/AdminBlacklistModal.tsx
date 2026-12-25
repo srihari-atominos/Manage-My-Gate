@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -92,7 +93,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-1 min-w-0 flex-row items-center gap-3">
                 <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft">
-                  <ShieldAlert size={20} className="text-danger" />
+                  <Icon as={ShieldAlert} size={20} className="text-danger" />
                 </View>
                 <Text accessibilityRole="header" className="flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
                   {t('blacklist_visitor', 'Blacklist Visitor')}
@@ -105,7 +106,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                 accessibilityLabel={t('close', 'Close')}
                 className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted"
               >
-                <X size={18} className="text-muted-foreground" />
+                <Icon as={X} size={18} className="text-muted-foreground" />
               </TouchableOpacity>
             </View>
 

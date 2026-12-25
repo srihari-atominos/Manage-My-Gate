@@ -102,7 +102,7 @@ export function AuditLogListScreen() {
           emptyIcon="History"
           emptyTitle={t('audit_logs_empty_title', 'No Audit Logs')}
           emptySubtitle={t('audit_logs_empty', 'No activity has been recorded in the retention period.')}
-          contentContainerClassName="px-4 pt-3 pb-28"
+          contentContainerClassName="px-4 pt-2 pb-28"
         />
       </View>
     </ScreenShell>

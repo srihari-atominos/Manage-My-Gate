@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { ListCard } from '@/components/ui/ListCard';
@@ -75,10 +76,10 @@ export const AmenitySecurityLogCard: React.FC<AmenitySecurityLogCardProps> = ({
       onPress={() => onPress?.(log)}
       className={cn('mb-3', className)}
     >
-      <View className="pt-2 border-t border-border/40 gap-2">
+      <View className="pt-2 border-t border-border gap-2">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
-            <ShieldCheck size={12} className="text-muted-foreground" />
+            <Icon as={ShieldCheck} size={12} className="text-muted-foreground" />
             <Text className="text-xs text-muted-foreground">
               Guard: <Text className="font-semibold text-foreground">{log.guardName || 'Security Gate'}</Text>
             </Text>
@@ -86,7 +87,7 @@ export const AmenitySecurityLogCard: React.FC<AmenitySecurityLogCardProps> = ({
 
           {bookingRef ? (
             <View className="flex-row items-center gap-1 bg-muted px-2 py-0.5 rounded-md">
-              <Hash size={11} className="text-muted-foreground" />
+              <Icon as={Hash} size={11} className="text-muted-foreground" />
               <Text className="text-2xs font-mono font-bold text-foreground">
                 {bookingRef.slice(0, 10)}
               </Text>

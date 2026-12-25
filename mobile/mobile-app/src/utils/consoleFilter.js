@@ -31,6 +31,11 @@ const IGNORED_WARNINGS = [
   // still applied on mount — dev-only noise, not raised by app code, and unchanged in
   // react-native-css-interop 0.2.7 (verified byte-identical), so there is nothing to upgrade to.
   "Can't perform a React state update on a component that hasn't mounted yet",
+  // Expo Go only: push notifications need a development build. The app already
+  // degrades gracefully, and the banner covers the bottom navigation on every
+  // launch, which makes the simulator unusable for visual checks.
+  'expo-notifications: Android Push notifications (remote notifications) functionality',
+  '`expo-notifications` functionality is not fully supported in Expo Go',
 ];
 
 LogBox.ignoreLogs(IGNORED_WARNINGS);

@@ -34,7 +34,7 @@ export function SectionErrorBoundary({ error, retry }: { error: Error; retry: ()
           <Text className="text-xs font-bold text-primary-foreground">Try Again</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => router.replace('/(resident)/dashboard')}
+          onPress={() => router.replace('/(resident)/dashboard' as any)}
           className="flex-1 py-2.5 rounded-xl bg-secondary border border-border items-center justify-center active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel="Go to home"

@@ -181,7 +181,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title="Mark Expense as Paid">
       <View className="gap-5 pt-2 pb-8">
         {/* Expense Overview Card */}
-        <View className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="rounded-2xl bg-card border border-border p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-2 mb-2">
             <View className="flex-row items-center gap-2 flex-1 min-w-0">
               <StatusBadge
@@ -192,7 +192,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
               />
               {expense.category ? (
                 <View className="rounded-md bg-muted px-2 py-0.5">
-                  <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                  <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                     {expense.category}
                   </Text>
                 </View>
@@ -270,7 +270,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
                   className={`flex-1 min-w-[45%] flex-row items-center gap-3 p-3 rounded-2xl border transition-all ${
                     isSelected
                       ? 'border-foreground bg-card'
-                      : 'border-border/60 bg-card active:opacity-80'
+                      : 'border-border bg-card active:opacity-80'
                   }`}
                 >
                   <View
@@ -293,7 +293,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
                     >
                       {opt.label}
                     </Text>
-                    <Text className="text-2xs text-muted-foreground" numberOfLines={1}>
+                    <Text className="text-2xs text-muted-foreground" numberOfLines={2}>
                       {opt.sublabel}
                     </Text>
                   </View>
@@ -321,7 +321,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
                   className={`flex-1 p-3 rounded-xl border items-center text-center ${
                     isSelected
                       ? 'border-primary bg-primary/10'
-                      : 'border-border/60 bg-card active:opacity-80'
+                      : 'border-border bg-card active:opacity-80'
                   }`}
                 >
                   <Text
@@ -334,7 +334,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
                   >
                     {f.label}
                   </Text>
-                  <Text className="text-2xs text-muted-foreground text-center" numberOfLines={1}>
+                  <Text className="text-2xs text-muted-foreground text-center" numberOfLines={2}>
                     {f.desc}
                   </Text>
                 </Pressable>
@@ -372,7 +372,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
           className={`flex-row items-start gap-3 p-4 rounded-2xl border transition-all ${
             autoReconcile
               ? 'border-success/20 bg-success-soft'
-              : 'border-border/60 bg-card active:opacity-80'
+              : 'border-border bg-card active:opacity-80'
           }`}
         >
           <View

@@ -4,9 +4,9 @@
  */
 import React from 'react';
 import { waitFor } from '@testing-library/react-native';
-import GateConsoleScreen from '@/app/(resident)/visitor/gate-console';
-import VisitorAdminLayout from '@/app/(resident)/visitor/admin/_layout';
-import AdminGateLogsScreen from '@/app/(resident)/visitor/admin-logs';
+import GateConsoleScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/gate-console';
+import VisitorAdminLayout from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/_layout';
+import AdminGateLogsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin-logs';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { renderScreen, nav } from '../helpers/render';

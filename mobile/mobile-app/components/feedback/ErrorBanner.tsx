@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Pressable, Platform } from 'react-native';
 import { Text } from '../ui/text';
@@ -61,9 +62,9 @@ Timestamp: ${new Date().toISOString()}`
     >
       <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
         {isConnectivityIssue ? (
-          <CloudOff size={20} className={tone} />
+          <Icon as={CloudOff} size={20} className={tone} />
         ) : (
-          <AlertTriangle size={20} className={tone} />
+          <Icon as={AlertTriangle} size={20} className={tone} />
         )}
       </View>
       <View className="min-w-0 flex-1">
@@ -102,7 +103,7 @@ Timestamp: ${new Date().toISOString()}`
           accessibilityLabel="Dismiss"
           className="p-1 active:opacity-70"
         >
-          <X size={16} className={tone} />
+          <Icon as={X} size={16} className={tone} />
         </Pressable>
       )}
     </Animated.View>

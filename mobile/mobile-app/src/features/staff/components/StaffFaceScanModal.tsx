@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Modal, Pressable, ActivityIndicator, ScrollView, Platform, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -254,7 +255,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
     if (scanSuccessMsg && identifyResult?.technician) {
       return (
         <View className="flex-1 bg-background px-6 justify-center items-center">
-          <CheckCircle2 size={56} className="text-emerald-500 mb-3" />
+          <Icon as={CheckCircle2} size={56} className="text-success mb-3" />
           <Text className="text-lg font-bold text-foreground text-center">
             {identifyResult.technician.name}
           </Text>
@@ -322,7 +323,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
               </View>
             </View>
 
-            <View className="pt-2 border-t border-border/60">
+            <View className="pt-2 border-t border-border">
               <DetailRow label={t('department', 'Department')} value={getDepartmentLabel(tech) || '-'} />
               {tech.staffCode ? <DetailRow label={t('staff_code', 'Staff Code')} value={tech.staffCode} /> : null}
               {tech.type ? <DetailRow label={t('employment_type', 'Type')} value={tech.type} /> : null}
@@ -349,7 +350,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
               disabled={submittingScan}
               onPress={handleRescan}
             >
-              <RefreshCcw size={15} className="text-foreground me-1.5" />
+              <Icon as={RefreshCcw} size={15} className="text-foreground me-1.5" />
               <Text className="text-sm font-semibold text-foreground">{t('rescan', 'Rescan')}</Text>
             </Button>
             <Button
@@ -417,7 +418,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
             </Button>
             {onFallbackToQr ? (
               <Button variant="default" className="flex-1" onPress={handleFallback}>
-                <QrCode size={15} className="text-primary-foreground me-1.5" />
+                <Icon as={QrCode} size={15} className="text-primary-foreground me-1.5" />
                 <Text className="text-sm font-semibold text-primary-foreground">
                   {t('use_qr_instead', 'Use QR Pass')}
                 </Text>
@@ -433,8 +434,8 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
                 onSwitchToVisitorFace();
               }}
             >
-              <ScanFace size={15} className="text-primary me-1.5" />
-              <Text className="text-sm font-semibold text-primary">
+              <Icon as={ScanFace} size={15} className="text-primary me-1.5" />
+              <Text className="text-sm font-semibold text-primary-ink">
                 {t('visitor_pass_face_instead', 'Verify Visitor Pass Face')}
               </Text>
             </Button>
@@ -469,9 +470,9 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
 
     const ovalBorderClass =
       guidanceState === 'scanning'
-        ? 'border-emerald-400/90'
+        ? 'border-success/90'
         : guidanceState === 'hint'
-          ? 'border-amber-400/90'
+          ? 'border-warning/90'
           : 'border-white/75';
 
     return (
@@ -536,7 +537,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={t('toggle_flash', 'Toggle flash')}
                 className={`h-10 w-10 rounded-full items-center justify-center ${
-                  torchOn ? 'bg-amber-400' : 'bg-white/15'
+                  torchOn ? 'bg-warning' : 'bg-white/15'
                 }`}
               >
                 {torchOn ? <Zap size={18} color="#000000" /> : <ZapOff size={18} color="#ffffff" />}
@@ -567,7 +568,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
           <View className="px-6 pt-4 items-center gap-3 bg-black" style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}>
             {error ? (
               <View className="items-center gap-2 mb-1">
-                <Text className="text-red-400 text-xs text-center">{error}</Text>
+                <Text className="text-[#FFB4B4] text-xs text-center">{error}</Text>
                 {onFallbackToQr ? (
                   <Button variant="outline" className="bg-zinc-800 border-zinc-600" onPress={handleFallback}>
                     <QrCode size={14} color="#ffffff" />

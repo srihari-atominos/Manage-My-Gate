@@ -32,9 +32,9 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
   onOpenQrPass,
 }) => {
   return (
-    <View className="mb-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <View className="mb-4 rounded-2xl bg-card border border-border p-4 shadow-xs">
       {/* Top Profile Summary */}
-      <View className="relative items-center border-b border-border/60 pb-4">
+      <View className="relative items-center border-b border-border pb-4">
         {onOpenQrPass ? (
           <TouchableOpacity
             onPress={onOpenQrPass}

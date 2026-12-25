@@ -22,7 +22,7 @@ import { getLucideIcon } from './iconRegistry';
 import { Text } from './text';
 import { PressableScale } from '../../lib/theme/motion';
 import { Icon } from './icon';
-import { Skeleton } from './Skeleton';
+import { SkeletonList } from './Skeleton';
 import { ProgressLoader } from '../feedback/ProgressLoader';
 import { KeyboardAwareScrollView, KeyboardLiftContext } from '../layout/KeyboardAwareScrollView';
 import { cn } from '../../lib/utils';
@@ -83,11 +83,22 @@ export interface ScreenShellProps {
   showBottomNav?: boolean;       // Render bottom navigation bar
   hideBottomNav?: boolean;       // Explicitly hide bottom navigation bar
   hideHeader?: boolean;          // Explicitly hide top navigation bar (for wizard flows with custom headers)
-  collapsibleHeader?: boolean;   // Hide the header title row while scrolling down, show it on scroll up (default: true)
+  collapsibleHeader?: boolean;   // Hide the header title row while scrolling down, show it on scroll up (default: false — the header stays pinned)
   lightHeader?: boolean;         // White header band with dark ink instead of the navy band (default: true)
   showIconWithBackButton?: boolean; // Show icon badge even when back button is active (default: false)
   showGlobalNavButton?: boolean; // Force show compass navigation button even with headerRight (default: false)
   loaderVariant?: 'skeleton' | 'spinner' | 'none'; // Defines what loader to show when loading
+  /**
+   * The placeholder to show in place of `children` while `loading` is true.
+   *
+   * Pass the skeleton preset from `components/ui/Skeleton` that matches this
+   * screen's layout (e.g. `<SkeletonCardList count={4} />`). The header band and
+   * the global bottom navigation bar stay mounted and visible either way —
+   * only this content area is replaced.
+   *
+   * Omitted, a generic list skeleton is used.
+   */
+  skeleton?: React.ReactNode;
   disableInteractionDeferral?: boolean; // Set to true if a screen shouldn't wait for interactions
 }
 
@@ -115,10 +126,14 @@ export function ScreenShell({
   showBottomNav = true,
   hideBottomNav = false,
   hideHeader = false,
-  collapsibleHeader = true,
+  // Pinned by default. Collapsing it on scroll meant the title and the back
+  // button slid away mid-page, so a screen you had scrolled into showed only
+  // half a header and no way back without scrolling up first.
+  collapsibleHeader = false,
   showIconWithBackButton = false,
   showGlobalNavButton = false,
   loaderVariant = 'skeleton',
+  skeleton,
   disableInteractionDeferral = false,
 }: ScreenShellProps) {
   const { fullWidthStyle } = useTabletLayout();
@@ -263,6 +278,12 @@ export function ScreenShell({
   const hasChildren = React.Children.toArray(children).filter(Boolean).length > 0;
   const topInsetPadding = Math.max(insets.top, 12);
 
+  // A screen that passes its own `skeleton` opts in to the placeholder even when
+  // it keeps rendering children; screens that render nothing while loading get
+  // the generic one. `loaderVariant="none"` opts out entirely.
+  const showContentPlaceholder =
+    loading && loaderVariant !== 'none' && (Boolean(skeleton) || !hasChildren);
+
   const showHeader = !hideHeader;
   const isFocused = useSafeIsFocused();
 
@@ -284,11 +305,19 @@ export function ScreenShell({
       opacity: 1 - headerCollapse.value,
     };
   });
-  const sheetOffsetStyle = useAnimatedStyle(() => ({ marginTop: -SHEET_OVERLAP * (1 - headerCollapse.value) }));
+  // The overlap only exists to tuck a rounded content sheet under a navy band.
+  // A light header is the same colour as the sheet, so there is nothing to
+  // overlap: the pull-up and the padding that compensated for it were just
+  // dead space under the title on every screen.
+  const sheetPull = lightHeader ? 0 : SHEET_OVERLAP;
+  const sheetOffsetStyle = useAnimatedStyle(() => ({ marginTop: -sheetPull * (1 - headerCollapse.value) }));
   const ink = lightHeader ? 'text-foreground' : 'text-navy-foreground';
 
   return (
     <View className={cn('flex-1 min-h-0 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
+      {/* Calm canvas wash shared with the rest of the app. It sits at the root so
+          the light falls across the header band as well as the content. */}
+      {showHeader && !lightHeader ? null : <AppBackground />}
       {/* The header is a navy band, so status-bar content is light while this screen is focused.
           Screens kept mounted underneath must not hold the status bar style. */}
       {showHeader && isFocused ? <StatusBar style={lightHeader && !isDark ? 'dark' : 'light'} /> : null}
@@ -318,7 +347,7 @@ export function ScreenShell({
           <Animated.View
             entering={enter.fade(0)}
             className="px-screen tablet:px-6 pt-1"
-            style={{ paddingBottom: SHEET_OVERLAP + 14 }}
+            style={{ paddingBottom: lightHeader ? 10 : SHEET_OVERLAP + 14 }}
             onLayout={(e) => {
               // Only the fully shown size is the real height; ignore in-between sizes while it animates.
               if (headerCollapse.value > 0) return;
@@ -338,7 +367,7 @@ export function ScreenShell({
                       accessibilityRole="button"
                       accessibilityLabel="Go back"
                     >
-                      <View className={cn('size-10 items-center justify-center rounded-full shrink-0', lightHeader ? 'bg-muted' : 'bg-navy-foreground/10')}>
+                      <View className={cn('size-10 items-center justify-center rounded-full shrink-0', lightHeader ? 'bg-card border border-border shadow-2xs' : 'bg-navy-foreground/10')}>
                         <Icon as={ChevronLeft} size={20} className={ink} />
                       </View>
                     </PressableScale>
@@ -358,12 +387,12 @@ export function ScreenShell({
                     accessibilityHint="Double tap header title to switch active Role or Villa Unit"
                     accessibilityLabel={subtitle ? `${translateText(title)}. ${translateText(subtitle)}` : translateText(title)}
                   >
-                    {/* Compact one-line title; long names shrink to fit instead of wrapping. */}
+                    {/* One size on every screen. Shrinking to fit gave each screen a different
+                        title size and dropped it below the back button; long names wrap instead. */}
                     <Text
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.7}
-                      className={cn(ink, 'text-xl tablet:text-2xl font-extrabold tracking-tight')}
+                      numberOfLines={2}
+                      maxFontSizeMultiplier={1.1}
+                      className={cn(ink, 'text-lg leading-[21px] tablet:text-2xl tablet:leading-7 font-extrabold tracking-tight')}
                     >
                       {translateText(title)}
                     </Text>
@@ -372,20 +401,14 @@ export function ScreenShell({
                 </View>
 
                 {/* Header Right Action Slots + Global Navigation Trigger Button.
-                    Actions sit in a light capsule so any button style stays legible on navy. */}
+                    Each action brings its own surface; the slot adds none. */}
                 {(headerRight || showGlobalNavButton) ? (
                   <View className="flex-row items-center gap-2 shrink-0">
                     {headerRight ? (
-                      // Fixed height: a taller action (e.g. "My Bookings") must not push the title down.
-                      <View
-                        className="h-11 flex-row items-center overflow-hidden rounded-full px-0.5"
-                        style={{
-                          backgroundColor: isDark ? 'rgba(255,138,36,0.14)' : 'rgba(255,138,36,0.10)',
-                          borderWidth: 1,
-                          borderColor: isDark ? 'rgba(255,138,36,0.45)' : 'rgba(255,138,36,0.38)',
-                        }}>
-                        {headerRight}
-                      </View>
+                      // Layout only. This used to draw its own tinted, outlined capsule, so
+                      // every header button rendered as a button inside a button. The fixed
+                      // height stops a taller action from pushing the title down.
+                      <View className="h-11 flex-row items-center">{headerRight}</View>
                     ) : null}
 
                     {showGlobalNavButton ? (
@@ -396,7 +419,7 @@ export function ScreenShell({
                         accessibilityRole="button"
                         accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
                       >
-                        <View className={cn('size-10 rounded-full items-center justify-center', lightHeader ? 'bg-muted' : 'bg-navy-foreground/10')}>
+                        <View className={cn('size-10 rounded-full items-center justify-center', lightHeader ? 'bg-card border border-border shadow-2xs' : 'bg-navy-foreground/10')}>
                           <Icon as={Compass} size={18} className={ink} />
                         </View>
                       </PressableScale>
@@ -413,18 +436,26 @@ export function ScreenShell({
       {/* Content sheet: the canvas rises over the header band with rounded top corners. */}
       <Animated.View
         entering={showHeader ? enter.rise(1) : undefined}
-        className={cn('flex-1 min-h-0 bg-background', showHeader && 'z-30 overflow-hidden rounded-t-3xl')}
+        className={cn(
+          'flex-1 min-h-0',
+          showHeader && !lightHeader
+            ? 'z-30 overflow-hidden rounded-t-3xl bg-background'
+            : 'bg-transparent',
+        )}
         style={[{ flex: 1, minHeight: 0 }, showHeader ? sheetOffsetStyle : undefined]}
       >
-      {/* Calm canvas wash shared with the rest of the app */}
-      <AppBackground />
-
       {/* Error banner */}
       {error ? (
-        <View className="bg-danger-soft border border-danger/20 rounded-xl mx-screen mb-2 px-4 py-3 flex-row items-center justify-between">
-          <View className="flex-row items-center flex-1 me-2">
-            <Icon as={AlertCircle} size={18} className="text-danger me-2 shrink-0" />
-            <Text className="text-danger text-xs font-medium flex-1" numberOfLines={2}>
+        <View
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          className="bg-danger-soft border border-danger/20 rounded-xl mx-screen tablet:mx-6 mb-2 px-4 py-3 flex-row items-start justify-between"
+        >
+          <View className="flex-row items-start flex-1 me-2">
+            <Icon as={AlertCircle} size={18} className="text-danger me-2 mt-0.5 shrink-0" />
+            {/* Two lines cut most server messages mid-sentence, which is exactly
+                when the wording matters. The banner grows instead. */}
+            <Text className="text-danger text-xs font-medium flex-1" numberOfLines={4}>
               {translateText(error)}
             </Text>
           </View>
@@ -460,10 +491,32 @@ Time: ${new Date().toISOString()}`
         </View>
       ) : null}
 
-      {/* Main content area */}
-      {loading && !hasChildren ? (
-        <View className="flex-1 bg-transparent px-4 py-2 max-w-4xl mx-auto w-full" style={fullWidthStyle}>
-          <Skeleton variant="listItem" count={5} />
+      {/* Main content area.
+          While loading, the page content is replaced by a placeholder shaped like
+          the content that is coming. The header band above and the global bottom
+          navigation bar both stay mounted, so only this region changes. */}
+      {showContentPlaceholder ? (
+        <View className="flex-1 bg-transparent py-2 max-w-4xl mx-auto w-full" style={fullWidthStyle}>
+          {loaderVariant === 'spinner' ? (
+            <View className="flex-1 items-center justify-center">
+              <ProgressLoader />
+            </View>
+          ) : (
+            // Scrolls so a tall placeholder (a month grid, stacked chart panels)
+            // is not clipped, but takes no touches: there is nothing to tap yet.
+            <ScrollView
+              pointerEvents="none"
+              className="flex-1"
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingBottom: shouldShowBottomNav
+                  ? Math.max(insets.bottom + 70, 84)
+                  : Math.max(insets.bottom + 16, 20),
+              }}
+            >
+              {skeleton ?? <SkeletonList count={5} />}
+            </ScrollView>
+          )}
         </View>
       ) : scrollable ? (
         <KeyboardAwareScrollView 

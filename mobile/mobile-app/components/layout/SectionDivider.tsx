@@ -33,7 +33,7 @@ export const SectionDivider = ({
       <View className={cn('h-px flex-1 bg-border', lineClassName)} />
       <Text
         className={cn(
-          'mx-4 font-sans text-2xs font-semibold uppercase tracking-wider text-muted-foreground',
+          'mx-4 text-2xs font-semibold uppercase tracking-wider text-muted-foreground',
           labelClassName
         )}
       >

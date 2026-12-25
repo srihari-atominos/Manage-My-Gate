@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { ListCard } from '@/components/ui/ListCard';
@@ -149,7 +150,7 @@ export function AmenityBookingCard({
       }}
     >
       {/* Compact Details & Multi-state Pill Strip */}
-      <View className="pt-2 border-t border-border/40 flex-col gap-2">
+      <View className="pt-2 border-t border-border flex-col gap-2">
         <View className="flex-row justify-between items-center">
           <Text variant="muted" className="text-xs font-medium">
             {t('booking_id', 'Booking ID')}: <Text className="font-bold text-foreground text-xs">{bookingIdDisplay}</Text>
@@ -158,7 +159,7 @@ export function AmenityBookingCard({
             {t('guests', 'Guests')}: <Text className="font-semibold text-foreground text-xs">{booking.numberOfPersons || booking.guestsCount || 1} {t('persons_count', 'Person(s)')}</Text>
           </Text>
         </View>
-        <View className="flex-row justify-between items-center pt-2 border-t border-border/20">
+        <View className="flex-row justify-between items-center pt-2 border-t border-border">
           <View className="flex-row items-center gap-2">
             <Text variant="muted" className="text-xs">{t('entry', 'Entry')}:</Text>
             <StatusBadge label={translateText(entryStatus.label)} variant={entryStatus.variant} size="sm" />
@@ -172,7 +173,7 @@ export function AmenityBookingCard({
 
       {/* Action CTA Row */}
       {canViewPass && (
-        <View className="flex-row justify-between items-center pt-2 mt-1 border-t border-border/30">
+        <View className="flex-row justify-between items-center pt-2 mt-1 border-t border-border">
           <Button
             variant="info"
             size="sm"
@@ -184,7 +185,7 @@ export function AmenityBookingCard({
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${translateText(amenityName)}`}
           >
-            <QrCode size={14} className="text-info" />
+            <Icon as={QrCode} size={14} className="text-info" />
             <Text>{t('pass_code', 'Pass Code')}</Text>
           </Button>
           {isCancelable && onCancelPress && (

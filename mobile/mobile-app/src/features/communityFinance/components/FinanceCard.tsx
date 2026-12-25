@@ -8,15 +8,15 @@ import { ChevronRight } from 'lucide-react-native';
  * The one card style used across Community Finance, so every block lines up:
  * same corners, border, padding, spacing, and header layout.
  */
-export const CARD_CLASS = 'mb-4 rounded-2xl border border-border/60 bg-card p-4';
+export const CARD_CLASS = 'mb-4 rounded-2xl border border-border bg-card p-4';
 
 export type CardTone = 'primary' | 'good' | 'watch' | 'bad' | 'neutral';
 
 export const TONE_ICON: Record<CardTone, { bg: string; fg: string }> = {
   primary: { bg: 'bg-primary/10', fg: 'text-primary' },
-  good: { bg: 'bg-emerald-500/10', fg: 'text-emerald-600 dark:text-emerald-400' },
-  watch: { bg: 'bg-amber-500/10', fg: 'text-amber-600 dark:text-amber-400' },
-  bad: { bg: 'bg-rose-500/10', fg: 'text-rose-600 dark:text-rose-400' },
+  good: { bg: 'bg-success/10', fg: 'text-success dark:text-success' },
+  watch: { bg: 'bg-warning/10', fg: 'text-warning dark:text-warning' },
+  bad: { bg: 'bg-danger/10', fg: 'text-danger dark:text-danger' },
   neutral: { bg: 'bg-muted', fg: 'text-muted-foreground' },
 };
 
@@ -67,7 +67,7 @@ export const FinanceCard: React.FC<FinanceCardProps> = ({
             className="ms-2 flex-row items-center"
             accessibilityRole="button"
             accessibilityLabel={actionLabel}>
-            <Text className="text-xs font-semibold text-primary">{actionLabel}</Text>
+            <Text className="text-xs font-semibold text-primary-ink">{actionLabel}</Text>
             <Icon as={ChevronRight} size={14} className="text-primary" />
           </Pressable>
         ) : null}

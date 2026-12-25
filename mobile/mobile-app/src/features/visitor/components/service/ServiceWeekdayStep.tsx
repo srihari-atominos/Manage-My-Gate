@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -70,7 +71,7 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
               }`}
             >
               <View className="flex-row items-center gap-3">
-                <CalendarCheck
+                <Icon as={CalendarCheck}
                   size={18}
                   className={isSelected ? 'text-primary' : 'text-muted-foreground'}
                 />
@@ -88,7 +89,7 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
                   isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
                 }`}
               >
-                {isSelected ? <Check size={12} className="text-primary-foreground" /> : null}
+                {isSelected ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
               </View>
             </PressableScale>
           );

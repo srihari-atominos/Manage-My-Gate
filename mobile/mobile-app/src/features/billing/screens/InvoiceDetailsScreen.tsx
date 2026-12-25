@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { View, ScrollView, RefreshControl, Share, TouchableOpacity, Image as RNImage, Modal, Linking } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -358,18 +359,12 @@ export function InvoiceDetailsScreen() {
       headerRight={
         invoice ? (
           <View className="flex-row items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={QrCode}
+            <HeaderActionButton
+              icon={QrCode}
+              label="QR Pass"
               onPress={() => setShowQR(true)}
-              className="px-3 shrink-0"
-              textClassName="text-xs font-semibold text-foreground"
-              accessibilityRole="button"
-              accessibilityLabel="Show Invoice QR Pass"
-            >
-              QR Pass
-            </Button>
+              className="shrink-0"
+            />
           </View>
         ) : null
       }

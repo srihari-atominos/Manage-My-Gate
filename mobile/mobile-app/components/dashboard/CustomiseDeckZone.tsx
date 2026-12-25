@@ -42,7 +42,7 @@ export const CustomiseDeckZone: React.FC<CustomiseDeckZoneProps> = ({
     <View
       className={cn(
         'px-4 pb-4 pt-3',
-        isDropTargetActive ? 'bg-primary/10' : embedded ? '' : 'border-b border-border/60 bg-muted'
+        isDropTargetActive ? 'bg-primary/10' : embedded ? '' : 'border-b border-border bg-muted'
       )}
     >
       <View className="mb-3 flex-row items-center justify-between gap-2">
@@ -74,7 +74,7 @@ export const CustomiseDeckZone: React.FC<CustomiseDeckZoneProps> = ({
           return (
             <View key={item.id} className="w-1/4 px-1">
               <View className="relative items-center">
-                <View className="h-20 w-full items-center justify-center rounded-2xl border border-border/60 bg-card shadow-xs">
+                <View className="h-20 w-full items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
                   <PremiumIconTile iconName={iconName} />
                 </View>
 

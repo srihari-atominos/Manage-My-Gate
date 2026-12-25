@@ -114,6 +114,17 @@ import {
   Workflow,
   Wrench,
   Zap,
+  // Names screens already pass as strings; without them the row shows an
+  // empty `Circle` fallback instead of its glyph.
+  ArrowDownLeft,
+  ArrowUpRight,
+  BellRing,
+  BookOpen,
+  CalendarPlus,
+  Grid3x3,
+  Mail,
+  Maximize2,
+  Mic,
 } from 'lucide-react-native';
 
 /**
@@ -122,6 +133,15 @@ import {
  * and parse all 1,400+ SVG components into heap memory on startup.
  */
 export const ICON_REGISTRY: Record<string, LucideIcon> = {
+  ArrowDownLeft,
+  ArrowUpRight,
+  BellRing,
+  BookOpen,
+  CalendarPlus,
+  Grid3x3,
+  Mail,
+  Maximize2,
+  Mic,
   AlertCircle,
   AlertTriangle,
   Baby,

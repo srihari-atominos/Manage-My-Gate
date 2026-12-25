@@ -452,7 +452,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               >
                 <Icon as={tab.icon} size={14} className={isActive ? 'text-primary' : 'text-muted-foreground'} />
                 <Text
-                  numberOfLines={1}
+                  numberOfLines={2}
                   className={cn('shrink text-xs font-semibold', isActive ? 'text-foreground' : 'text-muted-foreground')}
                 >
                   {tab.label}
@@ -470,7 +470,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Employment Specifications
               </Text>
-              <View className="rounded-2xl bg-card border border-border/60 px-4 py-1 shadow-xs">
+              <View className="rounded-2xl bg-card border border-border px-4 py-1 shadow-xs">
                 <DetailRow label="Department" value={getDepartmentLabel(member)} />
                 <DetailRow label="Role / Designation" value={member.designation || 'Staff Member'} />
                 {member.staffCode ? (
@@ -511,7 +511,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               <View className="mb-3 p-3.5 rounded-2xl bg-card border border-border">
                 <View className="flex-row items-center justify-between mb-2">
                   <View className="flex-row items-center">
-                    <ScanFace size={16} className="text-primary me-2" />
+                    <Icon as={ScanFace} size={16} className="text-primary me-2" />
                     <Text className="text-xs font-bold text-foreground uppercase tracking-wide">
                       Face Recognition
                     </Text>
@@ -547,7 +547,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                     }}
                     accessibilityLabel="Enroll staff face"
                   >
-                    <ScanFace size={15} className="text-primary-foreground me-1.5" />
+                    <Icon as={ScanFace} size={15} className="text-primary-foreground me-1.5" />
                     <Text className="text-xs font-semibold text-primary-foreground">
                       {enrollingFace
                         ? 'Enrolling...'
@@ -566,13 +566,13 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                       onPress={() => setIsRevokeFaceConfirmOpen(true)}
                       accessibilityLabel="Remove staff face profile"
                     >
-                      <Trash2 size={15} className="text-destructive" />
+                      <Icon as={Trash2} size={15} className="text-destructive" />
                     </Button>
                   ) : null}
                 </View>
 
                 {faceMessage ? (
-                  <Text className="text-xs text-emerald-600 dark:text-emerald-400 mt-2">{faceMessage}</Text>
+                  <Text className="text-xs text-success dark:text-success mt-2">{faceMessage}</Text>
                 ) : null}
                 {faceError ? (
                   <Text className="text-xs text-destructive mt-2">{faceError}</Text>
@@ -585,7 +585,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {'Contact & Communication'}
               </Text>
-              <View className="rounded-2xl bg-card border border-border/60 px-4 py-1 shadow-xs">
+              <View className="rounded-2xl bg-card border border-border px-4 py-1 shadow-xs">
                 <DetailRow label="Phone" value={member.phone} copyable />
                 <DetailRow
                   label="Email"
@@ -678,7 +678,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   return (
                     <View
                       key={rec._id}
-                      className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
+                      className="mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs"
                     >
                       <View className="mb-3 flex-row items-center justify-between gap-2">
                         <View className="min-w-0 flex-1 flex-row items-center gap-2">
@@ -704,7 +704,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                           <Text className="mt-0.5 text-sm font-bold text-foreground">
                             {formatTime(rec.checkInTime)}
                           </Text>
-                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                             {rec.checkInGate || 'Main Gate'}
                           </Text>
                         </View>
@@ -719,7 +719,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                           <Text className="mt-0.5 text-sm font-bold text-foreground">
                             {isOpen ? 'On-Site' : formatTime(rec.checkOutTime)}
                           </Text>
-                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                             {isOpen ? 'Active' : rec.exitGate || 'Main Gate'}
                           </Text>
                         </View>
@@ -766,7 +766,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 associations.map((assoc) => (
                   <View
                     key={assoc._id}
-                    className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
+                    className="mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs"
                   >
                     <View className="flex-row items-center justify-between gap-2">
                       <View className="min-w-0 flex-1 flex-row items-center gap-2">
@@ -777,7 +777,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                             : 'Community Property'}
                         </Text>
                         {assoc.villaId?.blockOrBuilding ? (
-                          <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                          <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={2}>
                             ({assoc.villaId.blockOrBuilding})
                           </Text>
                         ) : null}
@@ -790,8 +790,8 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                       />
                     </View>
 
-                    <View className="mt-3 flex-row items-center justify-between gap-2 border-t border-border/60 pt-3">
-                      <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                    <View className="mt-3 flex-row items-center justify-between gap-2 border-t border-border pt-3">
+                      <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                         {assoc.roleOrTrade || getDepartmentLabel(member) || 'General Service'}
                       </Text>
                       {assoc.accessSchedule?.days && assoc.accessSchedule.days.length > 0 ? (
@@ -822,7 +822,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   </Text>
                 </View>
               ) : (
-                <View className="rounded-2xl bg-card border border-border/60 px-4 pt-4 shadow-xs">
+                <View className="rounded-2xl bg-card border border-border px-4 pt-4 shadow-xs">
                   {timelineActivities.map((act, index) => {
                     const isLast = index === timelineActivities.length - 1;
                     return (

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -72,12 +73,12 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Guest Full Name"
           required
           placeholder="e.g. Ananya Roy"
-          leftIcon={<User size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={User} size={18} className="text-muted-foreground" />}
           value={name}
           onChangeText={setName}
           error={error}
@@ -103,7 +104,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
           onPress={handleAdd}
           className="h-11 rounded-xl flex-row items-center justify-center gap-2 border border-border"
         >
-          <UserPlus size={16} className="text-foreground" />
+          <Icon as={UserPlus} size={16} className="text-foreground" />
           <Text className="font-bold text-foreground">Add Guest to List</Text>
         </Button>
       </View>
@@ -116,7 +117,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
           {guests.map((item, index) => (
             <View
               key={item.id}
-              className="bg-card border border-border/60 rounded-xl p-3 flex-row items-center justify-between"
+              className="bg-card border border-border rounded-xl p-3 flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3 flex-1 me-2">
                 <View className="w-7 h-7 rounded-full bg-primary/10 items-center justify-center">
@@ -141,7 +142,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={`Remove guest ${item.name}`}
                 >
-                  <Trash2 size={15} className="text-destructive" />
+                  <Icon as={Trash2} size={15} className="text-destructive" />
                 </PressableScale>
               ) : null}
             </View>

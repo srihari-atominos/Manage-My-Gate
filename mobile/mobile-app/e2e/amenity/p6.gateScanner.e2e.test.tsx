@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { waitFor, fireEvent } from '@testing-library/react-native';
-import ScannerScreen from '@/app/(resident)/amenities/scanner';
+import ScannerScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/scanner';
 import { store } from '@/src/store/store';
 import { clearV2PassResults } from '@/src/features/amenities/store/amenityBookingSlice';
 import { renderScreen } from '../helpers/render';

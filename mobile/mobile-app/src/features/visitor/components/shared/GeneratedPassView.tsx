@@ -1,5 +1,7 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
-import { View, ScrollView, Share, Clipboard, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Share, Clipboard, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -7,7 +9,7 @@ import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { VisitorQRCode } from './VisitorQRCode';
 import { VisitorPassCode } from './VisitorPassCode';
-import { CheckCircle2, Share2, Home, Copy, Check } from 'lucide-react-native';
+import { CheckCircle2, Share2, Home, Copy, Check, ChevronLeft } from 'lucide-react-native';
 import { useTheme, EnterView } from '@/lib/theme';
 import { useFormContentStyle } from './useFormContentStyle';
 import { PassTypeKey } from '../../mocks/visitorMocks';
@@ -59,6 +61,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const contentStyle = useFormContentStyle();
 
   const rawType = (passData.passType || 'GUEST').toUpperCase();
@@ -131,6 +134,34 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
   };
 
   return (
+    <View className="flex-1 bg-background">
+      {/* The pass fills the screen on its own, so it carries its own header:
+          without one this page was the only place in the app with no back
+          affordance in the top-left, just a button at the foot of a long scroll. */}
+      <View
+        className="flex-row items-center gap-3 border-b border-border bg-card px-4 pb-3"
+        style={{ paddingTop: Math.max(insets.top, 12) }}
+      >
+        <TouchableOpacity
+          onPress={onDone}
+          activeOpacity={0.7}
+          className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted"
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <ChevronLeft size={20} color={colors.foreground} strokeWidth={2.5} />
+        </TouchableOpacity>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          className="min-w-0 flex-1 text-xl font-extrabold tracking-tight text-foreground"
+        >
+          Visitor Pass
+        </Text>
+      </View>
+
     <ScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-12"
@@ -139,7 +170,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
       {/* Success Badge Banner */}
       <EnterView index={0} className="bg-success-soft border border-success/20 p-4 rounded-2xl items-center gap-2">
         <View className="w-12 h-12 rounded-full bg-success/15 items-center justify-center">
-          <CheckCircle2 size={28} className="text-success" />
+          <Icon as={CheckCircle2} size={28} className="text-success" />
         </View>
         <Text className="text-lg font-bold tracking-tight text-foreground text-center">
           Pass Generated Successfully!
@@ -150,7 +181,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
       </EnterView>
 
       {/* Main Pass Digital Ticket */}
-      <EnterView index={1} className="bg-card border border-border/60 rounded-3xl p-4 gap-4 shadow-sm">
+      <EnterView index={1} className="bg-card border border-border rounded-3xl p-4 gap-4 shadow-sm">
         {/* Pass Header */}
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-1 min-w-0 gap-0.5">
@@ -182,12 +213,12 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
       </EnterView>
 
         {passData.faceEnrolled ? (
-          <View className="flex-row items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+          <View className="flex-row items-center justify-center gap-2 py-2 px-3 rounded-xl bg-success/10 border border-success/20">
             <StatusBadge label="Face Enrolled for Gate Verification" variant="success" size="sm" dot />
           </View>
         ) : passData.faceEnrollError ? (
-          <View className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
-            <Text className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+          <View className="p-3 rounded-xl bg-warning-soft border border-warning/25">
+            <Text className="text-xs font-semibold text-warning-ink">
               Pass created, but visitor face was not saved: {passData.faceEnrollError} You can upload the face photo again from Pass Details.
             </Text>
           </View>
@@ -286,12 +317,12 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
           >
             {copied ? (
               <>
-                <Check size={16} className="text-success" />
+                <Icon as={Check} size={16} className="text-success" />
                 <Text className="font-semibold text-success text-xs">Copied</Text>
               </>
             ) : (
               <>
-                <Copy size={16} className="text-foreground" />
+                <Icon as={Copy} size={16} className="text-foreground" />
                 <Text className="font-semibold text-foreground text-xs">Copy Code</Text>
               </>
             )}
@@ -302,7 +333,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
             onPress={onDone}
             className="flex-1 px-3"
           >
-            <Home size={16} className="text-foreground" />
+            <Icon as={Home} size={16} className="text-foreground" />
             <Text numberOfLines={1} className="shrink font-semibold text-foreground text-xs">
               Back to Dashboard
             </Text>
@@ -310,5 +341,6 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
         </View>
       </View>
     </ScrollView>
+    </View>
   );
 };

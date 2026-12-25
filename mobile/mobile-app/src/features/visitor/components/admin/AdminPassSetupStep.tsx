@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -60,14 +61,14 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
 
   const scopeTileClass = (selected: boolean) =>
     `rounded-2xl border bg-card p-4 gap-3 shadow-xs active:opacity-80 ${
-      selected ? 'border-primary' : 'border-border/60'
+      selected ? 'border-primary' : 'border-border'
     }`;
 
   return (
     <View className="w-full max-w-[520px] native:tablet:max-w-full self-center gap-4">
       {/* Header Info Banner */}
       <View className="flex-row items-center gap-3 rounded-xl border border-primary/20 bg-primary/10 p-4">
-        <ShieldCheck size={22} className="shrink-0 text-primary" />
+        <Icon as={ShieldCheck} size={22} className="shrink-0 text-primary" />
         <View className="flex-1 min-w-0">
           <Text className="text-sm font-bold text-foreground">Admin Pass Setup</Text>
           <Text className="mt-0.5 text-xs font-medium leading-snug text-muted-foreground">
@@ -94,7 +95,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
                 data.scope === 'COMMUNITY' ? 'bg-primary' : 'bg-muted'
               }`}
             >
-              <Building2
+              <Icon as={Building2}
                 size={20}
                 className={data.scope === 'COMMUNITY' ? 'text-primary-foreground' : 'text-muted-foreground'}
               />
@@ -109,7 +110,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
             </View>
           </View>
           {data.scope === 'COMMUNITY' && (
-            <CheckCircle2 size={22} className="shrink-0 text-primary" />
+            <Icon as={CheckCircle2} size={22} className="shrink-0 text-primary" />
           )}
         </View>
         <Text className="text-xs font-medium leading-snug text-muted-foreground">
@@ -135,7 +136,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
                 data.scope === 'VILLA' ? 'bg-primary' : 'bg-muted'
               }`}
             >
-              <Home
+              <Icon as={Home}
                 size={20}
                 className={data.scope === 'VILLA' ? 'text-primary-foreground' : 'text-muted-foreground'}
               />
@@ -150,7 +151,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
             </View>
           </View>
           {data.scope === 'VILLA' && (
-            <CheckCircle2 size={22} className="shrink-0 text-primary" />
+            <Icon as={CheckCircle2} size={22} className="shrink-0 text-primary" />
           )}
         </View>
 
@@ -167,7 +168,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
               className="h-auto min-h-[4rem] flex-row items-center justify-between px-4 py-3"
             >
               <View className="flex-1 min-w-0 flex-row items-center gap-3">
-                <Home size={18} className="shrink-0 text-primary" />
+                <Icon as={Home} size={18} className="shrink-0 text-primary" />
                 <View className="flex-1 min-w-0 justify-center">
                   <Text className="text-sm font-semibold text-foreground" numberOfLines={2} ellipsizeMode="tail">
                     {data.villaName || 'Select Destination Unit & Host *'}
@@ -179,7 +180,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
                   )}
                 </View>
               </View>
-              <ChevronRight size={18} className="ms-2 shrink-0 text-muted-foreground" />
+              <Icon as={ChevronRight} size={18} className="ms-2 shrink-0 text-muted-foreground" />
             </Button>
           </View>
         )}

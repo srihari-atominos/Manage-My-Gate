@@ -43,14 +43,16 @@ export const EmptyState = ({
           entering={enter.pop(1)}
           className="mb-4 h-20 w-20 items-center justify-center rounded-full bg-primary/10"
         >
-          <UIIcon as={RawIcon} size={32} className="text-primary" />
+          {/* Ink, not the raw accent: orange-on-orange-wash is the one glyph
+              pairing in the app that does not clear AA in light mode. */}
+          <UIIcon as={RawIcon} size={32} className="text-primary-ink" />
         </Animated.View>
       )}
       <Text accessibilityRole="header" className="text-center text-lg font-bold tracking-tight text-foreground">
         {translateText(title)}
       </Text>
       {description && (
-        <Text className="mt-2 max-w-xs text-center text-sm font-medium text-muted-foreground">
+        <Text className="mt-2 max-w-sm text-center text-sm font-medium text-muted-foreground">
           {translateText(description)}
         </Text>
       )}

@@ -25,7 +25,7 @@ export const DirectoryPulseNote = ({
     <View className="my-2 rounded-2xl bg-primary/10 p-3">
       <View className="mb-1 flex-row items-center justify-between gap-2">
         <View className="flex-row items-center gap-2">
-          <MessageSquareCode size={14} color={colors.primary} />
+          <MessageSquareCode size={14} color={colors.primaryInk} />
           <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
             {isMyNote ? 'MY COMMUNITY NOTE' : 'COMMUNITY NOTE'}
           </Text>
@@ -39,7 +39,7 @@ export const DirectoryPulseNote = ({
       <View className="flex-row items-start gap-1.5">
         {note.emoji ? (
           <View className="mt-0.5">
-            <NoteIcon name={note.emoji} color={colors.primary} />
+            <NoteIcon name={note.emoji} color={colors.primaryInk} />
           </View>
         ) : null}
         <Text className="min-w-0 flex-1 text-sm font-semibold leading-snug text-foreground">

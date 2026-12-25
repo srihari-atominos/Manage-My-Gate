@@ -71,7 +71,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
   );
 
   return (
-    <View className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
       {/* Header */}
       {!hideStaffHeader ? (
         <View className="mb-3 flex-row items-center justify-between gap-2">
@@ -84,7 +84,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
                 {staffName}
               </Text>
               <View className="mt-0.5 flex-row items-center gap-2">
-                <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={2}>
                   {staffDepartment}
                 </Text>
                 {staffCode ? (
@@ -143,7 +143,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
               <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
                 {formatTime(record.checkInTime)}
               </Text>
-              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                 {record.checkInGate || 'Main Gate'}
               </Text>
             </View>
@@ -166,7 +166,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
               <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
                 {isOpen ? 'In Progress' : formatTime(record.checkOutTime)}
               </Text>
-              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                 {isOpen ? 'Active On-Site' : record.exitGate || 'Main Gate'}
               </Text>
             </View>

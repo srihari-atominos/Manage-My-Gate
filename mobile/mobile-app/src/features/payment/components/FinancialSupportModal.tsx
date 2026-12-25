@@ -5,6 +5,7 @@
  * Strict privacy guarantee: Never exposes passwords, card numbers, CVVs, or gateway secrets.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, ScrollView, Share, Platform } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -62,7 +63,7 @@ export function FinancialSupportModal({
       <ScrollView className="py-2 pb-4 gap-4">
         {/* Security badge notice */}
         <View className="bg-primary/10 border border-primary/20 rounded-2xl p-3 flex-row items-center gap-3">
-          <ShieldCheck size={20} className="text-primary shrink-0" />
+          <Icon as={ShieldCheck} size={20} className="text-primary shrink-0" />
           <Text className="text-xs text-muted-foreground flex-1 leading-relaxed">
             {t(
               'support_info_privacy_note',
@@ -72,7 +73,7 @@ export function FinancialSupportModal({
         </View>
 
         {/* Diagnostic Metadata Grid */}
-        <View className="bg-card border border-border/60 shadow-xs rounded-2xl p-4 gap-3">
+        <View className="bg-card border border-border shadow-xs rounded-2xl p-4 gap-3">
           {/* Operation ID */}
           <View className="flex-row justify-between items-center pb-2 border-b border-border">
             <Text className="text-xs text-muted-foreground">
@@ -179,14 +180,14 @@ export function FinancialSupportModal({
         >
           {copied ? (
             <>
-              <Check size={18} className="text-success" />
+              <Icon as={Check} size={18} className="text-success" />
               <Text className="font-bold text-success text-sm">
                 {t('support_copied', 'Copied to Clipboard')}
               </Text>
             </>
           ) : (
             <>
-              <Share2 size={18} className="text-primary" />
+              <Icon as={Share2} size={18} className="text-primary" />
               <Text className="font-bold text-primary-ink text-sm">
                 {t('copy_support_info', 'Copy or Share Support Info')}
               </Text>

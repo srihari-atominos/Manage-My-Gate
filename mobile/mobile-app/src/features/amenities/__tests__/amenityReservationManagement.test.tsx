@@ -73,7 +73,7 @@ import {
   AmenityAccessPass,
 } from '../types/amenityDomain.types';
 import amenityManagementService from '../services/amenityManagementService';
-import MyBookingsScreen from '../../../../app/(resident)/amenities/my-bookings';
+import MyBookingsScreen from '../../../../app/(resident)/(home,menu,people,preferences)/amenities/my-bookings';
 
 // Mock expo-router
 const mockRouterPush = jest.fn();
@@ -926,7 +926,7 @@ describe('Amenity Management Phase 6C.1: Resident Reservation Management Foundat
     });
 
     it('Scenario 47-54: Static isolation audit on modernized my-bookings.tsx', () => {
-      const screenPath = path.resolve(__dirname, '../../../../app/(resident)/amenities/my-bookings.tsx');
+      const screenPath = path.resolve(__dirname, '../../../../app/(resident)/(home,menu,people,preferences)/amenities/my-bookings.tsx');
       const screenSource = fs.readFileSync(screenPath, 'utf8');
 
       // Zero legacy imports

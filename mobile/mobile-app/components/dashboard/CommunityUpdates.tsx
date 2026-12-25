@@ -6,6 +6,7 @@ import { BarChart3, ChevronRight, Megaphone, type LucideIcon } from 'lucide-reac
 
 import { Text } from '../ui/text';
 import { Icon } from '../ui/icon';
+import { Skeleton, SkeletonGroup } from '../ui/Skeleton';
 import { useRouter } from '../../src/utils/safeRouter';
 import { useTranslation } from '../../src/utils/i18n';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
@@ -40,14 +41,15 @@ function UpdatesPanel({ title, icon, items, emptyText, onSeeAll, onOpen }: {
   onOpen: (route: string) => void;
 }) {
   const { t } = useTranslation();
+  const loading = items === null;
   const message =
-    items === null ? t('loading', 'Loading…')
+    loading ? null
     : items === 'error' ? t('updates_unavailable', 'Could not load. Open to try again.')
     : items.length === 0 ? emptyText
     : null;
 
   return (
-    <View className="min-w-0 flex-1 rounded-3xl border border-border/50 bg-card px-4 py-2">
+    <View className="min-w-0 flex-1 rounded-3xl border border-border bg-card px-4 py-2">
       <Pressable
         onPress={onSeeAll}
         accessibilityRole="button"
@@ -60,17 +62,28 @@ function UpdatesPanel({ title, icon, items, emptyText, onSeeAll, onOpen }: {
         <Icon as={ChevronRight} size={18} className="text-muted-foreground" />
       </Pressable>
 
-      {message ? (
-        <Text className="border-t border-border/50 py-4 text-sm font-medium text-muted-foreground">{message}</Text>
+      {loading ? (
+        /* Rows shaped like the updates that are coming, so the panel keeps its
+           height and the list does not jump when they land. */
+        <SkeletonGroup accessibilityLabel={`${title} loading`}>
+          {Array.from({ length: LIMIT }, (_, i) => (
+            <View key={i} className="gap-1.5 border-t border-border py-3.5">
+              <Skeleton variant="line" className="h-3.5 w-[80%]" />
+              <Skeleton variant="line" className="h-2.5 w-[55%]" />
+            </View>
+          ))}
+        </SkeletonGroup>
+      ) : message ? (
+        <Text className="border-t border-border py-4 text-sm font-medium text-muted-foreground">{message}</Text>
       ) : (
         (items as UpdateItem[]).map((item) => (
           <Pressable
             key={item.id}
             onPress={() => onOpen(item.route)}
             accessibilityRole="button"
-            className="min-h-touch justify-center gap-0.5 border-t border-border/50 py-3 active:opacity-70">
+            className="min-h-touch justify-center gap-0.5 border-t border-border py-3 active:opacity-70">
             <Text skipTranslate numberOfLines={2} className="text-sm font-semibold text-foreground">{item.title}</Text>
-            <Text numberOfLines={1} className="text-2xs font-medium text-muted-foreground">{item.detail}</Text>
+            <Text numberOfLines={2} className="text-2xs font-medium text-muted-foreground">{item.detail}</Text>
           </Pressable>
         ))
       )}

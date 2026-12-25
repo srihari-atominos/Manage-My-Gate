@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
-import { KPICard, type KPICardProps } from '@/components/ui/KPICard';
+import { type KPICardProps } from '@/components/ui/KPICard';
 import { ActionGrid, type ActionGridItem } from '@/components/ui/ActionGrid';
 import { Card } from '@/components/common/Card';
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,6 @@ import { Clock, ShieldAlert, Target, FileText } from 'lucide-react-native';
 import { useBilling } from '../hooks/useBilling';
 import { useBillingSocket } from '../hooks/useBillingSocket';
 import { checkIsAdmin } from '@/src/utils/rbac';
-import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { EnterView } from '@/lib/theme/motion';
 import { useTheme } from '@/lib/theme/useTheme';
@@ -256,20 +255,12 @@ export function AdminBillingDashboardScreen() {
 
             {/* 1. Top KPI metrics: 2 columns on phones, 4 across on tablets */}
             <EnterView index={1}>
-              {loadingStates.fetchKPIs && !kpis ? (
-                <KPIDashboardStrip cards={kpiCards} loading layout="grid2x2" />
-              ) : (
-                <AdaptiveGrid columns={{ phone: 2, tablet: 4, tabletLandscape: 4 }}>
-                  {kpiCards.map((card) => (
-                    <KPICard key={card.title} {...card} className="w-full min-w-0" />
-                  ))}
-                </AdaptiveGrid>
-              )}
+              <KPIDashboardStrip cards={kpiCards} loading={loadingStates.fetchKPIs && !kpis} layout="grid2x2" />
             </EnterView>
 
             {/* 2. Collection Target Progress Widget */}
             <EnterView index={2}>
-              <Card className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <Card className="rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <View className="mb-3 flex-row items-center justify-between gap-3">
                   <View className="min-w-0 flex-1 flex-row items-center gap-3">
                     <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -343,7 +334,7 @@ export function AdminBillingDashboardScreen() {
             </EnterView>
 
             {/* 5. Recent Invoices Feed Snippet (Strict 3-Item Limit) */}
-            <EnterView index={4} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView index={4} className="rounded-3xl bg-card border border-border p-4 shadow-sm">
               <SectionHeader
                 title="Recent Invoices"
                 actionLabel="View All"

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Modal, Pressable, ScrollView, Image, Alert, Linking, KeyboardAvoidingView, Platform } from 'react-native';
@@ -164,13 +165,13 @@ export const ResidentDirectoryModal = ({
           <View className="flex-row items-center justify-between gap-3 border-b border-border px-4 pb-3">
             <View className="min-w-0 flex-1 flex-row items-center gap-3">
               <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                <Users size={20} className="text-primary" />
+                <Icon as={Users} size={20} className="text-primary" />
               </View>
               <View className="min-w-0 flex-1">
                 <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
                   Community Directory
                 </Text>
-                <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                   Neighbors in your community
                 </Text>
               </View>
@@ -182,7 +183,7 @@ export const ResidentDirectoryModal = ({
               accessibilityLabel="Close"
               className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
             >
-              <X size={18} className="text-foreground" />
+              <Icon as={X} size={18} className="text-foreground" />
             </Pressable>
           </View>
 
@@ -240,7 +241,7 @@ export const ResidentDirectoryModal = ({
                 filteredNeighbors.map((item) => (
                   <View
                     key={item.id}
-                    className="mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs"
+                    className="mb-3 overflow-hidden rounded-2xl bg-card border border-border shadow-xs"
                   >
                     {/* Profile Row */}
                     <Pressable
@@ -252,14 +253,14 @@ export const ResidentDirectoryModal = ({
                         {item.avatar ? (
                           <Image accessible={false} source={{ uri: getImageUrl(item.avatar) }} className="h-full w-full" />
                         ) : (
-                          <UserIcon size={20} className="text-muted-foreground" />
+                          <Icon as={UserIcon} size={20} className="text-muted-foreground" />
                         )}
                       </View>
                       <View className="min-w-0 flex-1">
                         <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                           {item.name}
                         </Text>
-                        <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                        <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
                           {item.villa} • {item.role}
                         </Text>
                       </View>
@@ -269,7 +270,7 @@ export const ResidentDirectoryModal = ({
                         accessibilityRole="button"
                         className="min-h-9 shrink-0 flex-row items-center gap-2 rounded-full bg-secondary px-3 active:opacity-80"
                       >
-                        <MessageCircle size={14} className="text-primary" />
+                        <Icon as={MessageCircle} size={14} className="text-primary" />
                         <Text className="text-xs font-bold text-secondary-foreground">Connect</Text>
                       </Pressable>
                     </Pressable>
@@ -298,7 +299,7 @@ export const ResidentDirectoryModal = ({
               ) : (
                 <View className="items-center justify-center px-6 py-12">
                   <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-secondary">
-                    <Users size={28} className="text-primary" />
+                    <Icon as={Users} size={28} className="text-primary" />
                   </View>
                   <Text className="text-center text-lg font-bold tracking-tight text-foreground">No neighbors found</Text>
                   <Text className="mt-2 text-center text-sm font-medium text-muted-foreground">
@@ -322,13 +323,13 @@ export const ResidentDirectoryModal = ({
                 <View className="flex-row items-center justify-between gap-3 pt-1">
                   <View className="min-w-0 flex-1 flex-row items-center gap-3">
                     <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
-                      <UserIcon size={20} className="text-muted-foreground" />
+                      <Icon as={UserIcon} size={20} className="text-muted-foreground" />
                     </View>
                     <View className="min-w-0 flex-1">
                       <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
                         {connectNeighbor.name}
                       </Text>
-                      <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                      <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>
                         {connectNeighbor.villa}
                         {connectNeighbor.phone ? ` • ${connectNeighbor.phone}` : ''}
                       </Text>
@@ -341,7 +342,7 @@ export const ResidentDirectoryModal = ({
                     accessibilityLabel="Close"
                     className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
                   >
-                    <X size={18} className="text-foreground" />
+                    <Icon as={X} size={18} className="text-foreground" />
                   </Pressable>
                 </View>
 

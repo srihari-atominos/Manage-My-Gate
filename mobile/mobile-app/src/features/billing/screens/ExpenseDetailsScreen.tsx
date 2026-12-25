@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -475,7 +476,7 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Financial summary (receipt rows) */}
-            <EnterView index={1} className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <EnterView index={1} className="rounded-2xl bg-card border border-border p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Financial Overview
               </Text>
@@ -483,13 +484,13 @@ export default function ExpenseDetailsScreen() {
               {expense.vendor?.name || expense.vendor?.upiId ? (
                 <>
                   <View className="flex-row items-start gap-3 py-3">
-                    <Building size={16} className="text-muted-foreground mt-0.5" />
+                    <Icon as={Building} size={16} className="text-muted-foreground mt-0.5" />
                     <View className="flex-1 min-w-0 gap-0.5">
                       <Text className="text-sm font-semibold text-foreground">
                         Vendor: {expense.vendor?.name || 'Not specified'}
                       </Text>
                       {expense.vendor?.upiId ? (
-                        <Text className="text-xs text-muted-foreground font-mono" numberOfLines={1}>
+                        <Text className="text-xs text-muted-foreground font-mono" numberOfLines={2}>
                           UPI: {expense.vendor.upiId}
                         </Text>
                       ) : null}
@@ -603,9 +604,9 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Attachments */}
-            <EnterView index={2} className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <EnterView index={2} className="rounded-2xl bg-card border border-border p-4 shadow-xs">
               <View className="flex-row items-center gap-2 mb-1">
-                <FileText size={18} className="text-primary" />
+                <Icon as={FileText} size={18} className="text-primary" />
                 <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
                   Receipts & Invoices ({expense.attachments?.length || 0})
                 </Text>
@@ -619,7 +620,7 @@ export default function ExpenseDetailsScreen() {
                       <View className="flex-row items-center justify-between py-3">
                         <View className="flex-row items-center gap-3 flex-1 min-w-0 pe-2">
                           <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center shrink-0">
-                            <FileText size={20} className="text-primary" />
+                            <Icon as={FileText} size={20} className="text-primary" />
                           </View>
                           <View className="flex-1 min-w-0">
                             <Text
@@ -657,9 +658,9 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Payment History & Reconciliation */}
-            <EnterView index={3} className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <EnterView index={3} className="rounded-2xl bg-card border border-border p-4 shadow-xs">
               <View className="flex-row items-center gap-2 mb-1">
-                <CreditCard size={18} className="text-primary" />
+                <Icon as={CreditCard} size={18} className="text-primary" />
                 <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
                   {`Payment History (${expense.payments?.length || 0})`}
                 </Text>
@@ -708,7 +709,7 @@ export default function ExpenseDetailsScreen() {
                             </Text>
 
                             <View className="flex-row items-center gap-1">
-                              <CheckCircle2 size={13} className="text-success" />
+                              <Icon as={CheckCircle2} size={13} className="text-success" />
                               <Text className="text-2xs font-semibold text-success">
                                 Completed
                               </Text>
@@ -750,7 +751,7 @@ export default function ExpenseDetailsScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <ResponsiveContainer size="form">
-            <View className="gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <View className="gap-4 rounded-2xl bg-card border border-border p-4 shadow-xs">
               <TextInput
                 label="Payment Amount (₹)"
                 required
@@ -835,7 +836,7 @@ export default function ExpenseDetailsScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <ResponsiveContainer size="form">
-            <View className="gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <View className="gap-4 rounded-2xl bg-card border border-border p-4 shadow-xs">
               <View className="rounded-xl bg-muted p-3 gap-1">
                 <Text className="text-sm font-semibold text-foreground">
                   Vendor: {expense?.vendor?.name || 'Not specified'}
@@ -875,7 +876,7 @@ export default function ExpenseDetailsScreen() {
                         </Text>
                       </View>
                       {isSelected ? (
-                        <CheckCircle2 size={20} className="text-primary" />
+                        <Icon as={CheckCircle2} size={20} className="text-primary" />
                       ) : null}
                     </Pressable>
                   );

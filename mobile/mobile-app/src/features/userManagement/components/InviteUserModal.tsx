@@ -744,7 +744,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                   )}
 
                   {/* Modal Footer */}
-                  <View className="flex-row items-center justify-end gap-3 border-t border-border/60 pt-4">
+                  <View className="flex-row items-center justify-end gap-3 border-t border-border pt-4">
                     <Button variant="outline" onPress={onClose} disabled={submitting}>
                       {t('cancel', 'Cancel')}
                     </Button>

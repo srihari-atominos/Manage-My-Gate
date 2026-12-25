@@ -296,7 +296,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
 
         {/* CSV Format Guide when no file selected */}
         {!selectedFile && (
-          <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
+          <View className="gap-3 rounded-2xl border border-border bg-card p-4">
             <View className="flex-row items-center gap-2">
               <Icon as={FileText} size={16} className="text-primary" />
               <Text className="text-xs font-bold text-foreground text-start">Template Format & Structure</Text>
@@ -360,7 +360,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
         ) : (
           <View className="gap-3">
             {/* Selected File Card */}
-            <View className="flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-3">
+            <View className="flex-row items-center justify-between rounded-xl border border-border bg-card p-3">
               <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                 <View className="size-10 items-center justify-center rounded-lg bg-primary/10">
                   <Icon as={FileText} size={18} className="text-primary" />
@@ -388,7 +388,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
 
             {/* Parsed Sample Data Preview (Strict 3 items limit per catalog rules) */}
             {parsedData.length > 0 && (
-              <View className="gap-2 rounded-xl border border-border/60 bg-card p-3">
+              <View className="gap-2 rounded-xl border border-border bg-card p-3">
                 <View className="flex-row items-center justify-between gap-2 border-b border-border pb-2">
                   <View className="min-w-0 flex-1 flex-row items-center gap-2">
                     <Icon as={CheckCircle} size={15} className="text-success" />

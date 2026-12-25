@@ -20,9 +20,13 @@ jest.mock('expo-router', () => {
   const mockRN = require('react-native');
   const Redirect = ({ href }: { href: string }) =>
     mockReact.createElement(mockRN.Text, { testID: 'redirect' }, String(href));
-  const Stack: any = ({ children }: any) => mockReact.createElement(mockRN.View, { testID: 'resident-stack' }, children);
-  Stack.Screen = () => null;
-  return { Redirect, Stack };
+  return { Redirect };
+});
+
+jest.mock('@/components/navigation/MainTabs', () => {
+  const mockReact = require('react');
+  const mockRN = require('react-native');
+  return { MainTabs: () => mockReact.createElement(mockRN.View, { testID: 'resident-stack' }) };
 });
 
 import IndexScreen from '../../../../app/index';

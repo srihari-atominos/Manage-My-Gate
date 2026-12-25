@@ -15,13 +15,13 @@ interface ExpenseBreakdownCardProps {
 
 // Data palette: each colour encodes a category, so it stays literal.
 const CATEGORY_COLORS = [
-  'bg-amber-500',
-  'bg-indigo-500',
-  'bg-teal-500',
-  'bg-sky-500',
-  'bg-purple-500',
-  'bg-rose-500',
-  'bg-orange-500',
+  'bg-warning',
+  'bg-info',
+  'bg-info',
+  'bg-info',
+  'bg-primary',
+  'bg-danger',
+  'bg-warning',
 ];
 
 export const ExpenseBreakdownCard: React.FC<ExpenseBreakdownCardProps> = ({
@@ -31,7 +31,7 @@ export const ExpenseBreakdownCard: React.FC<ExpenseBreakdownCardProps> = ({
   const hasItems = Array.isArray(breakdown) && breakdown.length > 0;
 
   return (
-    <Card className="mb-6 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <Card className="mb-6 rounded-2xl bg-card border border-border p-4 shadow-xs">
       <View className="mb-4 flex-row flex-wrap items-center justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft">

@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { waitFor } from '@testing-library/react-native';
-import DiscoverAmenitiesScreen from '@/app/(resident)/amenities/discover';
+import DiscoverAmenitiesScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/discover';
 import { renderScreen } from '../helpers/render';
 import { signInAs, fixture, actor } from '../helpers/session';
 import { lastCall } from '../helpers/api';

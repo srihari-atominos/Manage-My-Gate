@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
@@ -97,7 +98,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
       <View className="flex-row items-center justify-between gap-2">
         <View className="flex-1 min-w-0 flex-row items-center gap-3">
           <View className="size-9 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-            <ShieldAlert size={17} className="text-primary" />
+            <Icon as={ShieldAlert} size={17} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <View className="flex-row items-center gap-2">
@@ -106,7 +107,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
               </Text>
               <View className="size-2 rounded-full bg-success" />
             </View>
-            <Text numberOfLines={1} className="text-2xs font-medium text-muted-foreground">
+            <Text numberOfLines={2} className="text-2xs font-medium text-muted-foreground">
               {translateText(gateName)} • {guardName}
             </Text>
           </View>
@@ -114,7 +115,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
 
         {/* Live Waiting Badge */}
         <View className="flex-row items-center gap-2 bg-warning-soft px-3 py-1 rounded-full shrink-0">
-          <Clock size={12} className="text-warning" />
+          <Icon as={Clock} size={12} className="text-warning" />
           <Text className="text-2xs font-bold text-warning">
             {formatTimer(elapsedSeconds)}
           </Text>
@@ -124,7 +125,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
       {/* Visitor Specs Card */}
       <View className="flex-row items-center gap-3 bg-muted p-3 rounded-2xl">
         <View className="size-12 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-          <CategoryIcon size={24} className="text-primary" />
+          <Icon as={CategoryIcon as any} size={24} className="text-primary" />
         </View>
 
         <View className="flex-1 min-w-0 gap-1">
@@ -135,7 +136,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
             <StatusBadge label={category} variant="info" />
             {vehicleNumber ? (
               <View className="flex-row items-center gap-1">
-                <Car size={13} className="text-muted-foreground" />
+                <Icon as={Car} size={13} className="text-muted-foreground" />
                 <Text className="text-2xs font-semibold text-muted-foreground">
                   {vehicleNumber}
                 </Text>
@@ -157,11 +158,11 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
           accessibilityLabel={t('allow_entry', 'Allow Entry')}
         >
           {submittingAction === 'APPROVE' ? (
-            <ActivityIndicator size="small" color={brand.white} />
+            <ActivityIndicator size="small" color={colors.successForeground} />
           ) : (
             <>
-              <Check size={18} color={brand.white} />
-              <Text className="text-white font-bold text-xs">{t('allow', 'Allow')}</Text>
+              <Check size={18} color={colors.successForeground} />
+              <Text className="text-success-foreground font-bold text-xs">{t('allow', 'Allow')}</Text>
             </>
           )}
         </Button>
@@ -179,7 +180,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
             <ActivityIndicator size="small" color={colors.warning} />
           ) : (
             <>
-              <PackageCheck size={18} className="text-warning" />
+              <Icon as={PackageCheck} size={18} className="text-warning" />
               <Text className="text-warning font-bold text-xs">
                 {t('drop_at_gate', 'At Gate')}
               </Text>

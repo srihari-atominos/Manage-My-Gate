@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useEffect, useState } from 'react';
 import { View, Pressable, Image } from 'react-native';
 import Animated, { FadeOutUp, ReduceMotion } from 'react-native-reanimated';
@@ -62,7 +63,7 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
       case 'INVITATION':
       case 'INVITE':
       case 'COMMUNITY_INVITATION':
-        return <UserPlus size={20} color={colors.primary} />;
+        return <UserPlus size={20} color={colors.primaryInk} />;
       case 'BILLING':
       case 'FINANCIAL':
         return <CreditCard size={20} color={colors.success} />;
@@ -85,7 +86,7 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
       entering={enter.drop()}
       exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
       className={cn(
-        'mx-4 my-2 rounded-3xl bg-popover border border-border/60 shadow-xl',
+        'mx-4 my-2 rounded-3xl bg-popover border border-border shadow-xl',
         className
       )}
     >
@@ -150,7 +151,7 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
           hitSlop={8}
           className="h-8 w-8 shrink-0 items-center justify-center rounded-full active:bg-muted"
         >
-          <X size={16} className="text-muted-foreground" />
+          <Icon as={X} size={16} className="text-muted-foreground" />
         </Pressable>
       </View>
     </Animated.View>

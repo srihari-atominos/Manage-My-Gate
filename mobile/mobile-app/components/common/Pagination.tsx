@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -32,7 +33,7 @@ export const Pagination = ({
         accessibilityState={{ disabled: isFirst }}
         className={cn(STEP_BUTTON, isFirst ? 'bg-muted opacity-50' : 'bg-card shadow-xs active:bg-muted')}
       >
-        <ChevronLeft size={18} className="text-foreground" />
+        <Icon as={ChevronLeft} size={18} className="text-foreground" />
       </Pressable>
 
       <View className="min-h-9 items-center justify-center rounded-full bg-primary px-4">
@@ -49,7 +50,7 @@ export const Pagination = ({
         accessibilityState={{ disabled: isLast }}
         className={cn(STEP_BUTTON, isLast ? 'bg-muted opacity-50' : 'bg-card shadow-xs active:bg-muted')}
       >
-        <ChevronRight size={18} className="text-foreground" />
+        <Icon as={ChevronRight} size={18} className="text-foreground" />
       </Pressable>
     </View>
   );

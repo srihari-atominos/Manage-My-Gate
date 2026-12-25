@@ -219,7 +219,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   const baselineWidth = isCompactLayout ? 42 : displayData.length <= 8 ? 34 : 26;
 
   return (
-    <View className="mb-6 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card border border-border p-4 shadow-xs">
       {/* ── 1. Header ── */}
       <View className="mb-2 flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
@@ -324,7 +324,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
         <View className="mb-1 flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1 flex-row items-center gap-1">
             <Icon as={ChevronLeft} size={12} className="text-muted-foreground" />
-            <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">
+            <Text numberOfLines={2} className="flex-1 text-2xs font-medium text-muted-foreground">
               Swipe left to view earlier {activeGrouping === 'daily' ? 'days' : activeGrouping === 'monthly' ? 'months' : 'years'}
             </Text>
           </View>

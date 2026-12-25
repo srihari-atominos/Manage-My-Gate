@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { useRouter } from '@/src/utils/safeRouter';
-import { Users, UserCheck, CalendarClock } from 'lucide-react-native';
+import { CalendarClock, UserCheck, Users } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
-import { useResponsive } from '@/lib/theme/responsive';
+import { FeatureBannerCard } from '@/components/ui/FeatureBannerCard';
 
 interface StaffBannerCardProps {
   showQuickPills?: boolean;
@@ -20,10 +20,6 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
 }) => {
   const router = useRouter();
   const { t } = useTranslation();
-  const { width: windowWidth } = useWindowDimensions();
-  const { isTablet } = useResponsive();
-  const cardWidth = isTablet ? windowWidth - 64 : Math.min(windowWidth - 32, 560);
-  const cardHeight = Math.round((cardWidth - 8) * (732 / 1600));
 
   const handlePress = () => {
     if (onExplorePress) {
@@ -33,27 +29,14 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
 
   return (
     <View className={`w-full mb-3 ${className || ''}`}>
-      <TouchableOpacity
-        activeOpacity={0.92}
-        onPress={handlePress}
-        disabled={!onExplorePress}
-        accessibilityRole={onExplorePress ? 'button' : 'image'}
-        accessibilityLabel={t('banner_staff_title', 'Staff & Services')}
-        style={{ width: cardWidth, alignSelf: 'center' }}
-      >
-        <View
-          style={{ width: cardWidth - 8, height: cardHeight }}
-          className="relative self-center overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm"
-        >
-          <Image
-            source={require('../../../../assets/images/banners/banner_staff.png')}
-            style={{ width: '100%', height: '100%' }}
-            resizeMode="cover"
-            fadeDuration={0}
-            accessibilityLabel={t('banner_staff_title', 'Staff & Services')}
-          />
-        </View>
-      </TouchableOpacity>
+      <FeatureBannerCard
+        id="staff"
+        image={require('../../../../assets/images/banners/photo_staff.jpg')}
+        title={t('banner_staff_title', 'Staff & Services')}
+        subtitle={t('banner_staff_sub', 'Household staff, verified passes & gate attendance.')}
+        icon={Users}
+        onPress={onExplorePress ? handlePress : undefined}
+      />
 
       {/* Quick Action Navigation Strip */}
       {showQuickPills && (

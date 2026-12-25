@@ -4,30 +4,32 @@ import { useTheme } from '../../lib/theme/useTheme';
 
 export interface AppBackgroundProps {
   style?: ViewStyle;
+  testID?: string;
 }
 
 /**
  * NAHOM screen canvas.
  *
- * A calm ivory (light) / night (dark) base with one soft warm wash at the top
- * of the screen, so headers feel lit without competing with content.
- * Colours come from the theme palette: change `background` / `primary` in
+ * Plain: pure white in light, near-black in dark. Nothing is drawn on it — no
+ * wash, no gradient, no texture. Structure comes from typography, hairlines
+ * and the few surfaces that genuinely float (the dock, sheets, ink panels),
+ * so every screen starts from the same silence.
+ *
+ * The colour comes from the theme palette: change `background` in
  * lib/theme/tokens.ts + global.css and every screen follows.
  */
-export const AppBackground: React.FC<AppBackgroundProps> = memo(({ style }) => {
-  const { colors, isDark } = useTheme();
+export const AppBackground: React.FC<AppBackgroundProps> = memo(({ style, testID }) => {
+  const { colors } = useTheme();
 
   return (
     <View
+      testID={testID}
       style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }, style]}
       pointerEvents="none"
-      // Static artwork: cache it as a bitmap so it is not re-rasterised on every screen frame.
-      renderToHardwareTextureAndroid
-      shouldRasterizeIOS
-    >
-      
-    </View>
+    />
   );
 });
+
+AppBackground.displayName = 'AppBackground';
 
 export default AppBackground;

@@ -141,7 +141,7 @@ export const StaffAttendanceFilterSheet: React.FC<StaffAttendanceFilterSheetProp
           <Button size="sm" variant="ghost" className="mt-2 self-end" onPress={() => { setLocalStartDate(''); setLocalEndDate(''); setDateError(null); }}>Clear Range</Button>
         </View>
 
-        <View className="flex-row gap-3 border-t border-border/60 pt-4">
+        <View className="flex-row gap-3 border-t border-border pt-4">
           <Button variant="outline" className="flex-1" onPress={() => { setLocalStartDate(''); setLocalEndDate(''); setDateError(null); onReset(); }}>Reset Filters</Button>
           <Button variant="default" className="flex-1" onPress={apply}>Apply Filters</Button>
         </View>

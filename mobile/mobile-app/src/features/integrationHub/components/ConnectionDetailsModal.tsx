@@ -99,7 +99,7 @@ export const ConnectionDetailsModal: React.FC<ConnectionDetailsModalProps> = ({
           {/* Last verification with the provider */}
           <View
             className={`p-3 rounded-xl border gap-1 ${
-              checkFailed ? 'bg-danger-soft border-danger/20' : 'bg-card border-border/60'
+              checkFailed ? 'bg-danger-soft border-danger/20' : 'bg-card border-border'
             }`}
           >
             <Text className="text-xs font-bold text-foreground">

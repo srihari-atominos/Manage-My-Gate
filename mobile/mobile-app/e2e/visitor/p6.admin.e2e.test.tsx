@@ -4,10 +4,10 @@
  */
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react-native';
-import CommunityPassesScreen from '@/app/(resident)/visitor/admin/community-passes';
-import BlacklistScreen from '@/app/(resident)/visitor/admin/blacklist';
-import AdminAnalyticsScreen from '@/app/(resident)/visitor/admin/analytics';
-import WalkInApprovalsScreen from '@/app/(resident)/visitor/walk-ins';
+import CommunityPassesScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/community-passes';
+import BlacklistScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/blacklist';
+import AdminAnalyticsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/analytics';
+import WalkInApprovalsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/walk-ins';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor, store } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';

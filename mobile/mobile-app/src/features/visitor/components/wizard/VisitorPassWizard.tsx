@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useMemo } from 'react';
 import { View, ScrollView, Platform, KeyboardAvoidingView, Pressable, useWindowDimensions } from 'react-native';
 import { useKeyboard } from '@/components/layout/useKeyboard';
@@ -47,8 +48,6 @@ import { ServiceTimeWindowData } from '../service/ServiceTimeWindowStep';
 import { toLocalDateKey } from '../../utils/localDate';
 import { validatePhone } from '@/src/utils/validation';
 
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 /**
  * Streamlined 1-page & 2-page step definitions per pass type.
  * Eliminates redundant review screens while preserving 100% data fidelity.
@@ -96,7 +95,6 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   adminScope: controlledAdminScope,
   onAdminScopeChange,
 }) => {
-  const insets = useSafeAreaInsets();
   const { user: sessionUser } = useAuth();
   const user = useLiveVisitorConfig(sessionUser);
   const passScope: VisitorPassScope = roleContext.role === 'ADMIN' ? 'communityPass' : 'residentPass';
@@ -375,8 +373,10 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       style={androidKeyboardPadding > 0 ? { paddingBottom: androidKeyboardPadding } : undefined}
       className="flex-1 bg-background"
     >
-      {/* Header + steps slide away while the form scrolls down, back on scroll up. */}
-      <CollapsibleHeader collapsedHeight={Math.max(insets.top, 12)}>
+      {/* Pinned, like every other header in the app. Collapsing it on scroll
+          took the top-left back button away with it, so a wizard step you had
+          scrolled into offered no way back without scrolling up first. */}
+      <View>
         <VisitorPassFlowHeader
           passType={selectedPassType}
           stepTitle={steps[currentStepIndex]?.title || ''}
@@ -385,7 +385,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         />
 
         <VisitorPassStepIndicator steps={steps} currentStepIndex={currentStepIndex} />
-      </CollapsibleHeader>
+      </View>
 
       {renderExtraStepHeader ? renderExtraStepHeader() : null}
 
@@ -398,7 +398,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
 
       {submitError && (
         <View accessibilityRole="alert" className="mx-4 mt-3 p-3 bg-danger-soft border border-danger/20 rounded-xl flex-row items-center gap-3">
-          <AlertCircle size={16} className="text-danger shrink-0" />
+          <Icon as={AlertCircle} size={16} className="text-danger shrink-0" />
           <Text className="text-xs font-medium text-danger flex-1">{submitError}</Text>
         </View>
       )}
@@ -488,7 +488,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
               className="flex-row items-center justify-between px-3.5 py-2.5 rounded-xl bg-card border border-border"
             >
               <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                <ScanFace size={16} className="text-primary shrink-0" />
+                <Icon as={ScanFace} size={16} className="text-primary shrink-0" />
                 <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
                   Visitor Face Photo
                 </Text>

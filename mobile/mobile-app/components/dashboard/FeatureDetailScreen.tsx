@@ -65,7 +65,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
       >
         <View className="mx-auto w-full max-w-3xl gap-4 pb-12" style={fullWidthStyle}>
           {/* Main Feature Header Card */}
-          <EnterView index={0} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <EnterView index={0} className="rounded-2xl border border-border bg-card p-4 shadow-xs">
             <View className="flex-row items-start gap-3">
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
                 <FeatureIcon iconName={iconName} color={featureIconColor} size={22} />
@@ -111,7 +111,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
 
           {/* Real-time Status Metric Overview Cards */}
           <EnterView index={2} className="flex-row gap-3">
-            <View className="min-w-0 flex-1 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="min-w-0 flex-1 rounded-2xl border border-border bg-card p-4 shadow-xs">
               <View className="mb-2 flex-row items-center justify-between gap-2">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('status_label', 'Status')}</Text>
                 <Icon as={CheckCircle2} size={16} className="text-success" />
@@ -120,7 +120,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
               <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{t('updated_just_now', 'Updated just now')}</Text>
             </View>
 
-            <View className="min-w-0 flex-1 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="min-w-0 flex-1 rounded-2xl border border-border bg-card p-4 shadow-xs">
               <View className="mb-2 flex-row items-center justify-between gap-2">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('activity_label', 'Activity')}</Text>
                 <Icon as={Clock} size={16} className="text-info" />
@@ -131,7 +131,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
           </EnterView>
 
           {/* Action Console Panel */}
-          <EnterView index={3} className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <EnterView index={3} className="gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
             <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {t('subfeature_console', 'Sub-Feature Console')}
             </Text>

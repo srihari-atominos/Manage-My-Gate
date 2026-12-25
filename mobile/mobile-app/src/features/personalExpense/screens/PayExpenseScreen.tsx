@@ -122,7 +122,7 @@ export function PayExpenseScreen() {
                 accessibilityLabel={`Pay with ${app.label}`}
                 disabled={busyKey !== null}
                 onPress={() => pay(app)}
-                className="w-24 items-center gap-2 rounded-2xl border border-border/60 bg-card p-3 active:opacity-70"
+                className="w-24 items-center gap-2 rounded-2xl border border-border bg-card p-3 active:opacity-70"
               >
                 {busyKey === app.key ? (
                   <ActivityIndicator />

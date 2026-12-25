@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -71,12 +72,12 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Quick Schedule Presets */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Schedule Presets (Quick Apply)
           </Text>
-          <Clock size={15} className="text-muted-foreground" />
+          <Icon as={Clock} size={15} className="text-muted-foreground" />
         </View>
 
         <View className="flex-row flex-wrap gap-2">
@@ -118,7 +119,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Active Days of Week */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Active Days of Week
@@ -181,7 +182,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
         </View>
 
         <View className="bg-muted px-3 py-3 rounded-xl flex-row items-center gap-2">
-          <CalendarCheck size={14} className="text-primary" />
+          <Icon as={CalendarCheck} size={14} className="text-primary" />
           <Text className="flex-1 text-xs text-muted-foreground font-medium">
             Facility is available on{' '}
             <Text className="text-foreground font-bold">{data.openDays.length} days</Text>{' '}

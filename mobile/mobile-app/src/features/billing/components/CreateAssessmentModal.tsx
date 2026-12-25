@@ -178,7 +178,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
                   <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
                     Create Assessment Rule
                   </Text>
-                  <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                  <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>
                     Define maintenance calculation formula
                   </Text>
                 </View>

@@ -50,7 +50,7 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
           </View>
 
           {/* Title & Description */}
-          <Text className="text-center mt-4 text-lg font-bold font-sans text-foreground">
+          <Text className="text-center mt-4 text-lg font-bold text-foreground">
             Active Bookings Conflict
           </Text>
 

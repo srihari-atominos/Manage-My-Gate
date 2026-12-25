@@ -11,10 +11,11 @@ import { type MonthlyReportSettings, type MonthlyReportAdmin } from '../types';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
+import { useTheme } from '@/lib/theme';
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 
 const Section: React.FC<{ title: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
-  <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4">
+  <View className="mb-4 rounded-2xl border border-border bg-card p-4">
     <Text className="font-bold text-base text-foreground">{title}</Text>
     {hint ? <Text className="mb-3 mt-0.5 text-xs text-muted-foreground">{hint}</Text> : <View className="h-2" />}
     {children}
@@ -46,6 +47,7 @@ const Choice: React.FC<{ label: string; selected: boolean; onPress: () => void }
 );
 
 export const MonthlyReportSettingsScreen: React.FC = () => {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState<MonthlyReportSettings | null>(null);
   const [admins, setAdmins] = useState<MonthlyReportAdmin[]>([]);
@@ -141,11 +143,11 @@ export const MonthlyReportSettingsScreen: React.FC = () => {
 
   return (
     <ScreenShell title="Monthly report" subtitle="Emailed on the 1st of each month" iconName="Mail" domainName="Financial Operations" showBackButton loading={loading && !settings}>
-      <KeyboardAwareScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="px-4 pt-3" contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="px-4 pt-2" contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
         {loadError ? (
           <Pressable onPress={load} className="py-10" accessibilityRole="button">
             <Text className="text-center text-sm text-destructive">{loadError}</Text>
-            <Text className="mt-1 text-center font-semibold text-sm text-primary">Tap to try again</Text>
+            <Text className="mt-1 text-center font-semibold text-sm text-primary-ink">Tap to try again</Text>
           </Pressable>
         ) : null}
 
@@ -188,7 +190,9 @@ export const MonthlyReportSettingsScreen: React.FC = () => {
                   }}
                   onSubmitEditing={addEmail}
                   placeholder="treasurer@example.com"
-                  placeholderTextColor="#94a3b8"
+                  // A raw slate literal read as 2.6:1 on the card; the token is the one
+                  // placeholder colour the rest of the app uses.
+                  placeholderTextColor={colors.mutedForeground}
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="email-address"

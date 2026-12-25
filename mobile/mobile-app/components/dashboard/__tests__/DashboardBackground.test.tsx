@@ -27,7 +27,7 @@ describe('DashboardBackground Component', () => {
     const view = root.findByProps({ testID: 'test-bg' });
     expect(view).toBeDefined();
 
-    // Flat canvas: no gradient artwork behind the home screen.
+    // The canvas is plain: nothing is drawn on it, in either theme.
     expect(root.findAllByType(Svg)).toHaveLength(0);
   });
 

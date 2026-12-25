@@ -64,7 +64,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
   const memberCount = Array.isArray(villa.residents) ? villa.residents.length : 0;
 
   return (
-    <View className={`mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs ${className}`}>
+    <View className={`mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs ${className}`}>
       {/* Identity + status */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-start gap-3">
@@ -77,7 +77,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
               {unitTitle}
             </Text>
 
-            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
               {subtitleText}
             </Text>
 
@@ -132,7 +132,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
       ) : null}
 
       {/* Actions */}
-      <View className="mt-3 flex-row items-center gap-2 border-t border-border/60 pt-3">
+      <View className="mt-3 flex-row items-center gap-2 border-t border-border pt-3">
         <ActionButton label={t('view_details', 'View Details')} intent="neutral" fill onPress={() => onPress(villa)} />
 
         {onEdit ? (

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useMemo } from 'react';
 import { View, TouchableOpacity, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -134,9 +135,9 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
 
       {!isRecurring ? (
         /* ── One-Off Window Schedule ────────────────────────────── */
-        <View className="gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
-          <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
-            <Calendar size={15} className="text-primary" />
+        <View className="gap-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
+          <View className="flex-row items-center gap-2 pb-1 border-b border-border">
+            <Icon as={Calendar} size={15} className="text-primary" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
               Date & Operating Window
             </Text>
@@ -172,7 +173,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                 placeholder="00:00"
                 value={startTime}
                 onChangeText={onChangeStartTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+                leftIcon={<Icon as={Clock} size={15} className="text-muted-foreground" />}
               />
             </View>
             <View className="flex-1">
@@ -181,7 +182,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                 placeholder="17:00"
                 value={endTime}
                 onChangeText={onChangeEndTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+                leftIcon={<Icon as={Clock} size={15} className="text-muted-foreground" />}
               />
             </View>
           </View>
@@ -225,9 +226,9 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
         </View>
       ) : (
         /* ── Recurring Series Configuration ─────────────────────── */
-        <View className="gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
-          <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
-            <Repeat size={15} className="text-info" />
+        <View className="gap-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
+          <View className="flex-row items-center gap-2 pb-1 border-b border-border">
+            <Icon as={Repeat} size={15} className="text-info" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
               Recurrence Rules
             </Text>
@@ -311,7 +312,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                 placeholder="00:00"
                 value={startTime}
                 onChangeText={onChangeStartTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+                leftIcon={<Icon as={Clock} size={15} className="text-muted-foreground" />}
               />
             </View>
             <View className="flex-1">
@@ -320,7 +321,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                 placeholder="17:00"
                 value={endTime}
                 onChangeText={onChangeEndTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+                leftIcon={<Icon as={Clock} size={15} className="text-muted-foreground" />}
               />
             </View>
           </View>
@@ -367,7 +368,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
 
             {isOngoing ? (
               <View className="p-3 bg-muted rounded-xl flex-row items-center gap-2">
-                <Repeat size={15} className="text-primary shrink-0" />
+                <Icon as={Repeat} size={15} className="text-primary shrink-0" />
                 <Text className="text-xs text-muted-foreground flex-1">
                   Repeats automatically on schedule until manually cancelled or paused.
                 </Text>
@@ -386,7 +387,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                         onPress={() => onChangeOccurrences(p.count)}
                         activeOpacity={0.7}
                         className={`px-3 py-2 rounded-lg border ${
-                          isSelected ? 'bg-primary/15 border-primary' : 'bg-card border-border/60'
+                          isSelected ? 'bg-primary/15 border-primary' : 'bg-card border-border'
                         } min-h-[2.75rem] justify-center`}
                       >
                         <Text

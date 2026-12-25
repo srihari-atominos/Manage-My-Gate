@@ -269,7 +269,7 @@ describe('Amenity Management: Unified Single Security Scanner Tests', () => {
   describe('Static Forensic Verification: Unified Single Scanner Architecture', () => {
     const scannerPath = path.resolve(
       __dirname,
-      '../../../../app/(resident)/amenities/scanner.tsx'
+      '../../../../app/(resident)/(home,menu,people,preferences)/amenities/scanner.tsx'
     );
     const hookPath = path.resolve(__dirname, '../hooks/useSecurityScanner.ts');
 

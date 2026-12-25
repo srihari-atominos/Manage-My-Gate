@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react-native';
-import AdminCreatePassScreen from '@/app/(resident)/visitor/admin/create-pass';
+import AdminCreatePassScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/create-pass';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor, fixture } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';

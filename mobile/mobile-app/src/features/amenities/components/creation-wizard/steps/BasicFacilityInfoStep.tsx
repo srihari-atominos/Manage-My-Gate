@@ -137,7 +137,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 1. TOP: General Facility Information */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           General Specifications
         </Text>
@@ -190,7 +190,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 2. BOTTOM: Facility Cover Photo Dropzone */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Facility Cover Photo (Optional)
         </Text>

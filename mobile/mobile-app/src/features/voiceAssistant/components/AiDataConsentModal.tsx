@@ -36,7 +36,7 @@ export function AiDataConsentModal({ visible, onAgree, onDecline }: AiDataConsen
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="gap-4 pb-6">
         <View className="flex-row items-start gap-3 rounded-2xl bg-secondary p-4">
           <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy">
-            <Sparkles size={18} color={colors.primary} />
+            <Sparkles size={18} color={colors.primaryInk} />
           </View>
           <Text className="flex-1 text-xs font-medium leading-snug text-foreground">
             {t(

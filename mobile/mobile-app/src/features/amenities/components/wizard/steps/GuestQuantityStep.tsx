@@ -3,6 +3,7 @@
  * Headcount / Quantity selection respecting facility limits and dynamic guest collection.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -86,9 +87,9 @@ export function GuestQuantityStep({
           <View className="flex-1 me-3">
             <View className="flex-row items-center gap-2 mb-1">
               {isTool ? (
-                <Wrench size={16} className="text-primary" />
+                <Icon as={Wrench} size={16} className="text-primary" />
               ) : (
-                <Users size={16} className="text-primary" />
+                <Icon as={Users} size={16} className="text-primary" />
               )}
               <Text className="text-base font-bold text-foreground">
                 {isTool ? 'Requested Units' : 'Total Participants'}
@@ -136,7 +137,7 @@ export function GuestQuantityStep({
               className="p-3 rounded-xl bg-muted flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3 flex-1 me-2">
-                <UserCheck size={16} className="text-primary" />
+                <Icon as={UserCheck} size={16} className="text-primary" />
                 <View className="flex-1">
                   <Text className="font-medium text-xs text-foreground">{g.name}</Text>
                   {g.phone ? (
@@ -153,13 +154,13 @@ export function GuestQuantityStep({
                 accessibilityRole="button"
                 accessibilityLabel={`Remove guest ${g.name}`}
               >
-                <Trash2 size={14} className="text-destructive" />
+                <Icon as={Trash2} size={14} className="text-destructive" />
               </TouchableOpacity>
             </View>
           ))}
 
           {/* Add Guest Form Inputs */}
-          <View className="gap-2 pt-2 border-t border-border/40">
+          <View className="gap-2 pt-2 border-t border-border">
             <TextInput
               accessibilityLabel={"Guest full name"}
               placeholder="Guest full name"
@@ -190,7 +191,7 @@ export function GuestQuantityStep({
                 disabled={!newGuestName.trim()}
                 className="px-4 flex-row items-center gap-2 self-end"
               >
-                <Plus size={14} className="text-foreground" />
+                <Icon as={Plus} size={14} className="text-foreground" />
                 <Text className="text-xs font-semibold text-foreground">Add Guest</Text>
               </Button>
             </View>

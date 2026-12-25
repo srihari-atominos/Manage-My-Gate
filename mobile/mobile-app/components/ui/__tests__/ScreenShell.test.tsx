@@ -43,7 +43,7 @@ describe('ScreenShell Component', () => {
     jest.clearAllMocks();
   });
 
-  it('renders a compact single-line bold title and keeps the subtitle for screen readers only', async () => {
+  it('renders one title size that wraps instead of shrinking, and keeps the subtitle for screen readers only', async () => {
     const { getByText, queryByText, getByLabelText } = await render(
       <ScreenShell
         title="Notifications"
@@ -57,9 +57,10 @@ describe('ScreenShell Component', () => {
     );
 
     const titleEl = getByText('Notifications');
-    expect(titleEl.props.className).toContain('text-xl');
+    expect(titleEl.props.className).toContain('text-lg');
     expect(titleEl.props.className).toContain('font-extrabold');
-    expect(titleEl.props.numberOfLines).toBe(1);
+    expect(titleEl.props.adjustsFontSizeToFit).toBeFalsy();
+    expect(titleEl.props.numberOfLines).toBe(2);
     // Headers show only the feature name; the description is not displayed…
     expect(queryByText('All alerts and logs')).toBeNull();
     // …but is still announced with the title.

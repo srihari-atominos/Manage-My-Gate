@@ -54,7 +54,16 @@ const log = (...a) => console.log(...a);
 async function ins(Model, doc, key) {
   const existing = await Model.findOne(key).lean();
   if (existing) { skipped++; return existing._id; }
-  const created = await new Model(doc).save();
+  let created;
+  try {
+    created = await new Model(doc).save();
+  } catch (e) {
+    // A unique index the demo row collides with (e.g. one-attendance-per-
+    // technician) means the collection already holds an equivalent record.
+    // Skip it rather than abandoning the rest of the seed.
+    if (e?.code === 11000) { skipped++; return null; }
+    throw e;
+  }
   await recordInsert(db, BATCH, Model.collection.name, created._id);
   inserted++;
   return created._id;
@@ -270,6 +279,142 @@ async function main() {
   log(`blacklist entries               3`);
 
   /* =================================================================
+     5b. AMENITY CATALOGUE — the facilities a real clubhouse offers
+     Mahaveer already had a Tennis Court and a Community Hall; on their
+     own they make the Discover grid look empty. These are the rest of
+     the facilities such a community runs, with believable hours,
+     capacities and rates so booking flows have something to work on.
+     Cover photography is supplied by the mobile app per facility type,
+     so nothing here depends on an image host.
+     ================================================================= */
+  const Amenity = await M('amenity/amenity.model.js');
+  const facilities = [
+    { name: 'Swimming Pool', type: 'pool', capacity: 40, location: 'Block C — Pool Deck',
+      description: 'Six-lane temperature-controlled pool with a separate toddler pool. Lifeguard on duty through all open hours.',
+      open: '05:30', close: '21:00', slot: 60, rate: 0, kind: 'hourly', days: [0,1,2,3,4,5,6] },
+    { name: 'Clubhouse Lounge', type: 'clubhouse', capacity: 60, location: 'Clubhouse — Ground Floor',
+      description: 'Air-conditioned lounge with a pantry, projector and seating for sixty. Popular for birthdays and society meetings.',
+      open: '08:00', close: '22:00', slot: 120, rate: 500, kind: 'hourly', deposit: 2000 },
+    { name: 'Fitness Centre', type: 'gym', capacity: 25, location: 'Clubhouse — First Floor',
+      description: 'Cardio floor, free weights and a functional training rig. Instructor available on weekday mornings.',
+      open: '05:00', close: '22:00', slot: 60, rate: 0, kind: 'hourly' },
+    { name: 'Yoga & Wellness Deck', type: 'Wellness', capacity: 20, location: 'Clubhouse — Terrace',
+      description: 'Open-air deck with mats and props. Guided sessions on Tuesday and Saturday mornings.',
+      open: '06:00', close: '20:00', slot: 60, rate: 0, kind: 'hourly' },
+    { name: 'Co-working Lounge', type: 'Workspace', capacity: 16, location: 'Clubhouse — Mezzanine',
+      description: 'Sixteen desks with fibre broadband, two phone booths and a small meeting table.',
+      open: '08:00', close: '21:00', slot: 120, rate: 150, kind: 'hourly' },
+    { name: 'Indoor Games Room', type: 'other', capacity: 18, location: 'Clubhouse — Basement',
+      description: 'Table tennis, carrom, chess and an eight-ball pool table. Equipment issued at the desk.',
+      open: '09:00', close: '22:00', slot: 60, rate: 0, kind: 'hourly' },
+    { name: "Children's Play Area", type: 'other', capacity: 30, location: 'Central Park',
+      description: 'Shaded play structures, swings and a sand pit for under-tens. Adult supervision required.',
+      open: '06:00', close: '20:00', slot: 60, rate: 0, kind: 'hourly' },
+  ];
+  const FACILITY = {};
+  for (const f of facilities) {
+    FACILITY[f.name] = await ins(Amenity, {
+      orgId: ORG, name: f.name, type: f.type, description: f.description,
+      location: f.location, capacity: f.capacity, status: 'active', isDeleted: false,
+      openDays: f.days ?? [0, 1, 2, 3, 4, 5, 6],
+      images: [],
+      pricing: {
+        baseRate: f.rate, pricingType: f.kind,
+        securityDeposit: f.deposit ?? 0,
+        ...(f.deposit && { securityDepositDescription: 'Refundable deposit against damage to furnishings.' }),
+        weekendRateMultiplier: f.rate ? 1.25 : 1,
+        taxPercentage: f.rate ? 18 : 0,
+        cancellationChargePercentage: f.rate ? 25 : 0,
+      },
+      bookingRules: {
+        slotDurationMinutes: f.slot, bufferTimeMinutes: f.rate ? 30 : 15,
+        openTime: f.open, closeTime: f.close,
+        maxBookingsPerUserPerSlot: 1, advanceBookingDays: f.rate ? 30 : 7,
+        minAdvanceBookingHours: f.rate ? 24 : 1,
+        isCancellationEnabled: true,
+        cancellationRefundRules: f.rate
+          ? [{ cancelBeforeHours: 72, refundPercentage: 100 }, { cancelBeforeHours: 24, refundPercentage: 50 }]
+          : [],
+        weeklyOffDays: [],
+      },
+    }, { orgId: ORG, name: f.name });
+  }
+  log(`amenities (facilities)          ${facilities.length}`);
+
+  /* =================================================================
+     5c. FACILITY CATALOGUE (amenityManagement)
+     Resident "Discover Amenities" reads amenity_management_facilities,
+     not the legacy amenities collection, so the same clubhouse is
+     registered here too. The two facilities the community already had
+     point at cover images that were never uploaded; those paths are
+     cleared (reversibly) so the app falls back to its own cover art.
+     ================================================================= */
+  const Facility = await M('amenityManagement/facilities/amenityFacility.model.js');
+  const openHours = (open, close) =>
+    [0, 1, 2, 3, 4, 5, 6].map((d) => ({ dayOfWeek: d, openTime: open, closeTime: close, isOpen: true }));
+
+  const facilityCatalogue = [
+    { name: 'Swimming Pool',           code: 'POOL-01',   archetype: 'SHARED_CAPACITY', category: 'Wellness',
+      location: 'Block C — Pool Deck', cap: 40, head: 4, slot: 60, open: '05:30', close: '21:00',
+      rate: 0, kind: 'FREE',
+      description: 'Six-lane temperature-controlled pool with a separate toddler pool. Lifeguard on duty through all open hours.' },
+    { name: 'Clubhouse Lounge',        code: 'CLUB-01',   archetype: 'EVENT_SPACE',     category: 'Event Space',
+      location: 'Clubhouse — Ground Floor', cap: 60, head: 60, slot: 120, open: '08:00', close: '22:00',
+      rate: 500, kind: 'HOURLY', deposit: 2000, tax: 18, approval: true, mode: 'HOURLY',
+      description: 'Air-conditioned lounge with a pantry, projector and seating for sixty. Popular for birthdays and society meetings.' },
+    { name: 'Fitness Centre',          code: 'GYM-01',    archetype: 'SHARED_CAPACITY', category: 'Fitness',
+      location: 'Clubhouse — First Floor', cap: 25, head: 2, slot: 60, open: '05:00', close: '22:00',
+      rate: 0, kind: 'FREE',
+      description: 'Cardio floor, free weights and a functional training rig. Instructor available on weekday mornings.' },
+    { name: 'Yoga & Wellness Deck',    code: 'YOGA-01',   archetype: 'SHARED_CAPACITY', category: 'Wellness',
+      location: 'Clubhouse — Terrace', cap: 20, head: 2, slot: 60, open: '06:00', close: '20:00',
+      rate: 0, kind: 'FREE',
+      description: 'Open-air deck with mats and props. Guided sessions on Tuesday and Saturday mornings.' },
+    { name: 'Co-working Lounge',       code: 'COWORK-01', archetype: 'ROOM_RESOURCE',   category: 'Workspace',
+      location: 'Clubhouse — Mezzanine', cap: 16, head: 4, slot: 120, open: '08:00', close: '21:00',
+      rate: 150, kind: 'HOURLY', tax: 18,
+      description: 'Sixteen desks with fibre broadband, two phone booths and a small meeting table.' },
+    { name: 'Indoor Games Room',       code: 'GAMES-01',  archetype: 'SHARED_CAPACITY', category: 'Sports',
+      location: 'Clubhouse — Basement', cap: 18, head: 4, slot: 60, open: '09:00', close: '22:00',
+      rate: 0, kind: 'FREE',
+      description: 'Table tennis, carrom, chess and an eight-ball pool table. Equipment issued at the desk.' },
+    { name: "Children's Play Area",    code: 'PLAY-01',   archetype: 'SHARED_CAPACITY', category: 'General',
+      location: 'Central Park', cap: 30, head: 6, slot: 60, open: '06:00', close: '20:00',
+      rate: 0, kind: 'FREE',
+      description: 'Shaded play structures, swings and a sand pit for under-tens. Adult supervision required.' },
+  ];
+
+  for (const f of facilityCatalogue) {
+    await ins(Facility, {
+      orgId: ORG, name: f.name, code: f.code, archetype: f.archetype, category: f.category,
+      description: f.description, location: f.location, timezone: 'Asia/Kolkata',
+      images: [], imageUrl: '',
+      operatingHours: openHours(f.open, f.close),
+      slotDurationMinutes: f.slot, maxCapacity: f.cap, maxHeadcountPerReservation: f.head,
+      setupBufferMinutes: f.rate ? 30 : 0,
+      advanceBookingDays: f.rate ? 30 : 7,
+      minNoticeHours: f.rate ? 24 : 1,
+      ...(f.mode && { bookingMode: f.mode }),
+      pricingConfig: {
+        pricingType: f.kind, baseRate: f.rate, currency: 'INR',
+        securityDeposit: f.deposit ?? 0, taxPercentage: f.tax ?? 0,
+      },
+      requiresApproval: !!f.approval,
+      status: 'ACTIVE', isDraft: false, isActive: true, isDeleted: false,
+    }, { orgId: ORG, code: f.code });
+  }
+  log(`facilities (discover)           ${facilityCatalogue.length}`);
+
+  // Clear the two pre-existing cover paths that point at files which were
+  // never uploaded; purge restores them exactly.
+  for (const code of ['TENNIS-01', 'HALL-01']) {
+    const stale = await db.collection('amenity_management_facilities').findOne({ orgId: ORG, code });
+    if (stale && (stale.imageUrl || (stale.images || []).length)) {
+      await upd('amenity_management_facilities', stale._id, { images: [], imageUrl: '' });
+    }
+  }
+
+  /* =================================================================
      6. AMENITY BOOKINGS — against the community's real amenities
      ================================================================= */
   const Booking = await M('amenityBooking/amenityBooking.model.js');
@@ -277,6 +422,12 @@ async function main() {
     { bid:'MHV-BK-2026-001', amenity:AMENITY.tennis, user:'owner',  date: ymd(days(1)),  startTime:'06:00', endTime:'07:00', status:'confirmed', persons:2, paymentStatus:'success',  amount:0 },
     { bid:'MHV-BK-2026-002', amenity:AMENITY.hall,   user:'tenant', date: ymd(days(9)),  startTime:'18:00', endTime:'22:00', status:'pending',   persons:60, paymentStatus:'pending',  amount:12000 },
     { bid:'MHV-BK-2026-003', amenity:AMENITY.tennis, user:'family', date: ymd(days(-3)), startTime:'17:00', endTime:'18:00', status:'completed', persons:2, paymentStatus:'success',  amount:0 },
+    { bid:'MHV-BK-2026-004', amenity:FACILITY['Swimming Pool'],     user:'owner',  date: ymd(days(0)),  startTime:'06:00', endTime:'07:00', status:'confirmed', persons:3,  paymentStatus:'success', amount:0 },
+    { bid:'MHV-BK-2026-005', amenity:FACILITY['Clubhouse Lounge'],  user:'owner',  date: ymd(days(5)),  startTime:'16:00', endTime:'18:00', status:'confirmed', persons:25, paymentStatus:'success', amount:1180 },
+    { bid:'MHV-BK-2026-006', amenity:FACILITY['Fitness Centre'],    user:'tenant', date: ymd(days(1)),  startTime:'07:00', endTime:'08:00', status:'confirmed', persons:1,  paymentStatus:'success', amount:0 },
+    { bid:'MHV-BK-2026-007', amenity:FACILITY['Co-working Lounge'], user:'tenant', date: ymd(days(2)),  startTime:'09:00', endTime:'11:00', status:'pending',   persons:1,  paymentStatus:'pending', amount:354 },
+    { bid:'MHV-BK-2026-008', amenity:FACILITY['Yoga & Wellness Deck'], user:'family', date: ymd(days(-1)), startTime:'06:30', endTime:'07:30', status:'completed', persons:2, paymentStatus:'success', amount:0 },
+    { bid:'MHV-BK-2026-009', amenity:FACILITY['Indoor Games Room'], user:'family', date: ymd(days(-8)), startTime:'19:00', endTime:'20:00', status:'cancelled', persons:4,  paymentStatus:'success', amount:0 },
   ];
   for (const b of bookings) {
     await ins(Booking, {

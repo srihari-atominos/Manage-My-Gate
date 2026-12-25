@@ -170,7 +170,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
         {Boolean(translatedLabel) && (
           <View className="mb-2 flex-row items-center justify-between gap-2">
             <Text
-              className={cn('min-w-0 flex-1 font-sans text-xs font-semibold text-foreground', labelClassName)}
+              className={cn('min-w-0 flex-1 text-xs font-semibold text-foreground', labelClassName)}
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.75}
@@ -183,7 +183,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
             {effectiveStatus === 'valid' && !error && (
               <View className="flex-row items-center gap-1">
                 <CheckCircle2 size={14} color={colors.success} />
-                <Text className="font-sans text-2xs font-semibold text-success">
+                <Text className=" text-2xs font-semibold text-success">
                   {t('valid', 'Valid')}
                 </Text>
               </View>
@@ -296,7 +296,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
             {feedbackType === 'success' && <CheckCircle2 size={14} color={colors.success} />}
             <Text
               className={cn(
-                'min-w-0 flex-1 font-sans text-xs font-medium',
+                'min-w-0 flex-1 text-xs font-medium',
                 feedbackType === 'error' && 'text-danger',
                 feedbackType === 'incomplete' && 'text-warning',
                 feedbackType === 'success' && 'text-success',

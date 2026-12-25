@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { waitFor, fireEvent, within } from '@testing-library/react-native';
-import LedgersScreen from '@/app/(resident)/amenities/ledgers';
+import LedgersScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/ledgers';
 import { store } from '@/src/store/store';
 import { setLedgerView, setLedgerSearch, fetchAmenityLedgerThunk } from '@/src/features/amenities/store/amenityBookingSlice';
 import { renderScreen, nav } from '../helpers/render';

@@ -85,7 +85,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
     <View className="gap-4">
       {/* ── CAPITAL REPAIR Collection Method Selection ─────────────────── */}
       {isCapitalRepair && (
-        <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Capital Repair Collection Method
           </Text>
@@ -155,7 +155,7 @@ Installment Plan
 
           {/* ── WEEKLY DAY-OF-THE-WEEK SELECTOR ───────────────────────── */}
           {isWeekly ? (
-            <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
               <View className="flex-row items-center justify-between">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Weekly Generation Day *
@@ -211,7 +211,7 @@ Installment Plan
             </View>
           ) : (
             /* ── MONTHLY / QUARTERLY / ANNUAL GENERATION DAY PICKER ─────── */
-            <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {billingCycle === 'QUARTERLY' ? 'Quarterly' : billingCycle === 'ANNUALLY' ? 'Annual' : 'Monthly'} Generation Day
               </Text>
@@ -272,7 +272,7 @@ Installment Plan
 
       {/* ── ONE-TIME / LUMP SUM TRIGGER MODE ──────────────────────────── */}
       {isOneTime && (
-        <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Generation Schedule Trigger Mode
           </Text>

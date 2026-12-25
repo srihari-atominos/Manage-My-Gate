@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { VisitorGateTimeline } from '../shared/VisitorGateTimeline';
 import React, { useState } from 'react';
 import { View, ScrollView, ActivityIndicator, Share, Linking, Platform, Clipboard, Alert } from 'react-native';
@@ -232,7 +233,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title={t('visitor_pass_details', 'Visitor Pass Details')}>
       <View className="gap-4 pb-6">
             {/* Status Header */}
-            <View className="flex-row items-center justify-between bg-card border border-border/60 p-4 rounded-2xl shadow-xs">
+            <View className="flex-row items-center justify-between bg-card border border-border p-4 rounded-2xl shadow-xs">
               <View className="gap-1">
                 <StatusBadge label={pass.status} variant={statusVariant} dot />
                 <View className="mt-0.5">
@@ -274,12 +275,12 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                 >
                   {copied ? (
                     <>
-                      <Check size={15} className="text-success" />
+                      <Icon as={Check} size={15} className="text-success" />
                       <Text className="font-bold text-success text-xs">Copied</Text>
                     </>
                   ) : (
                     <>
-                      <Copy size={15} className="text-foreground shrink-0" />
+                      <Icon as={Copy} size={15} className="text-foreground shrink-0" />
                       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">Copy Code</Text>
                     </>
                   )}
@@ -290,7 +291,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                   onPress={() => setShowQR(!showQR)}
                   className="flex-1 h-10 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-2"
                 >
-                  <QrCode size={15} className="text-foreground shrink-0" />
+                  <Icon as={QrCode} size={15} className="text-foreground shrink-0" />
                   <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">
                     {showQR ? 'Hide QR' : 'View QR'}
                   </Text>
@@ -309,7 +310,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
             {/* Error Banner */}
             {revokeError && (
               <View className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex-row items-center gap-2">
-                <ShieldAlert size={16} className="text-destructive" />
+                <Icon as={ShieldAlert} size={16} className="text-destructive" />
                 <Text className="text-xs text-destructive flex-1 font-medium">{revokeError}</Text>
               </View>
             )}
@@ -356,7 +357,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                   {pass.guestList.map((guest, idx) => (
                     <View
                       key={idx}
-                      className="flex-row items-center justify-between py-1 border-b border-border/50 last:border-b-0"
+                      className="flex-row items-center justify-between py-1 border-b border-border last:border-b-0"
                     >
                       <Text className="text-xs font-medium text-foreground">
                         {idx + 1}. {guest.name}
@@ -476,7 +477,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                 {revokeConfirmOpen ? (
                   <View className="p-4 bg-destructive/10 border border-destructive/30 rounded-2xl gap-3">
                     <View className="flex-row items-center gap-2">
-                      <ShieldAlert size={20} className="text-destructive" />
+                      <Icon as={ShieldAlert} size={20} className="text-destructive" />
                       <Text className="text-sm font-bold text-destructive">Revoke Visitor Pass?</Text>
                     </View>
                     <Text className="text-xs text-muted-foreground">

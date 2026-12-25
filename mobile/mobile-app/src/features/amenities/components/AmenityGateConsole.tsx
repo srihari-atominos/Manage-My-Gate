@@ -3,6 +3,7 @@
  * before entry, record exits with a return inspection for borrowed items, and read the
  * gate's security log. Every decision is made by the server.
  */
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import {
@@ -120,7 +121,7 @@ export function AmenityGateConsole() {
     >
       <View className="flex-1 bg-background">
         {/* Top KPI Box: Today's Entries, Today's Exits, Denied Access */}
-        <View className="py-3 bg-background border-b border-border/40">
+        <View className="py-3 bg-background border-b border-border">
           <KPIRow
             cards={[
               {
@@ -240,8 +241,8 @@ export function AmenityGateConsole() {
           >
             {/* Verification Input Card */}
             <View className="bg-card rounded-3xl p-4 gap-3 shadow-sm">
-              <View className="flex-row items-center gap-2 border-b border-border/40 pb-3">
-                <ScanLine size={18} className="text-status-warning" />
+              <View className="flex-row items-center gap-2 border-b border-border pb-3">
+                <Icon as={ScanLine} size={18} className="text-status-warning" />
                 <Text className="text-sm font-bold text-foreground">
                   Verify Access Pass
                 </Text>
@@ -282,7 +283,7 @@ export function AmenityGateConsole() {
                 }}
                 accessibilityLabel="Open Camera QR Scanner"
               >
-                <QrCode size={18} className="text-status-warning" />
+                <Icon as={QrCode} size={18} className="text-status-warning" />
                 <Text className="text-xs font-bold text-warning">
                   Open Camera QR Scanner
                 </Text>

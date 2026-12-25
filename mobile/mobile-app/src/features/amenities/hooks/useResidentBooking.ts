@@ -261,12 +261,12 @@ export function useResidentBooking() {
 
   const handleCloseSuccessModal = () => {
     setIsSuccessModalOpen(false);
-    router.push('/(resident)/amenities/my-bookings');
+    router.push('/(resident)/amenities/my-bookings' as any);
   };
 
   const handleViewPass = () => {
     setIsSuccessModalOpen(false);
-    router.push('/(resident)/amenities/my-bookings');
+    router.push('/(resident)/amenities/my-bookings' as any);
   };
 
   const handleRetryOCC = () => {

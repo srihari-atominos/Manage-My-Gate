@@ -1,3 +1,4 @@
+import { Icon as ThemedIcon } from '@/components/ui/icon';
 import React from 'react';
 import { Pressable, PressableProps } from 'react-native';
 import { Text } from '../ui/text';
@@ -67,7 +68,7 @@ export const Chip = ({
           accessibilityRole="button"
           accessibilityLabel="Remove"
         >
-          <X
+          <ThemedIcon as={X}
             size={14}
             className={cn(selected ? 'text-primary-foreground' : 'text-muted-foreground')}
           />

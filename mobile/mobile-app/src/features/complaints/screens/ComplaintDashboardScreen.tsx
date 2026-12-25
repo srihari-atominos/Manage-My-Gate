@@ -234,6 +234,8 @@ export function ComplaintDashboardScreen() {
       variant: openCount > 0 ? 'warning' : 'accent',
       trend: {
         direction: openCount > 0 ? 'up' : 'down',
+        // No open tickets is the good outcome, however the arrow points.
+        tone: openCount > 0 ? 'negative' : 'positive',
         value: openCount > 0 ? t('needs_action', 'Needs Action') : t('all_clear', 'All Clear'),
       },
     },
@@ -241,7 +243,9 @@ export function ComplaintDashboardScreen() {
       title: t('in_progress', 'In Progress'),
       value: String(inProgressCount),
       iconName: 'Wrench',
-      variant: inProgressCount > 0 ? 'info' : 'default',
+      // Brand tint, not a fourth hue: the trend chip already says
+      // whether work is moving.
+      variant: 'default',
       trend: {
         direction: 'up',
         value: inProgressCount > 0 ? t('active_work', 'Active Work') : t('none', 'None'),
@@ -259,14 +263,16 @@ export function ComplaintDashboardScreen() {
     },
   ];
 
-  // Universal Quick Action Grid Items
+  // Universal Quick Action Grid Items.
+  // These are destinations, not statuses: they all take the ink tile the
+  // dashboard uses, so six decorative pastels no longer read as six meanings.
   const complaintActions: ActionGridItem[] = [
     {
       id: 'my_tickets',
       name: t('my_tickets', 'My Tickets'),
       iconName: 'ClipboardList',
-      colorBg: 'bg-warning-soft',
-      colorIcon: colors.warning,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
       route: '/(resident)/complaints/my-tickets',
       badge: openCount > 0 ? openCount : undefined,
       badgeColor: 'bg-destructive',
@@ -275,16 +281,16 @@ export function ComplaintDashboardScreen() {
       id: 'management',
       name: t('management', 'Management'),
       iconName: 'Kanban',
-      colorBg: 'bg-info-soft',
-      colorIcon: colors.info,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
       route: '/(resident)/complaints/manage',
     },
     {
       id: 'staff_vendors',
       name: t('staff_vendors', 'Staff Directory'),
       iconName: 'Users',
-      colorBg: 'bg-success-soft',
-      colorIcon: colors.success,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
       route: '/(resident)/complaints/staff',
     },
     {
@@ -292,23 +298,23 @@ export function ComplaintDashboardScreen() {
       name: t('work_orders', 'Work Orders'),
       iconName: 'Briefcase',
       colorBg: 'bg-primary/10',
-      colorIcon: colors.primary,
+      colorIcon: colors.primaryInk,
       route: '/(resident)/complaints/assignee',
     },
     {
       id: 'community_issue_reports',
       name: t('issue_reports', 'Issue Reports'),
       iconName: 'AlertCircle',
-      colorBg: 'bg-danger-soft',
-      colorIcon: colors.danger,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
       route: '/(resident)/complaints/issue-reports',
     },
     {
       id: 'feedback',
       name: t('feedback', 'Feedback'),
       iconName: 'MessageSquare',
-      colorBg: 'bg-success-soft',
-      colorIcon: colors.success,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
       onPress: () => setShowFeedbackSheet(true),
     },
   ];
@@ -393,7 +399,7 @@ export function ComplaintDashboardScreen() {
 
         {/* Facility Maintenance Outages & Notices Panel */}
         {maintenanceNotices.length > 0 ? (
-          <EnterView index={4} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+          <EnterView index={4} className="rounded-3xl bg-card border border-border p-4 shadow-sm">
             <View className="mb-1 flex-row items-center gap-2">
               <View className="h-2 w-2 rounded-full bg-warning" />
               <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
@@ -406,7 +412,7 @@ export function ComplaintDashboardScreen() {
                 key={notice.id}
                 className={cn(
                   'flex-row items-start gap-3 py-3',
-                  index < list.length - 1 && 'border-b border-border/60'
+                  index < list.length - 1 && 'border-b border-border'
                 )}
               >
                 <View
@@ -460,7 +466,7 @@ export function ComplaintDashboardScreen() {
 
           {/* Strict 3-Item Limit for Dashboard Activity Previews */}
           {filteredComplaints.length === 0 ? (
-            <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border p-4 shadow-sm">
               <EmptyState
                 icon={Wrench}
                 title={t('no_recent_tickets', 'No Active Tickets')}

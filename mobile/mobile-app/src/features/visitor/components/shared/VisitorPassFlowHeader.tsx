@@ -2,11 +2,11 @@ import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { ArrowLeft, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { useTranslation } from '@/src/utils/i18n';
-import { brand } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/useTheme';
+import { BackButton } from '@/components/ui/BackButton';
 
 export interface VisitorPassFlowHeaderProps {
   passType: PassTypeKey;
@@ -39,21 +39,17 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
 
   return (
     <View
-      className="bg-card border-b border-border/60 px-4 pb-3"
-      style={{ paddingTop: Math.max(insets.top, 12) }}
+      className="bg-card border-b border-border px-4 pb-3"
+      style={{ paddingTop: Math.max(insets.top, 12) + 4 }}
     >
       <View className="flex-row items-center gap-3" style={{ minHeight: 44 }}>
-        {canGoBack && onBack ? (
-          <TouchableOpacity
-            onPress={onBack}
-            activeOpacity={0.7}
-            className="h-11 w-11 rounded-full bg-muted items-center justify-center shrink-0"
-            accessibilityRole="button"
-            accessibilityLabel={t('go_back', 'Go back')}
-          >
-            <ArrowLeft size={20} color={colors.foreground} strokeWidth={2.5} />
-          </TouchableOpacity>
-        ) : null}
+        {/* The app's one back affordance. The first step has no previous step,
+            so back leaves the flow — which is also what the X did, so the X is
+            only kept once the two mean different things. */}
+        <BackButton
+          onPress={canGoBack && onBack ? onBack : onCancel}
+          accessibilityLabel={t('go_back', 'Go back')}
+        />
 
         <Text
           accessibilityRole="header"
@@ -65,16 +61,17 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
           {translateText(stepTitle)}
         </Text>
 
-        <TouchableOpacity
-          onPress={onCancel}
-          activeOpacity={0.7}
-          className="h-11 w-11 rounded-full bg-card items-center justify-center shrink-0"
-          style={{ borderWidth: 1.5, borderColor: brand.orange }}
-          accessibilityRole="button"
-          accessibilityLabel={t('cancel', 'Cancel')}
-        >
-          <X size={20} color={brand.orange} strokeWidth={2.5} />
-        </TouchableOpacity>
+        {canGoBack && onBack ? (
+          <TouchableOpacity
+            onPress={onCancel}
+            activeOpacity={0.7}
+            className="size-10 shrink-0 items-center justify-center rounded-full bg-muted"
+            accessibilityRole="button"
+            accessibilityLabel={t('cancel', 'Cancel')}
+          >
+            <X size={18} color={colors.mutedForeground} strokeWidth={2.5} />
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );

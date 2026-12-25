@@ -38,7 +38,10 @@ export const ActionSheet = ({
   return (
     <BottomSheet
       ref={sheetRef}
-      snapPoints={[`${totalHeight}`]}
+      // A number, not `${totalHeight}`: a bare numeric string is not a snap
+      // point @gorhom/bottom-sheet understands, so the sheet fell back to the
+      // default and opened part-way up the screen.
+      snapPoints={[totalHeight]}
       className={className}
     >
       {Boolean(title) && (
@@ -70,9 +73,9 @@ export const ActionSheet = ({
                 />
               )}
               <Text
-                numberOfLines={1}
+                numberOfLines={2}
                 className={cn(
-                  'text-base font-semibold',
+                  'min-w-0 flex-1 text-base font-semibold',
                   option.destructive ? 'text-danger' : 'text-foreground'
                 )}
               >

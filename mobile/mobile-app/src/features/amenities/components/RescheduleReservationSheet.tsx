@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Pressable, ActivityIndicator } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -159,7 +160,7 @@ export function RescheduleReservationSheet({ visible, reservation, onClose, onRe
                 <ActivityIndicator />
               ) : options.length === 0 ? (
                 <View className="p-4 bg-muted/30 rounded-2xl items-center">
-                  <Clock size={20} className="text-muted-foreground/60 mb-1" />
+                  <Icon as={Clock} size={20} className="text-muted-foreground/60 mb-1" />
                   <Text className="text-xs text-muted-foreground text-center">
                     {t('amenity_reschedule_none', 'No other time of the same length is free on this day. Try another date.')}
                   </Text>

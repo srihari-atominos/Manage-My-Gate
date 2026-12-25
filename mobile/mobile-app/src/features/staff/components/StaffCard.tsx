@@ -48,7 +48,7 @@ export const StaffCard: React.FC<StaffCardProps> = ({
     : getDepartmentLabel(member);
 
   return (
-    <View className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
       <View className="flex-row items-center gap-3">
         <View className="shrink-0">
           <StaffAvatar name={member.name} photoUrl={member.photoUrl} size={48} />
@@ -66,7 +66,7 @@ export const StaffCard: React.FC<StaffCardProps> = ({
               </View>
             ) : null}
           </View>
-          <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+          <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
             {subtitle}
           </Text>
         </View>
@@ -91,7 +91,7 @@ export const StaffCard: React.FC<StaffCardProps> = ({
       </View>
 
       {/* Contact Info Row */}
-      <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/60 pt-3">
+      <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3">
         <View className="flex-row items-center gap-2">
           <Icon as={Phone} size={14} className="text-muted-foreground" />
           <Text className="text-xs font-semibold text-foreground">
@@ -99,7 +99,7 @@ export const StaffCard: React.FC<StaffCardProps> = ({
           </Text>
         </View>
         {member.email ? (
-          <View className="min-w-[7.5rem] flex-1 flex-row items-center gap-2">
+          <View className="w-full flex-row items-center gap-2">
             <Icon as={Mail} size={14} className="text-muted-foreground" />
             <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
               {member.email}

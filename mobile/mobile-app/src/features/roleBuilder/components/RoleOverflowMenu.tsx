@@ -91,12 +91,12 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
         </View>
 
         {/* Options List */}
-        <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+        <View className="overflow-hidden rounded-2xl border border-border bg-card">
           {/* 1. Edit Role */}
           {canEdit ? <TouchableOpacity
             onPress={() => handleAction(() => onEdit(role))}
             activeOpacity={0.7}
-            className="min-h-[3.5rem] flex-row items-center gap-3 border-b border-border/60 px-4 py-3 active:bg-muted"
+            className="min-h-[3.5rem] flex-row items-center gap-3 border-b border-border px-4 py-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel={t('edit_role', 'Edit Role')}
           >
@@ -125,7 +125,7 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
               })
             }
             activeOpacity={0.7}
-            className="min-h-[3.5rem] flex-row items-center gap-3 border-b border-border/60 px-4 py-3 active:bg-muted"
+            className="min-h-[3.5rem] flex-row items-center gap-3 border-b border-border px-4 py-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel={t('manage_permissions', 'Manage Permissions')}
           >
@@ -147,7 +147,7 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
             <TouchableOpacity
               onPress={() => handleAction(() => onDuplicate(role))}
               activeOpacity={0.7}
-              className="min-h-[3.5rem] flex-row items-center gap-3 border-b border-border/60 px-4 py-3 active:bg-muted"
+              className="min-h-[3.5rem] flex-row items-center gap-3 border-b border-border px-4 py-3 active:bg-muted"
               accessibilityRole="button"
               accessibilityLabel={t('duplicate_role', 'Duplicate Role')}
             >

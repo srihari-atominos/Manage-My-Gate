@@ -4,6 +4,7 @@
  * Every amount is the server's; residents never enter one.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { AlertCircle } from 'lucide-react-native';
@@ -77,7 +78,7 @@ export function ReservationPaymentSection({
           className="bg-status-warning/10 border border-status-warning/30 p-4 rounded-2xl gap-3"
         >
           <View className="flex-row items-start gap-3">
-            <AlertCircle size={20} className="text-status-warning mt-0.5" />
+            <Icon as={AlertCircle} size={20} className="text-status-warning mt-0.5" />
             <View className="flex-1 gap-1">
               <Text className="text-base font-bold text-foreground">
                 {t('amenity_balance_due_title', 'Balance due: {amount}', { amount: formatAmenityAmount(balance) })}
@@ -181,7 +182,7 @@ export function ReservationPaymentSection({
         ) : null}
 
         {payments.length > 0 ? (
-          <View className="mt-2 pt-2 border-t border-border/50 gap-2">
+          <View className="mt-2 pt-2 border-t border-border gap-2">
             <Text variant="muted" className="text-xs font-semibold text-foreground">
               {t('amenity_payment_history', 'Payments')}
             </Text>

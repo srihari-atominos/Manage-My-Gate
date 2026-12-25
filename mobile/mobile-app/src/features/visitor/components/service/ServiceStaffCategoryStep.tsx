@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -67,7 +68,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
       {/* Banner */}
       <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
         <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-          <UserCheck size={20} className="text-primary" />
+          <Icon as={UserCheck} size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
           <Text className="text-sm font-bold text-foreground">
@@ -80,7 +81,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
       </View>
 
       {/* Card 1: Staff Details */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-bold text-foreground">
             {t('staff_info', '1. Staff Details')}
@@ -98,7 +99,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
           onChangeText={(text) => onStaffChange({ ...staffData, staffName: text })}
           placeholder="e.g. Sunita Devi, Ramesh Plumber"
           autoCapitalize="words"
-          leftIcon={<UserCheck size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={UserCheck} size={18} className="text-muted-foreground" />}
         />
 
         {/* Phone */}
@@ -127,12 +128,12 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
           value={staffData.notes}
           onChangeText={(text) => onStaffChange({ ...staffData, notes: text })}
           placeholder="e.g. Urban Company, Daily Morning Cook"
-          leftIcon={<Briefcase size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Briefcase} size={16} className="text-muted-foreground" />}
         />
       </View>
 
       {/* Card 2: Service Category */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
         <Text className="text-sm font-bold text-foreground">
           {t('service_category', '2. Service Category')}
         </Text>
@@ -167,7 +168,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
                 </Text>
                 {isSelected ? (
                   <View className="w-4 h-4 rounded-full bg-primary items-center justify-center ms-0.5">
-                    <Check size={10} className="text-primary-foreground" />
+                    <Icon as={Check} size={10} className="text-primary-foreground" />
                   </View>
                 ) : null}
               </PressableScale>

@@ -21,7 +21,7 @@ export const StaffInsideNowCard: React.FC<StaffInsideNowCardProps> = ({ staff })
   if (staff.length === 0) return null;
 
   return (
-    <View className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+    <View className="mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
       <View className="mb-1 flex-row items-center gap-2">
         <View className="h-8 w-8 items-center justify-center rounded-full bg-success-soft">
           <Icon as={UserCheck} size={16} className="text-success" />
@@ -34,15 +34,15 @@ export const StaffInsideNowCard: React.FC<StaffInsideNowCardProps> = ({ staff })
         <View
           key={s.sessionId}
           className={`flex-row items-center justify-between gap-3 py-3 ${
-            index < staff.length - 1 ? 'border-b border-border/60' : ''
+            index < staff.length - 1 ? 'border-b border-border' : ''
           }`}
         >
           <View className="shrink-0">
             <StaffAvatar name={s.name} photoUrl={s.photoUrl} size={40} />
           </View>
           <View className="min-w-0 flex-1">
-            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{s.name}</Text>
-            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={2}>{s.name}</Text>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {[s.designation || s.department, s.unitNumbers.join(', ')].filter(Boolean).join(' · ')}
             </Text>
           </View>

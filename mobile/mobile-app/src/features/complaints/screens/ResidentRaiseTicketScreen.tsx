@@ -569,15 +569,15 @@ export function ResidentRaiseTicketScreen() {
               </Text>
             </View>
 
-            <EnterView index={1} className="mb-6 w-full rounded-3xl bg-card border border-border/60 px-4 py-1 shadow-sm">
-              <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+            <EnterView index={1} className="mb-6 w-full rounded-3xl bg-card border border-border px-4 py-1 shadow-sm">
+              <View className="flex-row items-center justify-between gap-3 border-b border-border py-3">
                 <Text className="text-xs font-medium text-muted-foreground">{t('category', 'Category')}</Text>
                 <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>
                   {translateText(category === 'Others' ? customCategory : category)}
                 </Text>
               </View>
 
-              <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+              <View className="flex-row items-center justify-between gap-3 border-b border-border py-3">
                 <Text className="text-xs font-medium text-muted-foreground">{t('priority_level', 'Priority Level')}</Text>
                 <StatusBadge
                   label={submittedTicket.priority || priority}
@@ -628,7 +628,9 @@ export function ResidentRaiseTicketScreen() {
     >
       <View className="flex-1 bg-background">
         {/* 3-STEP PROGRESS BAR (WITHOUT PERCENTAGE TEXT) */}
-        <View className="px-4 tablet:px-6 pb-3 pt-3">
+        {/* pt-5: at pt-3 the step line sat under the content sheet's rounded
+            top edge and was clipped in half. */}
+        <View className="px-4 tablet:px-6 pb-3 pt-5">
           <ResponsiveContainer size="form" noGutter>
             <Text className="mb-2 text-xs font-bold text-foreground">
               {`${t('step', 'Step')} ${step} ${t('of', 'of')} 3: ${stepTitles[step]}`}
@@ -660,7 +662,7 @@ export function ResidentRaiseTicketScreen() {
 
           {/* STEP 1: ISSUE CATEGORY & SUBJECT */}
           {step === 1 && (
-            <EnterView key="step-1" className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView key="step-1" className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
               <View>
                 <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Issue Information</Text>
                 <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select category and describe your maintenance issue.</Text>
@@ -712,13 +714,13 @@ export function ResidentRaiseTicketScreen() {
                             hitSlop={4}
                             className={cn(
                               'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
-                              title === issue ? 'bg-primary' : 'bg-card'
+                              title === issue ? 'bg-chip' : 'border border-border bg-card'
                             )}
                           >
                             <Text
                               className={cn(
                                 'text-xs',
-                                title === issue ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                                title === issue ? 'font-bold text-chip-foreground' : 'font-semibold text-muted-foreground'
                               )}
                             >
                               {issue}
@@ -745,7 +747,7 @@ export function ResidentRaiseTicketScreen() {
 
           {/* STEP 2: EVIDENCE & VISIT SCHEDULE */}
           {step === 2 && (
-            <EnterView key="step-2" className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView key="step-2" className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
               <View>
                 <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">{'Evidence & Preferred Schedule'}</Text>
                 <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Attach photos and select your preferred visit time window.</Text>
@@ -789,7 +791,7 @@ export function ResidentRaiseTicketScreen() {
               </View>
 
               {/* Preferred Visit Scheduling */}
-              <View className="gap-4 border-t border-border/60 pt-4">
+              <View className="gap-4 border-t border-border pt-4">
                 <DatePicker
                   label="Preferred Visit Date (Optional)"
                   value={preferredVisitDate}
@@ -813,7 +815,7 @@ export function ResidentRaiseTicketScreen() {
           {/* STEP 3: URGENCY & REVIEW SUMMARY */}
           {step === 3 && (
             <View className="gap-4">
-              <EnterView key="step-3" className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <EnterView key="step-3" className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <View>
                   <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">{'Set Urgency & Review'}</Text>
                   <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select priority level for SLA response timeline.</Text>
@@ -862,7 +864,7 @@ export function ResidentRaiseTicketScreen() {
                 </View>
 
                 {/* Ticket Summary Review */}
-                <View className="gap-2 border-t border-border/60 pt-4">
+                <View className="gap-2 border-t border-border pt-4">
                   <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Ticket Summary Review</Text>
 
                   <View className="gap-3 rounded-2xl bg-muted p-4">

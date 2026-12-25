@@ -35,7 +35,7 @@ export const FileUploadField = ({
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text className="mb-2 font-sans text-xs font-semibold text-foreground">
+        <Text className="mb-2 text-xs font-semibold text-foreground">
           {translateText(label || '')}
         </Text>
       )}
@@ -47,9 +47,9 @@ export const FileUploadField = ({
           accessibilityRole="button"
         >
           <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <UploadCloud size={20} color={colors.primary} />
+            <UploadCloud size={20} color={colors.primaryInk} />
           </View>
-          <Text className="font-sans text-sm font-semibold text-primary-ink">
+          <Text className=" text-sm font-semibold text-primary-ink">
             {t('tap_to_select_file', 'Tap to select file')}
           </Text>
           <Text className="mt-1 font-sans text-xs text-muted-foreground">
@@ -73,11 +73,11 @@ export const FileUploadField = ({
                   </View>
                 ) : (
                   <View className="me-3 h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <FileIcon size={20} color={colors.primary} />
+                    <FileIcon size={20} color={colors.primaryInk} />
                   </View>
                 )}
                 <View className="min-w-0 flex-1 pe-2">
-                  <Text className="font-sans text-sm font-medium text-foreground" numberOfLines={1}>
+                  <Text className=" text-sm font-medium text-foreground" numberOfLines={1}>
                     {file.name}
                   </Text>
                 </View>

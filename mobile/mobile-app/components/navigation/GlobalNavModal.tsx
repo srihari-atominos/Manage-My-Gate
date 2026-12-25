@@ -204,7 +204,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
         >
           {filteredCategories.length > 0 ? (
             filteredCategories.map((category, catIdx) => (
-              <EnterView key={catIdx} index={catIdx} className="mb-4 gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <EnterView key={catIdx} index={catIdx} className="mb-4 gap-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <SectionOverline>{category.title}</SectionOverline>
 
                 <AdaptiveGrid columns={{ compact: 3, phone: 4, tablet: 5, tabletLandscape: 5 }} gap={8}>
@@ -236,7 +236,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
               </EnterView>
             ))
           ) : (
-            <View className="mt-4 items-center justify-center rounded-3xl bg-card border border-border/60 p-8 shadow-sm">
+            <View className="mt-4 items-center justify-center rounded-3xl bg-card border border-border p-8 shadow-sm">
               <Text className="text-center text-xs font-semibold text-muted-foreground">
                 {t('no_matching_feature', 'No matching feature found for')} "{searchQuery}"
               </Text>

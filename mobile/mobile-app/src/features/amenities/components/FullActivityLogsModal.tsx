@@ -125,7 +125,7 @@ export function FullActivityLogsModal({
                     onSelectLog(formattedRawLog);
                   }}
                   variant="card"
-                  className="mb-0 bg-muted/30 border-border/50"
+                  className="mb-0 bg-muted/30 border-border"
                 />
               );
             })

@@ -81,7 +81,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
             style={{ maxWidth: sheetMaxWidth, paddingBottom: Math.max(insets.bottom, 16) }}
           >
             {/* Header */}
-            <View className="mb-4 flex-row items-center justify-between gap-3 border-b border-border/60 pb-4">
+            <View className="mb-4 flex-row items-center justify-between gap-3 border-b border-border pb-4">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
                   <Icon as={Key} size={18} className="text-primary" />
@@ -94,7 +94,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
                   >
                     Manage Access Roles
                   </Text>
-                  <Text className="text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                  <Text className="text-start text-xs font-medium text-muted-foreground" numberOfLines={2}>
                     User: {user?.name || ''} {unit ? `(Unit ${unit.villaNumber})` : ''}
                   </Text>
                 </View>
@@ -154,7 +154,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
             </ScrollView>
 
             {/* Footer Actions */}
-            <View className="flex-row items-center justify-end gap-3 border-t border-border/60 pt-4">
+            <View className="flex-row items-center justify-end gap-3 border-t border-border pt-4">
               <Button variant="outline" onPress={onClose} disabled={submitting}>
                 Cancel
               </Button>

@@ -3,6 +3,7 @@
  * Evening 16:00–22:00), each with its own price. Residents can only book these windows.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Plus, Trash2 } from 'lucide-react-native';
@@ -37,7 +38,7 @@ export function EventSessionsEditor({ sessions, onChange, error }: EventSessions
               onPress={() => onChange(sessions.filter((x) => x.id !== s.id))}
               accessibilityLabel={t('amenity_create_session_remove', 'Remove session')}
             >
-              <Trash2 size={16} className="text-destructive" />
+              <Icon as={Trash2} size={16} className="text-destructive" />
             </Button>
           </View>
           <TextInput
@@ -84,7 +85,7 @@ export function EventSessionsEditor({ sessions, onChange, error }: EventSessions
         className="flex-row items-center justify-center gap-2"
         testID="event-session-add"
       >
-        <Plus size={16} className="text-foreground" />
+        <Icon as={Plus} size={16} className="text-foreground" />
         <Text className="text-sm font-semibold">{t('amenity_create_session_add', 'Add session')}</Text>
       </Button>
     </View>

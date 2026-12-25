@@ -5,6 +5,7 @@
  * Allows instant verification with the server and inspection of diagnostic support data.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -51,7 +52,7 @@ export function FinancialRecoveryBanner({
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-3 flex-1">
           <View className="w-8 h-8 rounded-full bg-card items-center justify-center">
-            <AlertCircle size={18} className="text-warning" />
+            <Icon as={AlertCircle} size={18} className="text-warning" />
           </View>
           <View className="flex-1">
             <Text className="font-bold text-sm text-foreground">
@@ -72,9 +73,9 @@ export function FinancialRecoveryBanner({
           accessibilityLabel={isExpanded ? 'Collapse pending operations' : 'Expand pending operations'}
         >
           {isExpanded ? (
-            <ChevronUp size={18} className="text-muted-foreground" />
+            <Icon as={ChevronUp} size={18} className="text-muted-foreground" />
           ) : (
-            <ChevronDown size={18} className="text-muted-foreground" />
+            <Icon as={ChevronDown} size={18} className="text-muted-foreground" />
           )}
         </TouchableOpacity>
       </View>

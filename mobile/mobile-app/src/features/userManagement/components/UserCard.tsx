@@ -88,12 +88,12 @@ export const UserCard: React.FC<UserCardProps> = ({
   return (
     <>
       <View
-        className={cn('mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}
+        className={cn('mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs', className)}
       >
         {/* Top Section: Avatar + Details (Left) and Status + Menu Button (Right) */}
         <View className="flex-row items-start gap-3">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <Text className="text-sm font-bold text-primary-ink">
+            <Text skipTranslate className="text-sm font-bold text-primary-ink">
               {getInitials(user.name)}
             </Text>
           </View>
@@ -103,7 +103,7 @@ export const UserCard: React.FC<UserCardProps> = ({
             <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {user.name}
             </Text>
-            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
               {user.email}
             </Text>
           </View>
@@ -190,7 +190,7 @@ export const UserCard: React.FC<UserCardProps> = ({
         ) : null}
 
         {/* Inline Action Buttons */}
-        <View className="mt-4 flex-row items-center gap-2 border-t border-border/60 pt-3">
+        <View className="mt-4 flex-row items-center gap-2 border-t border-border pt-3">
           <ActionButton label="Edit Profile" intent="primary" fill onPress={() => onViewDetails?.(user)} />
           <ActionButton label="Permissions" intent="neutral" fill onPress={() => onManageRoles(user)} />
         </View>

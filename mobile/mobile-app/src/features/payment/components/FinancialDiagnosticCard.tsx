@@ -5,6 +5,7 @@
  * Allows residents to check authoritative status and copy sanitized support details.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -158,14 +159,14 @@ export function FinancialDiagnosticCard({
               {timelineExpanded ? t('hide_timeline', 'Hide Timeline') : t('view_timeline', 'View Operation Timeline')}
             </Text>
             {timelineExpanded ? (
-              <ChevronUp size={16} className="text-primary" />
+              <Icon as={ChevronUp} size={16} className="text-primary" />
             ) : (
-              <ChevronDown size={16} className="text-primary" />
+              <Icon as={ChevronDown} size={16} className="text-primary" />
             )}
           </TouchableOpacity>
 
           {timelineExpanded && (
-            <View className="bg-card/80 border border-border/60 rounded-xl p-3 mt-2 gap-3">
+            <View className="bg-card/80 border border-border rounded-xl p-3 mt-2 gap-3">
               {timelineSteps.map((step, idx) => {
                 const isStepCompleted = step.state === 'completed';
                 const isStepCurrent = step.state === 'current';
@@ -175,13 +176,13 @@ export function FinancialDiagnosticCard({
                   <View key={step.id} className="flex-row items-start gap-3">
                     <View className="items-center mt-0.5">
                       {isStepCompleted ? (
-                        <CheckCircle2 size={16} className="text-success" />
+                        <Icon as={CheckCircle2} size={16} className="text-success" />
                       ) : isStepFailed ? (
-                        <AlertCircle size={16} className="text-danger" />
+                        <Icon as={AlertCircle} size={16} className="text-danger" />
                       ) : isStepCurrent ? (
-                        <RefreshCw size={16} className="text-primary animate-spin" />
+                        <Icon as={RefreshCw} size={16} className="text-primary animate-spin" />
                       ) : (
-                        <Clock size={16} className="text-muted-foreground" />
+                        <Icon as={Clock} size={16} className="text-muted-foreground" />
                       )}
                       {idx < timelineSteps.length - 1 && (
                         <View className="w-0.5 h-4 bg-border my-0.5" />
@@ -234,7 +235,7 @@ export function FinancialDiagnosticCard({
           accessibilityRole="button"
           accessibilityLabel="Open support and diagnostic details"
         >
-          <Info size={15} className="text-foreground" />
+          <Icon as={Info} size={15} className="text-foreground" />
           <Text className="text-xs font-semibold text-foreground">
             {t('support_info', 'Support Info')}
           </Text>

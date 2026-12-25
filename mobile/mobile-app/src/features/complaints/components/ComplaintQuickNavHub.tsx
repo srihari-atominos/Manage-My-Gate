@@ -38,8 +38,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['raise', 'create', 'new', 'ticket', 'report', 'issue', 'complaint', 'upkeep'],
       route: '/(resident)/complaints/raise-ticket',
       iconName: 'PlusCircle',
-      colorBg: 'bg-info-soft',
-      colorIcon: colors.info,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
     },
     {
       id: 'feature_complaints_track_requests_name',
@@ -47,8 +47,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['my', 'tickets', 'track', 'status', 'list', 'history', 'complaints', 'upkeep'],
       route: '/(resident)/complaints/my-tickets',
       iconName: 'Search',
-      colorBg: 'bg-warning-soft',
-      colorIcon: colors.warning,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
     },
     {
       id: 'feature_complaints_complaint_management_name',
@@ -57,7 +57,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       route: '/(resident)/complaints/manage',
       iconName: 'Kanban',
       colorBg: 'bg-primary/10',
-      colorIcon: colors.primary,
+      colorIcon: colors.primaryInk,
     },
     {
       id: 'staff_vendors',
@@ -65,8 +65,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['staff', 'vendors', 'technician', 'roster', 'contacts', 'directory', 'upkeep', 'maintenance', 'worker', 'crew'],
       route: '/(resident)/complaints/staff',
       iconName: 'Users',
-      colorBg: 'bg-success-soft',
-      colorIcon: colors.success,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
     },
     {
       id: 'assignee_queue',
@@ -74,8 +74,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['assignee', 'queue', 'tasks', 'staff', 'technician', 'work orders', 'assigned'],
       route: '/(resident)/complaints/assignee',
       iconName: 'ClipboardList',
-      colorBg: 'bg-secondary',
-      colorIcon: colors.secondaryForeground,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
     },
     {
       id: 'community_issue_reports',
@@ -83,8 +83,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['issue', 'reports', 'resident', 'bug', 'inquiry', 'report an issue'],
       route: '/(resident)/complaints/issue-reports',
       iconName: 'AlertCircle',
-      colorBg: 'bg-danger-soft',
-      colorIcon: colors.danger,
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primaryInk,
     },
   ];
 
@@ -100,7 +100,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
 
   const columns = responsive.columns({ phone: 3, tablet: 4, tabletLandscape: 6 });
   const tileClass =
-    'min-h-[6.5rem] items-center justify-center rounded-2xl bg-card border border-border/60 p-3 shadow-xs';
+    'min-h-[6.5rem] items-center justify-center rounded-2xl bg-card border border-border p-3 shadow-xs';
   const tileLabelClass = 'text-center text-2xs font-semibold text-foreground';
 
   return (

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import { View, Modal, Pressable, Image, Alert, ScrollView, KeyboardAvoidingView, Platform, ActionSheetIOS } from 'react-native';
@@ -255,7 +256,7 @@ export const EditProfileModal = ({
               accessibilityLabel="Close"
               className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
             >
-              <X size={18} className="text-foreground" />
+              <Icon as={X} size={18} className="text-foreground" />
             </Pressable>
           </View>
 
@@ -277,11 +278,11 @@ export const EditProfileModal = ({
                   {avatarUri ? (
                     <Image accessible={false} source={{ uri: getImageUrl(avatarUri) }} className="h-full w-full" />
                   ) : (
-                    <UserIcon size={40} className="text-muted-foreground" />
+                    <Icon as={UserIcon} size={40} className="text-muted-foreground" />
                   )}
                 </View>
                 <View className="absolute -bottom-0.5 -right-0.5 h-8 w-8 items-center justify-center rounded-full border-2 border-popover bg-primary">
-                  <Camera size={14} className="text-primary-foreground" />
+                  <Icon as={Camera} size={14} className="text-primary-foreground" />
                 </View>
               </Pressable>
               <Pressable onPress={handleChangePhoto} hitSlop={10} accessibilityRole="button" className="mt-2 active:opacity-70 min-h-[2.75rem] justify-center">
@@ -298,7 +299,7 @@ export const EditProfileModal = ({
                   Personal Information
                 </Text>
 
-                <View className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
+                <View className="overflow-hidden rounded-3xl bg-card border border-border shadow-sm">
                   {/* Full Name */}
                   <View className="px-4 pb-1 pt-3">
                     <Text className="text-2xs font-semibold text-muted-foreground">
@@ -311,7 +312,7 @@ export const EditProfileModal = ({
                       className="h-11 border-0 bg-transparent px-0 text-sm text-foreground"
                     />
                   </View>
-                  <View className="ms-4 h-px bg-border" />
+                  <View className="mx-4 h-px bg-border" />
 
                   {/* Email */}
                   <View className="px-4 pb-1 pt-3">
@@ -327,7 +328,7 @@ export const EditProfileModal = ({
                       className="h-11 border-0 bg-transparent px-0 text-sm text-foreground"
                     />
                   </View>
-                  <View className="ms-4 h-px bg-border" />
+                  <View className="mx-4 h-px bg-border" />
 
                   {/* Phone */}
                   <View className="px-4 pb-1 pt-3">
@@ -350,7 +351,7 @@ export const EditProfileModal = ({
                 <Text className="px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   {translate('appearance_language', 'Appearance')}
                 </Text>
-                <View className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
+                <View className="overflow-hidden rounded-3xl bg-card border border-border shadow-sm">
                   <ThemeToggleSwitch
                     themeMode={themeMode}
                     onSelectMode={setThemeMode}
@@ -363,7 +364,7 @@ export const EditProfileModal = ({
               {masterInterests.length > 0 ? (
                 <View className="gap-2">
                   <View className="flex-row items-center gap-2 px-1">
-                    <Heart size={14} className="text-primary" />
+                    <Icon as={Heart} size={14} className="text-primary" />
                     <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                       Interests ({selectedInterests.length}/5)
                     </Text>
@@ -393,7 +394,7 @@ export const EditProfileModal = ({
                           >
                             {item.name}
                           </Text>
-                          {isSelected && <Check size={12} className="text-primary-foreground" />}
+                          {isSelected && <Icon as={Check} size={12} className="text-primary-foreground" />}
                         </Pressable>
                       );
                     })}
@@ -433,49 +434,49 @@ export const EditProfileModal = ({
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
                   <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
-                    <Camera size={20} className="text-primary" />
+                    <Icon as={Camera} size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-semibold text-foreground">Take Photo</Text>
                     <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Capture with camera</Text>
                   </View>
                 </Pressable>
-                <View className="ms-[68px] h-px bg-border" />
+                <View className="mx-4 h-px bg-border" />
                 <Pressable
                   onPress={handleChooseFromGallery}
                   accessibilityRole="button"
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
                   <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
-                    <ImageIcon size={20} className="text-primary" />
+                    <Icon as={ImageIcon} size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-semibold text-foreground">Choose from Gallery</Text>
                     <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select from saved photos</Text>
                   </View>
                 </Pressable>
-                <View className="ms-[68px] h-px bg-border" />
+                <View className="mx-4 h-px bg-border" />
                 <Pressable
                   onPress={handlePickDocument}
                   accessibilityRole="button"
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
                   <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
-                    <FileUp size={20} className="text-primary" />
+                    <Icon as={FileUp} size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-semibold text-foreground">Upload from device</Text>
                     <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Browse image files on device</Text>
                   </View>
                 </Pressable>
-                <View className="ms-[68px] h-px bg-border" />
+                <View className="mx-4 h-px bg-border" />
                 <Pressable
                   onPress={handleRemovePhoto}
                   accessibilityRole="button"
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
                   <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-soft">
-                    <Trash2 size={20} className="text-danger" />
+                    <Icon as={Trash2} size={20} className="text-danger" />
                   </View>
                   <View className="min-w-0 flex-1">
                     <Text className="text-sm font-semibold text-danger">Remove photo</Text>

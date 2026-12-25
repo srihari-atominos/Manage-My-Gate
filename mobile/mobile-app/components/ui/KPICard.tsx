@@ -17,7 +17,12 @@ export interface KPICardProps {
   iconName?: string;
   iconColor?: string;
   bgColor?: string;
-  trend?: { direction: 'up' | 'down'; value: string };
+  /**
+   * `direction` points the arrow; `tone` colours the chip. They are separate
+   * because a falling number is often the good news ("0 open tickets —
+   * All Clear"), and tying the colour to the arrow painted that red.
+   */
+  trend?: { direction: 'up' | 'down'; tone?: 'positive' | 'negative'; value: string };
   subtitle?: string;
   onPress?: () => void;
   className?: string;
@@ -34,7 +39,7 @@ const iconTileClass: Record<KPIVariant, string> = {
   warning: 'bg-warning-soft',
   info: 'bg-info-soft',
   secondary: 'bg-secondary',
-  accent: 'bg-navy',
+  accent: 'bg-card-ink',
   muted: 'bg-muted',
 };
 
@@ -53,7 +58,7 @@ const iconTone = (variant: KPIVariant, colors: ThemePalette): string => {
     case 'secondary':
       return colors.secondaryForeground;
     case 'accent':
-      return colors.onNavy;
+      return colors.onCardInk;
     case 'muted':
       return colors.mutedForeground;
     default:
@@ -63,7 +68,9 @@ const iconTone = (variant: KPIVariant, colors: ThemePalette): string => {
 
 const kpiCardVariants = cva(
   cn(
-    'min-h-[7.75rem] w-[9.375rem] justify-between rounded-3xl bg-card border border-border/40 p-4',
+    // A sunken well, not a raised card. On a pure-white canvas a hairline box
+    // reads as a form field; a faint recess reads as a stat and needs no outline.
+    'min-h-[7.75rem] w-[9.375rem] justify-between rounded-3xl bg-sunken p-4',
     Platform.select({
       web: 'cursor-pointer select-none transition-all duration-200',
     })
@@ -108,6 +115,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
     const activeVariant: KPIVariant = variant in iconTileClass ? variant : 'default';
     const effectiveIconColor = iconColor || iconTone(activeVariant, colors);
     const translatedTitle = translateText(title);
+    const trendPositive = trend ? (trend.tone ? trend.tone === 'positive' : trend.direction === 'up') : true;
 
     return (
       <PressableScale
@@ -124,11 +132,11 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
           {IconComponent ? (
             <View
               className={cn(
-                'h-11 w-11 items-center justify-center rounded-2xl',
+                'h-12 w-12 items-center justify-center rounded-full',
                 iconTileClass[activeVariant]
               )}
             >
-              <IconComponent size={20} color={effectiveIconColor} strokeWidth={2.25} />
+              <IconComponent size={21} color={effectiveIconColor} strokeWidth={2.25} />
             </View>
           ) : (
             <View />
@@ -138,13 +146,13 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
             <View
               className={cn(
                 'flex-row items-center gap-1 rounded-full px-2 py-0.5',
-                trend.direction === 'up' ? 'bg-success-soft' : 'bg-danger-soft'
+                trendPositive ? 'bg-success-soft' : 'bg-danger-soft'
               )}
             >
               {trend.direction === 'up' ? (
-                <TrendingUp size={12} color={colors.success} />
+                <TrendingUp size={12} color={trendPositive ? colors.success : colors.danger} />
               ) : (
-                <TrendingDown size={12} color={colors.danger} />
+                <TrendingDown size={12} color={trendPositive ? colors.success : colors.danger} />
               )}
               <Text
                 numberOfLines={1}
@@ -152,7 +160,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
                 minimumFontScale={0.72}
                 className={cn(
                   'text-2xs font-semibold',
-                  trend.direction === 'up' ? 'text-success' : 'text-danger'
+                  trendPositive ? 'text-success' : 'text-danger'
                 )}
               >
                 {translateText(trend.value)}
@@ -164,7 +172,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
         {/* Middle & Bottom Info Container */}
         <View className="min-h-[3.625rem] justify-end">
           <Text
-            className="text-2xl font-extrabold tracking-tight text-foreground"
+            className="text-3xl font-extrabold tracking-tight text-foreground"
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -174,7 +182,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
 
           <Text
             className="mt-0.5 text-xs font-medium text-muted-foreground"
-            numberOfLines={1}
+            numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.82}
             style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}
@@ -185,7 +193,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
           {subtitle ? (
             <Text
               className="mt-0.5 text-2xs font-medium text-muted-foreground"
-              numberOfLines={1}
+              numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.85}
               style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}

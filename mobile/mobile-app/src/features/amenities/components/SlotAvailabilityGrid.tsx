@@ -175,7 +175,9 @@ export function SlotAvailabilityGrid({
               {/* Optional Quick Book Button */}
               {onBookSlot && isAvailable && (
                 <Button
-                  variant="outline"
+                  // Solid ink, not glass: the tile turns brand orange when it
+                  // is selected and a translucent pill vanishes into it.
+                  variant="navy"
                   size="sm"
                   onPress={(e: any) => {
                     e?.stopPropagation?.();

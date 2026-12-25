@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -33,7 +34,7 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
         </View>
 
         <View className="bg-primary px-3 py-2 rounded-full flex-row items-center gap-2">
-          <Users size={14} className="text-primary-foreground" />
+          <Icon as={Users} size={14} className="text-primary-foreground" />
           <Text className="text-xs font-bold text-primary-foreground">
             {guests.length} Guests
           </Text>
@@ -41,8 +42,8 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
       </View>
 
       {guests.length === 0 ? (
-        <View className="bg-card border border-border/60 border-dashed rounded-2xl p-6 items-center justify-center gap-2">
-          <Users size={32} className="text-muted-foreground" />
+        <View className="bg-card border border-border border-dashed rounded-2xl p-6 items-center justify-center gap-2">
+          <Icon as={Users} size={32} className="text-muted-foreground" />
           <Text className="font-semibold text-foreground">No Guests Added Yet</Text>
           <Text variant="muted" className="text-xs text-center">
             Go back to the previous step to add guest names.
@@ -56,7 +57,7 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
           {guests.map((item, index) => (
             <View
               key={item.id}
-              className="bg-card border border-border/60 rounded-xl p-3 flex-row items-center justify-between"
+              className="bg-card border border-border rounded-xl p-3 flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3">
                 <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">
@@ -76,7 +77,7 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`Remove guest ${item.name}`}
               >
-                <Trash2 size={16} className="text-destructive" />
+                <Icon as={Trash2} size={16} className="text-destructive" />
               </PressableScale>
             </View>
           ))}

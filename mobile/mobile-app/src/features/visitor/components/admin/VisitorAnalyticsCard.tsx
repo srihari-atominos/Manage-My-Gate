@@ -1,9 +1,8 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import type { KPICardProps } from '@/components/ui/KPICard';
-import { VisitorStatTile } from '../shared/VisitorPanels';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { VisitorAnalyticsData } from '../../store/adminVisitorThunks';
@@ -60,7 +59,7 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1 min-w-0 flex-row items-center gap-3">
           <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <TrendingUp size={18} className="text-primary" />
+            <Icon as={TrendingUp} size={18} className="text-primary" />
           </View>
           <Text className="flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
             Gate Entry Traffic Summary
@@ -69,35 +68,12 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
         <StatusBadge label="Today" variant="success" size="sm" dot className="self-center" />
       </View>
 
-      {/* Metric tiles: 2 columns on phones, more on tablets */}
-      <AdaptiveGrid columns={{ phone: 2, tablet: 4 }} gap={12}>
-        {loading
-          ? kpiCards.map((card) => (
-              <Skeleton key={card.title} variant="kpi" className="h-28 w-full rounded-2xl" />
-            ))
-          : kpiCards.map((card) => (
-              <VisitorStatTile
-                key={card.title}
-                label={card.title}
-                value={card.value}
-                iconName={card.iconName}
-                tone={
-                  card.variant === 'success'
-                    ? 'success'
-                    : card.variant === 'warning'
-                    ? 'warning'
-                    : card.variant === 'destructive'
-                    ? 'danger'
-                    : 'primary'
-                }
-              />
-            ))}
-      </AdaptiveGrid>
+      <KPIDashboardStrip cards={kpiCards} loading={loading} />
 
       {/* Footer Telemetry Information */}
       <View className="flex-row items-center justify-between gap-3 rounded-xl bg-muted px-4 py-3">
         <View className="flex-1 min-w-0 flex-row items-center gap-2">
-          <Clock size={14} className="shrink-0 text-muted-foreground" />
+          <Icon as={Clock} size={14} className="shrink-0 text-muted-foreground" />
           <Text className="flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
             Peak Window: <Text className="text-xs font-bold text-foreground">{peakHour}</Text>
           </Text>
@@ -105,7 +81,7 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
 
         {blacklisted > 0 && (
           <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-danger-soft px-3 py-1">
-            <AlertTriangle size={12} className="text-danger" />
+            <Icon as={AlertTriangle} size={12} className="text-danger" />
             <Text className="text-2xs font-bold text-danger">
               {blacklisted} Blocked
             </Text>

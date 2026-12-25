@@ -1,18 +1,25 @@
 # NAHOM Mobile Design System
 
-**Version:** 2.0  
-**Updated:** 2026-12-08  
-**Branch:** UI-update-Nahom-App
+**Version:** 3.4 — "Residence Pro", flat + glass  
+**Updated:** 2026-12-25  
+**Branch:** Nahom-Modified-UI
 
 ---
 
 ## 1. Brand Identity
 
 NAHOM is a **premium gated community management platform**. The design language is:
-- **Minimal and modern** — white space, clean typography, restraint
-- **Premium but warm** — orange brand warmth without looking like a gaming app
-- **Native-first** — iOS Liquid Glass, Android Material 3, iPad adaptive sidebar
-- **Accessible** — 4.5:1 contrast minimums, reduced-motion support, 44pt touch targets
+- **Warm paper, ink and one accent** — a calm off-white canvas, near-black ink
+  surfaces for anything that should feel like an object, and NAHOM orange as the
+  single accent. Nothing else is a brand colour.
+- **Image-led where it earns it** — real photography behind an ink scrim on hub
+  banners and facility cards; drawn ink-and-orange art as the fallback, never a
+  blank rectangle.
+- **Generous shape** — 24px cards, 28px hero panels, pills and circles for every
+  control and glyph tile.
+- **Native-first** — iOS Liquid Glass, Android Material 3, iPad adaptive sidebar.
+  Android's own bottom navigation bar is never restyled.
+- **Accessible** — 4.5:1 contrast minimums, reduced-motion support, 44pt touch targets.
 
 ---
 
@@ -22,37 +29,145 @@ NAHOM is a **premium gated community management platform**. The design language 
 
 | Token | Hex | Usage |
 |---|---|---|
-| `brand.orange` | `#FF8A24` | Primary CTA fills, active icons |
-| `brand.orangeStrong` | `#FF7A3D` | Gradient partner, pressed state |
-| `brand.navy` | `#101D35` | Hero surfaces, screen headers |
-| `brand.navySoft` | `#172B4D` | Secondary navy surfaces |
-| `brand.ivory` | `#FFF7F4` | Secondary background, sunken surfaces |
-| `brand.white` | `#FFFFFF` | Primary canvas background |
+| `brand.orange` | `#FF8A24` | Primary CTA fills, active nav, accent glyphs |
+| `brand.orangeStrong` | `#FF7A3D` | Pressed state, gradient partner |
+| `brand.ink` | `#14161A` | Hero panels, glyph tiles, selected chips |
+| `brand.white` | `#FFFFFF` | App canvas (light) |
+
+### The canvas is plain
+
+The app is **pure white in light and near-black in dark, with nothing drawn on
+it** — no wash, no gradient, no texture. `AppBackground` is a single filled
+view. Content is grouped by **typography and hairlines**, not by floating white
+rectangles, so `--card` deliberately *equals* `--background` in both themes.
+
+Only four things are allowed to read as objects above the canvas:
+
+1. the near-black **ink panels** (`bg-card-ink`) — heroes, glyph tiles, chips;
+2. **photography** (banners, amenity covers);
+3. the **floating dock**, sheets, dialogs and menus (`--elevated`);
+4. a **sunken well** (`bg-sunken`) for stat tiles and input fills.
+
+Everything else is flat. `shadow-2xs`, `shadow-xs` and `shadow-sm` all resolve
+to `none`, and `elevation.card` / `elevation.raised` are `{}`, so the hundreds
+of existing call sites simply stopped casting instead of being hunted down.
+`elevation.floating` and `elevation.modal` are still real.
 
 ### Light Mode Palette (`palette.light` in tokens.ts, `:root` in global.css)
 
 | Token | Value | CSS Variable | Usage |
 |---|---|---|---|
-| `background` | `#FFFFFF` | `--background: 0 0% 100%` | App canvas |
-| `foreground` | `#172033` | `--foreground: 220 32% 15%` | Primary text |
-| `card` | `#FFFFFF` | `--card: 0 0% 100%` | Card/surface fill |
-| `sunken` | `#FFF7F4` | `--surface-sunken` | Input fills, wells |
+| `background` | `#FFFFFF` | `--background: 0 0% 100%` | Plain white canvas |
+| `card` | `#FFFFFF` | `--card` | **Equals background** — groups are flat |
+| `elevated` | `#FFFFFF` | `--elevated` | Things that genuinely float |
+| `sunken` | `#F7F8F9` | `--surface-sunken` | Stat wells, input fills, tracks |
+| `cardInk` | `#14161A` | `--card-ink` | Hero panels, glyph tiles |
+| `cardInkSoft` | `#1E232B` | `--card-ink-soft` | Raised block inside an ink panel |
+| `onCardInk` | `#FFFFFF` | `--card-ink-foreground` | Text / glyphs on ink |
+| `chip` | `#14161A` | `--chip` | Selected chip or segment |
+| `chipTrack` | `#FFFFFF` | `--chip-track` | The rail a segment sits on |
 | `primary` | `#FF8A24` | `--primary: 28 100% 57%` | Brand orange |
-| `primaryStrong` | `#FF7A3D` | `--primary-strong` | Gradient/pressed |
-| `primaryInk` | `#B0510A` | `--primary-ink` | Orange text on light |
-| `navy` | `#101D35` | `--navy: 219 54% 14%` | Hero header surfaces |
-| `navySoft` | `#172B4D` | `--navy-soft` | Secondary navy |
-| `secondary` | `#FFF7F4` | `--secondary: 20 100% 97%` | Secondary bg |
-| `muted` | `#F5F7FA` | `--muted: 220 20% 96%` | Muted surfaces |
-| `mutedForeground` | `#7B8494` | `--muted-foreground: 218 10% 55%` | Secondary text |
-| `border` | `#ECEFF3` | `--border: 216 20% 93%` | Hairlines |
-| `input` | `#DDE2EA` | `--input: 216 18% 87%` | Control outlines |
-| `success` | `#16A36A` | `--success: 155 73% 36%` | Success state |
-| `warning` | `#E9A23B` | `--warning: 36 78% 56%` | Warning state |
-| `destructive/danger` | `#DC5555` | `--destructive: 0 65% 58%` | Error/danger |
+| `primaryInk` | `#B0510A` | `--primary-ink` | **Orange text on a light surface** |
+| `foreground` | `#171C26` | `--foreground` | Primary text |
+| `mutedForeground` | `#59616F` | `--muted-foreground: 218 12% 40%` | Secondary text |
+| `border` | `#E1E4E9` | `--border: 220 13% 90%` | Hairlines — the main grouping device |
+| `borderStrong` | `#CFD4DC` | `--border-strong` | Outer boundary of a group |
+| `input` | `#D3D8DE` | `--input` | Control outline |
+| `danger` / `destructive` | `#B42424` | `--danger: 0 65% 43%` | Error / danger |
 
-### Dark Mode Palette (`palette.dark` in tokens.ts, `.dark:root` in global.css)
-Existing dark palette is preserved; adjust if needed as a follow-up.
+### Dark Mode Palette (`palette.dark`, `.dark:root`)
+
+Same roles on a neutral (not blue) near-black: canvas and card both `#0E0F11`,
+`elevated` `#1B1D21`, `sunken` `#16181B`, `border` `#2C2E33`. **`cardInk`
+inverts to `#2E3135` — lighter than the canvas**, because in dark the ink tile
+has to be the lighter of the two or the glyph disc disappears. `chip` inverts to
+near-white with ink text.
+
+---
+
+## 2a. Semantic colour rules
+
+These are the rules that keep ~120 screens looking like one app. Breaking one is
+how the app drifts back into a crayon box of pastels.
+
+1. **Orange means "act" or "you are here" in the dock.** Buttons, CTAs, the
+   active dock tab, the one accent glyph. Nothing decorative is orange.
+2. **Ink means "a panel", not "an icon".** Hero banners, the wallet and dues
+   panels, amenity covers, and the **selected** state of any chip, filter or
+   segment (`bg-chip` / `text-chip-foreground`). Unselected chips are
+   `bg-card border border-border shadow-2xs`. Feature and quick-action glyphs
+   are **not** ink: a grid of black discs read as a page of holes, so they take
+   the warm brand wash instead (rule 3).
+3. **A soft orange circle is the default glyph surface.**
+   `bg-primary/10` + `colors.primaryInk` for list rows, quick actions, feature
+   tiles and avatar fallbacks alike; `PremiumIconTile`'s `mono` variant is the
+   same thing and is the default. Ink discs survive only where the glyph sits
+   **on** an ink panel already (`HeroBanner`, `FeatureBannerCard`,
+   `WalletHeroCard`, `AmenityCatalogCard`, `KPICard` accent).
+4. **Semantic colour is only for semantics.** `success` / `warning` / `danger` /
+   `info` are allowed when the colour *is* the information (a status badge, an
+   overdue invoice, an SOS button). A grid of navigation destinations is not
+   semantic: give every tile the brand wash and let the icon carry identity.
+   `status.*` Tailwind classes resolve to the same tokens — they are not a
+   second palette.
+5. **An arrow is not a tone.** `KPICard`'s `trend` takes `direction` (which way
+   the arrow points) and `tone` (`positive` / `negative`, which colours the
+   chip) separately, because a falling number is often the good news.
+6. **On an ink surface, the secondary button is `variant="on-ink"`**, never
+   `secondary` — `secondary` is white and turns into a grey slab that reads as
+   disabled.
+7. **Badge tiers:** `critical` is a deeper red than `danger` (the most urgent
+   thing on a screen that already has failures); `gold` is the ink
+   "distinguished tier" badge (owner roles, society staff), not a second accent.
+8. **No raw Tailwind palette colours.** `bg-emerald-500`, `text-purple-600`
+   and friends are banned; every colour comes from a semantic token. The
+   mapping is emerald/green/lime → `success`, amber/yellow → `warning`,
+   rose/red/pink → `danger`, teal/cyan/sky/blue/indigo → `info`,
+   purple/violet/fuchsia → `primary`; a `-50`/`-100`/`-900`/`-950` shade
+   becomes the `-soft` variant (or `primary/10`).
+9. **Orange is never body text on white.** `#FF8A24` on white is 2.4:1. Use
+   `text-primary-ink` for orange text on a light surface. As a safety net,
+   Tailwind maps `text-primary` to the same readable ink; `bg-primary` stays
+   bright. Orange fills take a dark label, never white.
+10. **A surface that is always dark needs a pinned colour.** Camera overlays
+   and video feeds are black whatever the app theme is, so a theme-aware token
+   resolves to a near-black tint on near-black there. Pin the literal
+   (`text-[#FFB4B4]` for error text on a feed).
+11. **One hairline.** `border-border`, never `border-border/60`. Fractional
+   opacities disappear on a pure-white canvas.
+12. **One divider inset.** Dividers inside a group are `mx-4 h-px bg-border`,
+   never keyed to whether the row has an icon — in a mixed group that makes the
+   rule jump left and right down the list.
+13. **Icons resolve through `components/ui/iconRegistry.ts`.** A name missing
+   from the registry silently renders an empty `Circle`. Add the import *and*
+   the map entry when you introduce a new `leftIcon`/`iconName` string.
+14. **A sheet is capped and scrolls.** Any `Modal` that slides up from the
+    bottom needs a `maxHeight` (85% of the window) *and* a scroll container
+    around its body, or it grows past the screen and the last rows cannot be
+    reached — which reads to a user as "the menu only opened half-way". Prefer
+    `components/ui/BottomSheet.tsx`, which already does both (88% cap,
+    `scrollable` defaults to true); pass `scrollable={false}` only when the
+    body brings its own `ScrollView`/`FlatList`.
+15. **A centred column still scrolls.** `flex-1 justify-center` clips on a
+    short phone. Use a `ScrollView` with
+    `contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}` so the
+    content centres while it fits and scrolls once it does not.
+16. **A decorative wash is a backdrop, not a sibling.** Give it
+    `position: absolute` + `inset: 0` and `pointerEvents="none"`. Laid out in
+    the flow it takes the whole surface and pushes the real content past the
+    clipped edge.
+17. **Text on a solid semantic fill uses that fill's `-foreground`.** Never
+    hard-code white on `bg-success`, `bg-warning` or `bg-info`: those tokens
+    invert between themes, and the dark-mode success green is a pale mint where
+    white measures 1.9:1. `--success-foreground` is white in light and ink in
+    dark; `colors.successForeground` is the JS mirror for `color=` props on
+    icons and `ActivityIndicator`. `Button variant="success"` already resolves
+    it, and `AppLoader tone="onSuccess"` matches.
+18. **Text that is the user's own identifier never truncates.** A unit code, a
+    ticket number, an amount: size the container to the content
+    (`shrink-0`) and let the long free-text neighbour give way instead. Where a
+    name must fit a fixed chip, `adjustsFontSizeToFit` with a
+    `minimumFontScale` floor beats an ellipsis.
 
 ---
 
@@ -95,7 +210,10 @@ Existing dark palette is preserved; adjust if needed as a follow-up.
 ## 4. Spacing & Layout
 
 **Grid:** 4pt base grid  
-**Screen gutter:** 16px (`px-screen`)  
+**Screen gutter:** 16px — `px-screen`, and the same 16px that `px-4` gives.
+The token and the literal agree on purpose: chrome (headers, sheets, the nav)
+used to sit at 20px while screen bodies sat at 16px, so every shell screen was
+4px out between its title and its content. One number now.  
 **Section gap:** 24px (`gap-section`)  
 **Tablet max content width:** 768px
 
@@ -115,13 +233,17 @@ Existing dark palette is preserved; adjust if needed as a follow-up.
 
 | Token | Value | Use |
 |---|---|---|
-| sm | 8px | Badges, chips, small elements |
-| md | 10px | Inputs, small cards |
-| lg | 12px | Medium cards, modals |
-| xl | 16px | Standard cards, bottom sheets |
-| 2xl | 20px | Feature tiles, large cards |
-| 3xl | 24px | Hero banners, full-width cards |
-| full | 9999 | Pills, circles |
+| sm | 10px | Small elements |
+| md | 14px | Inputs, small cards |
+| lg | 18px | Medium cards, modals |
+| xl | 22px | Standard cards, bottom sheets |
+| 2xl | 26px | Feature tiles, large cards |
+| 3xl | 30px | Hero banners, full-width cards |
+| 4xl | 34px | Oversized panels |
+| full | 9999 | Pills, circles, every glyph tile |
+
+Base: `--radius: 1.25rem`. Cards are `rounded-3xl`; every control, chip and
+glyph tile is `rounded-full`.
 
 ---
 
@@ -131,20 +253,55 @@ Existing dark palette is preserved; adjust if needed as a follow-up.
 
 ### Spring Configurations (`motion.spring.*`)
 
-| Config | Use |
-|---|---|
-| `responsive` | Standard navigation transitions |
-| `snappy` | Tab indicator, quick feedback |
-| `bouncy` | Delight moments (icons, success) |
+| Config | Value | Use |
+|---|---|---|
+| `snappy` | damping 18, stiffness 320, mass 0.6 | Press feedback, small controls |
+| `gentle` | damping 22, stiffness 180, mass 0.9 | Sheets, cards, the tab indicator |
 
-### Duration Tokens
+### Duration Tokens (`motion.duration.*`)
 
 | Token | Value | Use |
 |---|---|---|
 | `instant` | 80ms | Micro-interactions |
-| `fast` | 160ms | Hover/press feedback |
-| `normal` | 300ms | Standard transitions |
-| `slow` | 480ms | Page entrances |
+| `fast` | 120ms | Press feedback |
+| `base` | 170ms | Standard transitions |
+| `slow` | 220ms | Page entrances |
+| `stagger` | 16ms | Per-item delay in a staggered list |
+
+### The motion primitives (`lib/theme/motion.tsx`)
+
+Every animation comes from here, so Reduce Motion is honoured in one place.
+
+- `enter.rise(index)` / `enter.fade(index)` / `enter.drop(index)` /
+  `enter.pop(index)` / `enter.sheet(index)` — entrance presets; `index`
+  staggers siblings.
+- Build entrances from these, never from a raw Reanimated builder: `safePreset`
+  swallows the chained-builder gaps in partial Reanimated mocks, so a direct
+  `FadeIn.duration(...).reduceMotion(...)` passes typecheck and then throws
+  under Jest.
+- `<EnterView index={n}>` — wrapper that plays an entrance once on mount.
+- `<PressableScale>` / `usePressScale()` — spring press feedback. Buttons
+  already include it.
+
+### The selected segment moves
+
+`TabBar`'s pill variant renders **one** indicator that springs from slot to
+slot (`SlidingIndicator`) rather than repainting a different segment. It only
+slides where every slot is the same width and no segment paints its own status
+colour; elsewhere the per-item fill is the fallback.
+
+### Haptics (`lib/theme/haptics.ts`)
+
+One vocabulary, so the phone never feels chatty. Every call is
+fire-and-forget and silently does nothing on web or with haptics off.
+
+| Call | When |
+|---|---|
+| `haptics.tap()` | An ordinary button or row press (fired on press-*in*, with the scale) |
+| `haptics.select()` | Moving between tabs, chips, segments |
+| `haptics.commit()` | Submit, pay, confirm, send; also `destructive` buttons |
+| `haptics.heavy()` | Irreversible or emergency actions |
+| `haptics.success/warning/error()` | Outcomes |
 
 ### Press Scale
 `motion.pressScale = 0.97` — applied via `PressableScale` or `PRESSED_STYLE`
@@ -153,14 +310,72 @@ Existing dark palette is preserved; adjust if needed as a follow-up.
 
 ## 7. Navigation Architecture
 
-### Bottom Navigation Bar (iOS Liquid Glass)
-- **Platform:** iOS uses `BlurView` (intensity 92, tint `extraLight`), Android uses solid fill
-- **Background:** `rgba(255, 255, 255, 0.82)` light / `rgba(18, 30, 54, 0.88)` dark
-- **Border:** `rgba(236, 239, 243, 0.9)` light — cool, not warm
-- **Indicator:** Orange pill `rgba(255, 138, 36, 0.14)` light
-- **Height:** 56pt
-- **5 tabs:** Home, View All, AI Assistant, Directory, Settings
-- **Scroll-aware:** hides on scroll-down, restores on scroll-up
+### Bottom Navigation Bar
+
+Four tabs, defined once in `components/navigation/tabConfig.ts`: Home, View All,
+Directory (permission-gated), Settings.
+
+- **iPhone on iOS 26+:** the system tab bar, through expo-router `NativeTabs`
+  (`components/navigation/MainTabs.tsx`). UIKit draws the glass and the
+  highlight; do not paint anything behind or over it.
+- **Android, iPad, older iOS:** the floating translucent pill in
+  `BottomNavigationBar.tsx`. iPad uses it because iPadOS puts a native tab bar
+  at the top, over the page header. Android has no live blur, so its fill is
+  stronger. The Android *system* navigation bar is never restyled.
+- **Colour:** active icon and label are orange on a neutral highlight; inactive
+  icons are filled, in the page's ink.
+- **Content scrolls behind the bar.** Pages clear it with
+  `sizes.bottomNavClearance`; the tab stack layout hands them the device's real
+  insets so the bar is not counted twice.
+- **Each tab has its own stack.** Feature routes live in
+  `app/(resident)/(home,menu,people,preferences)/` and are shared by all four;
+  a page stays in the tab it was opened from. URLs do not contain group names.
+  Tapping a tab opens that tab's own page.
+- **Visibility** follows `useBottomNavClaim`; wizards, scanners and checkout hide it.
+
+### Header actions
+File: `components/ui/HeaderActionButton.tsx`. Every `ScreenShell` `headerRight`
+slot uses it, so the action in a screen's header looks the same everywhere.
+
+- **Labelled** = the screen's main action (New Invite, Add Staff, Create Rule):
+  solid `bg-primary` with a `text-primary-foreground` label, 40pt high. `quiet`
+  turns it into an outline for a labelled action repeated down a list.
+- The `headerRight` slot in `ScreenShell` is layout only. It must not draw a
+  surface of its own, or every action becomes a button inside a button.
+- **One action, one button.** If the header has it, the empty state, a tile and
+  a floating button do not repeat it. Screens do not use floating add buttons:
+  they collide with the assistant orb. Bulk tools go in a row in the page.
+- **Icon-only** = a secondary control (filter, refresh, more): neutral quiet
+  glass, so it does not compete with the labelled action beside it.
+- A header action that carries its own meaning keeps it: the SOS console's
+  Silence and the staff portal's sign-out stay as they are.
+
+### Money headlines
+File: `components/ui/AmountHeroPanel.tsx`. The panel that carries a screen's
+headline figure — outstanding dues, wallet balance. It takes the same
+ink-to-ember wash as the hero banners; a flat `bg-navy` slab read as a hole
+punched in a white page. Its corner chip uses a **pinned** dark fill, because a
+translucent one disappears against the bright end of the wash.
+
+### Search and filter controls are pinned
+A `SearchFilterBar` goes in `PaginatedList`'s `stickyHeader` (or, for a raw
+`FlatList`, in a sibling band above it) — never in `ListHeaderComponent`. In
+the list header it scrolls away with the first rows, so on a long list there is
+no way to search without scrolling back to the top. The band sits outside the
+scroll and carries the screen gutter itself.
+
+### The floating AI button
+File: `components/ai/FloatingAiButton.tsx`, mounted by `GlobalBottomNav`.
+
+The assistant is **not** a dock tab. It is a compact 48pt draggable orb — the supplied
+artwork at `assets/images/ai-assistant-orb.png`, clipped to a circle, which
+carries its own glow so the button only needs a cast shadow — that
+rides over the page, settles to the nearest edge on release, remembers where it
+was put across tab switches, and clears the dock by `DOCK_CLEARANCE` (94pt) so
+it never sits on the nav. A drag past `DRAG_SLOP` (6pt) suppresses the tap, so
+moving it never opens it. It renders `null` for roles that cannot use the
+assistant, and shares the dock's visibility so it never floats over a screen
+that deliberately hid its chrome.
 
 ### Mobile Header
 - Transparent over dashboard scrollable content
@@ -168,23 +383,145 @@ Existing dark palette is preserved; adjust if needed as a follow-up.
 - Community / role / villa switchers
 
 ### ScreenShell Pattern
-- Navy header band + white content sheet rising with `borderTopLeftRadius: 24, borderTopRightRadius: 24`
-- `SHEET_OVERLAP = 20` — the sheet overlaps the band by 20pt
-- Status bar: `light` on navy header, `dark` on light header
+- **The header is pinned.** `collapsibleHeader` defaults to `false`: collapsing
+  the title row on scroll took the screen name and the back button away
+  mid-page, so a screen you had scrolled into showed half a header and no way
+  back without scrolling up first.
+- **The header shows the title only.** `subtitle` is carried for accessibility
+  and never rendered, so nothing reserves space for it.
+- `lightHeader` (the default) makes the band the same colour as the content, so
+  there is no sheet to overlap: `SHEET_OVERLAP` and the padding that
+  compensated for it apply **only** to the navy band. On a light header the
+  band ends 10pt under the title.
+- Navy header band + content sheet rising with `borderTopLeftRadius: 24,
+  borderTopRightRadius: 24`, overlapping by `SHEET_OVERLAP = 20`.
+- Status bar: `light` on navy header, `dark` on light header.
+
+### Every screen has a back button, top-left
+
+The back affordance lives in the top-left of the header and is **pinned**, on
+every screen that is not one of the four dock destinations (Home, View All,
+Directory, Settings). There are no exceptions to earn:
+
+- It is `components/ui/BackButton.tsx`: a 40pt round card disc with a chevron.
+  Custom headers and wizards use that component and the same line: 4pt under the
+  safe-area inset, centred in a 44pt row. On step 1 of a wizard, Back leaves the
+  flow and there is no X; the X appears from step 2.
+- **Header titles are one size (18pt) and wrap to two lines.** Shrink-to-fit gave
+  every screen a different title size.
+- Custom handlers call `goBackToPrevious(router)` before `router.back()`.
+  `src/utils/navTrail.ts` leaves out pages that replaced themselves (`/billing`
+  redirects to `/admin/billing`), otherwise Back lands on the redirect and
+  bounces forward. Dock tabs stay in the trail although they use `replace`.
+- `ScreenShell` renders it by default. Do not pass `showBackButton={false}`.
+  A screen with nowhere obvious to go still has somewhere: `executeBackNavigation`
+  falls through history → parent navigator → the nearest section home → the
+  dashboard, so the button always resolves.
+- A screen opened by deep link has no history. Give it an explicit destination
+  with `onBackPress`, rather than hiding the button
+  (`app/invite/handoff/[handoffId].tsx` does this).
+- A **terminal/confirmation view is still a screen**: the submitted-report view
+  and the generated visitor pass each keep a header back, not just an in-content
+  "Done" at the foot of a long scroll.
+- A screen with its own custom header (wizards, full-screen flows) renders its
+  own back in the same place: `VisitorPassFlowHeader`,
+  `CommunityEngagementFlowHeader`, `GeneratedPassView`.
+- **Never wrap a header that contains the back button in `CollapsibleHeader`.**
+  That is the same defect the `ScreenShell` pinning fixed: scroll down and the
+  only way out of the screen leaves with it.
+
+### States
+
+- **Empty** — `components/feedback/EmptyState.tsx`. Glyph is `text-primary-ink`
+  on `bg-primary/10`: raw `text-primary` on that wash is the one glyph pairing
+  that misses AA in light mode. Offline overrides the copy, because an empty
+  list while offline is a failure to load, not an absence of data.
+- **Loading** — `ScreenShell`'s `loading` renders `Skeleton variant="listItem"`
+  only when the screen has no children of its own; a screen that can render
+  partial content keeps rendering it.
+- **Error** — `ScreenShell`'s `error` banner is `accessibilityRole="alert"` and
+  wraps to **4 lines**. Two lines cut most server messages mid-sentence, which
+  is exactly when the wording matters. Icon aligns to the first line, not the
+  centre, once the text wraps.
+- **Long text** — nothing truncates silently. One-line labels that must stay on
+  one line (`StatusBadge`, `TabBar`, sheet titles, header titles) carry
+  `adjustsFontSizeToFit` with a `minimumFontScale` of 0.7–0.8 so they shrink
+  instead of clipping. `minimumFontScale` without `adjustsFontSizeToFit` does
+  nothing — a silent no-op that reads as correct. Where a second line is
+  affordable (action-sheet options) allow two lines instead of shrinking.
+
+### Sheets slide, backdrops fade
+
+`components/ui/BottomSheet.tsx` sets the modal to `animationType="none"` and
+animates its two parts separately:
+
+- backdrop: `entering={enter.fade()}`
+- sheet: `entering={enter.sheet()}` (SlideInDown spring)
+
+`animationType="slide"` on a transparent modal drags the **backdrop** up with
+the sheet, so the dimming arrives as a grey rectangle sliding in from the
+bottom edge. The backdrop must already be covering the screen while the sheet
+travels.
+
+A pinned band over a scrolling list needs its **own full-width backdrop**, not
+glass under its controls only: with glass only on the search pill and the back
+button, content passes between them at full strength
+(`app/(resident)/all-features.tsx`).
+
+### Vertical rhythm
+The header already supplies the gap under the title, so a screen's own first
+container starts at `pt-2`. Sections are `gap-4` (16pt) and `pt-4` between
+blocks; `pt-6` between two ordinary sections is too much on a phone. Never
+stack a `pb-N` container directly above a `pt-M` one — pick one.
 
 ---
 
 ## 8. Component Library
 
 ### Button
-File: `components/ui/button.tsx`  
-Variants: `default/primary/navy`, `secondary`, `outline`, `ghost`, `link`, `destructive`, and tinted semantic variants  
-Key rule: Always `rounded-full`, minimum `44pt` touch target
+File: `components/ui/button.tsx`
 
-### Cards
-- Use `bg-card border border-border/60` for standard cards
-- Use `bg-primary/10` or `bg-success-soft` for feature category tints
-- Large radius: `rounded-3xl` for hero cards, `rounded-2xl` for feature tiles
+Always `rounded-full`, minimum `44pt` touch target, haptic on press-in
+(`commit` for destructive, `tap` otherwise, silent for `link`).
+
+There are **two families**, and the choice is about weight, not colour:
+
+| Family | Looks like | Variants | When |
+|---|---|---|---|
+| **Solid** | An opaque flat fill, no glow or shadow | `default`/`primary`, `navy`, `destructive`, `stop`, `success`, `warning-solid`, `info-solid` | The one action the screen is for |
+| **Quiet glass** | A hairline plus a wash of its own hue over the canvas (`bg-<tone>/[0.10]`), so it adopts whatever is behind it | `outline`, `secondary`, `continue`, `ghost`, `destructive-outline`, `stop-outline`, `edit`, `warning`, `info` | Everything else |
+
+**A glass button only works on the app canvas.** It takes its apparent colour
+from what is underneath, so on a coloured tile, an ink panel or a camera feed
+it vanishes. On ink use `variant="on-ink"`; on a selected/coloured surface or a
+camera overlay use a solid variant with a pinned label colour. This rule cost
+two contrast regressions to learn (`SlotAvailabilityGrid`'s Book button at
+2.0:1 on orange, `ReceiptCameraCaptureModal`'s Retake at 1.2:1 on black).
+
+### Groups (there are no cards)
+
+Content is grouped, not boxed. Pick the lightest treatment that works:
+
+| Treatment | What it is | Use |
+|---|---|---|
+| `SectionGroup variant="plain"` | Eyebrow header + rows divided by hairlines, directly on the canvas | The default |
+| `SectionGroup variant="inset"` | The same, on a `bg-sunken` well | A form block or summary that must feel contained |
+| `SectionGroup variant="bounded"` | A `border-border` outline, no fill | A group that must be visibly finite next to another |
+| `bg-sunken rounded-3xl` | A faint recess | Legacy `KPICard` tiles; new figures use `StatStrip` |
+| `bg-card-ink rounded-3xl` | A near-black panel | Hero and summary panels — a real object |
+| `bg-primary/10 rounded-full` | A warm brand disc | Every glyph that is not already on ink |
+
+- **`ListCard` is a row, not a card.** Consecutive rows read as one section and
+  `border-b border-border` does the separating; `isLastItem` drops the final
+  hairline. A row with `backgroundImage` is genuinely an object and keeps its
+  rounded surface.
+- **`DetailSection` is a section, not a card**: an uppercase eyebrow header with
+  a `border-t` marking where the previous section ended.
+- **Never nest a bounded group inside a bounded group.** Box-in-box is the
+  failure mode this system exists to remove: if the rows inside already carry
+  their own outline, the wrapper must be `plain`.
+- Large radius: `rounded-3xl` for panels and wells, `rounded-full` for every
+  control and chip.
 
 ### Quick Action Cards (compact grid)
 - Background: `bg-card border border-border/60` — white card with cool border
@@ -198,8 +535,11 @@ Key rule: Always `rounded-full`, minimum `44pt` touch target
 - Label: left-aligned, `text-base font-bold`
 
 ### Feature Action Tiles (all-features grid)
-- `PremiumIconTile`: glossy gradient tile with per-feature color, top highlight ellipse
-- `ActionTile`: standard tile with customizable icon background and label
+- `PremiumIconTile`: `mono` (the default) is a warm brand wash with an
+  orange-ink glyph; `navy` is an alias of it, kept so existing call sites work.
+- `ActionTile`: standard tile with customizable icon background and label.
+- **The tiles sit straight on the canvas.** Boxing a category drew a full-width
+  rectangle around one or two features, so most of the page was empty card.
 
 ---
 
@@ -223,10 +563,48 @@ DashboardBackground (subtle warm wash at top)
 MobileHeader (transparent, slides away on scroll)
 ScrollView
   → RoleBasedGreeting
-  → HeroBanner (parallax carousel)
+  → HeroBanner (one photo banner + Explore per feature the role can open; hand-swiped, no autoplay)
+  → NeedsYouToday (dues / tickets / visitors + latest notice)
   → QuickActionsGrid (2 large + N compact)
 BottomNavigationBar
 ```
+
+**Feature banners first, then status.** Pinned notices follow the feature
+banners, on a photo. Under them `components/dashboard/NeedsYouToday.tsx` answers
+"is anything waiting for me?" with a bento grid (`TodayBento.tsx`, Home only):
+Amount Due large on the left in an orange tint with Pay now, Tickets and Visitors
+stacked on the right on `bg-muted`; 16pt corners, 12pt gaps, no borders. One
+latest-notice line follows. Every tile is
+gated with the same `isFeatureAllowedForUser` call the quick actions use and is
+simply **not rendered** when the role cannot open it — never greyed or empty,
+which would advertise a screen that is not theirs.
+
+**`Text` translates its own children.** A string passed through `t(key, 'Some
+Label')` is translated *again* by the `Text` that renders it, by normalising the
+English words to a snake_case key. So a literal label can come out as an
+unrelated dictionary entry — `'Open tickets'` renders as `REPORTED`, because
+`open_tickets` is bound to the complaints dashboard's column header. Check a new
+label against `src/utils/i18n/en.ts` before shipping it, and reword rather than
+rebinding a key another screen depends on.
+
+### A feed collapses its repeats
+`app/(resident)/notifications.tsx` is the reference. A machine-generated feed
+emits the same sentence several times for one real event, and ten rows carrying
+four facts is what teaches people to stop reading the list. Rules:
+
+- Fold rows whose **title, body and calendar day** all match. Never fold rows
+  that are actionable and personal (invitations keep their own key).
+- The surviving row keeps the **newest** timestamp, is **unread if any** member
+  was unread, and carries **every member's id** — delete, mark-read and
+  select-all act on the whole stack, or the fold leaves orphans that reappear
+  on the next fetch.
+- Show the stack size (`×2`) on the row. A hidden fold under-reports.
+- Counts in tabs and headers above a folded list count **rows shown**, not raw
+  records.
+- Timestamps are relative while that is the useful reading — `2h ago`,
+  `Yesterday`, `3 days ago`, `Last week` — and become a date past a month.
+- Destructive is never the only action: an unread row offers mark-read beside
+  the trash can.
 
 ### Full-screen flow (custom header, no nav)
 Used for: auth, booking, scanner, wizard flows  
@@ -250,6 +628,10 @@ All colors use CSS variables that flip in `.dark:root`.
 Icon colors use `colors.*` from `useTheme()` — never hardcoded.  
 BlurView tint: `'dark'` in dark mode.  
 Status bar: `'light'` on dark nav surfaces.
+
+The one role that does **not** simply darken is `cardInk`: in light it is darker
+than the card, in dark it is lighter. Check any new ink surface in both themes —
+a disc that reads in light can vanish in dark.
 
 ---
 
@@ -280,7 +662,12 @@ To restyle the app:
 | Design tokens (CSS) | `global.css` |
 | Tailwind config | `tailwind.config.js` |
 | Theme hook | `lib/theme/useTheme.ts` |
-| Motion utilities | `lib/theme/motion.ts` |
+| Motion utilities | `lib/theme/motion.tsx` |
+| Haptics | `lib/theme/haptics.ts` |
+| Section group | `components/ui/SectionGroup.tsx` |
+| Tab bar / sliding indicator | `components/ui/TabBar.tsx` |
+| Settings group + rows | `components/settings/SettingsCard.tsx`, `SettingsRow.tsx` |
+| Visitor panels / stat tiles | `src/features/visitor/components/shared/VisitorPanels.tsx` |
 | Responsive utilities | `lib/theme/responsive.ts` |
 | Bottom nav | `components/navigation/BottomNavigationBar.tsx` |
 | Mobile header | `components/navigation/MobileHeader.tsx` |
@@ -289,5 +676,24 @@ To restyle the app:
 | Dashboard background | `components/dashboard/DashboardBackground.tsx` |
 | Button | `components/ui/button.tsx` |
 | Quick action card | `components/dashboard/QuickActionCard.tsx` |
-| Hero banner | `components/dashboard/HeroBanner.tsx` |
+| Hero banner (dashboard carousel) | `components/dashboard/HeroBanner.tsx` |
+| Feature-hub banner (billing, complaints, notices, directory, staff) | `components/ui/FeatureBannerCard.tsx` |
+| Banner art / photo scrim | `components/dashboard/BannerArt.tsx` |
+| Icon name registry | `components/ui/iconRegistry.ts` |
+| Status badge palette | `components/ui/StatusBadge.tsx` |
+| List card | `components/ui/ListCard.tsx` |
+| KPI card | `components/ui/KPICard.tsx` |
+| Amenity cover art | `src/features/amenities/utils/amenityCover.ts` |
 | Splash | `components/feedback/AnimatedSplash.tsx` |
+
+### Figures, icons and initials
+- **Figures use `components/ui/StatStrip.tsx`**: numbers on the page divided by
+  hairlines, not a row of cards. `KPIDashboardStrip`, `KPIRow` and
+  `VisitorStatStrip` are built on it.
+- **Colour a Lucide icon with `<Icon as={X} className="…" />`** or a `color`
+  prop. `className` on a raw Lucide icon is unreliable: some render black or
+  not at all. `Button`'s `leftIcon`/`rightIcon` already go through `Icon`.
+- Do not combine `font-sans` with a weight class. It resets the family to
+  Regular and the bold is lost.
+- Avatar initials take `skipTranslate`. Without it "AR" renders as "Arabic".
+- A pinned `SearchFilterBar` inside a padded band needs `px-0 py-0 border-0`.

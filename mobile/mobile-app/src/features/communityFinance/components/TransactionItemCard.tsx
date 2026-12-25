@@ -62,7 +62,7 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Transaction ${transaction.description || 'Details'}, ${displayAmount}`}
-      className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs active:bg-muted">
+      className="mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs active:bg-muted">
       <View className="flex-row items-center justify-between">
         {/* Left: icon tile + identity */}
         <View className="me-2 min-w-0 flex-1 flex-row items-center">
@@ -90,7 +90,7 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
             {transaction.receiptNumber ? (
               <View className="mt-2 flex-row items-center gap-1 self-start rounded-md bg-muted px-2 py-0.5">
                 <Icon as={Receipt} size={12} className="shrink-0 text-muted-foreground" />
-                <Text className="shrink text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                <Text className="shrink text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                   {transaction.receiptNumber}
                 </Text>
               </View>

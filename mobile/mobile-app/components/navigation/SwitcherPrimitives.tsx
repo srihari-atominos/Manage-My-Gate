@@ -86,7 +86,7 @@ export function CloseButton({ onPress, label }: { onPress: () => void; label: st
 
 /** White panel that groups rows or content on the canvas surface. */
 export function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <View className={cn('overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs', className)}>{children}</View>;
+  return <View className={cn('overflow-hidden rounded-2xl bg-card border border-border shadow-xs', className)}>{children}</View>;
 }
 
 /** Leading icon tile used in headers and rows. */
@@ -239,7 +239,7 @@ export function OptionRow({
         className={cn(
           'min-h-[3.75rem] flex-row items-center gap-3 px-4 py-3',
           selected && 'bg-secondary',
-          divider && 'border-b border-border/60'
+          divider && 'border-b border-border'
         )}
       >
         {leading ?? (icon ? <IconTile icon={icon} active={selected || chevron} /> : null)}

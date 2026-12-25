@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -28,12 +29,12 @@ const formatCurrency = (value: number | string | null | undefined) =>
 
 const categoryColors = [
   'bg-primary',
-  'bg-amber-500',
-  'bg-emerald-500',
-  'bg-indigo-500',
-  'bg-pink-500',
-  'bg-cyan-500',
-  'bg-violet-500',
+  'bg-warning',
+  'bg-success',
+  'bg-info',
+  'bg-danger',
+  'bg-info',
+  'bg-primary',
 ];
 
 const periodDisplayNames: Record<string, string> = {
@@ -79,7 +80,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
   const displayTitle = period === 'ALL_TIME' ? 'Category Spending' : `${periodLabel} Spending`;
 
   return (
-    <Card className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <Card className="rounded-2xl bg-card border border-border p-4 shadow-xs">
       {/* Header Row: Whole card header is clickable */}
       <Pressable
         onPress={() => setExpanded(!expanded)}
@@ -90,13 +91,13 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
       >
         <View className="flex-row items-center gap-3 flex-1 min-w-0">
           <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center shrink-0">
-            <PieChart size={20} className="text-primary" />
+            <Icon as={PieChart} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {displayTitle}
             </Text>
-            <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {topCategory && !expanded
                 ? `Top: ${topCategory.category}`
                 : `${categories.length} ${categories.length === 1 ? 'category' : 'categories'} recorded`}
@@ -112,11 +113,11 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
               }`}
             >
               {isUp ? (
-                <TrendingUp size={12} className="text-warning" />
+                <Icon as={TrendingUp} size={12} className="text-warning" />
               ) : isDown ? (
-                <TrendingDown size={12} className="text-success" />
+                <Icon as={TrendingDown} size={12} className="text-success" />
               ) : (
-                <Minus size={12} className="text-muted-foreground" />
+                <Icon as={Minus} size={12} className="text-muted-foreground" />
               )}
               <Text
                 className={`text-2xs font-bold ${
@@ -130,9 +131,9 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
 
           <View className="size-8 rounded-full items-center justify-center bg-muted">
             {expanded ? (
-              <ChevronUp size={16} className="text-muted-foreground" />
+              <Icon as={ChevronUp} size={16} className="text-muted-foreground" />
             ) : (
-              <ChevronDown size={16} className="text-muted-foreground" />
+              <Icon as={ChevronDown} size={16} className="text-muted-foreground" />
             )}
           </View>
         </View>
@@ -144,7 +145,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
           {topCategory && totalExpenses > 0 && (
             <View className="flex-row items-center justify-between rounded-xl bg-muted p-3">
               <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                <Layers size={14} className="text-primary" />
+                <Icon as={Layers} size={14} className="text-primary" />
                 <Text className="text-xs text-muted-foreground font-medium">
                   Dominant Spend:
                 </Text>

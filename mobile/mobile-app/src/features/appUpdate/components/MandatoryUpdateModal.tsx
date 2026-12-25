@@ -82,7 +82,7 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
           </Text>
 
           {/* Version Specs Card */}
-          <View className="mb-4 w-full rounded-2xl border border-border/60 bg-card px-4 py-1 shadow-xs">
+          <View className="mb-4 w-full rounded-2xl border border-border bg-card px-4 py-1 shadow-xs">
             <View className="flex-row items-center justify-between py-3">
               <Text className="text-xs font-medium text-muted-foreground">Installed Version</Text>
               <Text className="text-sm font-semibold text-foreground">{currentVersionLabel}</Text>

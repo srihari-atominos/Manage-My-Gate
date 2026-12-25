@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -87,12 +88,12 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Staff / Worker Name"
           required
           placeholder="e.g. Sunita Devi, Ramesh Plumber"
-          leftIcon={<User size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={User} size={18} className="text-muted-foreground" />}
           value={data.staffName}
           onChangeText={(val) => onChange({ ...data, staffName: val })}
           error={error}
@@ -113,7 +114,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
         <Input
           label="Additional Work Note (Optional)"
           placeholder="e.g. Morning maid for Villa #402"
-          leftIcon={<Tag size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Tag} size={18} className="text-muted-foreground" />}
           value={data.notes || ''}
           onChangeText={(val) => onChange({ ...data, notes: val })}
         />
@@ -130,7 +131,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
       >
         <View className="flex-row items-center gap-3 flex-1 pe-2">
           <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center">
-            <ShieldCheck size={20} className="text-primary" />
+            <Icon as={ShieldCheck} size={20} className="text-primary" />
           </View>
           <View className="flex-1">
             <Text className="text-sm font-bold text-foreground">Invite by ID Proof Pass</Text>
@@ -145,7 +146,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
             isIdProofPass ? 'border-primary bg-primary' : 'border-muted-foreground/40'
           }`}
         >
-          {isIdProofPass ? <Check size={12} className="text-primary-foreground" /> : null}
+          {isIdProofPass ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
         </View>
       </PressableScale>
 
@@ -186,7 +187,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
                 ? 'e.g. ABCDE1234F'
                 : 'e.g. XYZ1234567'
             }
-            leftIcon={<CreditCard size={18} className="text-muted-foreground" />}
+            leftIcon={<Icon as={CreditCard} size={18} className="text-muted-foreground" />}
             value={data.idProofNumber || ''}
             onChangeText={(val) => onChange({ ...data, idProofNumber: val })}
             error={idValidationError || undefined}

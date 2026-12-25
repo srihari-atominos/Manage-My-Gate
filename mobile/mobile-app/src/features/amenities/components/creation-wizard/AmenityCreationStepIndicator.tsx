@@ -17,7 +17,7 @@ export const AmenityCreationStepIndicator: React.FC<AmenityCreationStepIndicator
   onStepPress,
 }) => {
   return (
-    <View className="bg-card border-b border-border/60 px-4 pt-1 pb-3">
+    <View className="bg-card border-b border-border px-4 pt-1 pb-3">
       {/* Horizontal Progress Bars */}
       <View className="flex-row items-center gap-2">
         {steps.map((step, idx) => {

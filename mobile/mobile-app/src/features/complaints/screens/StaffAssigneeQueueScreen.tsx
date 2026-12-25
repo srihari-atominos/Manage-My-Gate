@@ -348,7 +348,7 @@ export function StaffAssigneeQueueScreen() {
           {/* TECHNICIAN TASK LIST FEED */}
           <EnterView index={2} className="px-4 tablet:px-6 pt-1">
             {filteredTasks.length === 0 ? (
-              <View className="mt-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="mt-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title="Task Queue Clear"

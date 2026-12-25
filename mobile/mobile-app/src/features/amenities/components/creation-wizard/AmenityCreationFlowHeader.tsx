@@ -1,12 +1,14 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { ArrowLeft, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { AmenityArchetype } from '../../types/amenityDomain.types';
 import { ARCHETYPE_CATALOG_OPTIONS } from '../../constants/amenityCatalogPresets';
 import { cn } from '@/lib/utils';
 import { FlowTypePill } from '@/components/ui/FlowTypePill';
+import { BackButton } from '@/components/ui/BackButton';
 
 export interface AmenityCreationFlowHeaderProps {
   archetype: AmenityArchetype;
@@ -36,21 +38,16 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
 
   return (
     <View className="bg-card px-4 pb-2 gap-2"
-      style={{ paddingTop: Math.max(insets.top, 12) }}>
+      style={{ paddingTop: Math.max(insets.top, 12) + 4 }}>
       {/* Top action row */}
-      <View className="flex-row items-center justify-between">
+      <View className="min-h-11 flex-row items-center justify-between">
         <View className="flex-row items-center gap-2 flex-1">
-          {onBack && stepIndex > 0 ? (
-            <TouchableOpacity
-              onPress={onBack}
-              activeOpacity={0.7}
-              className="h-11 w-11 rounded-full bg-muted items-center justify-center -ms-1"
-              accessibilityRole="button"
-              accessibilityLabel="Go back to previous step"
-            >
-              <ArrowLeft size={18} className="text-foreground" />
-            </TouchableOpacity>
-          ) : null}
+          {/* Step 0 left this corner empty, so the only exit was the X at the
+              far right — the one place nobody looks for back. */}
+          <BackButton
+            onPress={onBack && stepIndex > 0 ? onBack : onCancel}
+            accessibilityLabel={onBack && stepIndex > 0 ? 'Go back to previous step' : 'Go back'}
+          />
 
           <View className="flex-1 min-w-0 me-1">
             <Text
@@ -71,15 +68,17 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
         <FlowTypePill icon={IconComp} label={currentMeta.label} />
 
         {/* Cancel / Close button */}
-        <TouchableOpacity
-          onPress={onCancel}
-          activeOpacity={0.7}
-          className="h-11 w-11 rounded-full bg-muted items-center justify-center ms-2"
-          accessibilityRole="button"
-          accessibilityLabel="Close creation wizard"
-        >
-          <X size={18} className="text-muted-foreground" />
-        </TouchableOpacity>
+        {stepIndex > 0 ? (
+          <TouchableOpacity
+            onPress={onCancel}
+            activeOpacity={0.7}
+            className="ms-2 size-10 items-center justify-center rounded-full bg-muted"
+            accessibilityRole="button"
+            accessibilityLabel="Close creation wizard"
+          >
+            <Icon as={X} size={18} className="text-muted-foreground" />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       {/* Step title & subtitle */}

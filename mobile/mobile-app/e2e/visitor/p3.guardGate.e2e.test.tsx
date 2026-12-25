@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react-native';
-import GateConsoleScreen from '@/app/(resident)/visitor/gate-console';
+import GateConsoleScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/gate-console';
 import { encodeAppBarcode } from '@/src/utils/appBarcodeProtocol';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';

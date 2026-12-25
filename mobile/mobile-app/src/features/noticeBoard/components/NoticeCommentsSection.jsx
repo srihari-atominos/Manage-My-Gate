@@ -248,7 +248,7 @@ export function NoticeCommentsSection({
                 className={`rounded-2xl border p-3 ${
                   isAdminComment
                     ? 'border-primary/20 bg-secondary'
-                    : 'border-border/60 bg-card'
+                    : 'border-border bg-card'
                 }`}
               >
                 <View className="mb-2 flex-row items-center justify-between">

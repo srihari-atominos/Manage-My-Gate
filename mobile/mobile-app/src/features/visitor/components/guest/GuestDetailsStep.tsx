@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -50,13 +51,13 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         {/* Full Name */}
         <Input
           label="Visitor Full Name"
           required
           placeholder="e.g. Ramesh Chandra"
-          leftIcon={<User size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={User} size={18} className="text-muted-foreground" />}
           value={data.visitorName}
           onChangeText={(val) => updateField('visitorName', val)}
           error={errors.visitorName}
@@ -80,7 +81,7 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
         <Input
           label="Purpose of Visit (Optional)"
           placeholder="e.g. Family dinner, Personal meeting"
-          leftIcon={<Tag size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Tag} size={18} className="text-muted-foreground" />}
           value={data.purpose}
           onChangeText={(val) => updateField('purpose', val)}
           error={errors.purpose}

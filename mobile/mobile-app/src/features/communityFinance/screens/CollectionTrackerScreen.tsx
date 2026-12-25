@@ -11,12 +11,12 @@ import { type GridCell, type GridCellStatus } from '../types';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const CELL: Record<Exclude<GridCellStatus, null>, { bg: string; fg: string; mark: string; label: string }> = {
-  PAID: { bg: 'bg-emerald-100', fg: 'text-emerald-800', mark: '✓', label: 'Paid' },
-  PARTIAL: { bg: 'bg-amber-100', fg: 'text-amber-800', mark: '◐', label: 'Part paid' },
-  PARTIAL_OVERDUE: { bg: 'bg-red-100', fg: 'text-red-800', mark: '◐', label: 'Part paid, overdue' },
-  OVERDUE: { bg: 'bg-red-100', fg: 'text-red-800', mark: '!', label: 'Overdue' },
+  PAID: { bg: 'bg-success-soft', fg: 'text-success', mark: '✓', label: 'Paid' },
+  PARTIAL: { bg: 'bg-warning-soft', fg: 'text-warning', mark: '◐', label: 'Part paid' },
+  PARTIAL_OVERDUE: { bg: 'bg-danger-soft', fg: 'text-danger', mark: '◐', label: 'Part paid, overdue' },
+  OVERDUE: { bg: 'bg-danger-soft', fg: 'text-danger', mark: '!', label: 'Overdue' },
   UNPAID: { bg: 'bg-slate-100', fg: 'text-slate-700', mark: '·', label: 'Not due yet' },
-  VERIFYING: { bg: 'bg-sky-100', fg: 'text-sky-800', mark: '…', label: 'Payment being checked' },
+  VERIFYING: { bg: 'bg-info-soft', fg: 'text-info', mark: '…', label: 'Payment being checked' },
 };
 
 const monthLabel = (key: string) => {
@@ -72,7 +72,7 @@ export const CollectionTrackerScreen: React.FC = () => {
     <ScreenShell title="Collection tracker" subtitle="Last 6 months" iconName="Grid3x3" domainName="Financial Operations" showBackButton loading={loading && !data}>
       <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
-        contentContainerClassName="px-4 pt-3"
+        contentContainerClassName="px-4 pt-2"
         contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
         refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor="#EA580C" />}>
         <Text className="mb-3 text-xs text-muted-foreground">

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -117,10 +118,10 @@ export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProp
                 onClose();
               }}
               accessibilityRole="button"
-              className="min-h-[4.75rem] flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted/40"
+              className="min-h-[4.75rem] flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs active:bg-muted/40"
             >
               <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                <IconComp size={20} className="text-primary" />
+                <Icon as={IconComp as any} size={20} className="text-primary" />
               </View>
 
               <View className="flex-1 min-w-0 gap-0.5">
@@ -141,7 +142,7 @@ export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProp
                 </Text>
               </View>
 
-              <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
+              <Icon as={ChevronRight} size={18} className="shrink-0 text-muted-foreground" />
             </PressableScale>
           );
         })}

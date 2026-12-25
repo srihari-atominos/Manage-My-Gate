@@ -133,7 +133,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <Image accessible={false} source={{ uri: resolvedAvatarUrl }} className="size-16 rounded-full border-2 border-card" />
               ) : (
                 <View className="size-16 items-center justify-center rounded-full bg-primary">
-                  <Text className="text-2xl font-bold text-primary-foreground">{avatarLetter}</Text>
+                  <Text skipTranslate className="text-2xl font-bold text-primary-foreground">{avatarLetter}</Text>
                 </View>
               )}
 
@@ -143,7 +143,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
               <View className="max-w-full flex-row items-center gap-2">
                 <Icon as={Mail} size={14} className="shrink-0 text-muted-foreground" />
-                <Text numberOfLines={1} className="shrink text-center text-xs font-medium text-muted-foreground">
+                <Text numberOfLines={2} className="shrink text-center text-xs font-medium text-muted-foreground">
                   {user?.email || ''}
                 </Text>
               </View>

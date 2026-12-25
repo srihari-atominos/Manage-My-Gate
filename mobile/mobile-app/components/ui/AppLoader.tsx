@@ -21,14 +21,19 @@ export interface AppLoaderProps {
   /**
    * Colour treatment. default: brand orange on a neutral track (for page and card surfaces).
    * onPrimary: navy ink, for use on a brand-orange fill. inverse: white, for dark or solid colour fills.
+   * onSuccess: follows --success-foreground, which flips white → ink in dark mode.
    */
-  tone?: 'default' | 'onPrimary' | 'inverse';
+  tone?: 'default' | 'onPrimary' | 'inverse' | 'onSuccess';
 }
 
 const TONE_CLASSES = {
   default: { ring: 'border-border border-t-primary', core: 'bg-primary' },
   onPrimary: { ring: 'border-primary-foreground/20 border-t-primary-foreground', core: 'bg-primary-foreground' },
   inverse: { ring: 'border-white/30 border-t-white', core: 'bg-white' },
+  onSuccess: {
+    ring: 'border-success-foreground/25 border-t-success-foreground',
+    core: 'bg-success-foreground',
+  },
 } as const;
 
 const SIZES = { fullscreen: 48, block: 40, inline: 20 } as const;

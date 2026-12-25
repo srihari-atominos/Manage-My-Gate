@@ -134,7 +134,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
             <Text className="text-[0.625rem] text-muted-foreground">Showing:</Text>
             {smartChips.map((chip) => (
               <View key={chip} className="rounded-full bg-primary/10 px-2.5 py-1">
-                <Text className="text-[0.625rem] font-semibold text-primary">{chip}</Text>
+                <Text className="text-[0.625rem] font-semibold text-primary-ink">{chip}</Text>
               </View>
             ))}
           </View>

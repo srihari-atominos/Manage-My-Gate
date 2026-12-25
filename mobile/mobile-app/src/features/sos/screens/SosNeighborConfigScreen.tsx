@@ -157,7 +157,7 @@ export const SosNeighborConfigScreen: React.FC = () => {
       subtitle={t('sos_neighbors_subtitle', 'Choose who to call first & select neighbor villas')}
       showBackButton
     >
-      <View className="flex-1 gap-3 px-4 pt-3">
+      <View className="flex-1 gap-3 px-4 pt-2">
         {error ? <ErrorBanner message={error} onDismiss={clearError} /> : null}
 
         <Card className="p-4 gap-3 rounded-2xl border-border bg-card">
@@ -178,7 +178,7 @@ export const SosNeighborConfigScreen: React.FC = () => {
           </View>
           {primaryCallPreference === 'NEIGHBOR' ? (
             configuredMembers.length > 0 ? (
-              <View className="gap-2 pt-1 border-t border-border/60">
+              <View className="gap-2 pt-1 border-t border-border">
                 <Text className="text-xs text-muted-foreground text-start">
                   {t('sos_pin_first_neighbor', 'Select Neighbor to Call First:')}
                 </Text>

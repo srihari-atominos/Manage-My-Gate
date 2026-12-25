@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { waitFor } from '@testing-library/react-native';
-import InviteVisitorScreen from '@/app/(resident)/visitor/invite';
+import InviteVisitorScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/invite';
 import { renderScreen } from '../helpers/render';
 import { signInAs } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';

@@ -40,7 +40,7 @@ const OptimizedDataGridComponent = <T extends any>({
 }: OptimizedDataGridProps<T>) => {
   const { colors } = useTheme();
   const renderHeader = () => (
-    <View className="flex-row border-b border-border/60 px-4 pb-3 pt-4">
+    <View className="flex-row border-b border-border px-4 pb-3 pt-4">
       {columns.map((col) => (
         <View
           key={col.key}
@@ -55,7 +55,7 @@ const OptimizedDataGridComponent = <T extends any>({
   );
 
   const renderItem = ({ item, index }: { item: T; index: number }) => (
-    <View key={keyExtractor(item, index)} className="min-h-touch flex-row items-center border-b border-border/60 px-4 py-3">
+    <View key={keyExtractor(item, index)} className="min-h-touch flex-row items-center border-b border-border px-4 py-3">
       {columns.map((col) => (
         <View
           key={col.key}

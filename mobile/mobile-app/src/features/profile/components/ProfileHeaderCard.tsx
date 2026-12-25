@@ -91,7 +91,7 @@ export const ProfileHeaderCard = ({
             accessibilityRole={onUnitPress ? 'button' : 'none'}
             accessibilityLabel={onUnitPress ? t('switch_unit', 'Switch villa unit') : unitName}
           >
-            <Building2 size={13} color={colors.primary} />
+            <Building2 size={13} color={colors.primaryInk} />
             <Text className="text-xs font-bold text-primary-ink">{unitName}</Text>
           </TouchableOpacity>
         ) : null}
@@ -106,7 +106,7 @@ export const ProfileHeaderCard = ({
   // No uploaded banner: a compact identity card, with no empty banner area.
   if (!resolvedBannerUrl && !onBannerPress) {
     return (
-      <View className={cn('flex-row items-center gap-3.5 rounded-3xl bg-card border border-border/40 px-4 py-3.5', className)}>
+      <View className={cn('flex-row items-center gap-4 rounded-3xl bg-card border border-border p-5 shadow-sm', className)}>
         <TouchableOpacity
           onPress={onAvatarPress}
           disabled={!onAvatarPress || isAvatarLoading}

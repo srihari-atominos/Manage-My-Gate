@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { getImageUrl } from '@/src/utils/imageUrl';
@@ -78,15 +79,15 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
   const renderArchetypeIcon = () => {
     switch (archetypeMeta.archetype) {
       case 'EXCLUSIVE_HOURLY':
-        return <Timer size={11} color="#818cf8" />;
+        return <Timer size={12} color="#FFFFFF" />;
       case 'EVENT_SPACE':
-        return <Sparkles size={11} color="#fbbf24" />;
+        return <Sparkles size={12} color="#FFFFFF" />;
       case 'ROOM_RESOURCE':
-        return <DoorOpen size={11} color="#c084fc" />;
+        return <DoorOpen size={12} color="#FFFFFF" />;
       case 'INVENTORY_TOOLS':
-        return <Wrench size={11} color="#34d399" />;
+        return <Wrench size={12} color="#FFFFFF" />;
       default:
-        return <Users size={11} color="#60a5fa" />;
+        return <Users size={12} color="#FFFFFF" />;
     }
   };
 
@@ -110,16 +111,16 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             />
           ) : (
             <View className="w-full h-full items-center justify-center bg-primary/10">
-              <Building2 size={44} className="text-primary/50" />
+              <Icon as={Building2} size={44} className="text-primary/50" />
             </View>
           )}
 
           {/* Top Badges Row */}
           <View className="absolute top-3 inset-x-3 flex-row justify-between items-center gap-2 z-10">
             {/* Canonical Archetype Pill */}
-            <View className="flex-1 min-w-0 bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-2">
+            <View className="shrink min-w-0 bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-2">
               {renderArchetypeIcon()}
-              <Text className="flex-1 min-w-0 text-xs font-bold text-white uppercase tracking-wider" numberOfLines={1}>
+              <Text className="shrink min-w-0 text-xs font-bold text-white uppercase tracking-wider" numberOfLines={1}>
                 {translateText(archetypeMeta.label)}
               </Text>
             </View>
@@ -146,7 +147,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
 
           {/* Bottom-Right Price Tag Pill on Image */}
           <View className="absolute bottom-3 right-3 z-10">
-            <View className="bg-card px-3 py-2 rounded-xl border border-border/70 shadow-sm flex-row items-center gap-1">
+            <View className="bg-card px-3 py-2 rounded-xl border border-border shadow-sm flex-row items-center gap-1">
               <Text className="text-2xs font-semibold text-muted-foreground">{t('fee', 'Fee').replace(/:+$/, '')}:</Text>
               <Text className="text-xs font-extrabold text-primary-ink">
                 {pricingInfo.displayRate}
@@ -163,15 +164,15 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
               {translateText(item.name)}
             </Text>
             <View className="flex-row items-center gap-1 mt-1">
-              <MapPin size={13} className="text-muted-foreground shrink-0" />
-              <Text className="text-xs font-medium text-muted-foreground shrink truncate" numberOfLines={1}>
+              <Icon as={MapPin} size={13} className="text-muted-foreground shrink-0" />
+              <Text className="text-xs font-medium text-muted-foreground shrink truncate" numberOfLines={2}>
                 {translateText(item.location || 'Community Facilities')}
               </Text>
             </View>
           </View>
 
           {/* Spec Chips Row */}
-          <View className="flex-row flex-wrap items-center gap-2 pt-3 border-t border-border/40">
+          <View className="flex-row flex-wrap items-center gap-2 pt-3 border-t border-border">
             {/* Archetype Short Pill */}
             <View className={cn('flex-row items-center gap-1 px-2 py-1 rounded-lg', archetypeMeta.badgeBg)}>
               <Text className={cn('text-2xs font-bold', archetypeMeta.badgeText)}>
@@ -181,7 +182,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
 
             {/* Capacity & Headcount */}
             <View className="flex-row items-center gap-2 bg-secondary/80 px-3 py-1 rounded-lg">
-              <Users size={12} className="text-muted-foreground" />
+              <Icon as={Users} size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-foreground">
                 {archetypeMeta.archetype === 'ROOM_RESOURCE' && Array.isArray((item as any).subRooms) && (item as any).subRooms.length > 0
                   ? `${(item as any).subRooms.length} ${(item as any).subRooms.length === 1 ? 'Room' : 'Rooms'} (${(item as any).subRooms.reduce((s: number, r: any) => s + (Number(r?.capacity) || 0), 0)} seats)`
@@ -191,7 +192,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
 
             {/* Hours */}
             <View className="flex-row items-center gap-2 bg-secondary/80 px-3 py-1 rounded-lg">
-              <Clock size={12} className="text-muted-foreground" />
+              <Icon as={Clock} size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-foreground">
                 {openTime} - {closeTime}
               </Text>
@@ -199,7 +200,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
 
             {/* Duration */}
             <View className="flex-row items-center gap-2 bg-secondary/80 px-3 py-1 rounded-lg">
-              <Timer size={12} className="text-muted-foreground" />
+              <Icon as={Timer} size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-foreground">
                 {item.pricingConfig?.type === 'DAILY' ? t('full_day', 'Full Day') : `${slotDuration}${t('mins_unit', 'm')}`}
                 {bufferTime > 0 ? ` (+${bufferTime}${t('mins_unit', 'm')})` : ''}
@@ -209,7 +210,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             {/* Approval Required Badge */}
             {requiresApproval ? (
               <View className="flex-row items-center gap-1 bg-warning-soft px-2 py-1 rounded-lg">
-                <ShieldCheck size={11} className="text-warning" />
+                <Icon as={ShieldCheck} size={11} className="text-warning" />
                 <Text className="text-2xs font-bold text-warning">
                   {t('approval_req', 'Approval Req.')}
                 </Text>
@@ -220,7 +221,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
       </Pressable>
 
       {/* 2. Admin Action Controls Row: buttons size to their label (flex-auto) so "Deactivate" isn't cut short */}
-      <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border/40">
+      <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border">
         <ActionButton
           label={t('edit', 'Edit')}
           intent="primary"

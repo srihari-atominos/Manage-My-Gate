@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, TouchableOpacity, Platform } from 'react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -66,7 +67,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
               accessibilityRole="alert"
               className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
-            <AlertCircle size={18} className="text-danger" />
+            <Icon as={AlertCircle} size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
@@ -96,7 +97,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         {isNotice && (
           <View className="gap-2">
             <View className="flex-row items-center gap-2">
-              <Tag size={15} className="text-primary" />
+              <Icon as={Tag} size={15} className="text-primary" />
               <Text className="text-sm font-semibold text-foreground">Category</Text>
             </View>
             <View className="flex-row flex-wrap gap-2">
@@ -135,7 +136,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         {isNotice && (
           <View className="gap-2">
             <View className="flex-row items-center gap-2">
-              <AlertCircle size={15} className="text-primary" />
+              <Icon as={AlertCircle} size={15} className="text-primary" />
               <Text className="text-sm font-semibold text-foreground">Priority Level</Text>
             </View>
             <View className="flex-row gap-2">

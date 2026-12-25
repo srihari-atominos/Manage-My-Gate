@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -62,12 +63,12 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         {/* Visit Date Input */}
         <Input
           label="Event Date (YYYY-MM-DD)"
           placeholder="2026-08-05"
-          leftIcon={<Calendar size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Calendar} size={18} className="text-muted-foreground" />}
           value={data.visitDate}
           onChangeText={(val) => updateField('visitDate', val)}
           error={errors.visitDate}
@@ -89,7 +90,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
                   className={`p-4 rounded-xl border flex-row items-center justify-between ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
-                      : 'bg-background border-border/70'
+                      : 'bg-background border-border'
                   }`}
                 >
                   <View className="flex-row items-center gap-3">
@@ -126,11 +127,11 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
 
         {/* Custom Time Selection (Stacked Full Width) */}
         {data.timePreset === 'CUSTOM' && (
-          <View className="gap-3 pt-2 border-t border-border/50">
+          <View className="gap-3 pt-2 border-t border-border">
             <Input
               label="Start Time"
               placeholder="e.g. 06:00 PM"
-              leftIcon={<Clock size={18} className="text-muted-foreground" />}
+              leftIcon={<Icon as={Clock} size={18} className="text-muted-foreground" />}
               value={data.startTime}
               onChangeText={(val) => updateField('startTime', val)}
               error={errors.startTime}
@@ -158,7 +159,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
             <Input
               label="End Time"
               placeholder="e.g. 11:00 PM"
-              leftIcon={<Clock size={18} className="text-muted-foreground" />}
+              leftIcon={<Icon as={Clock} size={18} className="text-muted-foreground" />}
               value={data.endTime}
               onChangeText={(val) => updateField('endTime', val)}
               error={errors.endTime}

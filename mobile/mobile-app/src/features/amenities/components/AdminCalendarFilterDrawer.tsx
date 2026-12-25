@@ -191,8 +191,8 @@ export function AdminCalendarFilterDrawer({
   const renderFacilitySection = () => (
     <View className="gap-3 pt-1">
       {/* Search Input for Facilities */}
-      <View className="rounded-2xl bg-card border border-border/60 p-2 shadow-sm">
-        <View className="h-11 flex-row items-center rounded-xl border border-border/60 bg-background px-4 shadow-xs">
+      <View className="rounded-2xl bg-card border border-border p-2 shadow-sm">
+        <View className="h-11 flex-row items-center rounded-xl border border-border bg-background px-4 shadow-xs">
           <Icon as={Search} size={18} className="text-muted-foreground me-3 shrink-0" />
           <RNTextInput
             accessibilityLabel={t('search_facility_or_feature', 'Search facility or feature...')}
@@ -200,7 +200,7 @@ export function AdminCalendarFilterDrawer({
             onChangeText={setFacilitySearch}
             placeholder={t('search_facility_or_feature', 'Search facility or feature...')}
             placeholderTextColor={colors.subtle}
-            className="h-full min-w-0 flex-1 p-0 font-sans text-xs font-medium text-foreground"
+            className="h-full min-w-0 flex-1 p-0 text-xs font-medium text-foreground"
           />
           {facilitySearch ? (
             <Pressable accessibilityRole="button" accessibilityLabel={'Clear facility search'} onPress={() => setFacilitySearch('')} hitSlop={6} className="rounded-full p-1 active:bg-secondary min-h-[2.75rem] min-w-[2.75rem] justify-center items-center">
@@ -240,8 +240,8 @@ export function AdminCalendarFilterDrawer({
 
       {/* Resources section if applicable */}
       {applicableResources.length > 0 && (
-        <View className="gap-2 pt-2 border-t border-border/40 mt-1">
-          <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-sans">
+        <View className="gap-2 pt-2 border-t border-border mt-1">
+          <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('resources', 'Resources')}
           </Text>
           <View className="flex-row flex-wrap gap-2">

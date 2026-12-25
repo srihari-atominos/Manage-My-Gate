@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -62,7 +63,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
       {/* Banner */}
       <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
         <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-          <User size={20} className="text-primary" />
+          <Icon as={User} size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
           <Text className="text-sm font-bold text-foreground">
@@ -75,7 +76,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
       </View>
 
       {/* Card 1: Guest Information (Purpose removed per directive) */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('guest_info', '1. Guest Information')}
@@ -93,7 +94,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
           onChangeText={(text) => onDetailsChange({ ...details, visitorName: text })}
           placeholder="e.g. Ramesh Chandra"
           autoCapitalize="words"
-          leftIcon={<User size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={User} size={18} className="text-muted-foreground" />}
         />
 
         {/* Guest Phone + Integrated Contact Picker */}
@@ -118,7 +119,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
       </View>
 
       {/* Card 2: Visit Date (Full-Day Validity) */}
-      <View className="bg-card border border-border/80 rounded-2xl p-3.5 sm:p-5 gap-2.5 shadow-2xs">
+      <View className="bg-card border border-border rounded-2xl p-3.5 sm:p-5 gap-2.5 shadow-2xs">
         <Text className="text-sm font-bold text-foreground">
           {t('visit_date_label', '2. Visit Date')}
         </Text>
@@ -139,7 +140,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
 
       {/* Card 3: Entry Mode & Vehicle (Direct 1-Step Unified Layout) */}
       {options && onOptionsChange && (
-        <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+        <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
           <Text className="text-sm font-bold text-foreground mb-0.5">
             {t('entry_details', '3. Entry Options')}
           </Text>
@@ -167,7 +168,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
                     isSelected ? 'bg-primary/10 border-primary' : 'bg-muted/30 border-border'
                   }`}
                 >
-                  <IconComp size={16} className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <Icon as={IconComp as any} size={16} className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
                   <View className="min-w-0">
                     <Text
                       numberOfLines={1}
@@ -198,7 +199,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
             autoCorrect={false}
             inputClassName="font-mono text-sm"
             helperText="Allows automatic boom barrier opening upon vehicle arrival."
-            leftIcon={<Car size={16} className="text-muted-foreground" />}
+            leftIcon={<Icon as={Car} size={16} className="text-muted-foreground" />}
           />
 
           {/* Gate Instructions (Optional) */}
@@ -209,7 +210,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
               onOptionsChange({ ...options, gateInstructions: text })
             }
             placeholder="e.g. Direct guest to Visitor Parking Bay #3"
-            leftIcon={<MessageSquare size={16} className="text-muted-foreground" />}
+            leftIcon={<Icon as={MessageSquare} size={16} className="text-muted-foreground" />}
           />
         </View>
       )}

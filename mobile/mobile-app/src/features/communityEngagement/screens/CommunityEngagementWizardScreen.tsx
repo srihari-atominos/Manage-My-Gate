@@ -1,3 +1,4 @@
+import { goBackToPrevious } from '@/src/utils/navTrail';
 import React from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -19,6 +20,7 @@ export default function CommunityEngagementWizardScreen() {
     params.type?.toUpperCase() === 'POLL' ? 'POLL' : 'NOTICE';
 
   const handleClose = () => {
+    if (goBackToPrevious(router as any)) return;
     if (router.canGoBack()) {
       router.back();
     } else {

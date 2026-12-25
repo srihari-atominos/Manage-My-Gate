@@ -105,7 +105,7 @@ export function ResidentAmenityDetailView({
       ) : null}
 
       {/* 2. Facility Title & Status */}
-      <EnterView index={1} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+      <EnterView index={1} className="rounded-3xl bg-card border border-border p-4 shadow-sm">
         <View className="flex-row items-start justify-between gap-3">
           <View className="min-w-0 flex-1">
             <Text className="text-xl font-bold tracking-tight text-foreground" accessibilityRole="header">

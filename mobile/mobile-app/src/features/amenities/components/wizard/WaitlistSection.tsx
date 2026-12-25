@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Hourglass, Check } from 'lucide-react-native';
@@ -21,9 +22,9 @@ export function WaitlistSection({ fullSlots, joined, busyStartUtc, message, onJo
   if (!fullSlots.length) return null;
 
   return (
-    <View className="bg-card p-4 rounded-2xl border border-border/80 shadow-2xs gap-3">
+    <View className="bg-card p-4 rounded-2xl border border-border shadow-2xs gap-3">
       <View className="flex-row items-center gap-2">
-        <Hourglass size={15} className="text-amber-600" />
+        <Icon as={Hourglass} size={15} className="text-warning" />
         <Text className="font-semibold text-sm text-foreground flex-1">
           {t('amenity_waitlist_title', 'Fully booked: join the waiting list')}
         </Text>
@@ -42,7 +43,7 @@ export function WaitlistSection({ fullSlots, joined, busyStartUtc, message, onJo
           return (
             <View
               key={slot.startUtc}
-              className="flex-row items-center justify-between gap-2 rounded-xl border border-border/80 px-3 py-2"
+              className="flex-row items-center justify-between gap-2 rounded-xl border border-border px-3 py-2"
             >
               <View className="flex-1 min-w-0">
                 <Text numberOfLines={1} className="text-xs font-bold text-foreground">
@@ -59,7 +60,7 @@ export function WaitlistSection({ fullSlots, joined, busyStartUtc, message, onJo
               {entry ? (
                 <Button size="sm" variant="outline" onPress={() => onLeave(slot)} loading={busy} disabled={busy}>
                   <View className="flex-row items-center gap-1">
-                    <Check size={12} className="text-emerald-600" />
+                    <Icon as={Check} size={12} className="text-success" />
                     <Text className="text-xs font-semibold">{t('amenity_waitlist_leave', 'Leave')}</Text>
                   </View>
                 </Button>

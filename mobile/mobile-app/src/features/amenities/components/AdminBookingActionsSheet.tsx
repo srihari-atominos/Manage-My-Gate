@@ -114,7 +114,7 @@ export function AdminBookingActionsSheet({
                 <Text className="text-sm font-bold text-danger">{t('amenity_admin_reject', 'Reject')}</Text>
               </Button>
               <Button variant="success" className="flex-1" disabled={loading} onPress={onApprove} testID="admin-booking-approve">
-                <Text className="text-sm font-bold text-white">{t('amenity_admin_approve', 'Approve')}</Text>
+                <Text className="text-sm font-bold text-success-foreground">{t('amenity_admin_approve', 'Approve')}</Text>
               </Button>
             </View>
           ) : null}

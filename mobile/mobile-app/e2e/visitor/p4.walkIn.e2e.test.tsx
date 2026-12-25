@@ -4,8 +4,8 @@
  */
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react-native';
-import GateConsoleScreen from '@/app/(resident)/visitor/gate-console';
-import WalkInApprovalsScreen from '@/app/(resident)/visitor/walk-ins';
+import GateConsoleScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/gate-console';
+import WalkInApprovalsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/walk-ins';
 import { GuardWalkInStatusView } from '@/src/features/visitor/components/guard/GuardWalkInStatusView';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';

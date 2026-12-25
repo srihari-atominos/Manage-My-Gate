@@ -213,7 +213,7 @@ export function AmenityDetailSheet({
           />
 
           {archetypeMeta.archetype === 'ROOM_RESOURCE' && subRooms.length > 0 ? (
-            <View className="py-2.5 border-b border-border/40">
+            <View className="py-2.5 border-b border-border">
               <Text className="text-xs text-muted-foreground mb-1.5 font-medium">
                 Sub-Rooms ({subRooms.length})
               </Text>
@@ -221,7 +221,7 @@ export function AmenityDetailSheet({
                 {subRooms.map((room, idx) => (
                   <View
                     key={room.id || `${room.name}-${idx}`}
-                    className="flex-row items-center justify-between bg-card px-2.5 py-2 rounded-xl border border-border/60"
+                    className="flex-row items-center justify-between bg-card px-2.5 py-2 rounded-xl border border-border"
                   >
                     <Text className="text-xs font-semibold text-foreground">{room.name}</Text>
                     <Text className="text-xs font-medium text-muted-foreground">
@@ -234,7 +234,7 @@ export function AmenityDetailSheet({
           ) : null}
 
           {archetypeMeta.archetype === 'ROOM_RESOURCE' && roomAmenities.length > 0 ? (
-            <View className="py-2.5 border-b border-border/40">
+            <View className="py-2.5 border-b border-border">
               <Text className="text-xs text-muted-foreground mb-1.5 font-medium">
                 In-Room Equipment
               </Text>
@@ -244,7 +244,7 @@ export function AmenityDetailSheet({
                     key={item}
                     className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20"
                   >
-                    <Text className="text-[0.6875rem] font-semibold text-primary capitalize">
+                    <Text className="text-[0.6875rem] font-semibold text-primary-ink capitalize">
                       {String(item).replace(/[_-]/g, ' ')}
                     </Text>
                   </View>
@@ -254,7 +254,7 @@ export function AmenityDetailSheet({
           ) : null}
 
           {/* Operating Days */}
-          <View className="py-3 border-b border-border/40">
+          <View className="py-3 border-b border-border">
             <Text className="text-xs text-muted-foreground mb-2 font-medium">Operating Schedule</Text>
             <View className="flex-row flex-wrap gap-1 mb-2">
               {DAYS_NAMES.map((dayName, idx) => {

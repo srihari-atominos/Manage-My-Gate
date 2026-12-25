@@ -41,7 +41,7 @@ export function BlacklistEntryCard({
   if (entry.idProofNumber) subtitleParts.push(`${t('id', 'ID')}: ${entry.idProofNumber}`);
 
   return (
-    <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <View className="gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
       <View className="flex-row items-center gap-3">
         {entry.photoUrl ? (
           <Image
@@ -66,8 +66,8 @@ export function BlacklistEntryCard({
         <StatusBadge label={t('restricted', 'RESTRICTED')} variant="danger" size="sm" />
       </View>
 
-      <View className="flex-row items-center justify-between gap-3 border-t border-border/60 pt-3">
-        <Text numberOfLines={1} className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground">
+      <View className="flex-row items-center justify-between gap-3 border-t border-border pt-3">
+        <Text numberOfLines={2} className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground">
           {entry.createdAt ? formatRelativeTime(entry.createdAt, t) : ''}
         </Text>
         <IconButton

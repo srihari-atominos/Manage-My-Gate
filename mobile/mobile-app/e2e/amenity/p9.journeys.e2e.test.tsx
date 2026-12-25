@@ -12,9 +12,9 @@
  */
 import React from 'react';
 import { waitFor, fireEvent } from '@testing-library/react-native';
-import AdminBookingsRoute from '@/app/(resident)/amenities/admin-bookings';
-import ReservationDetailScreen from '@/app/(resident)/amenities/reservations/[id]';
-import ScannerScreen from '@/app/(resident)/amenities/scanner';
+import AdminBookingsRoute from '@/app/(resident)/(home,menu,people,preferences)/amenities/admin-bookings';
+import ReservationDetailScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/reservations/[id]';
+import ScannerScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/scanner';
 import { store } from '@/src/store/store';
 import {
   resetV2BookingState,

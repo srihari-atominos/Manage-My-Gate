@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -33,7 +34,7 @@ export const PrinterStatusBadge = ({
 
   return (
     <View className={cn('min-h-touch flex-row items-center gap-3 rounded-full bg-card px-4 py-2 shadow-xs', className)}>
-      <Printer size={16} className="text-muted-foreground" />
+      <Icon as={Printer} size={16} className="text-muted-foreground" />
       <View className="min-w-0 flex-1">
         <Text skipTranslate className="text-xs font-semibold text-foreground" numberOfLines={1}>
           {printerName}

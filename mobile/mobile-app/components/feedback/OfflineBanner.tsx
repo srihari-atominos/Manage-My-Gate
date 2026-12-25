@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/text';
@@ -24,7 +25,7 @@ export const OfflineBanner = ({ isVisible, className }: OfflineBannerProps) => {
         className
       )}
     >
-      <WifiOff size={16} className="text-destructive-foreground" />
+      <Icon as={WifiOff} size={16} className="text-destructive-foreground" />
       <Text className="text-xs font-semibold text-destructive-foreground">
         No Internet Connection
       </Text>

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { pickReceipt } from '@/src/utils/receiptPicker';
@@ -438,7 +439,7 @@ export default function RecordExpenseScreen() {
   const sectionHeader = (IconComponent: typeof FileText, title: string, caption: string) => (
     <View className="flex-row items-center gap-3">
       <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
-        <IconComponent size={20} className="text-primary" />
+        <Icon as={IconComponent as any} size={20} className="text-primary" />
       </View>
       <View className="flex-1 min-w-0">
         <Text accessibilityRole="header" className="text-base font-semibold text-foreground">{title}</Text>
@@ -500,7 +501,7 @@ export default function RecordExpenseScreen() {
       <KeyboardAwareScrollView {...screenScrollProps}
         ref={scrollViewRef}
         className="flex-1"
-        contentContainerClassName="pb-28 pt-4"
+        contentContainerClassName="pb-28 pt-2"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -511,7 +512,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 0 && (
           <>
             {/* RECEIPT PROOF & OCR SCAN */}
-            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border p-4 gap-4 shadow-sm">
               {sectionHeader(
                 FileText,
                 'Receipt / Proof (Optional)',
@@ -644,9 +645,9 @@ export default function RecordExpenseScreen() {
                 >
                   <View className="flex-row items-start gap-3">
                     {ocrFeedback.tone === 'success' ? (
-                      <CheckCircle2 size={16} className="text-success mt-0.5 shrink-0" />
+                      <Icon as={CheckCircle2} size={16} className="text-success mt-0.5 shrink-0" />
                     ) : (
-                      <AlertTriangle
+                      <Icon as={AlertTriangle}
                         size={16}
                         className={
                           ocrFeedback.tone === 'error' ? 'text-danger mt-0.5 shrink-0' : 'text-warning mt-0.5 shrink-0'
@@ -708,7 +709,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 1 && (
           <>
             {/* SECTION 1: EXTRACTED BILL SPECIFICATIONS */}
-            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border p-4 gap-4 shadow-sm">
               {sectionHeader(
                 DollarSign,
                 'Bill Specifications',
@@ -717,7 +718,7 @@ export default function RecordExpenseScreen() {
 
               {hasReviewFields && (
                 <View className="flex-row items-start gap-3 rounded-2xl bg-warning-soft p-3">
-                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning" />
+                  <Icon as={AlertTriangle} size={16} className="mt-0.5 shrink-0 text-warning" />
                   <Text className="flex-1 text-xs font-medium text-foreground">
                     OCR values are pre-filled. Please confirm fields highlighted in amber before saving.
                   </Text>
@@ -787,7 +788,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 2: CLASSIFICATION & PURPOSE */}
-            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border p-4 gap-4 shadow-sm">
               {sectionHeader(
                 FileEdit,
                 'Classification',
@@ -833,7 +834,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 3: PAYMENT & SETTLEMENT */}
-            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border p-4 gap-4 shadow-sm">
               {sectionHeader(
                 CreditCard,
                 'Payment & Settlement',
@@ -860,7 +861,7 @@ export default function RecordExpenseScreen() {
                     accessibilityState={{ selected: f.settlement === 'PAID' }}
                     accessibilityLabel="Mark as Paid"
                   >
-                    <Check size={14} className={f.settlement === 'PAID' ? 'text-success' : 'text-muted-foreground'} />
+                    <Icon as={Check} size={14} className={f.settlement === 'PAID' ? 'text-success' : 'text-muted-foreground'} />
                     <Text
                       className={`text-xs font-bold ${
                         f.settlement === 'PAID' ? 'text-success' : 'text-muted-foreground'
@@ -895,7 +896,7 @@ export default function RecordExpenseScreen() {
             <View className="pt-2 pb-6 gap-3">
               {Object.keys(fieldErrors).length > 0 ? (
                 <View accessibilityRole="alert" className="flex-row items-center gap-3 rounded-2xl bg-danger-soft p-3">
-                  <AlertTriangle size={16} className="text-danger shrink-0" />
+                  <Icon as={AlertTriangle} size={16} className="text-danger shrink-0" />
                   <Text className="text-xs font-semibold text-danger flex-1">
                     {Object.values(fieldErrors)[0]}
                   </Text>

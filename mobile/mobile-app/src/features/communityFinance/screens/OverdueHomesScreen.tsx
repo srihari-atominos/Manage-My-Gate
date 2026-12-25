@@ -86,7 +86,7 @@ export const OverdueHomesScreen: React.FC = () => {
         data={homes}
         keyExtractor={(h) => h.invoiceId}
         className="flex-1 bg-background"
-        contentContainerClassName="px-4 pt-3"
+        contentContainerClassName="px-4 pt-2"
         contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
         refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor="#EA580C" />}
         ListHeaderComponent={
@@ -105,17 +105,17 @@ export const OverdueHomesScreen: React.FC = () => {
         ListEmptyComponent={
           loading ? undefined : (
             <View className="items-center py-16">
-              <Icon as={CheckCircle2} size={40} className="text-emerald-600" />
+              <Icon as={CheckCircle2} size={40} className="text-success" />
               <Text className="mt-3 font-semibold text-base text-foreground">Everyone is up to date</Text>
               <Text className="mt-1 text-center text-sm text-muted-foreground">No home is past its due date.</Text>
             </View>
           )
         }
         renderItem={({ item }) => (
-          <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4">
+          <View className="mb-3 rounded-2xl border border-border bg-card p-4">
             <View className="flex-row items-center justify-between">
               <Text className="font-bold text-base text-foreground">Unit {item.unit}</Text>
-              <Text className="font-bold text-base text-red-700">{formatINR(item.amount)}</Text>
+              <Text className="font-bold text-base text-danger">{formatINR(item.amount)}</Text>
             </View>
             <Text className="mt-0.5 text-xs text-muted-foreground">
               {item.period} · {item.daysLate} {item.daysLate === 1 ? 'day' : 'days'} late · {lastReminded(item)}

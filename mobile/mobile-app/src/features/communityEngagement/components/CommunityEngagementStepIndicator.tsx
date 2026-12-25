@@ -16,7 +16,7 @@ export const CommunityEngagementStepIndicator: React.FC<CommunityEngagementStepI
   onStepPress,
 }) => {
   return (
-    <View className="border-b border-border/60 bg-card px-4 py-3">
+    <View className="border-b border-border bg-card px-4 py-3">
       {/* Horizontal Progress Bars */}
       <View className="flex-row items-center gap-2">
         {steps.map((step, idx) => {

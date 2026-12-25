@@ -75,7 +75,7 @@ export function DictationBar({ level, transcript, onCancel, onDone }: DictationB
         </Text>
       </View>
 
-      <View className="flex-row items-center gap-2 rounded-[26px] border border-border/60 bg-muted px-1.5 py-1.5">
+      <View className="flex-row items-center gap-2 rounded-[26px] border border-border bg-muted px-1.5 py-1.5">
         <Pressable
           onPress={onCancel}
           hitSlop={6}

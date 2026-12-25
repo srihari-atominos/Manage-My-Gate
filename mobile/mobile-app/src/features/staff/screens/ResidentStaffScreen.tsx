@@ -1,4 +1,5 @@
 import React from 'react';
+import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { View, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -154,13 +155,13 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
                 hitSlop={4}
                 className={cn(
                   'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
-                  selectedVillaId === 'all' ? 'bg-primary' : 'bg-card'
+                  selectedVillaId === 'all' ? 'bg-chip' : 'border border-border bg-card'
                 )}
               >
                 <Text
                   className={cn(
                     'text-xs',
-                    selectedVillaId === 'all' ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                    selectedVillaId === 'all' ? 'font-bold text-chip-foreground' : 'font-semibold text-muted-foreground'
                   )}
                 >
                   All Units ({myUnits.length})
@@ -179,16 +180,16 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
                     hitSlop={4}
                     className={cn(
                       'min-h-9 flex-row items-center gap-2 rounded-full px-4 active:opacity-80',
-                      isSelected ? 'bg-primary' : 'bg-card'
+                      isSelected ? 'bg-chip' : 'border border-border bg-card'
                     )}
                   >
                     <Icon
                       as={Home}
                       size={12}
-                      className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}
+                      className={isSelected ? 'text-chip-foreground' : 'text-muted-foreground'}
                     />
                     <Text
-                      className={cn('text-xs', isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground')}
+                      className={cn('text-xs', isSelected ? 'font-bold text-chip-foreground' : 'font-semibold text-muted-foreground')}
                     >
                       {label}
                     </Text>
@@ -221,7 +222,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
           </EnterView>
 
           {filteredAssociations.length === 0 ? (
-            <EnterView index={1} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView index={1} className="rounded-3xl bg-card border border-border p-4 shadow-sm">
             <EmptyState
               icon={UsersRound}
               title={
@@ -304,15 +305,11 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
       showBackButton
       headerRight={
         hasAssignPermission ? (
-          <Button
-            size="sm"
-            variant="default"
-            leftIcon={Plus}
+          <HeaderActionButton
+            icon={Plus}
+            label="Associate Staff"
             onPress={() => setIsAssociateModalOpen(true)}
-            accessibilityLabel="Associate Staff to Unit"
-          >
-            Associate Staff
-          </Button>
+          />
         ) : undefined
       }
     >

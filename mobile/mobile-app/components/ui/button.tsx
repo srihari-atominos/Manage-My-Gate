@@ -1,26 +1,39 @@
 import { cssInterop } from 'nativewind';
 import React from 'react';
+import type { LucideIcon } from 'lucide-react-native';
+import { Icon } from './icon';
 import { Text, TextClassContext } from './text';
 import { cn } from '../../lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Platform, Pressable } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { usePressScale } from '../../lib/theme/motion';
+import { haptics } from '../../lib/theme/haptics';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { motion } from '../../lib/theme/tokens';
 
 /**
  * NAHOM Button — the single source of truth for every button in the app.
+ *
+ * Two families. A **solid** button is a flat fill: no glow and no shadow, so
+ * nothing appears to sit behind it. A **quiet** button is
+ * glass: a low-opacity tint of either the canvas's own foreground
+ * (`secondary`, `outline`, `ghost`, `continue`) or of its semantic colour
+ * (`warning`, `info`, `edit`, `*-outline`), over a hairline. Because the tint
+ * is an opacity rather than a fixed grey, the same variant adapts to the
+ * white canvas and the near-black one without a `dark:` override.
  * `components/common/Button` re-exports this component, so a change to a
  * variant or size here restyles all buttons everywhere.
  *
  * Variant roles:
- *   default / primary / navy  → the one main action on a screen (brand orange, navy label)
- *   secondary                 → supporting action (warm tint)
+ *   default / primary         → the one main action on a screen (brand orange, ink label)
+ *   navy                      → the ink pill: an equally strong action that is not the
+ *                               brand moment (confirm, continue inside a dark panel)
+ *   secondary                 → supporting action (white pill on the paper canvas)
  *   outline                   → neutral alternative (hairline, card surface)
  *   ghost / link              → tertiary, inline actions
  *   destructive / stop        → irreversible actions (solid red)
- *   *-outline, edit, warning, info, purple → tinted contextual actions
+ *   *-outline, edit, warning, info      → tinted contextual actions
  *   success / warning-solid / info-solid   → solid contextual actions
  */
 const buttonVariants = cva(
@@ -33,65 +46,74 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: cn('bg-primary active:bg-primary-strong shadow-xs', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
-        primary: cn('bg-primary active:bg-primary-strong shadow-xs', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
-        navy: cn('bg-primary active:bg-primary-strong shadow-xs', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
+        default: cn('bg-primary active:bg-primary-strong', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
+        primary: cn('bg-primary active:bg-primary-strong', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
+        // The ink pill. Near-black in light, lifted charcoal in dark.
+        navy: cn('bg-card-ink active:bg-card-ink-soft', Platform.OS === 'web' ? 'hover:bg-card-ink-soft' : ''),
         continue: cn(
-          'bg-card active:bg-muted border border-input shadow-xs',
+          'border border-border bg-foreground/[0.04] active:bg-foreground/[0.09]',
           Platform.OS === 'web' ? 'hover:bg-muted' : ''
         ),
         destructive: cn(
-          'bg-destructive active:opacity-90 shadow-xs',
+          'bg-destructive active:opacity-90',
           Platform.OS === 'web'
             ? 'hover:opacity-90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40'
             : ''
         ),
         'destructive-outline': cn(
-          'border border-danger/25 bg-danger-soft active:opacity-80',
+          'border border-danger/35 bg-danger/[0.10] active:bg-danger/20',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
-        stop: cn('bg-destructive active:opacity-90 shadow-xs', Platform.OS === 'web' ? 'hover:opacity-90' : ''),
+        stop: cn('bg-destructive active:opacity-90', Platform.OS === 'web' ? 'hover:opacity-90' : ''),
         'stop-outline': cn(
-          'border border-danger/25 bg-danger-soft active:opacity-80',
+          'border border-danger/35 bg-danger/[0.10] active:bg-danger/20',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         success: cn(
-          'bg-emerald-700 active:bg-emerald-800 shadow-xs',
-          Platform.OS === 'web' ? 'hover:bg-emerald-800' : ''
+          'bg-success active:opacity-90',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         edit: cn(
-          'border border-success/25 bg-success-soft active:opacity-80',
+          'border border-success/35 bg-success/[0.10] active:bg-success/20',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         warning: cn(
-          'border border-warning/25 bg-warning-soft active:opacity-80',
+          'border border-warning/40 bg-warning/[0.12] active:bg-warning/20',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         'warning-solid': cn(
-          'bg-amber-700 active:bg-amber-800 shadow-xs',
-          Platform.OS === 'web' ? 'hover:bg-amber-800' : ''
+          'bg-warning active:opacity-90',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         info: cn(
-          'border border-info/25 bg-info-soft active:opacity-80',
+          'border border-info/35 bg-info/[0.10] active:bg-info/20',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         'info-solid': cn(
-          'bg-blue-600 active:bg-blue-700 shadow-xs',
-          Platform.OS === 'web' ? 'hover:bg-blue-700' : ''
+          'bg-info active:opacity-90',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
+        // Kept for the variant union only. There is no purple in the system:
+        // it renders as the brand tint so a stray call site stays coherent.
         purple: cn(
-          'border border-purple-500/25 bg-purple-50 dark:bg-purple-950/40 active:opacity-80',
+          'border border-primary/35 bg-primary/[0.10] active:bg-primary/20',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         outline: cn(
-          'border border-input bg-card active:bg-muted',
-          Platform.OS === 'web' ? 'hover:bg-muted' : ''
+          'border border-input bg-foreground/[0.03] active:bg-foreground/[0.08]',
+          Platform.OS === 'web' ? 'hover:bg-foreground/[0.08]' : ''
+        ),
+        // The secondary action *on an ink card* (wallet hero, dues hero). A
+        // plain `secondary` there turns into a grey slab that reads as disabled.
+        'on-ink': cn(
+          'border border-white/25 bg-white/10 active:bg-white/20',
+          Platform.OS === 'web' ? 'hover:bg-white/20' : ''
         ),
         secondary: cn(
-          'bg-secondary active:opacity-85',
-          Platform.OS === 'web' ? 'hover:opacity-90' : ''
+          'border border-border bg-foreground/[0.05] active:bg-foreground/[0.10]',
+          Platform.OS === 'web' ? 'hover:bg-foreground/[0.10]' : ''
         ),
-        ghost: cn('active:bg-muted', Platform.OS === 'web' ? 'hover:bg-muted' : ''),
+        ghost: cn('active:bg-foreground/[0.07]', Platform.OS === 'web' ? 'hover:bg-foreground/[0.07]' : ''),
         link: '',
       },
       size: {
@@ -114,7 +136,7 @@ const buttonTextVariants = cva(
   cn(
     // Buttons are touch targets, not text blocks. Center labels by default so
     // wrapped labels remain visually balanced with their icon and surface.
-    'text-foreground text-center leading-tight text-[1rem] font-bold tracking-tight font-sans',
+    'text-foreground text-center leading-tight text-[1rem] font-bold tracking-tight',
     Platform.select({ web: 'pointer-events-none transition-colors' })
   ),
   {
@@ -122,20 +144,24 @@ const buttonTextVariants = cva(
       variant: {
         default: 'text-primary-foreground font-bold',
         primary: 'text-primary-foreground font-bold',
-        navy: 'text-primary-foreground font-bold',
+        navy: 'text-card-ink-foreground font-bold',
         continue: 'text-foreground font-bold',
         destructive: 'text-destructive-foreground font-bold',
-        'destructive-outline': 'text-danger font-bold',
+        'destructive-outline': 'text-destructive font-bold',
         stop: 'text-destructive-foreground font-bold',
-        'stop-outline': 'text-danger font-bold',
-        success: 'text-white font-bold',
+        'stop-outline': 'text-destructive font-bold',
+        // Not plain white: the dark-mode green is a pale mint, where white
+        // text measures 1.9:1. `--success-foreground` is white in light and
+        // ink in dark, so a confirm button stays readable in both.
+        success: 'text-success-foreground font-bold',
         edit: 'text-success font-bold',
-        warning: 'text-warning font-bold',
-        'warning-solid': 'text-white font-bold',
+        warning: 'text-warning-ink font-bold',
+        'warning-solid': 'text-primary-foreground font-bold',
         info: 'text-info font-bold',
-        'info-solid': 'text-white font-bold',
-        purple: 'text-purple-700 dark:text-purple-300 font-bold',
+        'info-solid': 'text-info-foreground font-bold',
+        purple: 'text-primary-ink font-bold',
         outline: 'text-foreground font-semibold',
+        'on-ink': 'text-card-ink-foreground font-bold',
         secondary: 'text-secondary-foreground font-bold',
         ghost: 'text-foreground font-semibold',
         link: cn(
@@ -168,15 +194,16 @@ if (Platform.OS === 'web') {
 }
 
 /** Variants whose loader must contrast with a solid fill. */
-const LOADER_TONE: Record<string, 'onPrimary' | 'inverse'> = {
+const LOADER_TONE: Record<string, 'onPrimary' | 'inverse' | 'onSuccess'> = {
   default: 'onPrimary',
   primary: 'onPrimary',
-  navy: 'onPrimary',
+  navy: 'inverse',
   destructive: 'inverse',
   stop: 'inverse',
-  success: 'inverse',
-  'warning-solid': 'inverse',
+  success: 'onSuccess',
+  'warning-solid': 'onPrimary',
   'info-solid': 'inverse',
+  'on-ink': 'inverse',
 };
 
 export interface ButtonProps
@@ -187,6 +214,7 @@ export interface ButtonProps
     | 'primary' 
     | 'destructive' 
     | 'destructive-outline'
+    | 'on-ink'
     | 'stop'
     | 'stop-outline'
     | 'success'
@@ -261,6 +289,13 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
           onPressIn={(e) => {
             setPressed(true);
             if (animatePress) pressScale.onPressIn();
+            // On press-in, with the scale, so the button feels physical rather
+            // than acknowledging after the fact. Destructive actions get the
+            // firmer tap; `link` is inline text and stays silent.
+            if (!isDisabled) {
+              if (variant === 'destructive' || variant === 'stop') haptics.commit();
+              else if (variant !== 'link') haptics.tap();
+            }
             props.onPressIn?.(e);
           }}
           onPressOut={(e) => {
@@ -287,7 +322,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
               {loading ? (
                 <AppLoader variant="inline" tone={LOADER_TONE[variant || 'default'] ?? 'default'} />
               ) : (
-                LeftIcon && <LeftIcon size={iconSize} className={cn(buttonTextVariants({ variant }))} />
+                LeftIcon && <Icon as={LeftIcon as LucideIcon} size={iconSize} className={cn(buttonTextVariants({ variant }))} />
               )}
               {(() => {
                 const effectiveNumberOfLines = customNumberOfLines ?? 1;
@@ -356,7 +391,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                 return children;
               })()}
               {!loading && RightIcon && (
-                <RightIcon size={iconSize} className={cn(buttonTextVariants({ variant }))} />
+                <Icon as={RightIcon as LucideIcon} size={iconSize} className={cn(buttonTextVariants({ variant }))} />
               )}
             </>
           )}

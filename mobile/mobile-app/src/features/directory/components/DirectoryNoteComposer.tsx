@@ -129,7 +129,7 @@ export const DirectoryNoteComposer = ({
                   <View className="mt-1 flex-row items-start gap-1.5">
                     {myActiveNote.emoji ? (
                       <View className="mt-0.5">
-                        <NoteIcon name={myActiveNote.emoji} color={colors.primary} />
+                        <NoteIcon name={myActiveNote.emoji} color={colors.primaryInk} />
                       </View>
                     ) : null}
                     <Text className="min-w-0 flex-1 text-sm font-bold text-foreground" numberOfLines={2}>
@@ -157,7 +157,7 @@ export const DirectoryNoteComposer = ({
             {/* Quick Ideas Presets */}
             <View className="gap-2">
               <View className="flex-row items-center gap-2 mb-1">
-                <Sparkles size={16} color={colors.primary} />
+                <Sparkles size={16} color={colors.primaryInk} />
                 <Text className="text-sm font-bold text-foreground">
                   {myActiveNote ? t('change_note', 'Change Note') : t('quick_ideas', 'Quick Ideas')}
                 </Text>
@@ -264,14 +264,14 @@ export const DirectoryNoteComposer = ({
                       <View className="flex-row items-center justify-between">
                         <View className="min-w-0 flex-1 flex-row items-center gap-3 pe-2">
                           <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/15">
-                            <Text className="text-xs font-bold text-primary-ink">{initial}</Text>
+                            <Text skipTranslate className="text-xs font-bold text-primary-ink">{initial}</Text>
                           </View>
                           <View className="min-w-0 flex-1">
                             <View className="flex-row flex-wrap items-center gap-2">
                               <Text className="text-xs font-bold text-foreground">{authorName}</Text>
                               <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                             </View>
-                            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                               {authorUnit}{phoneNum ? ` • ${phoneNum}` : ''}
                             </Text>
                           </View>
@@ -298,7 +298,7 @@ export const DirectoryNoteComposer = ({
                         <View className="flex-row items-start gap-1.5">
                           {note.emoji ? (
                             <View className="mt-0.5">
-                              <NoteIcon name={note.emoji} color={colors.primary} />
+                              <NoteIcon name={note.emoji} color={colors.primaryInk} />
                             </View>
                           ) : null}
                           <Text className="min-w-0 flex-1 text-xs font-semibold leading-snug text-foreground">
@@ -342,7 +342,7 @@ export const DirectoryNoteComposer = ({
               </View>
             ) : (
               <View className="items-center justify-center py-8 px-4 gap-2">
-                <Sparkles size={28} color={colors.primary} />
+                <Sparkles size={28} color={colors.primaryInk} />
                 <Text className="text-center text-sm font-bold text-foreground">
                   {t('no_active_notes_title', 'No active community notes')}
                 </Text>

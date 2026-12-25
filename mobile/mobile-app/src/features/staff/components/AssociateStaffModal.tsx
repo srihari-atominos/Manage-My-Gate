@@ -228,8 +228,8 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
               <View className="mt-3 flex-row items-center gap-3 rounded-xl bg-muted px-3 py-3">
                 <StaffAvatar name={selected.name} photoUrl={selected.photoUrl} size={44} />
                 <View className="min-w-0 flex-1">
-                  <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{selected.name}</Text>
-                  <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                  <Text className="text-sm font-semibold text-foreground" numberOfLines={2}>{selected.name}</Text>
+                  <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
                     {selected.designation || selected.department}
                   </Text>
                 </View>
@@ -255,7 +255,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         </View>
 
         {/* Daily Working Hours & Shift Window */}
-        <View className="mb-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+        <View className="mb-4 rounded-2xl bg-card border border-border p-4 shadow-xs">
           <Text className="mb-1 text-base font-semibold tracking-tight text-foreground">
             Daily Working Hours (Start - End)
           </Text>

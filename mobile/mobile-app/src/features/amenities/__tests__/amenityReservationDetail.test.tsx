@@ -157,8 +157,8 @@ import {
 import {
   ResidentReservationDetailView,
 } from '../components/ResidentReservationDetailView';
-import ReservationDetailScreen from '../../../../app/(resident)/amenities/reservations/[id]';
-import MyBookingsScreen from '../../../../app/(resident)/amenities/my-bookings';
+import ReservationDetailScreen from '../../../../app/(resident)/(home,menu,people,preferences)/amenities/reservations/[id]';
+import MyBookingsScreen from '../../../../app/(resident)/(home,menu,people,preferences)/amenities/my-bookings';
 import {
   AmenityReservation,
   AmenityAccessPass,
@@ -727,7 +727,7 @@ describe('Amenity Management Phase 6C.3: Resident Reservation Detail & Access Pa
       const viewPath = path.resolve(__dirname, '../components/ResidentReservationDetailView.tsx');
       const routePath = path.resolve(
         __dirname,
-        '../../../../app/(resident)/amenities/reservations/[id].tsx'
+        '../../../../app/(resident)/(home,menu,people,preferences)/amenities/reservations/[id].tsx'
       );
 
       const hookSource = fs.readFileSync(hookPath, 'utf8');
@@ -746,7 +746,7 @@ describe('Amenity Management Phase 6C.3: Resident Reservation Detail & Access Pa
       const passPath = path.resolve(__dirname, '../components/ResidentAccessPassCard.tsx');
       const routePath = path.resolve(
         __dirname,
-        '../../../../app/(resident)/amenities/reservations/[id].tsx'
+        '../../../../app/(resident)/(home,menu,people,preferences)/amenities/reservations/[id].tsx'
       );
 
       for (const p of [hookPath, viewPath, passPath, routePath]) {
@@ -761,7 +761,7 @@ describe('Amenity Management Phase 6C.3: Resident Reservation Detail & Access Pa
       const passPath = path.resolve(__dirname, '../components/ResidentAccessPassCard.tsx');
       const routePath = path.resolve(
         __dirname,
-        '../../../../app/(resident)/amenities/reservations/[id].tsx'
+        '../../../../app/(resident)/(home,menu,people,preferences)/amenities/reservations/[id].tsx'
       );
 
       for (const p of [hookPath, viewPath, passPath, routePath]) {
@@ -780,7 +780,7 @@ describe('Amenity Management Phase 6C.3: Resident Reservation Detail & Access Pa
       const viewPath = path.resolve(__dirname, '../components/ResidentReservationDetailView.tsx');
       const routePath = path.resolve(
         __dirname,
-        '../../../../app/(resident)/amenities/reservations/[id].tsx'
+        '../../../../app/(resident)/(home,menu,people,preferences)/amenities/reservations/[id].tsx'
       );
 
       for (const p of [hookPath, viewPath, routePath]) {

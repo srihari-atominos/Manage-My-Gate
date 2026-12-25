@@ -89,7 +89,7 @@ export const SosScreen: React.FC = () => {
       subtitle={t('sos_screen_subtitle', 'Instant Security & Neighbor Alert')}
       showBackButton
     >
-      <View className="flex-1 gap-4 px-4 pt-3">
+      <View className="flex-1 gap-4 px-4 pt-2">
         {error ? <ErrorBanner message={error} onDismiss={clearError} /> : null}
 
         {activeAlerts.map((alert: SosAlertItem) => (
@@ -130,7 +130,7 @@ export const SosScreen: React.FC = () => {
           subtitle={`${neighborEntries.length} villa(s) configured`}
           leftIcon={Users}
           showChevron
-          onPress={() => router.push('/(resident)/sos/neighbors')}
+          onPress={() => router.push('/(resident)/sos/neighbors' as any)}
         />
 
         <Text className="text-sm font-semibold text-foreground text-start mt-1">

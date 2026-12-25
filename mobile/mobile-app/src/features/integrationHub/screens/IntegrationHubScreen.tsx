@@ -113,7 +113,7 @@ export const IntegrationHubScreen: React.FC = () => {
           Prev
         </Button>
 
-        <Text className="min-w-0 flex-1 text-center text-xs font-semibold text-muted-foreground" numberOfLines={1}>
+        <Text className="min-w-0 flex-1 text-center text-xs font-semibold text-muted-foreground" numberOfLines={2}>
           Page {currentPage} of {totalPages}
         </Text>
 
@@ -156,6 +156,16 @@ export const IntegrationHubScreen: React.FC = () => {
       }
     >
       <View className="flex-1 bg-background">
+        {/* Pinned above the list: in the list header it scrolled away
+            with the first rows and could not be reached again. */}
+        <View className="px-screen pb-2 pt-3 tablet:px-6">
+          <SearchFilterBar
+            className="px-0 py-0 border-0"
+                    searchValue={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    searchPlaceholder="Search connections by name or provider..."
+                  />
+        </View>
         <FlatList
           {...scrollHandlerProps}
           key={`connections-${listColumns}`}
@@ -168,11 +178,6 @@ export const IntegrationHubScreen: React.FC = () => {
           ListHeaderComponent={
             <View>
               <View style={{ marginHorizontal: -gutter }}>
-                <SearchFilterBar
-                  searchValue={searchQuery}
-                  onSearchChange={setSearchQuery}
-                  searchPlaceholder="Search connections by name or provider..."
-                />
 
                 {/* Filter chips: scroll on phones, wrap on wide screens (mouse users cannot swipe). */}
                 <View className="py-2">
@@ -193,14 +198,14 @@ export const IntegrationHubScreen: React.FC = () => {
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: isActive }}
                                 className={`min-h-9 flex-row items-center gap-2 rounded-full px-4 shadow-xs ${
-                                  isActive ? 'bg-primary' : 'bg-card'
+                                  isActive ? 'bg-chip' : 'border border-border bg-card'
                                 }`}
                               >
-                                <Text className={`text-xs font-semibold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                                <Text className={`text-xs font-semibold ${isActive ? 'text-chip-foreground' : 'text-muted-foreground'}`}>
                                   {chip.label}
                                 </Text>
                                 <View className={`rounded-full px-2 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
-                                  <Text className={`text-2xs font-bold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                                  <Text className={`text-2xs font-bold ${isActive ? 'text-chip-foreground' : 'text-muted-foreground'}`}>
                                     {chip.count}
                                   </Text>
                                 </View>

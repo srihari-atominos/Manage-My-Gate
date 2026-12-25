@@ -5,10 +5,12 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 const mockReplace = jest.fn();
 const mockLaunch = jest.fn();
 let mockPath = '/dashboard';
+let mockSegments: string[] = [];
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace, push: jest.fn(), navigate: jest.fn(), prefetch: jest.fn(), back: jest.fn() }),
   usePathname: () => mockPath,
+  useSegments: () => mockSegments,
 }));
 jest.mock('expo-blur', () => ({ BlurView: () => null }));
 jest.mock('@/src/features/auth/hooks/useAuth', () => ({
@@ -40,22 +42,27 @@ describe('BottomNavigationBar (iOS dock)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockPath = '/dashboard';
+    mockSegments = [];
   });
 
-  it('shows Home, All, Directory and AI in the dock and Settings on its own', async () => {
+  it('keeps the tab a page was opened from selected', async () => {
+    mockPath = '/amenities/discover';
+    mockSegments = ['(resident)', '(menu)', 'amenities', 'discover'];
     const { getByLabelText } = await renderBar();
-    ['Home', 'All', 'Directory', 'AI', 'Settings'].forEach((label) => {
+    expect(getByLabelText('View All').props.accessibilityState.selected).toBe(true);
+    expect(getByLabelText('Home').props.accessibilityState.selected).toBe(false);
+  });
+
+  it('shows Home, View All, Directory and Settings in one dock', async () => {
+    const { getByLabelText } = await renderBar();
+    ['Home', 'View All', 'Directory', 'Settings'].forEach((label) => {
       expect(getByLabelText(new RegExp(label, 'i'))).toBeTruthy();
     });
   });
 
-  it('opens the AI assistant instead of navigating', async () => {
-    const r = await renderBar();
-    console.log('TJ ' + JSON.stringify(r.toJSON()).slice(0, 300));
-    const { getByLabelText } = r;
-    fireEvent.press(getByLabelText(/^ai/i));
-    expect(mockLaunch).toHaveBeenCalledTimes(1);
-    expect(mockReplace).not.toHaveBeenCalled();
+  it('has no AI tab: the assistant is a floating button, not a destination', async () => {
+    const { queryByLabelText } = await renderBar();
+    expect(queryByLabelText(/^ai$/i)).toBeNull();
   });
 
   it('switches page once on touch-down and ignores the matching release', async () => {

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -101,7 +102,7 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
         <View className="gap-4 pb-4">
           {error && (
             <View accessibilityRole="alert" className="p-3 bg-danger-soft border border-danger/20 rounded-xl flex-row items-center gap-3">
-              <ShieldAlert size={16} className="text-danger shrink-0" />
+              <Icon as={ShieldAlert} size={16} className="text-danger shrink-0" />
               <Text className="text-xs font-semibold text-danger flex-1">{error}</Text>
             </View>
           )}
@@ -116,9 +117,9 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
               className="min-h-[3.25rem] bg-card border border-input rounded-xl px-4 py-3 flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3 flex-1 min-w-0 me-2">
-                <Building2 size={18} className="text-primary shrink-0" />
+                <Icon as={Building2} size={18} className="text-primary shrink-0" />
                 <View className="flex-1 min-w-0">
-                  <Text numberOfLines={1} className={`text-sm font-semibold ${villaId ? 'text-foreground' : 'text-muted-foreground'}`}>
+                  <Text numberOfLines={2} className={`text-sm font-semibold ${villaId ? 'text-foreground' : 'text-muted-foreground'}`}>
                     {residentName ? residentName : villaName}
                   </Text>
                   {residentName && (

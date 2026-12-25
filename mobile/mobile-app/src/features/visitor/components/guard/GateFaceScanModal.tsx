@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Image, Modal, Pressable, ActivityIndicator, ScrollView, Platform, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -346,7 +347,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
     if (staffDoneMsg) {
       return (
         <View className="flex-1 bg-background px-6 justify-center items-center gap-4">
-          <CheckCircle2 size={56} className="text-emerald-500" />
+          <Icon as={CheckCircle2} size={56} className="text-success" />
           <Text className="text-lg font-bold text-foreground text-center">{staffDoneMsg}</Text>
           <View className="flex-row gap-3 w-full mt-2">
             <Button variant="outline" className="flex-1" onPress={resetState}>
@@ -369,7 +370,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
           <View className="p-4 rounded-2xl bg-card border border-border mb-4">
             <View className="flex-row items-center justify-between mb-3">
               <View className="flex-row items-center flex-1 min-w-0 me-2">
-                <CheckCircle2 size={22} className="text-emerald-500 me-2 shrink-0" />
+                <Icon as={CheckCircle2} size={22} className="text-success me-2 shrink-0" />
                 <Text className="text-base font-bold text-foreground" numberOfLines={1}>
                   {summary.visitorName}
                 </Text>
@@ -380,7 +381,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
                 size="sm"
               />
             </View>
-            <View className="pt-2 border-t border-border/60">
+            <View className="pt-2 border-t border-border">
               <DetailRow label={t('category', 'Category')} value={isExit ? 'Currently Inside (Check-Out)' : 'Visitor Pass (Check-In)'} />
               <DetailRow label={t('pass_type', 'Pass Type')} value={summary.passType} />
               {summary.code ? <DetailRow label={t('pass_code', 'Pass Code')} value={summary.code} /> : null}
@@ -392,7 +393,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
           </View>
           <View className="flex-row gap-3">
             <Button variant="outline" className="flex-1" disabled={submitting} onPress={resetState}>
-              <RefreshCcw size={15} className="text-foreground me-1.5" />
+              <Icon as={RefreshCcw} size={15} className="text-foreground me-1.5" />
               <Text className="text-sm font-semibold text-foreground">{t('rescan', 'Rescan')}</Text>
             </Button>
             <Button
@@ -432,7 +433,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
           </View>
           <View className="flex-row gap-3">
             <Button variant="outline" className="flex-1" disabled={submitting} onPress={resetState}>
-              <RefreshCcw size={15} className="text-foreground me-1.5" />
+              <Icon as={RefreshCcw} size={15} className="text-foreground me-1.5" />
               <Text className="text-sm font-semibold text-foreground">{t('rescan', 'Rescan')}</Text>
             </Button>
             <Button variant="default" className="flex-1" disabled={submitting} onPress={handleConfirmStaff}>
@@ -551,7 +552,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
               <AlertTriangle size={28} color="#dc2626" style={{ marginRight: 12 }} />
             )}
             <View className="flex-1">
-              <Text className="text-sm font-bold text-destructive">
+              <Text className="text-sm font-bold text-[#FFB4B4]">
                 {t('blacklist_lookalike_warning', 'Resembles a restricted visitor - verify ID')}
               </Text>
               <Text className="text-xs text-foreground" numberOfLines={2}>
@@ -566,11 +567,11 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
           <View className="px-4" style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}>
             <View
               accessibilityRole="alert"
-              className="gap-3 overflow-hidden rounded-3xl border border-red-400/50 p-4"
+              className="gap-3 overflow-hidden rounded-3xl border border-danger/50 p-4"
             >
               <BlurView intensity={50} tint="dark" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
               <View className="flex-row items-start gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-red-500/20">
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-danger/20">
                   <XCircle size={22} color="#F87171" />
                 </View>
                 <View className="min-w-0 flex-1">
@@ -580,7 +581,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
               </View>
               <View className="flex-row gap-3">
                 <Button variant="default" className="flex-1" onPress={resetState}>
-                  <RefreshCcw size={15} className="text-primary-foreground me-1.5" />
+                  <Icon as={RefreshCcw} size={15} className="text-primary-foreground me-1.5" />
                   <Text className="text-sm font-semibold text-primary-foreground">{t('try_again', 'Try Again')}</Text>
                 </Button>
                 {onFallbackToQr ? (
@@ -607,9 +608,9 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
             style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}
           >
             {error ? (
-              <View className="w-full overflow-hidden rounded-2xl border border-red-400/50 px-3.5 py-2.5">
+              <View className="w-full overflow-hidden rounded-2xl border border-danger/50 px-3.5 py-2.5">
                 <BlurView intensity={40} tint="dark" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
-                <Text className="text-center text-xs font-semibold text-red-200">{error}</Text>
+                <Text className="text-center text-xs font-semibold text-[#FFB4B4]">{error}</Text>
               </View>
             ) : null}
             {cameraMode ? (

@@ -250,7 +250,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
 
         {/* Details Table */}
         {!loading ? (
-          <View className="rounded-2xl border border-border/60 bg-card px-4 py-1 shadow-xs">
+          <View className="rounded-2xl border border-border bg-card px-4 py-1 shadow-xs">
             <DetailRow
               label={t('organization', 'Community')}
               value={inviteDetails?.orgName || '—'}

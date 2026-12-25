@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -487,7 +488,7 @@ export default function PayOnlineExpenseScreen() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView {...screenScrollProps}
           className="flex-1"
-          contentContainerClassName="pb-32 pt-4"
+          contentContainerClassName="pb-32 pt-2"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -495,10 +496,10 @@ export default function PayOnlineExpenseScreen() {
           {/* PAGE 1: Details (Expense Name & Type only) */}
           {page === 'details' && (
             <>
-              <View className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <View className="flex-row items-center gap-3">
                   <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
-                    <CreditCard size={20} className="text-primary" />
+                    <Icon as={CreditCard} size={20} className="text-primary" />
                   </View>
                   <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Expense Details</Text>
                 </View>
@@ -521,7 +522,7 @@ export default function PayOnlineExpenseScreen() {
               </View>
 
               <View className="flex-row items-start gap-3 rounded-2xl bg-info-soft p-3">
-                <Sparkles size={16} className="text-info mt-0.5" />
+                <Icon as={Sparkles} size={16} className="text-info mt-0.5" />
                 <View className="flex-1">
                   <Text className="text-xs font-semibold text-foreground">Open External Payment Platform</Text>
                   <Text className="text-xs font-medium text-muted-foreground mt-0.5">
@@ -544,7 +545,7 @@ export default function PayOnlineExpenseScreen() {
                             {app.icon ? (
                               <Image source={{ uri: app.icon }} style={{ width: 40, height: 40 }} />
                             ) : (
-                              <Text className="text-lg font-bold text-primary">{app.label.charAt(0)}</Text>
+                              <Text className="text-lg font-bold text-primary-ink">{app.label.charAt(0)}</Text>
                             )}
                           </View>
                           <Text numberOfLines={1} className="text-[0.6875rem] text-foreground">{app.label}</Text>
@@ -583,11 +584,11 @@ export default function PayOnlineExpenseScreen() {
           {page === 'receipt' && (
             <>
               {/* Summary Card with Expense Name & Category */}
-              <View className="gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="gap-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <View className="flex-row items-center justify-between gap-2">
                   <View className="flex-row items-center gap-3 flex-1 min-w-0">
                     <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
-                      <CreditCard size={20} className="text-primary" />
+                      <Icon as={CreditCard} size={20} className="text-primary" />
                     </View>
                     <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Expense Details</Text>
                   </View>
@@ -607,11 +608,11 @@ export default function PayOnlineExpenseScreen() {
               </View>
 
               {/* Receipt Upload & Live Photo Capture Card */}
-              <View className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <View className="flex-row items-center justify-between gap-2">
                   <View className="flex-row items-center gap-3 flex-1 min-w-0">
                     <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
-                      <Scan size={20} className="text-primary" />
+                      <Icon as={Scan} size={20} className="text-primary" />
                     </View>
                     <Text
                       accessibilityRole="header"
@@ -623,7 +624,7 @@ export default function PayOnlineExpenseScreen() {
                     </Text>
                   </View>
                   <View className="flex-row items-center gap-1 rounded-md bg-primary/10 px-2 py-1 shrink-0">
-                    <Sparkles size={12} className="text-primary" />
+                    <Icon as={Sparkles} size={12} className="text-primary" />
                     <Text className="text-micro font-bold tracking-widest text-primary-ink">OCR AUTO-EXTRACT</Text>
                   </View>
                 </View>
@@ -636,7 +637,7 @@ export default function PayOnlineExpenseScreen() {
                         <Image accessible accessibilityLabel="Attached receipt" source={{ uri: receiptFile.uri }} className="h-16 w-16 rounded-lg bg-card" resizeMode="cover" />
                       ) : (
                         <View className="h-16 w-16 items-center justify-center rounded-lg bg-primary/10">
-                          <Receipt size={24} className="text-primary" />
+                          <Icon as={Receipt} size={24} className="text-primary" />
                         </View>
                       )}
                       <View className="flex-1 min-w-0">
@@ -655,7 +656,7 @@ export default function PayOnlineExpenseScreen() {
                         accessibilityLabel="Remove receipt"
                         className="h-touch w-touch items-center justify-center rounded-full active:bg-danger-soft"
                       >
-                        <Trash2 size={20} className="text-danger" />
+                        <Icon as={Trash2} size={20} className="text-danger" />
                       </Pressable>
                     </View>
 
@@ -731,9 +732,9 @@ export default function PayOnlineExpenseScreen() {
                     }`}
                   >
                     {ocrFeedback.tone === 'success' ? (
-                      <CheckCircle2 size={16} className="text-success mt-0.5" />
+                      <Icon as={CheckCircle2} size={16} className="text-success mt-0.5" />
                     ) : (
-                      <AlertTriangle size={16} className={ocrFeedback.tone === 'warning' ? 'text-warning mt-0.5' : 'text-danger mt-0.5'} />
+                      <Icon as={AlertTriangle} size={16} className={ocrFeedback.tone === 'warning' ? 'text-warning mt-0.5' : 'text-danger mt-0.5'} />
                     )}
                     <Text className="flex-1 text-xs text-foreground font-medium">
                       {ocrFeedback.message}
@@ -744,9 +745,9 @@ export default function PayOnlineExpenseScreen() {
 
               {/* Extracted Line Items Preview if available */}
               {items.length > 0 && (
-                <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+                <View className="rounded-3xl bg-card border border-border p-4 shadow-sm">
                   <View className="flex-row items-center gap-2 mb-1">
-                    <List size={18} className="text-primary" />
+                    <Icon as={List} size={18} className="text-primary" />
                     <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Extracted Line Items ({items.length})</Text>
                   </View>
                   {items.map((it, idx) => (
@@ -766,11 +767,11 @@ export default function PayOnlineExpenseScreen() {
                 <ErrorBanner message={saveError} onDismiss={() => setSaveError(null)} />
               )}
 
-              <View className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <View className="flex-row items-center justify-between gap-2">
                   <View className="flex-row items-center gap-3 flex-1 min-w-0">
                     <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
-                      <FileText size={20} className="text-primary" />
+                      <Icon as={FileText} size={20} className="text-primary" />
                     </View>
                     <Text
                       accessibilityRole="header"
@@ -788,7 +789,7 @@ export default function PayOnlineExpenseScreen() {
                       </Text>
                     </View>
                     <View className="flex-row items-center gap-1 rounded-full bg-success-soft px-2 py-1">
-                      <Check size={12} className="text-success" />
+                      <Icon as={Check} size={12} className="text-success" />
                       <Text className="text-2xs font-bold text-success">Status: PAID</Text>
                     </View>
                   </View>
@@ -823,9 +824,9 @@ export default function PayOnlineExpenseScreen() {
                     }`}
                   >
                     {Number.isFinite(numAmount) && Math.abs(numAmount - receiptOcrAmount) <= 0.01 ? (
-                      <ShieldCheck size={18} className="text-success shrink-0" />
+                      <Icon as={ShieldCheck} size={18} className="text-success shrink-0" />
                     ) : (
-                      <AlertTriangle size={18} className="text-warning shrink-0" />
+                      <Icon as={AlertTriangle} size={18} className="text-warning shrink-0" />
                     )}
                     <View className="flex-1">
                       <Text className="text-xs font-bold text-foreground">

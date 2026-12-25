@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import Animated from 'react-native-reanimated';
+import { enter } from '../../lib/theme/motion';
 import {
   View,
   Modal,
@@ -141,7 +143,11 @@ function BottomSheet({
       visible={visible}
       transparent
       statusBarTranslucent={false}
-      animationType="slide"
+      // The window itself does not animate: `animationType="slide"` dragged the
+      // backdrop up with the sheet, so the dimming arrived as a grey rectangle
+      // sliding in from the bottom. The backdrop fades and the sheet springs,
+      // which is how a sheet behaves everywhere else on the platform.
+      animationType="none"
       onRequestClose={handleClose}
       testID={testID || 'bottom-sheet-modal'}
     >
@@ -162,16 +168,22 @@ function BottomSheet({
           paddingBottom: Platform.OS === 'web' ? webKeyboardPadding : androidKeyboardPadding,
         }}
       >
-        {/* Backdrop */}
-        <Pressable
-          className="absolute inset-0"
-          style={{ zIndex: 1, backgroundColor: colors.overlay }}
-          onPress={handleClose}
-          accessible={false}
-        />
+        {/* Backdrop — fades in behind the sheet */}
+        <Animated.View
+          entering={enter.fade()}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1 }}
+        >
+          <Pressable
+            className="absolute inset-0"
+            style={{ backgroundColor: colors.overlay }}
+            onPress={handleClose}
+            accessible={false}
+          />
+        </Animated.View>
 
-        {/* Content Box */}
-        <View
+        {/* Content Box — springs up from the bottom edge */}
+        <Animated.View
+          entering={enter.sheet()}
           style={[
             {
               ...(resolvedHeight !== undefined ? { height: resolvedHeight } : {}),
@@ -193,6 +205,7 @@ function BottomSheet({
               <Text
                 className={`${bottomSheetTitleVariants()} me-3 min-w-0 flex-1`}
                 numberOfLines={1}
+                adjustsFontSizeToFit
                 minimumFontScale={0.75}
                 accessibilityRole="header"
               >
@@ -248,7 +261,7 @@ function BottomSheet({
               {footer}
             </View>
           )}
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
       </KeyboardLiftContext.Provider>
     </Modal>

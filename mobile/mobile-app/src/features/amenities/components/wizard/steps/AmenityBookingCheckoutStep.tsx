@@ -4,6 +4,7 @@
  * and Payment Method Selection (Wallet / Razorpay / Free / Staff) into a single decisive checkout screen.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -132,7 +133,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <Clock size={18} className={isHoldExpired ? 'text-destructive' : 'text-primary'} />
+              <Icon as={Clock} size={18} className={isHoldExpired ? 'text-destructive' : 'text-primary'} />
               <Text className={`font-bold text-xs ${isHoldExpired ? 'text-destructive' : 'text-primary-ink'}`}>
                 {isHoldExpired
                   ? t('amenity_booking_hold_expired', 'Hold expired')
@@ -148,7 +149,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
           </View>
           {isHoldExpired ? (
             <Button variant="outline" size="sm" onPress={onRestartBooking} className="self-start mt-3 flex-row gap-2">
-              <RotateCcw size={14} className="text-foreground" />
+              <Icon as={RotateCcw} size={14} className="text-foreground" />
               <Text className="text-xs font-semibold text-foreground">
                 {t('amenity_booking_pick_again', 'Choose a new time')}
               </Text>
@@ -193,7 +194,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
       {/* Approval Required Warning */}
       {requiresApproval && (
         <View className="p-4 rounded-2xl bg-warning-soft border border-warning/20 flex-row items-center gap-3">
-          <AlertCircle size={20} className="text-warning shrink-0" />
+          <Icon as={AlertCircle} size={20} className="text-warning shrink-0" />
           <View className="flex-1">
             <Text className="text-xs font-bold text-warning">
               {t('approval_required', 'Requires Community Approval')}
@@ -291,7 +292,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
             onValueChange={(v) => onPaymentMethodChange(v as BookingPaymentMethod)}
           />
           {walletShort ? (
-            <View className="pt-2 border-t border-border/50 gap-2">
+            <View className="pt-2 border-t border-border gap-2">
               <Text className="text-xs font-medium text-danger">
                 {t(
                   'amenity_booking_wallet_short',
@@ -342,7 +343,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
             className="px-4 flex-row items-center gap-2"
             accessibilityLabel="Change details"
           >
-            <RotateCcw size={16} className="text-foreground" />
+            <Icon as={RotateCcw} size={16} className="text-foreground" />
             <Text className="font-semibold text-foreground text-xs">
               {t('change', 'Change')}
             </Text>

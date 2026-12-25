@@ -9,6 +9,7 @@
  * - Lifecycle-aware pass selection when multiple passes exist.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import {
@@ -159,7 +160,7 @@ export function ResidentAccessPassCard({
         testID={testID}
         className={`items-center gap-3 rounded-3xl border border-destructive/40 bg-card p-5 ${className}`}>
         <View className="h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-          <ShieldAlert size={26} className="text-destructive" />
+          <Icon as={ShieldAlert} size={26} className="text-destructive" />
         </View>
         <View className="items-center gap-1">
           <Text className="font-bold text-base text-foreground">Digital Access Pass</Text>
@@ -179,7 +180,7 @@ export function ResidentAccessPassCard({
         testID={testID}
         className={`items-center gap-3 rounded-3xl border border-border bg-card p-5 ${className}`}>
         <View className="h-12 w-12 items-center justify-center rounded-full bg-muted">
-          <CheckCircle2 size={26} className="text-muted-foreground" />
+          <Icon as={CheckCircle2} size={26} className="text-muted-foreground" />
         </View>
         <View className="items-center gap-1">
           <Text className="font-bold text-base text-foreground">Digital Access Pass</Text>
@@ -200,7 +201,7 @@ export function ResidentAccessPassCard({
         testID={testID}
         className={`items-center gap-3 rounded-3xl border border-border bg-card p-5 ${className}`}>
         <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
-          <Clock size={24} className="text-muted-foreground" />
+          <Icon as={Clock} size={24} className="text-muted-foreground" />
         </View>
         <View className="items-center gap-1">
           <Text className="font-bold text-base text-foreground">Digital Access Pass</Text>
@@ -224,7 +225,7 @@ export function ResidentAccessPassCard({
         testID={testID}
         className={`items-center gap-3 rounded-3xl border border-primary/30 bg-card p-5 ${className}`}>
         <View className="h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-          <DoorOpen size={26} className="text-primary" />
+          <Icon as={DoorOpen} size={26} className="text-primary" />
         </View>
         <View className="items-center gap-1">
           <Text className="font-bold text-base text-foreground">Digital Access Pass</Text>
@@ -254,7 +255,7 @@ export function ResidentAccessPassCard({
         testID={testID}
         className={`shadow-xs items-center gap-3 rounded-3xl border border-border bg-card p-5 ${className}`}>
         <View className="flex-row items-center gap-2">
-          <QrCode size={18} className="text-primary" />
+          <Icon as={QrCode} size={18} className="text-primary" />
           <Text className="font-bold text-base text-foreground">Digital Access Pass</Text>
         </View>
 
@@ -304,7 +305,7 @@ export function ResidentAccessPassCard({
       testID={testID}
       className={`items-center gap-3 rounded-3xl border border-border bg-card p-5 ${className}`}>
       <View className="h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-        <QrCode size={24} className="text-primary" />
+        <Icon as={QrCode} size={24} className="text-primary" />
       </View>
       <View className="items-center gap-1">
         <Text className="font-bold text-base text-foreground">Digital Access Pass</Text>

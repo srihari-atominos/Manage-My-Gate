@@ -1,77 +1,88 @@
 import React from 'react';
 import { View } from 'react-native';
 import { FeatureIcon } from './FeatureIcon';
-import { brand } from '../../lib/theme/tokens';
 import { useTheme } from '../../lib/theme/useTheme';
-import { useResponsive } from '../../lib/theme/responsive';
 import { uiScale } from '../../src/utils/uiScale';
 
 /**
  * The one feature icon used by the dashboard Quick Actions, All Features and
- * Customise screens. Spec (identical everywhere, every platform):
- *   tile 48x48, radius 14, wash #FFF1E6, soft orange shadow
- *   glyph 24x24, stroke 1.75, colour #E87522, duotone fill (18% of the same orange)
+ * Customise screens.
+ *
+ * It is a circle, not a rounded square: the app's controls are all pills, and
+ * a round glyph tile is the only shape that sits correctly next to them.
+ *
+ *   mono    warm brand wash, orange-ink glyph — the default. It carries the
+ *           app icon's colour instead of reading as a grid of black dots,
+ *           and `primaryInk` keeps the glyph legible on a white canvas.
+ *   orange  solid brand circle, ink glyph — marks the one lead action
+ *   navy    alias of mono, kept so existing call sites keep working
  */
 export const FEATURE_ICON_TILE = 48;
 export const FEATURE_ICON_GLYPH = 24;
-export const FEATURE_ICON_STROKE = 1.75;
-export const FEATURE_ICON_RADIUS = 14;
+export const FEATURE_ICON_STROKE = 1.9;
+/** Kept for callers that still read it; the tile itself is a circle. */
+export const FEATURE_ICON_RADIUS = 9999;
 
 export interface PremiumIconTileProps {
   /** Key into the shared icon mapping in components/ui/FeatureIcon.tsx. */
   iconName: string;
-  /** Accepted for backward compatibility; the tile always uses the brand orange. */
+  /** Accepted for backward compatibility; the tile derives its colours from the theme. */
   color?: string;
   /** Tile edge in points. Defaults to 48. */
   size?: number;
-  /** 'navy' = navy outline with an orange fill on a warm wash (All Features). Default 'mono' (follows the theme: light box and dark glyph; reversed on tablets in dark mode). */
   variant?: 'mono' | 'orange' | 'navy';
 }
 
 export const PremiumIconTile: React.FC<PremiumIconTileProps> = ({ iconName, size, variant = 'mono' }) => {
-  const { isDark } = useTheme();
-  // Phones keep the light tile in both themes; only tablets flip it for dark mode.
-  const { isTablet } = useResponsive();
-  const flip = isDark && isTablet;
+  const { colors, isDark } = useTheme();
   const tile = size ?? Math.round(FEATURE_ICON_TILE * uiScale);
   const glyph = Math.round(tile * (FEATURE_ICON_GLYPH / FEATURE_ICON_TILE));
-  const mono = variant === 'mono';
-  const navy = variant === 'navy';
-  // mono: white box with black glyph; tablets in dark mode get a dark box with white glyph. navy / orange kept for reuse.
-  const ink = mono ? (flip ? '#F5F7FB' : '#0B0B0F') : navy ? (isDark ? '#E6ECFA' : brand.navySoft) : brand.iconInk;
-  const fill = mono ? (flip ? 'rgba(245, 247, 251, 0.14)' : 'rgba(11, 11, 15, 0.08)') : navy ? 'rgba(255, 138, 36, 0.9)' : 'rgba(232, 117, 34, 0.18)';
-  // mono box: card surface with a slight orange coating (warm tint, orange rim, soft orange glow)
-  const box = mono
-    ? (flip ? '#231F26' : '#FFFAF5')
-    : isDark ? 'rgba(232, 117, 34, 0.16)' : brand.iconWash;
+
+  let box: string;
+  let ink: string;
+  let fill: string;
+  let border: string;
+
+  if (variant === 'orange') {
+    box = colors.primary;
+    ink = colors.onPrimary;
+    fill = 'rgba(16, 29, 53, 0.16)';
+    border = 'transparent';
+  } else if (variant === 'navy') {
+    box = isDark ? colors.cardInkSoft : '#FBEEE2';
+    ink = isDark ? colors.onCardInk : colors.primaryInk;
+    fill = isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 138, 36, 0.22)';
+    border = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255, 138, 36, 0.20)';
+  } else {
+    box = isDark ? 'rgba(255, 138, 36, 0.16)' : '#FFF1E4';
+    ink = colors.primaryInk;
+    fill = isDark ? 'rgba(255, 138, 36, 0.22)' : 'rgba(255, 138, 36, 0.20)';
+    border = isDark ? 'rgba(255, 138, 36, 0.24)' : 'rgba(255, 138, 36, 0.22)';
+  }
+
   return (
-  <View
-    style={{
-      width: tile,
-      height: tile,
-      borderRadius: FEATURE_ICON_RADIUS * uiScale,
-      backgroundColor: box,
-      borderWidth: mono ? 1 : 0,
-      borderColor: mono ? 'rgba(255, 138, 36, 0.5)' : 'rgba(11, 11, 15, 0.08)',
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: mono ? brand.orange : brand.iconInk,
-      shadowOpacity: mono ? (flip ? 0.3 : isDark ? 0.45 : 0.22) : isDark ? 0 : 0.1,
-      shadowRadius: 6,
-      shadowOffset: { width: 0, height: 2 },
-      elevation: 1,
-    }}
-    accessibilityElementsHidden
-    importantForAccessibility="no-hide-descendants"
-  >
-    <FeatureIcon
-      iconName={iconName}
-      color={ink}
-      fill={fill}
-      size={glyph}
-      strokeWidth={FEATURE_ICON_STROKE}
-    />
-  </View>
+    <View
+      style={{
+        width: tile,
+        height: tile,
+        borderRadius: tile / 2,
+        backgroundColor: box,
+        borderWidth: border === 'transparent' ? 0 : 1,
+        borderColor: border,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <FeatureIcon
+        iconName={iconName}
+        color={ink}
+        fill={fill}
+        size={glyph}
+        strokeWidth={FEATURE_ICON_STROKE}
+      />
+    </View>
   );
 };
 

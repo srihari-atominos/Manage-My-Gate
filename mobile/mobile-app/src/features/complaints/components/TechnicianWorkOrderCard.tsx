@@ -86,7 +86,7 @@ export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = (
           </View>
           {item.residentName && (
             <View className="flex-row items-center justify-between gap-2">
-              <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                 Resident: {item.residentName}
               </Text>
               {item.residentMobile && (

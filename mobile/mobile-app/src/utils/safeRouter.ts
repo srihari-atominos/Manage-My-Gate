@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useRouter as useExpoRouter } from 'expo-router';
+import { markReplace } from './navTrail';
 
 /**
  * Drop-in replacement for expo-router's useRouter that swallows accidental repeats.
@@ -38,6 +39,9 @@ export function useRouter() {
         if (key === lastKey && now - lastAt < GUARD_MS) return undefined;
         lastKey = key;
         lastAt = now;
+        // The trail has to know a replace from a push: a replaced page is gone
+        // from history, so Back must not try to return to it.
+        if (kind === 'replace') markReplace();
         return (router as any)[kind](href, ...rest);
       };
     return {

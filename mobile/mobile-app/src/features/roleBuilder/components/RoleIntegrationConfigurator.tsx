@@ -38,7 +38,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
   if (!isOpen) return null;
 
   return (
-    <View className="mt-3 gap-3 border-t border-border/60 pt-3">
+    <View className="mt-3 gap-3 border-t border-border pt-3">
       {/* Title Header */}
       <View className="flex-row items-center gap-3">
         <View className="h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
@@ -131,7 +131,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
 
             {/* Configured Connections List */}
             {filteredConnections.length === 0 ? (
-              <View className="items-center border-t border-border/60 px-3 py-3">
+              <View className="items-center border-t border-border px-3 py-3">
                 <Text className="text-center text-2xs text-muted-foreground">
                   No active {selectedProvider.toUpperCase()} connections in Integration Hub.
                 </Text>
@@ -147,7 +147,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
                     activeOpacity={0.7}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: isChecked }}
-                    className="min-h-touch flex-row items-center justify-between gap-2 border-t border-border/60 px-3 py-3"
+                    className="min-h-touch flex-row items-center justify-between gap-2 border-t border-border px-3 py-3"
                   >
                     <View className="min-w-0 flex-1">
                       <Text className="text-xs font-bold text-foreground">

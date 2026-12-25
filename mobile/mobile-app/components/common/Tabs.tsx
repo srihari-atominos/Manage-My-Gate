@@ -43,7 +43,7 @@ export const Tabs = ({
               hitSlop={{ top: 4, bottom: 4 }}
               className={cn(
                 'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
-                isActive ? 'bg-primary' : 'bg-card shadow-xs',
+                isActive ? 'bg-chip' : 'border border-border bg-card',
                 tabClassName
               )}
             >
@@ -52,7 +52,7 @@ export const Tabs = ({
                 numberOfLines={1}
                 className={cn(
                   'text-xs',
-                  isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                  isActive ? 'font-bold text-chip-foreground' : 'font-semibold text-muted-foreground'
                 )}
               >
                 {tab.label}

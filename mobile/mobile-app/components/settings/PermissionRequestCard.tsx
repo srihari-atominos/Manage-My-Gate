@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { ShieldAlert, CheckCircle2 } from 'lucide-react-native';
@@ -27,7 +28,7 @@ export const PermissionRequestCard = ({
   return (
     <View
       className={cn(
-        'rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
+        'rounded-3xl bg-card border border-border p-4 shadow-sm',
         className
       )}
     >
@@ -39,9 +40,9 @@ export const PermissionRequestCard = ({
           )}
         >
           {isGranted ? (
-            <CheckCircle2 size={20} className="text-success" />
+            <Icon as={CheckCircle2} size={20} className="text-success" />
           ) : (
-            <ShieldAlert size={20} className="text-warning" />
+            <Icon as={ShieldAlert} size={20} className="text-warning" />
           )}
         </View>
         <View className="min-w-0 flex-1">

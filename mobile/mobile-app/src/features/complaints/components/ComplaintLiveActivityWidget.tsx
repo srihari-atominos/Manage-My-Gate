@@ -157,7 +157,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
                 key={item._id}
                 onPress={() => setSelectedComplaint(item)}
                 accessibilityRole="button"
-                className="flex-row items-center justify-between gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
+                className="flex-row items-center justify-between gap-3 rounded-2xl bg-card border border-border p-4 shadow-xs"
               >
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
                   <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">

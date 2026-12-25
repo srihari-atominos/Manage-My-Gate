@@ -61,7 +61,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
         </Text>
 
         {/* One compact row per voice: avatar · name + tone · play · selected tick */}
-        <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+        <View className="overflow-hidden rounded-2xl border border-border bg-card">
           {presets.map((preset, index) => {
             const isSelected = preset.id === selectedVoiceId;
             const isPreviewing = previewingVoiceId === preset.id;
@@ -75,7 +75,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                 testID={`voice-preset-${preset.id}`}
                 accessibilityState={{ selected: isSelected }}
                 className={`flex-row items-center gap-3 px-3 py-2.5 active:bg-muted ${
-                  index > 0 ? 'border-t border-border/50' : ''
+                  index > 0 ? 'border-t border-border' : ''
                 } ${isSelected ? 'bg-primary/10' : ''}`}
               >
                 <View
@@ -94,7 +94,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                   <Text numberOfLines={1} className="text-sm font-bold text-foreground">
                     {preset.name}
                   </Text>
-                  <Text numberOfLines={1} className="text-2xs font-medium capitalize text-muted-foreground">
+                  <Text numberOfLines={2} className="text-2xs font-medium capitalize text-muted-foreground">
                     {`${preset.gender} · ${preset.tone}`}
                   </Text>
                 </View>

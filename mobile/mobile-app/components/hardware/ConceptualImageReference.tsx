@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Image, ImageSourcePropType } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -23,7 +24,7 @@ export const ConceptualImageReference = ({
     <View
       style={{ width: width as any, height: height as any }}
       className={cn(
-        'overflow-hidden rounded-2xl border border-border/60 bg-muted',
+        'overflow-hidden rounded-2xl border border-border bg-muted',
         className
       )}
     >
@@ -36,7 +37,7 @@ export const ConceptualImageReference = ({
         />
       ) : (
         <View className="flex-1 items-center justify-center p-4">
-          <FileImage size={32} className="mb-2 text-muted-foreground/50" />
+          <Icon as={FileImage} size={32} className="mb-2 text-muted-foreground/50" />
           <Text className="text-center text-xs font-semibold text-muted-foreground">
             [Image Reference]
           </Text>

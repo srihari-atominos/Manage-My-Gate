@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect } from 'react';
 import { View, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -136,7 +137,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
               accessibilityRole="alert"
               className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
-            <AlertCircle size={18} className="text-danger" />
+            <Icon as={AlertCircle} size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
@@ -195,7 +196,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
 
                 {isSelected ? (
                   <View className="w-5 h-5 rounded-full bg-primary items-center justify-center ms-1 shrink-0">
-                    <Check size={12} className="text-primary-foreground" />
+                    <Icon as={Check} size={12} className="text-primary-foreground" />
                   </View>
                 ) : null}
               </TouchableOpacity>

@@ -114,7 +114,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
       <View className="gap-4 pb-6">
         {/* Preset Archetypes (when creating new role) */}
         {!role && (
-          <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
             <Text className="text-sm font-bold tracking-tight text-foreground">Community Default Templates</Text>
             <Text className="text-2xs font-medium text-muted-foreground">
               Tap a preset to load its recommended baseline permissions, then customize freely:
@@ -157,7 +157,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
           />
 
           {/* Scope Archetype Selector: Global, Unit, Community Staff, Unit Staff */}
-          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="rounded-2xl border border-border bg-card p-4 shadow-xs">
             <Text className="mb-1 text-sm font-bold tracking-tight text-foreground">Role Scope & Tenancy Archetype</Text>
             <Text className="mb-3 text-2xs font-medium text-muted-foreground">
               Choose how this role behaves across community facilities and residential units:
@@ -215,7 +215,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
           ) : null}
 
           {/* Integration Hub Drawer Card */}
-          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="rounded-2xl border border-border bg-card p-4 shadow-xs">
             <TouchableOpacity
               onPress={toggleIntegrationDrawer}
               activeOpacity={0.7}
@@ -265,7 +265,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
           {/* Granular Permissions Section */}
           <View className="mt-1">
             {isPermissionsLoading ? (
-              <View className="items-center justify-center rounded-2xl border border-border/60 bg-card py-6">
+              <View className="items-center justify-center rounded-2xl border border-border bg-card py-6">
                 <AppLoader variant="inline" />
                 <Text className="mt-2 text-xs font-medium text-muted-foreground">Loading permissions matrix...</Text>
               </View>

@@ -168,7 +168,7 @@ export function NoticeCard({
       }
       className={`mb-3 ${cardToneClass}`}
     >
-      <View className="mt-3 gap-3 border-t border-border/60 pt-3">
+      <View className="mt-3 gap-3 border-t border-border pt-3">
         {/* Notice Description Snippet */}
         {notice?.description ? (
           <TouchableOpacity

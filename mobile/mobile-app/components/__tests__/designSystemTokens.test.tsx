@@ -197,7 +197,15 @@ describe('design system — guardrails', () => {
         </View>
     );
     const tree = JSON.stringify(view.toJSON());
-    for (const token of ['bg-card', 'border-input', 'text-foreground', 'bg-primary', 'text-primary-foreground']) {
+    // `bg-foreground/[...]` is the quiet button's glass tint: still a theme
+    // token, so it inverts with the canvas, which is what this guards.
+    for (const token of [
+      'bg-foreground/',
+      'border-input',
+      'text-foreground',
+      'bg-primary',
+      'text-primary-foreground',
+    ]) {
       expect(tree).toContain(token);
     }
   });

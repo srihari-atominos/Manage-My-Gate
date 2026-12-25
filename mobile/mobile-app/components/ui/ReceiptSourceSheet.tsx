@@ -43,14 +43,14 @@ export function ReceiptSourceSheet() {
             accessibilityRole="button"
             accessibilityLabel={o.label}
             onPress={() => finish(o.key)}
-            className="min-h-[3.5rem] flex-row items-center gap-4 rounded-2xl border border-border/60 bg-card px-4 py-3 active:opacity-70"
+            className="min-h-[3.5rem] flex-row items-center gap-4 rounded-2xl border border-border bg-card px-4 py-3 active:opacity-70"
           >
             <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
               <Icon as={o.icon} size={22} className="text-primary" />
             </View>
             <View className="min-w-0 flex-1">
               <Text className="text-sm font-bold text-foreground">{o.label}</Text>
-              <Text className="text-xs text-muted-foreground" numberOfLines={1}>{o.hint}</Text>
+              <Text className="text-xs text-muted-foreground" numberOfLines={2}>{o.hint}</Text>
             </View>
           </Pressable>
         ))}

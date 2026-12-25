@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { View, Text } from 'react-native';
@@ -101,8 +102,8 @@ export const VisitorProviderConfigSheet: React.FC<VisitorProviderConfigSheetProp
             disabled={isOthers ? !customProvider.trim() : !selectedOption}
           >
             <View className="flex-row items-center gap-1.5">
-              <Plus size={16} color="#FFFFFF" />
-              <Text className="text-white font-semibold text-sm">Save</Text>
+              <Icon as={Plus} size={16} className="text-primary-foreground" />
+              <Text className="text-primary-foreground font-semibold text-sm">Save</Text>
             </View>
           </Button>
 

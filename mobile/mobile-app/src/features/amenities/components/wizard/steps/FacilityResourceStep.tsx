@@ -3,6 +3,7 @@
  * Resource selection for ROOM_RESOURCE and INVENTORY_TOOLS archetypes.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -116,9 +117,9 @@ export function FacilityResourceStep({
 
               <View className="items-center justify-center">
                 {isSelected ? (
-                  <CheckCircle2 size={22} className="text-primary" />
+                  <Icon as={CheckCircle2} size={22} className="text-primary" />
                 ) : (
-                  <Circle size={22} className="text-muted-foreground/40" />
+                  <Icon as={Circle} size={22} className="text-muted-foreground/40" />
                 )}
               </View>
             </TouchableOpacity>

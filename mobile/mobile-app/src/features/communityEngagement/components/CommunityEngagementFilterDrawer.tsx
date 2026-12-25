@@ -249,7 +249,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
               className={`min-h-touch flex-row items-center justify-between rounded-xl border p-3 ${
-                isSelected ? 'border-primary bg-primary/10' : 'border-border/60 bg-card'
+                isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card'
               }`}
             >
               <View className="flex-row items-center gap-3">
@@ -267,7 +267,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
       </View>
 
       {audienceScope === 'SPECIFIC_ROLE' && (
-        <View className="gap-2 border-t border-border/60 pt-3">
+        <View className="gap-2 border-t border-border pt-3">
           <View>
             <View className="h-11 flex-row items-center rounded-xl border border-input bg-card px-4">
               <Icon as={Search} size={18} className="text-muted-foreground me-3 shrink-0" />
@@ -277,7 +277,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
                 onChangeText={setRoleSearch}
                 placeholder={t('search_roles')}
                 placeholderTextColor={colors.subtle}
-                className="h-full min-w-0 flex-1 p-0 font-sans text-xs font-medium text-foreground"
+                className="h-full min-w-0 flex-1 p-0 text-xs font-medium text-foreground"
               />
             </View>
           </View>
@@ -317,7 +317,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
       </View>
 
       {datePreset === 'CUSTOM' || startDate || endDate ? (
-        <View className="gap-3 border-t border-border/60 pt-3">
+        <View className="gap-3 border-t border-border pt-3">
           <DatePicker
             label={t('start_date', 'Start Date')}
             value={startDate ? new Date(`${startDate}T00:00:00`) : null}

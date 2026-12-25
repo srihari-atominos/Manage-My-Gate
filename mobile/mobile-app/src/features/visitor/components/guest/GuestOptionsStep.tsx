@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -42,7 +43,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 gap-3">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
-            <User size={18} className="text-primary" />
+            <Icon as={User} size={18} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">
               {details.visitorName || 'Guest Visitor'}
             </Text>
@@ -69,7 +70,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       </View>
 
       {/* Card 1: Entry Mode */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
         <Text className="text-sm font-bold text-foreground">
           {t('entry_mode_title', 'Entry Mode')}
         </Text>
@@ -131,13 +132,13 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       </View>
 
       {/* Card 2: Vehicle Registration (Optional) */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-bold text-foreground">
             {t('vehicle_plate_optional', 'Vehicle Number (Optional)')}
           </Text>
           <View className="flex-row items-center gap-1">
-            <Car size={14} className="text-muted-foreground" />
+            <Icon as={Car} size={14} className="text-muted-foreground" />
             <Text variant="muted" className="text-xs">
               ANPR Auto-Gate
             </Text>
@@ -154,7 +155,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
           autoCapitalize="characters"
           autoCorrect={false}
           inputClassName="font-mono text-sm"
-          leftIcon={<Car size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Car} size={16} className="text-muted-foreground" />}
         />
         <Text variant="muted" className="text-2xs">
           Pre-registering license plate allows automatic boom barrier opening upon vehicle arrival.
@@ -162,9 +163,9 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       </View>
 
       {/* Card 3: Gate & Security Instructions */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
         <View className="flex-row items-center gap-2">
-          <MessageSquare size={16} className="text-primary" />
+          <Icon as={MessageSquare} size={16} className="text-primary" />
           <Text className="text-sm font-bold text-foreground">
             {t('gate_instructions', 'Security Instructions (Optional)')}
           </Text>
@@ -177,7 +178,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
             onOptionsChange({ ...options, gateInstructions: text })
           }
           placeholder="e.g. Direct guest to Visitor Parking Bay #3"
-          leftIcon={<MessageSquare size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={MessageSquare} size={16} className="text-muted-foreground" />}
         />
       </View>
     </KeyboardAwareScrollView>

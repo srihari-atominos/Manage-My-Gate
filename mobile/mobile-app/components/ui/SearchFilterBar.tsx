@@ -34,11 +34,11 @@ const searchFilterBarVariants = cva('w-full flex-col px-4 pb-2 pt-4', {
 });
 
 const filterButtonVariants = cva(
-  'relative h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-xs active:opacity-80',
+  'relative h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border shadow-sm active:opacity-80',
   {
     variants: {
       hasActiveFilter: {
-        true: 'bg-primary',
+        true: 'bg-chip',
         false: 'bg-card',
       },
     },
@@ -219,7 +219,7 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
             className={cn(
               isIosLook
                 ? 'h-10 min-w-0 flex-1 flex-row items-center rounded-xl border border-transparent px-3'
-                : 'h-12 min-w-0 flex-1 flex-row items-center rounded-full border border-transparent bg-card px-4 shadow-xs',
+                : 'h-14 min-w-0 flex-1 flex-row items-center rounded-full border border-border bg-card px-5 shadow-sm',
               isFocused && 'border-primary'
             )}
             style={
@@ -290,7 +290,7 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
               <Icon
                 as={SlidersHorizontal}
                 size={20}
-                className={hasActiveFilter ? 'text-primary-foreground' : 'text-foreground'}
+                className={hasActiveFilter ? 'text-chip-foreground' : 'text-foreground'}
               />
               {hasActiveFilter && (
                 <View className="absolute -right-1 -top-1 h-5 min-w-[1.25rem] items-center justify-center rounded-full border-2 border-background bg-navy px-1">

@@ -5,6 +5,7 @@
  * pricing snapshot, and cancellation action.
  */
 
+import { Icon } from '@/components/ui/icon';
 import { EnterView } from '@/lib/theme';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
@@ -133,7 +134,7 @@ export function ResidentReservationDetailView({
       contentContainerClassName="px-4 pt-4 pb-28 gap-4"
     >
       {/* 1. Hero Header Card */}
-      <EnterView index={0} className="gap-2 rounded-3xl bg-card border border-border/60 p-5 shadow-sm">
+      <EnterView index={0} className="gap-2 rounded-3xl bg-card border border-border p-5 shadow-sm">
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1 gap-1">
             <Text className="font-bold text-xl text-foreground" numberOfLines={2}>
@@ -141,7 +142,7 @@ export function ResidentReservationDetailView({
             </Text>
             {reservation.resourceName ? (
               <View className="flex-row items-center gap-2">
-                <Building2 size={13} className="text-primary" />
+                <Icon as={Building2} size={13} className="text-primary" />
                 <Text variant="muted" className="text-xs font-semibold text-primary-ink">
                   {reservation.resourceName}
                 </Text>
@@ -164,7 +165,7 @@ export function ResidentReservationDetailView({
           testID="reservation-review-notice"
           className="bg-status-warning/10 border border-status-warning/30 p-4 rounded-2xl flex-row items-start gap-3"
         >
-          <AlertCircle size={20} className="text-status-warning mt-0.5" />
+          <Icon as={AlertCircle} size={20} className="text-status-warning mt-0.5" />
           <View className="flex-1 gap-1">
             <Text className="text-base font-bold text-foreground">
               {t('amenity_review_title', 'Under review by the management')}
@@ -194,7 +195,7 @@ export function ResidentReservationDetailView({
             accessibilityRole="button"
             accessibilityLabel="Open Pass Details and Share"
           >
-            <QrCode size={16} className="text-primary" />
+            <Icon as={QrCode} size={16} className="text-primary" />
             <Text className="font-bold text-primary-ink text-xs">
               {t('view_full_pass_share', 'Open Pass & Share on WhatsApp')}
             </Text>
@@ -294,7 +295,7 @@ export function ResidentReservationDetailView({
 
           {/* Guest Information */}
           {reservation.guests && reservation.guests.length > 0 ? (
-            <View className="mt-2 pt-2 border-t border-border/50 gap-2">
+            <View className="mt-2 pt-2 border-t border-border gap-2">
               <Text variant="muted" className="text-xs font-semibold text-foreground">
                 Registered Guests ({reservation.guests.length}):
               </Text>
@@ -322,7 +323,7 @@ export function ResidentReservationDetailView({
             accessibilityRole="button"
             accessibilityLabel="Change time"
           >
-            <CalendarClock size={16} className="text-foreground" />
+            <Icon as={CalendarClock} size={16} className="text-foreground" />
             <Text className="font-bold text-sm text-foreground">Change time</Text>
           </Button>
         </View>
@@ -337,7 +338,7 @@ export function ResidentReservationDetailView({
             accessibilityRole="button"
             accessibilityLabel="Cancel Booking"
           >
-            <Ban size={16} className="text-destructive-foreground" />
+            <Icon as={Ban} size={16} className="text-destructive-foreground" />
             <Text className="font-bold text-sm text-destructive-foreground">Cancel Booking</Text>
           </Button>
         </View>

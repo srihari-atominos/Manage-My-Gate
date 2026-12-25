@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Image, ImageSourcePropType } from 'react-native';
 import { Image as ImageIcon } from 'lucide-react-native';
@@ -25,7 +26,7 @@ export const ImagePreview = ({
     <View
       style={{ width: width as any, height: height as any }}
       className={cn(
-        'overflow-hidden rounded-2xl border border-border/60 bg-muted items-center justify-center',
+        'overflow-hidden rounded-2xl border border-border bg-muted items-center justify-center',
         className
       )}
     >
@@ -42,7 +43,7 @@ export const ImagePreview = ({
         />
       ) : (
         <View className="items-center justify-center p-4">
-          <ImageIcon size={28} className="mb-2 text-muted-foreground/50" />
+          <Icon as={ImageIcon} size={28} className="mb-2 text-muted-foreground/50" />
           <Text className="text-center text-2xs font-medium text-muted-foreground">
             Image Preview Unavailable
           </Text>

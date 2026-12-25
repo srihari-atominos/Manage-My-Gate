@@ -520,7 +520,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
   return (
     <View
       testID="ai-visitor-pass-template-card"
-      className="mt-3 w-full rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+      className="mt-3 w-full rounded-2xl border border-border bg-card p-4 shadow-xs"
     >
       {/* Header & Archetype Indicator */}
       <View className="flex-row items-center justify-between pb-3 border-b border-border">
@@ -999,7 +999,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 testID="btn-decrement-guests"
         accessibilityLabel="Decrease guest count"
                 onPress={() => setVisitorCount((prev) => Math.max(2, prev - 1))}
-                className="w-11 h-11 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70 min-h-[2.75rem] min-w-[2.75rem]"
+                className="w-11 h-11 rounded-lg border border-border bg-secondary items-center justify-center active:bg-secondary/70 min-h-[2.75rem] min-w-[2.75rem]"
               >
                 <Icon as={Minus} size={14} className="text-foreground" />
               </Pressable>
@@ -1011,7 +1011,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 testID="btn-increment-guests"
         accessibilityLabel="Increase guest count"
                 onPress={() => setVisitorCount((prev) => prev + 1)}
-                className="w-11 h-11 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70 min-h-[2.75rem] min-w-[2.75rem]"
+                className="w-11 h-11 rounded-lg border border-border bg-secondary items-center justify-center active:bg-secondary/70 min-h-[2.75rem] min-w-[2.75rem]"
               >
                 <Icon as={Plus} size={14} className="text-foreground" />
               </Pressable>
@@ -1207,7 +1207,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               />
 
               {/* AM/PM switcher */}
-              <View className="flex-row rounded-lg border border-border/80 bg-secondary overflow-hidden">
+              <View className="flex-row rounded-lg border border-border bg-secondary overflow-hidden">
                 <Pressable
                   accessibilityState={{ selected: timeMeridian === 'AM' }}
                   accessibilityRole="button"

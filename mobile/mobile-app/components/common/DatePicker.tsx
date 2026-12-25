@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -49,7 +50,7 @@ export const DatePicker = ({
         )}
         onPress={() => setModalVisible(true)}
       >
-        <CalendarIcon size={18} className="text-muted-foreground" />
+        <Icon as={CalendarIcon} size={18} className="text-muted-foreground" />
         <Text
           skipTranslate
           numberOfLines={1}

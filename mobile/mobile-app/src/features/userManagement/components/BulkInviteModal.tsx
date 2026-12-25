@@ -408,13 +408,13 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
             className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
           >
           {/* Header */}
-          <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border/60 pb-4">
+          <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border pb-4">
             <View className="min-w-0 flex-1 flex-row items-center gap-3">
               <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
                 <Icon as={Users} size={18} className="text-primary" />
               </View>
               <View className="min-w-0 flex-1">
-                <Text accessibilityRole="header" className="text-start text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>Bulk Invite Users</Text>
+                <Text accessibilityRole="header" className="text-start text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>Bulk Invite Users</Text>
                 <Text className="text-start text-2xs font-medium text-muted-foreground" numberOfLines={2}>Upload CSV or add multiple users</Text>
               </View>
             </View>
@@ -562,7 +562,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                       return (
                         <View
                           key={row.id}
-                          className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+                          className="mb-3 rounded-2xl border border-border bg-card p-4 shadow-xs"
                         >
                           <View className="mb-3 flex-row items-center justify-between gap-2">
                             <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
@@ -688,7 +688,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
               {/* Footer */}
               <View
                 style={{ flexDirection: isNarrowPhone ? 'column' : 'row', alignItems: isNarrowPhone ? 'stretch' : 'center' }}
-                className="mt-3 justify-between gap-2 border-t border-border/60 pt-3"
+                className="mt-3 justify-between gap-2 border-t border-border pt-3"
               >
                 <Text className="text-xs font-semibold text-muted-foreground">
                   Valid: <Text className="text-xs font-bold text-foreground">{validCount}</Text> of {rows.length}

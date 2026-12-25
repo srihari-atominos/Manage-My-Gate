@@ -252,7 +252,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
                 accessibilityRole="button"
                 accessibilityLabel={t('toggle_flash', 'Toggle flash')}
                 accessibilityState={{ selected: torchOn }}
-                className={`h-touch w-touch items-center justify-center rounded-full active:opacity-70 ${torchOn ? 'bg-amber-400' : 'bg-white/15'}`}>
+                className={`h-touch w-touch items-center justify-center rounded-full active:opacity-70 ${torchOn ? 'bg-warning' : 'bg-white/15'}`}>
                 {torchOn ? (
                   <Zap size={18} color="#000000" />
                 ) : (
@@ -286,7 +286,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
           {error ? (
             <Text
               accessibilityRole="alert"
-              className="text-center font-medium text-xs text-red-400">
+              className="text-center font-medium text-xs text-[#FFB4B4]">
               {error}
             </Text>
           ) : null}

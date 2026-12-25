@@ -24,8 +24,14 @@ export interface DetailSectionProps {
   className?: string;
 }
 
+/**
+ * A section, not a card. The canvas is plain, so a group is drawn by its
+ * header and by the hairlines between its rows — not by a raised rectangle.
+ * `border-t` marks where one section ends and the next begins; the first
+ * section on a page can drop it with `className="border-t-0 pt-0"`.
+ */
 const detailSectionVariants = cva(
-  'mb-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
+  'mb-2 border-t border-border px-1 pb-4 pt-5',
   {
     variants: {
       collapsible: {
@@ -81,20 +87,18 @@ const DetailSection = React.forwardRef<React.ComponentRef<typeof View>, DetailSe
           onPress={toggleExpand}
           disabled={!collapsible}
           className={cn(
-            'flex-row items-center gap-3',
+            'flex-row items-center gap-2',
             collapsible && 'min-h-touch cursor-pointer active:opacity-70'
           )}
           accessibilityRole={collapsible ? 'button' : undefined}
           accessibilityState={collapsible ? { expanded: isExpanded } : undefined}
         >
           {IconComponent ? (
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-              <Icon as={IconComponent} size={18} className="text-primary" />
-            </View>
+            <Icon as={IconComponent} size={16} className="text-muted-foreground" />
           ) : null}
 
           <Text
-            className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground"
+            className="min-w-0 flex-1 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted-foreground"
             accessibilityRole="header"
           >
             {translateText(title)}
@@ -111,7 +115,7 @@ const DetailSection = React.forwardRef<React.ComponentRef<typeof View>, DetailSe
           <Animated.View
             entering={collapsible ? FadeIn.duration(200) : undefined}
             exiting={collapsible ? FadeOut.duration(150) : undefined}
-            className="mt-3"
+            className="mt-3.5"
           >
             {children}
           </Animated.View>

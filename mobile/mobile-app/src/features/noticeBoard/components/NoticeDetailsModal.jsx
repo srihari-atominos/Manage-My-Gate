@@ -193,7 +193,7 @@ export function NoticeDetailsModal({
           </View>
 
           {/* Specification Details */}
-          <View className="gap-1 rounded-2xl border border-border/60 bg-card p-4">
+          <View className="gap-1 rounded-2xl border border-border bg-card p-4">
             <Text className="mb-2 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('notice_details', 'Notice Details')}
             </Text>

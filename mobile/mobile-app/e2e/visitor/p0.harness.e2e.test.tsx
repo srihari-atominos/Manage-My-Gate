@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { waitFor } from '@testing-library/react-native';
-import VisitorDashboardScreen from '@/app/(resident)/visitor/index';
+import VisitorDashboardScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/index';
 import { loginUser } from '@/src/features/auth/store/authSlice';
 import { selectActiveOrgId } from '@/src/features/auth/store/authSelectors';
 import { renderScreen } from '../helpers/render';

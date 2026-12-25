@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -25,11 +26,11 @@ export const AuditTrailTimeline = ({
   const getStatusIcon = (status: AuditEvent['status']) => {
     switch (status) {
       case 'success':
-        return <CheckCircle2 size={16} className="text-success" />;
+        return <Icon as={CheckCircle2} size={16} className="text-success" />;
       case 'pending':
-        return <Clock size={16} className="text-warning" />;
+        return <Icon as={Clock} size={16} className="text-warning" />;
       case 'error':
-        return <AlertCircle size={16} className="text-danger" />;
+        return <Icon as={AlertCircle} size={16} className="text-danger" />;
     }
   };
 
@@ -74,7 +75,7 @@ export const AuditTrailTimeline = ({
                   {event.timestamp}
                 </Text>
                 {event.actor && (
-                  <Text numberOfLines={1} className="min-w-0 shrink text-2xs font-medium text-muted-foreground">
+                  <Text numberOfLines={2} className="min-w-0 shrink text-2xs font-medium text-muted-foreground">
                     By {event.actor}
                   </Text>
                 )}

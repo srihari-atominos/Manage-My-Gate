@@ -11,16 +11,10 @@ import {
   StyleSheet,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { usePathname } from 'expo-router';
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
+import { usePathname, useSegments } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  House,
-  LayoutGrid,
-  Contact,
-  SlidersHorizontal,
-  Sparkles,
-} from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
@@ -37,13 +31,13 @@ import Animated, {
 import { useTheme } from '../../lib/theme/useTheme';
 import { elevation, motion } from '../../lib/theme/tokens';
 import { useBottomNavScroll, useBottomNavCompact } from './BottomNavScrollContext';
-import { useAiAssistantLauncher, canUseAiAssistant } from '@/components/ai/useAiAssistantLauncher';
-import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { isFeatureAllowedForUser } from '../../src/utils/rbac';
+import { MAIN_TABS, type MainTab, type MainTabKey } from './tabConfig';
+import { TabGlyph } from './TabGlyph';
+import { useAllowedMainTabs } from './useAllowedMainTabs';
 import { useTranslation } from '../../src/utils/i18n';
 import { uiScale } from '../../src/utils/uiScale';
 
-export type MainTabKey = 'dashboard' | 'view_all' | 'ai' | 'directory' | 'settings';
+export type { MainTabKey };
 
 const normalizeRoute = (path: string): string => {
   if (!path) return '';
@@ -53,29 +47,9 @@ const normalizeRoute = (path: string): string => {
     .replace(/\/$/, '') || '/';
 };
 
-interface TabItem {
-  key: MainTabKey;
-  label: string;
-  route: string;
-  icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number; fill?: string; style?: any }>;
-}
+type TabItem = MainTab;
 
-/** Main 4 navigation tabs — no AI here */
-const MAIN_TABS: TabItem[] = [
-  { key: 'dashboard', label: 'Home', route: '/(resident)/dashboard', icon: House },
-  { key: 'view_all', label: 'All', route: '/(resident)/all-features', icon: LayoutGrid },
-  { key: 'directory', label: 'Directory', route: '/(resident)/directory', icon: Contact },
-  { key: 'settings', label: 'Settings', route: '/(resident)/settings', icon: SlidersHorizontal },
-];
-
-const AI_TAB: TabItem = {
-  key: 'ai',
-  label: 'AI',
-  route: '',
-  icon: Sparkles,
-};
-
-/** iOS dock geometry: every tab is 68 wide x 44 high; both glass pills are 52 high (44 + 4 padding each side). */
+/** Dock geometry: every tab is 68 wide x 44 high; the pill is 52 high (44 + 4 padding each side). */
 // iPad gets a wider, taller dock (bigger touch targets); uiScale is 1 elsewhere.
 const isPadDock = uiScale > 1;
 const TAB_W = isPadDock ? 104 : 68;
@@ -85,37 +59,100 @@ const PILL_H = TAB_H + PILL_PAD * 2;
 const DOCK_ICON = isPadDock ? 26 : 20;
 const DOCK_LABEL = isPadDock ? 13 : 10;
 
-/** Soft glowing white line just inside the dark outer edge of a glass pill. */
-const GlassEdge = ({ isDark }: { isDark: boolean }) => (
-  <>
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        borderRadius: PILL_H / 2,
-        borderWidth: 1,
-        borderColor: isDark ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.95)',
-      }}
-    />
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top: 1,
-        left: 1,
-        right: 1,
-        bottom: 1,
-        borderRadius: PILL_H / 2 - 1,
-        borderWidth: 2,
-        borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.45)',
-      }}
-    />
-  </>
-);
+/**
+ * The dock is frosted glass that matches the canvas: near-white in light,
+ * near-black in dark, with the content scrolling under it. It is one of the
+ * few things in the app that genuinely floats, so it keeps a hairline edge
+ * and a real shadow while the page stays flat.
+ */
+// Liquid glass. The dock is a lens, not a panel: the page is meant to be
+// legible through it, slightly lifted and brightened, with light collecting
+// along the rim. Four layers, in order, and the order is the whole trick:
+//   1. an ultra-thin system blur        — what you see through
+//   2. a vertical sheen, light at top   — the body of the glass
+//   3. a specular rim, brightest top-left, fading by the bottom-right
+//   4. a hairline containment edge      — stops the pill dissolving on white
+// A partial fill over the blur keeps labels readable above dark photos.
+// Android has no live blur here, so its fill carries more of the separation.
+const canBlur = Platform.OS !== 'android';
+const DOCK_FILL_LIGHT = canBlur ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.88)';
+const DOCK_FILL_DARK = canBlur ? 'rgba(22,24,27,0.6)' : 'rgba(28,31,36,0.9)';
+// The containment hairline: barely there, but a near-transparent pill on a
+// white canvas has no silhouette at all without it.
+const DOCK_EDGE_LIGHT = 'rgba(20,22,26,0.09)';
+const DOCK_EDGE_DARK = 'rgba(255,255,255,0.12)';
+
+// The highlight behind the active tab: a neutral lens, as on the native bar.
+const DOCK_HIGHLIGHT_LIGHT = 'rgba(20,22,26,0.08)';
+const DOCK_HIGHLIGHT_DARK = 'rgba(255,255,255,0.14)';
+
+/**
+ * The sheen and the specular rim, drawn as one SVG over the blur.
+ *
+ * `width` is measured rather than assumed: the gradients are horizontal as
+ * well as vertical, so stretching a fixed-width drawing would skew where the
+ * highlight lands. Until the pill has been laid out, nothing is drawn.
+ */
+const GlassEdge = ({ isDark, width }: { isDark: boolean; width: number }) => {
+  if (width <= 0) return null;
+  const h = PILL_H;
+  const r = h / 2;
+  const inset = StyleSheet.hairlineWidth / 2;
+
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width={width} height={h}>
+        <Defs>
+          {/* Body of the glass: brightest along the top edge, gone by halfway.
+              This is what gives the surface thickness — without it the blur
+              reads as a hole cut in the page rather than something lying on it. */}
+          <SvgLinearGradient id="dockSheen" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={isDark ? 0.14 : 0.5} />
+            <Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={isDark ? 0.03 : 0.12} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </SvgLinearGradient>
+
+          {/* Specular rim. Light arrives from the top-left, so the stroke is
+              near-white there and fades to nothing by the bottom-right — a rim
+              of even brightness all the way round reads as a drawn outline,
+              which is exactly the look this replaces. */}
+          <SvgLinearGradient id="dockRim" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={isDark ? 0.55 : 0.95} />
+            <Stop offset="0.3" stopColor="#FFFFFF" stopOpacity={isDark ? 0.3 : 0.6} />
+            <Stop offset="0.65" stopColor="#FFFFFF" stopOpacity={isDark ? 0.08 : 0.16} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </SvgLinearGradient>
+        </Defs>
+
+        <Rect x={0} y={0} width={width} height={h} rx={r} ry={r} fill="url(#dockSheen)" />
+
+        {/* Containment hairline, then the specular rim over it. */}
+        <Rect
+          x={inset}
+          y={inset}
+          width={Math.max(width - inset * 2, 0)}
+          height={h - inset * 2}
+          rx={r}
+          ry={r}
+          fill="none"
+          stroke={isDark ? DOCK_EDGE_DARK : DOCK_EDGE_LIGHT}
+          strokeWidth={StyleSheet.hairlineWidth}
+        />
+        <Rect
+          x={inset}
+          y={inset}
+          width={Math.max(width - inset * 2, 0)}
+          height={h - inset * 2}
+          rx={r}
+          ry={r}
+          fill="none"
+          stroke="url(#dockRim)"
+          strokeWidth={1}
+        />
+      </Svg>
+    </View>
+  );
+};
 
 /** Spring for the active-tab indicator. Skipped automatically when Reduce Motion is on. */
 const INDICATOR_SPRING = { ...motion.spring.snappy, reduceMotion: ReduceMotion.System };
@@ -126,15 +163,13 @@ export interface BottomNavigationBarProps {
 }
 
 // ─────────────────────────────────────────────────────────────────
-// TabButton — shared between iOS and Android renders
+// TabButton
 // ─────────────────────────────────────────────────────────────────
 interface TabButtonProps {
   item: TabItem;
   isActive: boolean;
   onPress?: () => void;
   onPressIn?: () => void;
-  /** Android uses full-height press areas */
-  android?: boolean;
 }
 
 const TabButton = React.memo(function TabButton({
@@ -142,11 +177,9 @@ const TabButton = React.memo(function TabButton({
   isActive,
   onPress,
   onPressIn,
-  android = false,
 }: TabButtonProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const IconComponent = item.icon;
   const pressScale = useSharedValue(1.0);
   const reduceMotion = useReducedMotion();
   const hasMountedRef = useRef(false);
@@ -170,53 +203,10 @@ const TabButton = React.memo(function TabButton({
     transform: [{ scale: pressScale.value }],
   }));
 
-  const iconColor = isActive ? colors.primary : colors.mutedForeground;
-  const label = t(item.key === 'dashboard' ? 'home' : item.key, item.label);
+  // Orange when active; otherwise the page's own ink, at full strength.
+  const iconColor = isActive ? colors.primary : colors.foreground;
+  const label = t(item.labelKey, item.label);
 
-  if (android) {
-    return (
-      <Pressable
-        onPress={onPress}
-        onPressIn={onPressIn}
-        android_ripple={{ color: `${colors.primary}22`, borderless: true, radius: 32 }}
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 8 }}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: isActive }}
-        accessibilityLabel={label}
-      >
-        {/* Material 3 indicator pill behind active icon */}
-        {isActive && (
-          <View
-            style={{
-              position: 'absolute',
-              top: 6,
-              width: 64,
-              height: 32,
-              borderRadius: 16,
-              backgroundColor: `${colors.primary}1A`,
-            }}
-          />
-        )}
-        <Animated.View style={animatedStyle}>
-          <IconComponent size={22} color={iconColor} strokeWidth={isActive ? 2.3 : 1.9} />
-        </Animated.View>
-        <Text
-          style={{
-            fontSize: 10,
-            fontWeight: isActive ? '700' : '500',
-            color: isActive ? colors.primary : colors.mutedForeground,
-            marginTop: 3,
-            textAlign: 'center',
-          }}
-          numberOfLines={1}
-        >
-          {label}
-        </Text>
-      </Pressable>
-    );
-  }
-
-  // iOS pill tab
   return (
     <Pressable className="active:opacity-70"
       onPress={onPress}
@@ -227,17 +217,13 @@ const TabButton = React.memo(function TabButton({
       accessibilityLabel={label}
     >
       <Animated.View style={[animatedStyle, { alignItems: 'center', gap: 1 }]}>
-        <IconComponent
-          size={DOCK_ICON}
-          color={iconColor}
-          strokeWidth={isActive ? 2 : 1.6}
-          fill={isActive ? `${colors.primary}33` : 'none'}
-        />
+        <TabGlyph name={item.key} size={DOCK_ICON} color={iconColor} />
         <Text
           style={{
             fontSize: DOCK_LABEL,
-            fontWeight: isActive ? '700' : '500',
-            color: isActive ? colors.primary : colors.mutedForeground,
+            fontWeight: isActive ? '700' : '600',
+            color: iconColor,
+            letterSpacing: 0.1,
             textAlign: 'center',
           }}
           numberOfLines={1}
@@ -258,6 +244,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   const router = useRouter();
   const { width: SCREEN_WIDTH } = useWindowDimensions();
   const pathname = usePathname() || '';
+  const segments = useSegments() as string[];
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const isIOS = Platform.OS === 'ios';
@@ -266,11 +253,14 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   const { setIsCompact, scrollToTop } = useBottomNavScroll();
 
   const activeTab: MainTabKey = useMemo(() => {
+    // The tab whose stack is showing, so a page opened from View All keeps View All lit.
+    const owner = MAIN_TABS.find((tab) => segments?.includes(tab.group));
+    if (owner) return owner.key;
     if (pathname.includes('/all-features')) return 'view_all';
     if (pathname.includes('/directory')) return 'directory';
     if (pathname.includes('/settings') && !pathname.includes('/workspace-settings')) return 'settings';
     return 'dashboard';
-  }, [pathname]);
+  }, [pathname, segments]);
 
   const [selectedTabKey, setSelectedTabKey] = useState<MainTabKey>(activeTab);
 
@@ -325,25 +315,14 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
     transform: [{ translateY: navTranslateY.value }],
   }));
 
-  const { user } = useAuth();
-  const { launch: launchAi } = useAiAssistantLauncher();
-  const canShowAi = canUseAiAssistant(user);
+  const allowedMainTabs = useAllowedMainTabs();
 
-  // Filter directory by RBAC
-  const allowedMainTabs = useMemo(() => {
-    return MAIN_TABS.filter((item) => {
-      if (item.key === 'directory') {
-        return user ? isFeatureAllowedForUser({ id: 'community_directory', permission: 'directory:read' }, user) : true;
-      }
-      return true;
-    });
-  }, [user]);
-
-  // iOS dock: Home / All / Directory / AI share the main glass pill; Settings is its own pill.
-  const dockTabs = useMemo(() => allowedMainTabs.filter((t) => t.key !== 'settings'), [allowedMainTabs]);
-  const settingsTab = MAIN_TABS.find((t) => t.key === 'settings') as TabItem;
-  const dockSlots = dockTabs.length + (canShowAi ? 1 : 0);
-  const settingsActive = selectedTabKey === 'settings';
+  // One dock, one pill: Home / View All / Directory / Settings all share it,
+  // so the active capsule can slide the whole way across and Settings is
+  // reachable from every tab. The AI assistant is not a tab — it floats over
+  // the page as its own draggable button (components/ai/FloatingAiButton.tsx).
+  const dockTabs = allowedMainTabs;
+  const dockSlots = dockTabs.length;
 
   const activeIndex = useMemo(() => {
     const idx = dockTabs.findIndex((t) => t.key === selectedTabKey);
@@ -384,10 +363,6 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   }, [router]);
 
   const handleTabPress = useCallback((item: TabItem) => {
-    if (item.key === 'ai') {
-      if (!isDraggingShared.value) void launchAi();
-      return;
-    }
     if (isDraggingShared.value) return;
 
     const currentNorm = normalizeRoute(pathname);
@@ -409,14 +384,14 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
     const targetIdx = dockTabs.findIndex((t) => t.key === item.key);
     if (targetIdx >= 0) activeTabRatio.value = withTiming(targetIdx, { duration: 80 });
     setSelectedTabKey(item.key);
-  }, [isDraggingShared, pathname, activeTabRatio, navigateToTab, dockTabs, launchAi, scrollToTop]);
+  }, [isDraggingShared, pathname, activeTabRatio, navigateToTab, dockTabs, scrollToTop]);
 
   // Switch on touch-down, not touch-up, so the page starts loading ~100ms sooner.
   // The matching onPress is swallowed; tapping the current tab still scrolls to top on release.
   const pressInNavRef = useRef<MainTabKey | null>(null);
   const handleTabPressIn = useCallback((item: TabItem) => {
     pressInNavRef.current = null;
-    if (item.key === 'ai' || isDraggingShared.value) return;
+    if (isDraggingShared.value) return;
     if (normalizeRoute(pathname) === normalizeRoute(item.route)) return;
     handleTabPress(item);
     pressInNavRef.current = item.key;
@@ -431,21 +406,12 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   }, [handleTabPress]);
 
   const onDragEnd = useCallback((targetIndex: number) => {
-    // Released over the AI slot: open Nexa (it opens over the page), then slide the
-    // highlight back to the tab the person is actually on.
-    if (canShowAi && targetIndex === dockTabs.length) {
-      void launchAi();
-      setTimeout(() => {
-        activeTabRatio.value = withSpring(activeIndex, INDICATOR_SPRING);
-      }, 250);
-      return;
-    }
     const item = dockTabs[targetIndex];
     if (item && item.key !== selectedTabKey) {
       setSelectedTabKey(item.key);
       navigateToTab(item);
     }
-  }, [navigateToTab, selectedTabKey, dockTabs, canShowAi, launchAi, activeTabRatio, activeIndex]);
+  }, [navigateToTab, selectedTabKey, dockTabs]);
 
   const panGesture = useMemo(() => {
     return Gesture.Pan()
@@ -487,76 +453,8 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
 
   const bottomInset = Math.max(insets.bottom, isIOS ? 14 : 10) + (isAndroid ? 0 : 6);
 
-  // ── ANDROID: Full-width Material 3 nav bar ─────────────────────────
-  if (isAndroid) {
-    const androidBarHeight = 60;
-    return (
-      <>
-        <Animated.View
-          style={[
-            wrapStyle,
-            {
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 50,
-              pointerEvents: isKeyboardVisible ? 'none' : 'box-none',
-            },
-          ]}
-        >
-          <View
-            style={{
-              backgroundColor: isDark ? colors.card : '#FFFFFF',
-              borderTopWidth: StyleSheet.hairlineWidth,
-              borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border,
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingBottom: Math.max(insets.bottom, 8),
-              paddingTop: 4,
-              paddingHorizontal: 4,
-              elevation: 8,
-              shadowColor: '#000',
-              shadowOpacity: 0.12,
-              shadowRadius: 8,
-            }}
-          >
-            {allowedMainTabs.map((item) => (
-              <TabButton
-                key={item.key}
-                item={item}
-                isActive={selectedTabKey === item.key}
-                onPress={() => handleTabRelease(item)}
-                onPressIn={() => handleTabPressIn(item)}
-                android
-              />
-            ))}
-            {canShowAi && (
-              <TabButton
-                item={AI_TAB}
-                isActive={false}
-                onPress={() => void launchAi()}
-                android
-              />
-            )}
-          </View>
-        </Animated.View>
-      </>
-    );
-  }
-
-  // ── iOS / Default: Two floating glass pills ─────────────────────────
-  // Sizing: main pill fills available space minus AI pill
-  const AI_PILL_W = TAB_W + PILL_PAD * 2; // same glass pill, one 72x48 button
-  const isPad = Platform.OS === 'ios' && (Platform as any).isPad === true;
-  // iPad: wider dock with a clearly separate AI pill; iPhone: compact dock.
-  const PILL_GAP = isPad ? 14 : 8;
+  // One floating translucent pill: Android, iPad, and iPhones before iOS 26.
   const mainPillWidth = dockSlots * TAB_W + PILL_PAD * 2;
-  const maxBarWidth = mainPillWidth + PILL_GAP + AI_PILL_W;
-
-  // Glass appearance — iOS gets real system material, all others get a tinted frosted look
-  const iosTint = isDark ? 'systemUltraThinMaterialDark' : 'extraLight';
-
 
   return (
     <>
@@ -575,15 +473,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
           },
         ]}
       >
-        {/* Inner row: main pill + AI pill */}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: PILL_GAP,
-            width: maxBarWidth,
-          }}
-        >
+        <View style={{ flexDirection: 'row', alignItems: 'center', width: mainPillWidth }}>
           {/* ── Main glass pill ───────────────────────────── */}
           <GestureDetector gesture={panGesture}>
             <Animated.View
@@ -594,26 +484,32 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
                 borderRadius: PILL_H / 2,
                 overflow: 'hidden',
                 // Fallback tint (blur layer renders on top)
-                backgroundColor: isDark ? 'rgba(18,30,54,0.35)' : 'rgba(255,255,255,0.28)',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.16)', // thin dark outer line
-                elevation: 12,
+                backgroundColor: isDark ? DOCK_FILL_DARK : DOCK_FILL_LIGHT,
+                // The page is flat, so the dock has to carry its own lift —
+                // a near-white pill on a white canvas needs more than a hairline.
+                ...elevation.floating,
                 flexDirection: 'row',
                 alignItems: 'center',
                 paddingHorizontal: horizontalPadding,
               }}
             >
-              {/* System glass blur */}
-              <BlurView
-                pointerEvents="none"
-                intensity={isDark ? 50 : 22}
-                tint={iosTint}
-                style={[StyleSheet.absoluteFill, { borderRadius: PILL_H / 2 }]}
-              />
-              <GlassEdge isDark={isDark} />
+              {/* What you see through. `systemUltraThinMaterial` is the most
+                  transparent material the platform offers — chromeMaterial
+                  still greyed the page out, and the point of liquid glass is
+                  that the content underneath stays readable. The sheen and rim
+                  drawn over it, not the material, supply the substance. */}
+              {canBlur ? (
+                <BlurView
+                  pointerEvents="none"
+                  intensity={100}
+                  tint={isDark ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight'}
+                  style={[StyleSheet.absoluteFill, { borderRadius: PILL_H / 2 }]}
+                />
+              ) : null}
+              <GlassEdge isDark={isDark} width={mainPillWidth} />
 
-              {/* Sliding active-tab orange capsule */}
-              {containerWidth > 0 && !settingsActive && (
+              {/* Sliding highlight behind the active tab */}
+              {containerWidth > 0 && (
                 <Animated.View
                   pointerEvents="none"
                   style={[
@@ -623,7 +519,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
                       top: PILL_PAD,
                       height: TAB_H,
                       borderRadius: TAB_H / 2,
-                      backgroundColor: isDark ? 'rgba(255,138,36,0.22)' : 'rgba(255,138,36,0.16)',
+                      backgroundColor: isDark ? DOCK_HIGHLIGHT_DARK : DOCK_HIGHLIGHT_LIGHT,
                     },
                     slidingPillStyle,
                   ]}
@@ -640,52 +536,9 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
                   onPressIn={() => handleTabPressIn(item)}
                 />
               ))}
-              {canShowAi && (
-                <TabButton item={AI_TAB} isActive={false} onPress={() => void launchAi()} />
-              )}
             </Animated.View>
           </GestureDetector>
 
-          {/* ── Settings: separate transparent glass pill, same style as the dock ── */}
-          {(
-            <View
-              style={{
-                height: PILL_H,
-                width: AI_PILL_W,
-                borderRadius: PILL_H / 2,
-                overflow: 'hidden',
-                backgroundColor: isDark ? 'rgba(18,30,54,0.35)' : 'rgba(255,255,255,0.28)',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.16)', // thin dark outer line
-                elevation: 12,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <BlurView
-                pointerEvents="none"
-                intensity={isDark ? 50 : 22}
-                tint={iosTint}
-                style={[StyleSheet.absoluteFill, { borderRadius: PILL_H / 2 }]}
-              />
-              <GlassEdge isDark={isDark} />
-              <View
-                style={{
-                  width: TAB_W,
-                  height: TAB_H,
-                  borderRadius: TAB_H / 2,
-                  backgroundColor: settingsActive ? (isDark ? 'rgba(255,138,36,0.22)' : 'rgba(255,138,36,0.16)') : 'transparent',
-                }}
-              >
-                <TabButton
-                  item={settingsTab}
-                  isActive={settingsActive}
-                  onPress={() => handleTabRelease(settingsTab)}
-                  onPressIn={() => handleTabPressIn(settingsTab)}
-                />
-              </View>
-            </View>
-          )}
         </View>
       </Animated.View>
     </>

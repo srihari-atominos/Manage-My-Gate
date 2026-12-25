@@ -90,7 +90,7 @@ export const StaffQrPassModal: React.FC<StaffQrPassModalProps> = ({
           <View className="items-center w-full">
             {/* Visual QR Code Display */}
             {/* QR codes must stay black on white to scan reliably in both themes. */}
-            <View className="mb-4 items-center justify-center rounded-3xl border border-border/60 bg-white p-4 shadow-sm">
+            <View className="mb-4 items-center justify-center rounded-3xl border border-border bg-white p-4 shadow-sm">
               <QRCodeView
                 value={barcodePayload}
                 size={210}

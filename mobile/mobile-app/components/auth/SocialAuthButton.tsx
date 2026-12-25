@@ -196,9 +196,9 @@ export const SocialAuthButton = ({
         onRequestClose={() => setModalVisible(false)}
       >
         <View className="flex-1 bg-black/60 items-center justify-center p-6">
-          <View className="bg-card border border-border/80 rounded-3xl p-6 items-center max-w-xs w-full shadow-2xl gap-3">
+          <View className="bg-card border border-border rounded-3xl p-6 items-center max-w-xs w-full shadow-2xl gap-3">
             {/* Icon Container */}
-            <View className="w-14 h-14 rounded-2xl bg-card border border-border/80 shadow-xs">
+            <View className="w-14 h-14 rounded-2xl bg-card border border-border shadow-xs">
               <View className="flex-1 w-full rounded-2xl bg-muted/60 dark:bg-muted/30 items-center justify-center">
                 {isGoogle ? (
                   <GoogleIcon size={28} />
@@ -211,7 +211,7 @@ export const SocialAuthButton = ({
             </View>
 
             {/* Title */}
-            <Text className="text-base font-bold text-foreground text-center font-sans">
+            <Text className="text-base font-bold text-foreground text-center">
               {isGoogle ? 'Google OAuth' : isApple ? 'Apple ID Sign-In' : 'Microsoft Sign-In'}
             </Text>
 
@@ -231,7 +231,7 @@ export const SocialAuthButton = ({
               activeOpacity={0.85}
               className="mt-2 w-full h-11 bg-primary active:bg-primary-strong rounded-xl items-center justify-center shadow-xs"
             >
-              <Text className="font-bold text-primary-foreground text-xs font-sans">
+              <Text className="font-bold text-primary-foreground text-xs">
                 Understood
               </Text>
             </TouchableOpacity>

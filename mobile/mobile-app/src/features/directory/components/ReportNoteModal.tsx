@@ -116,7 +116,7 @@ export function ReportNoteModal({
                   className={`min-h-touch flex-row items-center justify-between rounded-2xl border p-4 ${
                     isSelected
                       ? 'border-primary bg-primary/10'
-                      : 'border-border/60 bg-card'
+                      : 'border-border bg-card'
                   }`}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected }}

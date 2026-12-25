@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Users, CheckCircle2, Circle, Settings2 } from 'lucide-react-native';
@@ -267,7 +268,7 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
         >
           <View className="flex-row items-center gap-2">
             {isEnabled ? (
-              <CheckCircle2 size={18} color="#EA580C" />
+              <Icon as={CheckCircle2} size={18} className="text-primary" />
             ) : (
               <Circle size={18} color="#9CA3AF" />
             )}
@@ -299,7 +300,7 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
                   className={`flex-row items-center gap-2 flex-1 ${isEnabled ? '' : 'opacity-50'}`}
                 >
                   {isOptChecked ? (
-                    <CheckCircle2 size={16} color="#EA580C" />
+                    <Icon as={CheckCircle2} size={16} className="text-primary" />
                   ) : (
                     <Circle size={16} color="#9CA3AF" />
                   )}
@@ -319,8 +320,8 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
                     accessibilityRole="button"
                     className={`flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 ${isOptChecked ? '' : 'opacity-40'}`}
                   >
-                    <Settings2 size={13} color="#EA580C" />
-                    <Text className="text-xs font-semibold text-primary">
+                    <Icon as={Settings2} size={13} className="text-primary" />
+                    <Text className="text-xs font-semibold text-primary-ink">
                       Configure{providerCount > 0 ? ` (${providerCount})` : ''}
                     </Text>
                   </TouchableOpacity>
@@ -343,7 +344,7 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
                     accessibilityRole="button"
                     className="flex-row items-center gap-2"
                   >
-                    {on ? <CheckCircle2 size={16} color="#EA580C" /> : <Circle size={16} color="#9CA3AF" />}
+                    {on ? <Icon as={CheckCircle2} size={16} className="text-primary" /> : <Circle size={16} color="#9CA3AF" />}
                     <Text className="text-xs text-foreground">{opt.label}</Text>
                   </TouchableOpacity>
                 );
@@ -368,7 +369,7 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
       <View className="flex-row items-center justify-between mb-3">
         <View className="flex-row items-center gap-2">
           <View className="w-8 h-8 rounded-xl bg-primary/10 items-center justify-center">
-            <Users size={16} color="#EA580C" />
+            <Icon as={Users} size={16} className="text-primary" />
           </View>
           <Text className="text-sm font-bold text-foreground">Visitor Management</Text>
           <StatusBadge label={`${selectedCount}/${allVisitorPerms.length}`} variant="warning" />
@@ -399,7 +400,7 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
               accessibilityState={{ checked: enabled }}
               className="flex-row items-center gap-2 bg-muted/50 rounded-xl px-3 py-2.5 border border-border"
             >
-              {enabled ? <CheckCircle2 size={16} color="#EA580C" /> : <Circle size={16} color="#9CA3AF" />}
+              {enabled ? <Icon as={CheckCircle2} size={16} className="text-primary" /> : <Circle size={16} color="#9CA3AF" />}
               <Text className="text-xs font-semibold text-foreground">{item.label}</Text>
             </TouchableOpacity>
           );

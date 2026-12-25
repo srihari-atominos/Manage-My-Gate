@@ -40,7 +40,7 @@ const semanticPair = (tone: string, soft: string): StatusColorSet => ({
  * Badge palette. success / warning / danger / info come straight from the
  * theme tokens (`lib/theme/tokens.ts`), so changing a status colour there
  * changes every badge. neutral / critical / gold have no semantic token and
- * are tuned pairs that sit alongside them.
+ * are tuned pairs drawn from the same ink and red families.
  */
 export const STATUS_COLORS: Record<StatusVariant, { light: StatusColorSet; dark: StatusColorSet }> = {
   success: {
@@ -63,13 +63,18 @@ export const STATUS_COLORS: Record<StatusVariant, { light: StatusColorSet; dark:
     light: semanticPair(palette.light.mutedForeground, palette.light.muted),
     dark: semanticPair(palette.dark.mutedForeground, palette.dark.muted),
   },
+  // Deeper and hotter than `danger`, so a critical row still reads as the most
+  // urgent thing on a screen that already carries ordinary failures.
   critical: {
-    light: { bg: '#F1EAFE', text: '#6D28D9', dot: '#7C3AED', border: '#F1EAFE' }, // Violet
-    dark: { bg: '#2C2350', text: '#C4B5FD', dot: '#A78BFA', border: '#2C2350' },
+    light: { bg: '#FBE4E4', text: '#8E1616', dot: '#B42424', border: '#FBE4E4' },
+    dark: { bg: '#3A1515', text: '#FFB4B4', dot: '#FF6B6B', border: '#3A1515' },
   },
+  // The "distinguished tier" badge (owner roles, society staff, events). It
+  // borrows the ink card surface rather than a second gold accent, so it never
+  // competes with the brand orange.
   gold: {
-    light: { bg: '#FBF3DF', text: '#8A6516', dot: '#B88A2B', border: '#FBF3DF' }, // Champagne gold
-    dark: { bg: '#3A2F17', text: '#EBD49A', dot: '#D4AF37', border: '#3A2F17' },
+    light: { bg: '#E9E9E4', text: '#14161A', dot: '#14161A', border: '#E9E9E4' },
+    dark: { bg: '#272C35', text: '#F0F0EC', dot: '#F0F0EC', border: '#272C35' },
   },
 };
 
@@ -84,7 +89,7 @@ export const STATUS_VARIANT_MAP: Record<string, StatusVariant> = {
   // Billing & Payment
   PAID: 'success',
   UNPAID: 'danger',
-  OVERDUE: 'critical',
+  OVERDUE: 'danger',
   VERIFICATION_PENDING: 'warning',
   PENDING_VERIFICATION: 'warning',
   CASH_PENDING: 'warning',
@@ -275,6 +280,8 @@ const StatusBadge = React.forwardRef<React.ComponentRef<typeof View>, StatusBadg
           className={cn(statusBadgeTextVariants({ size }), 'shrink text-center')}
           style={{ color: colorConfig.text }}
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
         >
           {displayLabel}
         </Text>

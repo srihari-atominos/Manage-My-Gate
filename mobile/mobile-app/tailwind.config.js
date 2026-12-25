@@ -69,11 +69,14 @@ module.exports = {
           foreground: 'hsl(var(--navy-foreground))',
         },
         sunken: 'hsl(var(--surface-sunken))',
+        // The surface for things that genuinely float above the page.
+        elevated: 'hsl(var(--elevated))',
+        'border-strong': 'hsl(var(--border-strong))',
         // Theme-aware semantic colours. Prefer these over raw palette classes
         // (emerald/amber/rose/blue): they flip correctly in dark mode.
-        success: { DEFAULT: 'hsl(var(--success))', soft: 'hsl(var(--success-soft))' },
+        success: { DEFAULT: 'hsl(var(--success))', foreground: 'hsl(var(--success-foreground))', soft: 'hsl(var(--success-soft))' },
         warning: { DEFAULT: 'hsl(var(--warning))', soft: 'hsl(var(--warning-soft))' },
-        info: { DEFAULT: 'hsl(var(--info))', soft: 'hsl(var(--info-soft))' },
+        info: { DEFAULT: 'hsl(var(--info))', foreground: 'hsl(var(--info-foreground))', soft: 'hsl(var(--info-soft))' },
         danger: { DEFAULT: 'hsl(var(--danger))', soft: 'hsl(var(--danger-soft))' },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
@@ -98,25 +101,74 @@ module.exports = {
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
+          // Near-black panel for hero cards and feature tiles. Reads as the
+          // strongest surface in light mode and as a lifted one in dark.
+          ink: 'hsl(var(--card-ink))',
+          'ink-soft': 'hsl(var(--card-ink-soft))',
+          'ink-foreground': 'hsl(var(--card-ink-foreground))',
+        },
+        // High-contrast "selected" pill: dark on light, light on dark.
+        chip: {
+          DEFAULT: 'hsl(var(--chip))',
+          foreground: 'hsl(var(--chip-foreground))',
+          track: 'hsl(var(--chip-track))',
         },
         // NOTE: the former `brand.*` palette was removed in Phase 1. It had zero
         // `*-brand-*` class usages and hardcoded the stale Theme-1 navy (#172B70),
         // which made it look like a live brand source when nothing consumed it.
         // Brand colour lives in global.css (`--primary`) and is reached via
         // `bg-primary` / `text-primary` / `border-primary`.
+        // `status.*` used to be a second, hardcoded palette (emerald / amber /
+        // rose / royal) that sat beside the theme and drifted from it, and did
+        // not follow light and dark. It now resolves to the same semantic
+        // tokens as `bg-success`, `bg-warning` and friends, so a `status-*`
+        // class and its token twin can never disagree again. The `critical`
+        // and `gold` accents were unused and are gone.
         status: {
-          success: { DEFAULT: '#10b981', light: '#dcfce7', foreground: '#059669', dark: '#34d399' }, /* Emerald */
-          warning: { DEFAULT: '#f59e0b', light: '#fef3c7', foreground: '#d97706', dark: '#fbbf24' }, /* Amber */
-          danger:  { DEFAULT: '#f43f5e', light: '#ffe4e6', foreground: '#e11d48', dark: '#fb7185' }, /* Rose */
-          info:    { DEFAULT: '#245fa8', light: '#dbeafe', foreground: '#172b70', dark: '#60a5fa' }, /* Royal / Navy */
-          neutral: { DEFAULT: '#71717a', light: '#f4f4f5', foreground: '#52525b', dark: '#a1a1aa' }, /* Zinc */
-          critical:{ DEFAULT: '#51418f', light: '#f5f3ff', foreground: '#51418f', dark: '#a78bfa' }, /* NAHOM Indigo */
-          gold:    { DEFAULT: '#c5a059', light: '#fbf7ee', foreground: '#997328', dark: '#d4af37' }, /* Champagne */
+          success: {
+            DEFAULT: 'hsl(var(--success))',
+            light: 'hsl(var(--success-soft))',
+            foreground: 'hsl(var(--success))',
+            dark: 'hsl(var(--success))',
+          },
+          warning: {
+            DEFAULT: 'hsl(var(--warning))',
+            light: 'hsl(var(--warning-soft))',
+            foreground: 'hsl(var(--warning-ink))',
+            dark: 'hsl(var(--warning))',
+          },
+          danger: {
+            DEFAULT: 'hsl(var(--danger))',
+            light: 'hsl(var(--danger-soft))',
+            foreground: 'hsl(var(--danger))',
+            dark: 'hsl(var(--danger))',
+          },
+          info: {
+            DEFAULT: 'hsl(var(--info))',
+            light: 'hsl(var(--info-soft))',
+            foreground: 'hsl(var(--info))',
+            dark: 'hsl(var(--info))',
+          },
+          neutral: {
+            DEFAULT: 'hsl(var(--muted-foreground))',
+            light: 'hsl(var(--muted))',
+            foreground: 'hsl(var(--muted-foreground))',
+            dark: 'hsl(var(--muted-foreground))',
+          },
         },
       },
       // Text-only overrides: fills keep the brighter tone, labels get the shade
       // that meets 4.5:1.
       textColor: {
+        // `text-primary` is the readable orange, `bg-primary` the bright one.
+        // The bright fill is 2.4:1 as text or an icon on white, so the text
+        // utility resolves to the ink shade and cannot be got wrong.
+        primary: {
+          DEFAULT: 'hsl(var(--primary-ink))',
+          foreground: 'hsl(var(--primary-foreground))',
+          strong: 'hsl(var(--primary-strong))',
+          ink: 'hsl(var(--primary-ink))',
+        },
         warning: { DEFAULT: 'hsl(var(--warning-ink))', soft: 'hsl(var(--warning-soft))' },
         destructive: {
           DEFAULT: 'hsl(var(--danger))',
@@ -124,6 +176,7 @@ module.exports = {
         },
       },
       borderRadius: {
+        '4xl': 'calc(var(--radius) + 14px)',
         '3xl': 'calc(var(--radius) + 8px)',
         '2xl': 'calc(var(--radius) + 4px)',
         xl: 'var(--radius)',
@@ -134,23 +187,42 @@ module.exports = {
       borderWidth: {
         hairline: hairlineWidth(),
       },
-      // Elevation scale. Shadows are tinted with the brand navy rather than
-      // black so depth reads as soft and warm on the ivory canvas.
+      // Elevation scale. Every shadow carries a downward offset and a wide,
+      // soft blur, tinted with the ink so a card looks lifted off the paper
+      // canvas rather than outlined on it.
       // 2xs/xs: resting cards · sm/md: raised cards, sticky bars ·
       // lg/xl: floating controls (FAB, nav bar) · 2xl: modals and sheets.
+      // The app is flat: content groups are drawn with hairlines, not lifted
+      // off the page. The small steps are deliberately `none` so the hundreds
+      // of existing `shadow-sm` / `shadow-xs` call sites simply stop casting
+      // instead of needing to be hunted down. Keep lg and up for the things
+      // that genuinely float: the dock, sheets, dialogs, menus.
       boxShadow: {
-        '2xs': '0 1px 2px rgba(16, 29, 53, 0.04)',
-        xs: '0 1px 3px rgba(16, 29, 53, 0.06)',
-        sm: '0 2px 8px rgba(16, 29, 53, 0.06)',
-        md: '0 4px 14px rgba(16, 29, 53, 0.08)',
-        lg: '0 8px 24px rgba(16, 29, 53, 0.10)',
-        xl: '0 12px 32px rgba(16, 29, 53, 0.12)',
-        '2xl': '0 20px 48px rgba(16, 29, 53, 0.16)',
+        '2xs': 'none',
+        xs: 'none',
+        sm: 'none',
+        md: '0 4px 16px rgba(20, 22, 26, 0.06)',
+        lg: '0 10px 30px rgba(20, 22, 26, 0.09)',
+        xl: '0 16px 40px rgba(20, 22, 26, 0.11)',
+        '2xl': '0 28px 64px rgba(20, 22, 26, 0.16)',
         // Brand glow reserved for the primary call to action.
-        cta: '0 8px 20px rgba(255, 138, 36, 0.28)',
+        // Coloured glows. A solid button carries the glow of its own colour,
+        // so the surface it sits on picks up a trace of it instead of a grey
+        // drop shadow that reads as dirt on a white canvas.
+        cta: '0 10px 24px rgba(255, 138, 36, 0.32)',
+        'glow-ink': '0 10px 24px rgba(20, 22, 26, 0.26)',
+        'glow-danger': '0 10px 24px rgba(180, 36, 36, 0.28)',
+        'glow-success': '0 10px 24px rgba(21, 128, 61, 0.24)',
+        'glow-warning': '0 10px 24px rgba(217, 119, 6, 0.26)',
+        'glow-info': '0 10px 24px rgba(37, 99, 235, 0.24)',
+        // An ink panel casts a deeper, cooler shadow than a white card.
+        ink: '0 14px 36px rgba(20, 22, 26, 0.22)',
       },
       // Layout rhythm tokens: px-screen, gap-section, min-h-touch, h-control…
       spacing: {
+        // 1rem, because that is the gutter the screens themselves use (px-4,
+        // and ScreenShell's own body). At 1.25rem the chrome — headers, sheets,
+        // nav — sat 4px wider than the content under it on every screen.
         screen: '1rem',
         section: '1.5rem',
         touch: '2.75rem',

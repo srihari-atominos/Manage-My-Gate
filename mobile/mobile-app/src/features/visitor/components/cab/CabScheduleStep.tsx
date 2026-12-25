@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -114,7 +115,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
           accessibilityRole="button"
           onPress={() => onChange({ ...data, usageType: 'ONE_TIME' })}
           className={`flex-1 py-3 rounded-xl items-center justify-center ${
-            usageType === 'ONE_TIME' ? 'bg-card border border-border/60 shadow-xs' : ''
+            usageType === 'ONE_TIME' ? 'bg-card border border-border shadow-xs' : ''
           } min-h-[2.75rem]`}
         >
           <Text
@@ -131,7 +132,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
           accessibilityRole="button"
           onPress={() => onChange({ ...data, usageType: 'MULTI_USE' })}
           className={`flex-1 py-3 rounded-xl items-center justify-center ${
-            usageType === 'MULTI_USE' ? 'bg-card border border-border/60 shadow-xs' : ''
+            usageType === 'MULTI_USE' ? 'bg-card border border-border shadow-xs' : ''
           } min-h-[2.75rem]`}
         >
           <Text
@@ -173,9 +174,9 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
                   <View className="gap-0.5 flex-1 pe-2">
                     <View className="flex-row items-center gap-2">
                       {opt.id === 'IMMEDIATE' ? (
-                        <Zap size={16} className="text-warning" />
+                        <Icon as={Zap} size={16} className="text-warning" />
                       ) : (
-                        <Clock size={16} className="text-muted-foreground" />
+                        <Icon as={Clock} size={16} className="text-muted-foreground" />
                       )}
                       <Text
                         className={`text-sm font-bold ${
@@ -203,7 +204,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
           </View>
 
           {data.arrivalWindow === 'CUSTOM' ? (
-            <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+            <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
               <DatePicker
                 label="Visit Date"
                 value={data.customVisitDate ? new Date(data.customVisitDate + 'T00:00:00') : new Date()}
@@ -298,16 +299,16 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
                 onPress={addTimeSlot}
               className="min-h-11 flex-row items-center justify-center gap-1 bg-primary/10 border border-primary/20 px-3 py-2 rounded-full shrink-0"
               >
-                <Plus size={13} className="text-primary" />
+                <Icon as={Plus} size={13} className="text-primary" />
                 <Text className="text-xs font-bold text-primary-ink">Add Time Window</Text>
               </PressableScale>
             </View>
 
             {timeSlots.map((slot, index) => (
-              <View key={index} className="p-4 bg-card border border-border/60 rounded-2xl gap-3 shadow-xs">
+              <View key={index} className="p-4 bg-card border border-border rounded-2xl gap-3 shadow-xs">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-2">
-                    <Clock size={16} className="text-primary" />
+                    <Icon as={Clock} size={16} className="text-primary" />
                     <Text className="text-xs font-bold text-foreground">
                       Time Window #{index + 1}
                     </Text>
@@ -318,7 +319,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
                       onPress={() => removeTimeSlot(index)}
                       className="min-h-11 px-3 py-2 rounded-xl bg-destructive/10 border border-destructive/20 flex-row items-center justify-center gap-1"
                     >
-                      <Trash2 size={12} className="text-destructive" />
+                      <Icon as={Trash2} size={12} className="text-destructive" />
                       <Text className="text-xs font-bold text-destructive">Remove</Text>
                     </PressableScale>
                   )}

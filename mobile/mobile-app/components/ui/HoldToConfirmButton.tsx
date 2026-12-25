@@ -79,7 +79,6 @@ export function HoldToConfirmButton({
 
   const fillWidth = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
   const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] });
-  const glow = progress.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.7] });
 
   return (
     <Animated.View
@@ -87,10 +86,6 @@ export function HoldToConfirmButton({
         flex: 1,
         transform: [{ scale }],
         borderRadius: 999,
-        shadowColor: brand.orange,
-        shadowOffset: { width: 0, height: 0 },
-        shadowRadius: 14,
-        shadowOpacity: glow,
       }}>
       <Pressable
         onPressIn={startHold}
@@ -128,13 +123,13 @@ export function HoldToConfirmButton({
         />
         <View className="flex-row items-center justify-center gap-2 px-4">
           {loading ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={brand.navy} />
           ) : (
             <>
-              <Text skipTranslate numberOfLines={1} className="text-base font-bold text-white">
+              <Text skipTranslate numberOfLines={1} className="text-base font-bold" style={{ color: holding ? '#FFFFFF' : brand.navy }}>
                 {holding ? holdingLabel : label}
               </Text>
-              <CheckCircle2 size={16} color="#FFFFFF" />
+              <CheckCircle2 size={16} color={holding ? '#FFFFFF' : brand.navy} />
             </>
           )}
         </View>

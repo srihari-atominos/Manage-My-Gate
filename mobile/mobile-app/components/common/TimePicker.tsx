@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput, KeyboardAvoidingView } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -46,11 +47,11 @@ export const TimePicker = ({
           </Text>
         )}
         <View className="min-h-[3.25rem] flex-row items-center gap-3 rounded-xl border border-input bg-card px-4 py-2">
-          <Clock size={18} className="text-muted-foreground" />
+          <Icon as={Clock} size={18} className="text-muted-foreground" />
           <input
             type="time"
             step="60"
-            className="flex-1 bg-transparent border-0 text-sm font-semibold text-foreground focus:outline-none cursor-pointer py-1 font-sans"
+            className="flex-1 bg-transparent border-0 text-sm font-semibold text-foreground focus:outline-none cursor-pointer py-1"
             value={formattedWebValue}
             onChange={(e) => {
               if (e.target.value) {
@@ -150,7 +151,7 @@ export const TimePicker = ({
         )}
         onPress={handleOpenModal}
       >
-        <Clock size={18} className="text-muted-foreground" />
+        <Icon as={Clock} size={18} className="text-muted-foreground" />
         <Text
           numberOfLines={1}
           className={cn(
@@ -193,7 +194,7 @@ export const TimePicker = ({
                 accessibilityRole="button"
                 accessibilityLabel="Close"
               >
-                <X size={20} className="text-muted-foreground" />
+                <Icon as={X} size={20} className="text-muted-foreground" />
               </TouchableOpacity>
             </View>
 
@@ -276,7 +277,7 @@ export const TimePicker = ({
                     accessibilityRole="button"
                     accessibilityLabel="Decrease minute"
                   >
-                    <Minus size={16} className="text-foreground" />
+                    <Icon as={Minus} size={16} className="text-foreground" />
                   </TouchableOpacity>
 
                   <TextInput
@@ -300,7 +301,7 @@ export const TimePicker = ({
                     accessibilityRole="button"
                     accessibilityLabel="Increase minute"
                   >
-                    <Plus size={16} className="text-foreground" />
+                    <Icon as={Plus} size={16} className="text-foreground" />
                   </TouchableOpacity>
                 </View>
               </View>

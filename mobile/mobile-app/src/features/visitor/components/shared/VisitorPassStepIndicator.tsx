@@ -27,7 +27,7 @@ export const VisitorPassStepIndicator: React.FC<VisitorPassStepIndicatorProps> =
   const translatedTitle = translateText(currentStep.title);
 
   return (
-    <View className="bg-card px-4 py-3 border-b border-border/60 gap-2">
+    <View className="bg-card px-4 py-3 border-b border-border gap-2">
       <View className="flex-row items-center justify-between gap-3">
         <Text numberOfLines={1} className="flex-1 min-w-0 text-xs font-semibold text-foreground">
           {t('step_indicator_format', `Step ${stepNumber} of ${totalSteps}: ${translatedTitle}`, {

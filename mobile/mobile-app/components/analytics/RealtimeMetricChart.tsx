@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -27,13 +28,13 @@ export const RealtimeMetricChart = ({
   const currentVal = data.length > 0 ? data[data.length - 1].value : 0;
 
   return (
-    <View className={cn('rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
+    <View className={cn('rounded-3xl bg-card border border-border p-4 shadow-sm', className)}>
       <View className="mb-2 flex-row items-center justify-between gap-2">
         <Text skipTranslate numberOfLines={1} className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
           {title}
         </Text>
         <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-          <Activity size={20} className="text-primary" />
+          <Icon as={Activity} size={20} className="text-primary" />
         </View>
       </View>
       
@@ -56,7 +57,7 @@ export const RealtimeMetricChart = ({
                 className="mx-0.5 w-full rounded-t-md bg-primary"
                 style={{ height: `${heightPercent}%` }} 
               />
-              <Text skipTranslate className="mt-2 text-micro font-semibold text-muted-foreground" numberOfLines={1}>
+              <Text skipTranslate className="mt-2 text-micro font-semibold text-muted-foreground" numberOfLines={2}>
                 {point.time}
               </Text>
             </View>

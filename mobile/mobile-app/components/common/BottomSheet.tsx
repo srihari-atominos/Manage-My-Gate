@@ -9,7 +9,7 @@ import { cn } from '../../lib/utils';
  * @deprecated Use `BottomSheet` from `@/components/ui/BottomSheet` as the single canonical bottom sheet primitive.
  */
 export interface BottomSheetProps {
-  snapPoints?: string[];
+  snapPoints?: (string | number)[];
   children: React.ReactNode;
   title?: string;
   className?: string;
@@ -20,7 +20,9 @@ export interface BottomSheetProps {
  * @deprecated Use `BottomSheet` from `@/components/ui/BottomSheet`.
  */
 export const BottomSheet = forwardRef<GorhomBottomSheet, BottomSheetProps>(
-  ({ snapPoints = ['50%', '90%'], children, title, className, onChange }, ref) => {
+  // One stop, not ['50%', '90%']: two stops meant every sheet opened half-way
+  // and had to be dragged up before its content was readable.
+  ({ snapPoints = ['90%'], children, title, className, onChange }, ref) => {
     const { colors } = useTheme();
     return (
       <GorhomBottomSheet

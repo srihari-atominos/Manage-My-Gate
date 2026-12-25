@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -116,7 +117,7 @@ export const GuardWalkInStatusView: React.FC = () => {
           className="rounded-full bg-muted"
           accessibilityLabel="Refresh Queue"
         >
-          <RefreshCw size={16} className="text-muted-foreground" />
+          <Icon as={RefreshCw} size={16} className="text-muted-foreground" />
         </Button>
       </View>
     </View>
@@ -168,7 +169,7 @@ export const GuardWalkInStatusView: React.FC = () => {
                     className="px-3 border-primary/25 bg-primary/10"
                     accessibilityLabel={`Call visitor ${item.visitorName}`}
                   >
-                    <Phone size={14} className="text-primary-ink" />
+                    <Icon as={Phone} size={14} className="text-primary-ink" />
                     <Text className="text-xs font-bold text-primary-ink">Dial</Text>
                   </Button>
                 ) : null
@@ -179,7 +180,7 @@ export const GuardWalkInStatusView: React.FC = () => {
               {/* Target Host Details & Gate */}
               <View className="bg-muted p-3 rounded-xl gap-1 mt-1">
                 <View className="flex-row items-center gap-2">
-                  <Building size={14} className="text-primary" />
+                  <Icon as={Building} size={14} className="text-primary" />
                   <Text className="text-xs font-semibold text-foreground flex-1">
                     {item.purpose || 'Target Resident Host'}
                   </Text>
@@ -195,7 +196,7 @@ export const GuardWalkInStatusView: React.FC = () => {
               <View className="flex-row items-center justify-between text-xs text-muted-foreground pt-2">
                 {item.vehicleNo ? (
                   <View className="flex-row items-center gap-1">
-                    <Car size={13} className="text-muted-foreground" />
+                    <Icon as={Car} size={13} className="text-muted-foreground" />
                     <Text className="text-xs font-mono font-medium text-foreground">{item.vehicleNo}</Text>
                   </View>
                 ) : (
@@ -203,7 +204,7 @@ export const GuardWalkInStatusView: React.FC = () => {
                 )}
 
                 <View className="flex-row items-center gap-1">
-                  <Clock size={12} className="text-muted-foreground" />
+                  <Icon as={Clock} size={12} className="text-muted-foreground" />
                   <Text className="text-2xs font-medium text-muted-foreground">
                     {item.status !== 'PENDING' && item.resolvedAt
                       ? `${item.status === 'APPROVED' ? 'Approved' : 'Denied'} at ${new Date(item.resolvedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
@@ -216,7 +217,7 @@ export const GuardWalkInStatusView: React.FC = () => {
 
               {/* Direct Gate Action Controls for PENDING Walk-Ins */}
               {item.status === 'PENDING' && (
-                <View className="flex-row gap-2 pt-3 mt-3 border-t border-border/60">
+                <View className="flex-row gap-2 pt-3 mt-3 border-t border-border">
                   <Button
                     variant="destructive"
                     onPress={() => resolveWalkIn(item.id, 'REJECT')}
@@ -232,7 +233,7 @@ export const GuardWalkInStatusView: React.FC = () => {
                     className="flex-1 px-3"
                     accessibilityLabel="Approve Walk-In Entry"
                   >
-                    <Text className="text-sm font-bold text-white">Approve Entry</Text>
+                    <Text className="text-sm font-bold text-success-foreground">Approve Entry</Text>
                   </Button>
                 </View>
               )}

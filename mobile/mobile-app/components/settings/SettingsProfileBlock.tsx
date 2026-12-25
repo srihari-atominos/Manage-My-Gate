@@ -37,7 +37,7 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
     <View
       style={[elevation.raised as any, { backgroundColor: colors.card }]}
       className={cn(
-        'mx-4 mt-3 rounded-3xl bg-card border border-border/40 px-3.5 py-3',
+        'mx-4 mt-3 rounded-3xl bg-card border border-border px-3.5 py-3',
         className
       )}
     >
@@ -74,7 +74,7 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
                 </View>
               ) : null}
               {roleLabel ? (
-                <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={2}>
                   {roleLabel}
                 </Text>
               ) : null}

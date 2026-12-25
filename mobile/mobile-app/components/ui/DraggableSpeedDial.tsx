@@ -270,7 +270,7 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
         className?: string;
         color?: string;
       }>;
-      return <IconComponent size={20} color={colors.primary} />;
+      return <IconComponent size={20} color={colors.primaryInk} />;
     }
     return null;
   };

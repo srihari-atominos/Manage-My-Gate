@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/button';
@@ -57,7 +58,7 @@ export function FacilityHeaderBanner({
         {/* Operating Hours Snippet */}
         {hasOperatingHours && (
           <View className="flex-row items-center gap-1 mt-1">
-            <Clock size={12} className="text-muted-foreground" />
+            <Icon as={Clock} size={12} className="text-muted-foreground" />
             <Text variant="muted" className="text-xs text-muted-foreground">
               Operating: {openTime} - {closeTime}
             </Text>
@@ -69,8 +70,8 @@ export function FacilityHeaderBanner({
           <View className="flex-row items-center gap-2 mt-0.5 flex-wrap">
             {Boolean(location) && (
               <View className="flex-row items-center gap-1">
-                <MapPin size={11} className="text-muted-foreground" />
-                <Text variant="muted" className="flex-shrink text-2xs text-muted-foreground" numberOfLines={1}>
+                <Icon as={MapPin} size={11} className="text-muted-foreground" />
+                <Text variant="muted" className="flex-shrink text-2xs text-muted-foreground" numberOfLines={2}>
                   {location}
                 </Text>
               </View>

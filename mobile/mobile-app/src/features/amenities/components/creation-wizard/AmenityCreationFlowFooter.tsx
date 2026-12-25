@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { useKeyboard } from '@/components/layout/useKeyboard';
 import React from 'react';
 import { useWindowDimensions, View } from 'react-native';
@@ -42,7 +43,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
   return (
     <View
       style={{ paddingBottom: Math.max(insets.bottom, 12) }}
-      className="bg-card border-t border-border/60 px-4 pt-3 flex-row items-center gap-2 shadow-md"
+      className="bg-card border-t border-border px-4 pt-3 flex-row items-center gap-2 shadow-md"
     >
       {/* Previous / Back CTA */}
       {!isFirstStep && (
@@ -54,7 +55,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
           accessibilityRole="button"
           accessibilityLabel="Back to previous step"
         >
-          <ArrowLeft size={16} className="text-foreground" />
+          <Icon as={ArrowLeft} size={16} className="text-foreground" />
           <Text numberOfLines={1} className="font-bold text-foreground text-xs">Previous</Text>
         </Button>
       )}
@@ -69,7 +70,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
           accessibilityRole="button"
           accessibilityLabel="Save Facility as Draft"
         >
-          <Bookmark size={15} className="text-primary" />
+          <Icon as={Bookmark} size={15} className="text-primary" />
           <Text numberOfLines={1} className="font-bold text-primary-ink text-xs">
             {savingDraft ? 'Saving...' : 'Save Draft'}
           </Text>
@@ -78,7 +79,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
 
       {/* Next / Submit CTA */}
       <Button
-        variant={isLastStep ? "default" : "continue"}
+        variant="default"
         onPress={onNext}
         disabled={loading || savingDraft || disabled}
         className="flex-1 min-w-0 px-2 flex-row items-center justify-center gap-1"
@@ -93,7 +94,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
       >
         {isLastStep ? (
           <>
-            {!isCompactWidth && <CheckCircle2 size={17} className="text-primary-foreground" />}
+            {!isCompactWidth && <Icon as={CheckCircle2} size={17} className="text-primary-foreground" />}
             <Text numberOfLines={1} className="font-bold text-primary-foreground text-xs">
               {loading
                 ? 'Saving...'
@@ -104,8 +105,8 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
           </>
         ) : (
           <>
-            <Text numberOfLines={1} className="font-extrabold text-foreground text-xs">Continue</Text>
-            {!isCompactWidth && <ArrowRight size={15} className="text-foreground" />}
+            <Text numberOfLines={1} className="font-bold text-primary-foreground text-xs">Continue</Text>
+            {!isCompactWidth && <Icon as={ArrowRight} size={15} className="text-primary-foreground" />}
           </>
         )}
       </Button>

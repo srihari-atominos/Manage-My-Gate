@@ -397,7 +397,7 @@ export function AdminOfflineSettleSheet({
                           <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
                             {method.label}
                           </Text>
-                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                             {method.sublabel}
                           </Text>
                         </View>

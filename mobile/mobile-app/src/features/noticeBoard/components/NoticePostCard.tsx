@@ -179,7 +179,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
   return (
     <View
       className={`mb-3 overflow-hidden rounded-2xl border bg-card shadow-xs ${
-        isEmergency ? 'border-danger/25' : 'border-border/60'
+        isEmergency ? 'border-danger/25' : 'border-border'
       }`}
     >
       {/* 1. Author & Publisher Header */}
@@ -209,7 +209,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
                 </Text>
               </View>
             </View>
-            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {formatRelativeTime(notice.createdAt)} • {audienceLabel}
             </Text>
           </View>
@@ -375,7 +375,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
 
           <View className="min-w-0 shrink flex-row items-center gap-2">
             <Icon as={MessageSquare} size={16} className="text-muted-foreground" />
-            <Text className="shrink text-xs font-semibold text-muted-foreground" numberOfLines={1}>
+            <Text className="shrink text-xs font-semibold text-muted-foreground" numberOfLines={2}>
               {commentsCount > 0 ? t('comments_count', '{{count}} comments', { count: commentsCount }) : t('discuss', 'Discuss')}
             </Text>
           </View>

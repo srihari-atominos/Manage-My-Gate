@@ -194,7 +194,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
   // If successfully created, render the instant confirmation celebration card
   if (createdResult) {
     return (
-      <View className="mt-3 gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="mt-3 gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-full bg-success-soft">
             <Icon as={CheckCircle2} size={22} className="text-success" />
@@ -247,7 +247,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
   }
 
   return (
-    <View className="mt-3 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mt-3 gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs">
       {/* Header */}
       <View className="flex-row items-start gap-3 border-b border-border pb-4">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">

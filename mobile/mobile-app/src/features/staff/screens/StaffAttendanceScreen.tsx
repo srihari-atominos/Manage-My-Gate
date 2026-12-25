@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { StatStrip } from '@/components/ui/StatStrip';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { SkeletonLoader } from '@/components/feedback/SkeletonLoader';
@@ -232,50 +233,16 @@ export const StaffAttendanceScreen: React.FC = () => {
       subtitle="Gate Attendance & Reports"
     >
       {/* Attendance Summary Metrics */}
-      <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-            <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
-              {attendanceStats?.totalSessions ?? 0}
-            </Text>
-            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-              Total
-            </Text>
-          </View>
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-            <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
-              {attendanceStats?.openSessions ?? 0}
-            </Text>
-            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-              On-Site
-            </Text>
-          </View>
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-            <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
-              {attendanceStats?.closedSessions ?? 0}
-            </Text>
-            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-              Completed
-            </Text>
-          </View>
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-            <Text
-              className={`text-xl font-extrabold tracking-tight ${
-                (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'text-danger' : 'text-foreground'
-              }`}
-            >
-              {attendanceStats?.missingCheckoutSessions ?? 0}
-            </Text>
-            <Text
-              className={`mt-0.5 text-center text-2xs ${
-                (attendanceStats?.missingCheckoutSessions ?? 0) > 0
-                  ? 'font-semibold text-danger'
-                  : 'font-medium text-muted-foreground'
-              }`}
-              numberOfLines={1}
-            >
-              Exceptions
-            </Text>
-          </View>
+      <EnterView index={0} className="px-4 py-2">
+        <StatStrip
+          columns={4}
+          items={[
+            { label: 'Total', value: attendanceStats?.totalSessions ?? 0 },
+            { label: 'On-Site', value: attendanceStats?.openSessions ?? 0 },
+            { label: 'Completed', value: attendanceStats?.closedSessions ?? 0 },
+            { label: 'Exceptions', value: attendanceStats?.missingCheckoutSessions ?? 0 },
+          ]}
+        />
       </EnterView>
 
       {/* Search & Filter Bar */}
@@ -343,7 +310,7 @@ export const StaffAttendanceScreen: React.FC = () => {
         {isAttendanceLoading && attendanceRecords.length === 0 ? (
           <SkeletonLoader count={4} />
         ) : attendanceRecords.length === 0 ? (
-          <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+          <View className="rounded-3xl bg-card border border-border p-4 shadow-sm">
           <EmptyState
             title="No Attendance Records"
             description={

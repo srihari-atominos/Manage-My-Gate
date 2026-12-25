@@ -7,8 +7,7 @@ import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Text } from '@/components/ui/text';
-import { Button } from '@/components/ui/button';
-import { FAB } from '@/components/ui/FAB';
+import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 
 import { useNoticeBoard } from '../hooks/useNoticeBoard';
@@ -311,16 +310,12 @@ function ManageNoticesContent() {
       subtitle="Master notice registry & audience dispatch filters"
       headerRight={
         canCreate ? (
-          <Button
-            size="sm"
-            onPress={() => router.push('/(resident)/notices/create')}
-            className="rounded-full px-3"
-            accessibilityRole="button"
-            accessibilityLabel="Create New Community Notice"
-          >
-            <Plus size={16} color={colors.onPrimary} />
-            <Text className="text-xs font-bold text-primary-foreground">New Notice</Text>
-          </Button>
+          <HeaderActionButton
+            icon={Plus}
+            label="Create"
+            onPress={() => setTypeSheetOpen(true)}
+            accessibilityLabel="Create Community Engagement Content"
+          />
         ) : null
       }
     >
@@ -356,15 +351,6 @@ function ManageNoticesContent() {
             emptyTitle={t('no_notices', 'No Community Notices Found')}
             emptySubtitle={t('no_matching_notices', 'No notices matched your search or status filter parameters.')}
             contentContainerClassName="px-4 pt-3 pb-28"
-          />
-        )}
-
-        {/* Floating Action Button for Community Engagement Creation */}
-        {canCreate && (
-          <FAB
-            icon={Plus}
-            onPress={() => setTypeSheetOpen(true)}
-            accessibilityLabel="Create Community Engagement Content"
           />
         )}
 

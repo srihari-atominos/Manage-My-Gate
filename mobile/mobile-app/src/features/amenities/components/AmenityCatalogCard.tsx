@@ -8,7 +8,8 @@
 
 import React from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
-import { View, Image } from 'react-native';
+import { View, Image, StyleSheet } from 'react-native';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -27,12 +28,12 @@ import {
   Clock,
   Timer,
   CalendarCheck,
-  Building2,
   Wrench,
   DoorOpen,
   Sparkles,
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { getAmenityCover } from '../utils/amenityCover';
 
 export interface AmenityCatalogCardProps {
   amenity: AmenityFacility | Amenity;
@@ -70,11 +71,21 @@ export function AmenityCatalogCard({
         isFree: !legacyAmenity.bookingFee,
       };
 
-  // Image
-  const imageUrl =
+  // Cover art: the facility's own photo when it has one, otherwise
+  // bundled photography or a drawn tile keyed to what it is.
+  const imageUrl = String(
     (Array.isArray(amenity.images) && amenity.images.length > 0 ? amenity.images[0] : null) ||
-    legacyAmenity.imageUrl ||
-    '';
+      legacyAmenity.imageUrl ||
+      ''
+  ).trim();
+  // A stored photo that fails to load must not leave a blank hero.
+  const [remoteCoverFailed, setRemoteCoverFailed] = React.useState(false);
+  React.useEffect(() => setRemoteCoverFailed(false), [imageUrl]);
+  const coverUri = imageUrl && !remoteCoverFailed ? getImageUrl(imageUrl) : '';
+  const cover = getAmenityCover(amenity.name, String(rawArchetype || ''));
+  const CoverGlyph = cover.glyph;
+  // useId yields colons, which are not legal in an SVG fragment identifier.
+  const gradientId = `cover${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   // Capacity & specs
   const maxCapacity = facility.maxCapacity || legacyAmenity.capacity || 20;
@@ -105,7 +116,7 @@ export function AmenityCatalogCard({
       : t('reserve_book_slot', 'Reserve & Book Slot');
 
   return (
-    <View className="mb-4 overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
+    <View className="mb-4 overflow-hidden rounded-3xl bg-card border border-border shadow-sm">
       {/* 1. Clickable Card Area */}
       <PressableScale
         onPress={() => onPress(amenity)}
@@ -113,19 +124,50 @@ export function AmenityCatalogCard({
         accessibilityRole="button"
         accessibilityLabel={`View ${amenity.name} details`}
       >
-        {/* Image-led hero: photo, soft navy scrim, name and availability */}
-        <View className="relative h-44 w-full overflow-hidden bg-navy">
-          {imageUrl ? (
-            <Image accessible={false} source={{ uri: getImageUrl(imageUrl) }} className="h-full w-full" resizeMode="cover" />
+        {/* Image-led hero: cover art, graduated scrim, name and availability */}
+        <View className="relative h-44 w-full overflow-hidden bg-card-ink">
+          {coverUri ? (
+            <Image
+              accessible={false}
+              source={{ uri: coverUri }}
+              className="h-full w-full"
+              resizeMode="cover"
+              onError={() => setRemoteCoverFailed(true)}
+            />
+          ) : cover.photo ? (
+            <Image accessible={false} source={cover.photo} className="h-full w-full" resizeMode="cover" />
           ) : (
-            <View className="h-full w-full items-center justify-center opacity-40">
-              <Building2 size={40} color={colors.onNavy} />
+            /* No photograph exists for this facility: a drawn duotone tile
+               carrying its glyph, rather than an empty grey box. */
+            <View className="h-full w-full">
+              <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+                <Defs>
+                  <RadialGradient id={`${gradientId}-tile`} cx="76%" cy="16%" rx="78%" ry="96%">
+                    <Stop offset="0" stopColor={colors.primary} stopOpacity={0.5} />
+                    <Stop offset="0.6" stopColor={colors.primary} stopOpacity={0.12} />
+                    <Stop offset="1" stopColor={colors.primary} stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gradientId}-tile)`} />
+              </Svg>
+              <View pointerEvents="none" className="absolute -right-5 -top-4 opacity-20">
+                <CoverGlyph size={140} color="#FFFFFF" strokeWidth={1.1} />
+              </View>
             </View>
           )}
 
-          {/* Soft navy scrim keeps the overlaid text legible on any photo */}
-          <View pointerEvents="none" className="absolute inset-0 bg-navy/20" />
-          <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-24 bg-navy/55" />
+          {/* Graduated scrim keeps the overlaid text legible on any cover */}
+          <Svg pointerEvents="none" width="100%" height="100%" style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id={`${gradientId}-scrim`} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#14161A" stopOpacity={0.42} />
+                <Stop offset="0.38" stopColor="#14161A" stopOpacity={0.1} />
+                <Stop offset="0.72" stopColor="#14161A" stopOpacity={0.5} />
+                <Stop offset="1" stopColor="#14161A" stopOpacity={0.86} />
+              </LinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gradientId}-scrim)`} />
+          </Svg>
 
           {/* Top Badges Row */}
           <View className="absolute inset-x-3 top-3 z-10 flex-row items-center justify-between gap-2">

@@ -307,7 +307,7 @@ function NoticeDetailContent() {
           />
 
           {/* 11. Collapsible Notice Details Metadata */}
-          <View className="mb-4 mt-2 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs">
+          <View className="mb-4 mt-2 overflow-hidden rounded-2xl bg-card border border-border shadow-xs">
             <Button
               variant="ghost"
               size="sm"

@@ -4,12 +4,12 @@
  */
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react-native';
-import InviteVisitorScreen from '@/app/(resident)/visitor/invite';
-import StaffPassScreen from '@/app/(resident)/visitor/staff-pass';
-import GateConsoleScreen from '@/app/(resident)/visitor/gate-console';
-import WalkInApprovalsScreen from '@/app/(resident)/visitor/walk-ins';
-import VisitorHistoryScreen from '@/app/(resident)/visitor/history';
-import AdminGateLogsScreen from '@/app/(resident)/visitor/admin-logs';
+import InviteVisitorScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/invite';
+import StaffPassScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/staff-pass';
+import GateConsoleScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/gate-console';
+import WalkInApprovalsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/walk-ins';
+import VisitorHistoryScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/history';
+import AdminGateLogsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin-logs';
 import { InsideVisitorsView } from '@/src/features/visitor/components/guard/InsideVisitorsView';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';

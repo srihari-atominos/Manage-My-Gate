@@ -15,7 +15,7 @@ export const SurplusTrendChart: React.FC<SurplusTrendChartProps> = ({ data }) =>
   const maxAbs = Math.max(...data.map((d) => Math.abs(Number(d.netSurplus || 0))), 1);
 
   return (
-    <Card className="mb-6 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <Card className="mb-6 rounded-2xl bg-card border border-border p-4 shadow-xs">
       <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success-soft">
@@ -80,7 +80,7 @@ export const SurplusTrendChart: React.FC<SurplusTrendChartProps> = ({ data }) =>
                   {/* Period Label */}
                   <Text
                     className="text-center text-2xs font-medium text-muted-foreground"
-                    numberOfLines={1}>
+                    numberOfLines={2}>
                     {point.label}
                   </Text>
                 </View>

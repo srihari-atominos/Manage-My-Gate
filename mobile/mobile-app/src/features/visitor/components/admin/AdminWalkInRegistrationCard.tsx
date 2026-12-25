@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -91,11 +92,11 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
   const activeError = localError || formError;
 
   return (
-    <View className={`w-full max-w-[520px] native:tablet:max-w-full self-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}>
+    <View className={`w-full max-w-[520px] native:tablet:max-w-full self-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs ${className}`}>
       {/* Card Header */}
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-          <UserPlus size={20} className="text-primary" />
+          <Icon as={UserPlus} size={20} className="text-primary" />
         </View>
         <Text className="flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
           Register Unplanned Walk-In
@@ -104,14 +105,14 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
 
       {formSuccess && (
         <View className="flex-row items-center gap-3 rounded-xl border border-success/20 bg-success-soft p-3">
-          <CircleCheck size={16} className="shrink-0 text-success" />
+          <Icon as={CircleCheck} size={16} className="shrink-0 text-success" />
           <Text className="flex-1 text-xs font-semibold text-success">{formSuccess}</Text>
         </View>
       )}
 
       {activeError && (
         <View accessibilityRole="alert" className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
-          <ShieldAlert size={16} className="shrink-0 text-danger" />
+          <Icon as={ShieldAlert} size={16} className="shrink-0 text-danger" />
           <Text className="flex-1 text-xs font-semibold text-danger">{activeError}</Text>
         </View>
       )}
@@ -128,7 +129,7 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
           accessibilityLabel="Select Target Villa and Resident"
         >
           <View className="me-2 flex-1 min-w-0 flex-row items-center gap-3">
-            <Building size={18} className="shrink-0 text-primary" />
+            <Icon as={Building} size={18} className="shrink-0 text-primary" />
             <View className="flex-1 min-w-0">
               <Text
                 numberOfLines={2}

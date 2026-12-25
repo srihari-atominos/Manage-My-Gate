@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { useTranslation } from '@/src/utils/i18n';
+import { getAmenityCover } from '../utils/amenityCover';
 import {
   AmenityReservation,
   AmenityBookingStatus,
@@ -144,7 +145,7 @@ export function ResidentReservationCard({
   const resolvedVilla = unitNum ? `${t('villa_label', 'Villa')} ${unitNum}` : '';
   const displayContext = resourceName || resolvedVilla;
 
-  const subtitle = displayContext
+  const contextLine = displayContext
     ? `${displayContext} • ${t('code_label', 'Code:')} ${passCode}`
     : `${t('code_label', 'Code:')} ${passCode}`;
 
@@ -200,8 +201,8 @@ export function ResidentReservationCard({
     <ListCard
       testID={testID}
       title={facilityName}
-      subtitle={subtitle}
-      leftIcon="QrCode"
+      subtitle={`${formattedDate} • ${formattedTimeRange}`}
+      leftIcon={getAmenityCover(facilityName, (reservation as any).facilityArchetype).glyph}
       status={{
         label: formatBookingStatusLabel(reservation.bookingStatus),
         variant: getBookingStatusVariant(reservation.bookingStatus),
@@ -232,7 +233,7 @@ export function ResidentReservationCard({
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${facilityName}`}
           >
-            <QrCode size={14} className="text-info" />
+            <Icon as={QrCode} size={14} className="text-info" />
             <Text>{t('pass_code', 'Pass Code')}</Text>
           </Button>
         ) : undefined
@@ -241,8 +242,13 @@ export function ResidentReservationCard({
       accessibilityRole="button"
       accessibilityLabel={`Reservation for ${facilityName}, Code ${passCode}`}
     >
+      {/* The reservation code stays on every card, below the schedule. */}
+      <Text numberOfLines={2} className="mt-1 text-2xs font-medium text-muted-foreground">
+        {contextLine}
+      </Text>
+
       {detailed && (
-        <View className="pt-3 mt-1 border-t border-border/50 gap-3">
+        <View className="pt-3 mt-1 border-t border-border gap-3">
           {/* Schedule & Headcount Row */}
           <View className="flex-row items-center flex-wrap gap-x-4 gap-y-2">
           <View className="flex-row items-center gap-2">

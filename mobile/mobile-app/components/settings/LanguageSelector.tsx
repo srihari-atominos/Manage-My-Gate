@@ -40,7 +40,7 @@ export const LanguageSelector = ({
             <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {t('language', 'Language')}
             </Text>
-            <Text skipTranslate className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text skipTranslate className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {currentLanguage}
             </Text>
           </View>
@@ -49,7 +49,7 @@ export const LanguageSelector = ({
           <Icon as={ChevronRight} size={14} className="text-muted-foreground" />
         </View>
       </Pressable>
-      {!isLast && <View className="ms-[64px] h-px bg-border/50" />}
+      {!isLast && <View className="mx-4 h-px bg-border" />}
     </>
   );
 };

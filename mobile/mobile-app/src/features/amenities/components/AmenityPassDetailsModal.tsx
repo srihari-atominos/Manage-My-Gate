@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -331,12 +332,12 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             >
               {copied ? (
                 <>
-                  <Check size={15} className="text-success" />
+                  <Icon as={Check} size={15} className="text-success" />
                   <Text className="font-bold text-success text-xs">{t('copied', 'Copied')}</Text>
                 </>
               ) : (
                 <>
-                  <Copy size={15} className="text-foreground" />
+                  <Icon as={Copy} size={15} className="text-foreground" />
                   <Text className="font-bold text-foreground text-xs">{t('copy_code', 'Copy Code')}</Text>
                 </>
               )}
@@ -348,7 +349,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
               className="flex-1 px-2 border-info/20 bg-info-soft active:bg-info-soft flex-row items-center justify-center gap-1"
               accessibilityLabel="Share Amenity Pass"
             >
-              <Share2 size={15} className="text-info" />
+              <Icon as={Share2} size={15} className="text-info" />
               <Text className="font-bold text-info text-xs">
                 {t('share_pass', 'Share Pass')}
               </Text>
@@ -360,7 +361,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
               disabled={!hasIssuedPass}
               className="px-4 border-border bg-card active:bg-muted flex-row items-center justify-center gap-2"
             >
-              <QrCode size={15} className="text-foreground" />
+              <Icon as={QrCode} size={15} className="text-foreground" />
               <Text className="font-bold text-foreground text-xs">
                 {showQR ? t('hide', 'Hide') : t('qr_view', 'QR View')}
               </Text>
@@ -388,7 +389,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
         )}
 
         {/* Pass Status Pill Row */}
-        <View className="flex-row items-center justify-between bg-card border border-border/60 rounded-xl p-3 shadow-xs">
+        <View className="flex-row items-center justify-between bg-card border border-border rounded-xl p-3 shadow-xs">
           <Text variant="small" className="font-semibold text-foreground">
             {t('pass_status', 'Pass Status')}
           </Text>
@@ -401,7 +402,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
           (booking as any)?.checkInTime) && (
           <View className="bg-primary/10 border border-primary/20 rounded-xl p-3 flex-row items-center gap-3">
             <View className="h-8 w-8 rounded-full bg-primary/20 items-center justify-center">
-              <QrCode size={16} className="text-primary" />
+              <Icon as={QrCode} size={16} className="text-primary" />
             </View>
             <View className="flex-1">
               <Text className="text-xs font-bold text-foreground">
@@ -415,7 +416,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
         )}
 
         {/* Detailed Attribute Rows */}
-        <View className="bg-card border border-border/60 rounded-xl p-3 shadow-xs gap-2">
+        <View className="bg-card border border-border rounded-xl p-3 shadow-xs gap-2">
           <DetailRow label={t('facility', 'Facility')} value={facilityName} />
           {resourceName ? <DetailRow label={t('court_resource', 'Court / Resource')} value={resourceName} /> : null}
           {location ? <DetailRow label={t('location', 'Location')} value={location} /> : null}
@@ -448,7 +449,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
           cancelConfirm ? (
             <View className="mt-1 p-4 bg-destructive/10 border border-destructive/30 rounded-2xl gap-3">
               <View className="flex-row items-center gap-2">
-                <ShieldAlert size={20} className="text-destructive" />
+                <Icon as={ShieldAlert} size={20} className="text-destructive" />
                 <Text className="text-sm font-bold text-destructive">
                   {t('cancel_booking_question', 'Cancel Amenity Booking?')}
                 </Text>

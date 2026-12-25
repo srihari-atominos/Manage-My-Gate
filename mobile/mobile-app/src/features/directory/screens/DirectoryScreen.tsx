@@ -86,7 +86,7 @@ export function DirectoryScreen() {
           emptyIcon="Users"
           emptyTitle={t('no_members_found', 'No Directory Members Found')}
           emptySubtitle={t('no_members_sub', 'No community records match your current search or filter.')}
-          contentContainerClassName="pt-3 pb-28"
+          contentContainerClassName="pt-2 pb-28"
           contentContainerStyle={{
             paddingHorizontal: gutter,
           }}

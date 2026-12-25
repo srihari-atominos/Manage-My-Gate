@@ -475,7 +475,7 @@ export function AssessmentManagementScreen() {
 
               {/* Assessments Rules List */}
               {filteredAssessments.length === 0 && !isLoading ? (
-                <View className="my-4 items-center rounded-2xl bg-card border border-border/60 p-6 shadow-xs">
+                <View className="my-4 items-center rounded-2xl bg-card border border-border p-6 shadow-xs">
                   <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-muted">
                     <Icon as={Landmark} size={26} className="text-muted-foreground" />
                   </View>
@@ -596,7 +596,7 @@ export function AssessmentManagementScreen() {
                   className="text-lg font-bold tracking-tight text-foreground">
                   Execute Manual Billing Run
                 </Text>
-                <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
                   {selectedAssessment?.name || 'Assessment Rule'}
                 </Text>
               </View>

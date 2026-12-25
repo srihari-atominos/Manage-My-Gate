@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, TouchableOpacity, Switch, Platform } from 'react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -84,7 +85,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               accessibilityRole="alert"
               className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
-            <AlertCircle size={18} className="text-danger" />
+            <Icon as={AlertCircle} size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
@@ -99,7 +100,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Dynamic Options List */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="text-sm font-bold text-foreground">
               Options ({options.length}/10)
@@ -111,7 +112,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Add option"
               >
-                <Plus size={14} className="text-primary-ink" />
+                <Icon as={Plus} size={14} className="text-primary-ink" />
                 <Text className="text-xs font-bold text-primary-ink">Add Option</Text>
               </TouchableOpacity>
             )}
@@ -140,7 +141,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                     accessibilityRole="button"
                     accessibilityLabel={`Remove option ${idx + 1}`}
                   >
-                    <Trash2 size={16} className="text-danger" />
+                    <Icon as={Trash2} size={16} className="text-danger" />
                   </TouchableOpacity>
                 )}
               </View>
@@ -149,9 +150,9 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Choice Type (Single vs Multi) */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
-            <CheckSquare size={16} className="text-primary" />
+            <Icon as={CheckSquare} size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Selection Format</Text>
           </View>
 
@@ -230,9 +231,9 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Voting Mode (User vs Unit) */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
-            <Users size={16} className="text-primary" />
+            <Icon as={Users} size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Voting Mode</Text>
           </View>
 
@@ -296,9 +297,9 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Results Visibility */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
-            <Eye size={16} className="text-primary" />
+            <Icon as={Eye} size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Results Visibility</Text>
           </View>
 
@@ -341,9 +342,9 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Quorum Percentage Presets */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
-            <Percent size={16} className="text-primary" />
+            <Icon as={Percent} size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Minimum Quorum</Text>
           </View>
           <Text variant="muted" className="text-xs">
@@ -381,11 +382,11 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Anonymous Ballot Toggle */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
               <View className="h-11 w-11 rounded-xl bg-info-soft items-center justify-center shrink-0">
-                <Lock size={18} className="text-info" />
+                <Icon as={Lock} size={18} className="text-info" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">Anonymous Voting</Text>

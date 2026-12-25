@@ -174,7 +174,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           </View>
 
           {/* Razorpay Credentials Section */}
-          <View className="gap-3 pt-3 border-t border-border/60">
+          <View className="gap-3 pt-3 border-t border-border">
             <View className="flex-row items-center gap-2 mb-1">
               <Icon as={CreditCard} size={14} className="text-primary" />
               <Text className="text-xs font-bold text-foreground text-start uppercase tracking-wider">
@@ -202,7 +202,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           </View>
 
           {/* Submit Action Row */}
-          <View className="flex-row gap-3 pt-4 mt-2 border-t border-border/60">
+          <View className="flex-row gap-3 pt-4 mt-2 border-t border-border">
             <Button variant="outline" onPress={onClose} className="flex-1 rounded-xl">
               <Text className="text-xs font-semibold text-foreground">Cancel</Text>
             </Button>

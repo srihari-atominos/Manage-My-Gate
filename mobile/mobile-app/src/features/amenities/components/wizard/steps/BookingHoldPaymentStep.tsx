@@ -5,6 +5,7 @@
  * an amount; when nothing is due online the booking is simply confirmed.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -105,7 +106,7 @@ export function BookingHoldPaymentStep({
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <Clock size={18} className={isHoldExpired ? 'text-destructive' : 'text-primary'} />
+              <Icon as={Clock} size={18} className={isHoldExpired ? 'text-destructive' : 'text-primary'} />
               <Text className={`font-bold text-xs ${isHoldExpired ? 'text-destructive' : 'text-primary-ink'}`}>
                 {isHoldExpired
                   ? t('amenity_booking_hold_expired', 'Hold expired')
@@ -121,7 +122,7 @@ export function BookingHoldPaymentStep({
           </View>
           {isHoldExpired ? (
             <Button variant="outline" size="sm" onPress={onRestartBooking} className="self-start mt-3 flex-row gap-2">
-              <RotateCcw size={14} className="text-foreground" />
+              <Icon as={RotateCcw} size={14} className="text-foreground" />
               <Text className="text-xs font-semibold text-foreground">{t('amenity_booking_pick_again', 'Choose a new time')}</Text>
             </Button>
           ) : null}
@@ -191,7 +192,7 @@ export function BookingHoldPaymentStep({
             onValueChange={(v) => onPaymentMethodChange(v as BookingPaymentMethod)}
           />
           {walletShort ? (
-            <View className="pt-2 border-t border-border/50 gap-2">
+            <View className="pt-2 border-t border-border gap-2">
               <Text className="text-xs font-medium text-danger">
                 {t(
                   'amenity_booking_wallet_short',

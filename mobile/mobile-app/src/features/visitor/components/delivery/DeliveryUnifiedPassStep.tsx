@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Platform } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -81,7 +82,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
       {/* Banner */}
       <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
         <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-          <Package size={20} className="text-primary" />
+          <Icon as={Package} size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
           <Text className="text-sm font-bold text-foreground">
@@ -94,7 +95,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
       </View>
 
       {/* Card 1: Partner Selection */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('delivery_partner', '1. Delivery Partner')}
@@ -132,7 +133,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                 </Text>
                 {isSelected ? (
                   <View className="w-4 h-4 rounded-full bg-primary items-center justify-center ms-0.5">
-                    <Check size={10} className="text-primary-foreground" />
+                    <Icon as={Check} size={10} className="text-primary-foreground" />
                   </View>
                 ) : null}
               </PressableScale>
@@ -147,14 +148,14 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
               value={customPartnerName}
               onChangeText={onCustomPartnerChange}
               placeholder="e.g. DTDC, Delhivery, Local Grocer"
-              leftIcon={<Package size={16} className="text-muted-foreground" />}
+              leftIcon={<Icon as={Package} size={16} className="text-muted-foreground" />}
             />
           </View>
         ) : null}
       </View>
 
       {/* Card 2: Drop-Off Preference & Order Info */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('dropoff_details', '2. Delivery & Drop-off Instructions')}
         </Text>
@@ -226,7 +227,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
           placeholder="e.g. #ORD-992014"
           autoCapitalize="characters"
           inputClassName="font-mono text-sm"
-          leftIcon={<Package size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Package} size={16} className="text-muted-foreground" />}
         />
 
         {/* Instructions */}
@@ -237,12 +238,12 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
             onDetailsChange({ ...detailsData, instructions: text })
           }
           placeholder="e.g. Leave package with guard or ring doorbell"
-          leftIcon={<DoorOpen size={16} className="text-muted-foreground" />}
+          leftIcon={<Icon as={DoorOpen} size={16} className="text-muted-foreground" />}
         />
       </View>
 
       {/* Card 3: Pass Validity Window */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('delivery_date_label', '3. Delivery Date')}
         </Text>
@@ -286,7 +287,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                           : 'bg-muted/20 border-border active:bg-muted/40'
                       }`}
                     >
-                      <Calendar
+                      <Icon as={Calendar}
                         size={15}
                         className={isSelected ? 'text-primary' : 'text-muted-foreground'}
                       />

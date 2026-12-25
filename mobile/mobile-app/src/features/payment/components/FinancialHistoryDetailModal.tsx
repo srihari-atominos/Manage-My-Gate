@@ -4,6 +4,7 @@
  * Strictly presentation-only: never modifies underlying records.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -83,7 +84,7 @@ export function FinancialHistoryDetailModal({
         </View>
 
         {/* Domain-Specific Details Grid */}
-        <View className="bg-card border border-border/60 shadow-xs rounded-2xl p-4 gap-3 mb-4">
+        <View className="bg-card border border-border shadow-xs rounded-2xl p-4 gap-3 mb-4">
           {/* Common Date Row */}
           <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
             <Text className="text-xs text-muted-foreground shrink-0">{t('date_and_time', 'Date & Time')}</Text>
@@ -262,7 +263,7 @@ export function FinancialHistoryDetailModal({
               accessibilityRole="button"
               accessibilityLabel={t('view_in_app_receipt', 'View In-App Receipt')}
             >
-              <Receipt size={16} className="text-primary-foreground" />
+              <Icon as={Receipt} size={16} className="text-primary-foreground" />
               <Text className="font-bold text-primary-foreground">{t('view_in_app_receipt', 'View In-App Receipt')}</Text>
             </Button>
           )}
@@ -275,7 +276,7 @@ export function FinancialHistoryDetailModal({
               accessibilityRole="button"
               accessibilityLabel={t('open_details_screen', 'Open Details Screen')}
             >
-              <ExternalLink size={16} className="text-foreground" />
+              <Icon as={ExternalLink} size={16} className="text-foreground" />
               <Text className="font-bold text-foreground">
                 {item.type === 'AMENITY'
                   ? t('open_amenity_bookings', 'Open Amenity Bookings')

@@ -180,8 +180,8 @@ import {
   selectDisplayablePass,
   shouldRenderQrCode,
 } from '../components/ResidentAccessPassCard';
-import MyBookingsScreen from '../../../../app/(resident)/amenities/my-bookings';
-import ReservationDetailScreen from '../../../../app/(resident)/amenities/reservations/[id]';
+import MyBookingsScreen from '../../../../app/(resident)/(home,menu,people,preferences)/amenities/my-bookings';
+import ReservationDetailScreen from '../../../../app/(resident)/(home,menu,people,preferences)/amenities/reservations/[id]';
 
 // Test Fixtures
 const baseReservationFixture: AmenityReservation = {
@@ -803,7 +803,7 @@ describe('Phase 6C.4 — Final Resident Amenity Lifecycle Integration & Hardenin
   // ==========================================
   describe('8. Security & Architectural Boundaries', () => {
     const amenitiesSrcDir = path.resolve(__dirname, '..');
-    const residentAppDir = path.resolve(__dirname, '../../../../app/(resident)/amenities');
+    const residentAppDir = path.resolve(__dirname, '../../../../app/(resident)/(home,menu,people,preferences)/amenities');
 
     it('Scenario 37: Strictly ZERO direct Axios or fetch calls in resident amenities UI', () => {
       const filesToCheck = [

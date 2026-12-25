@@ -42,7 +42,7 @@ export function AppHeader({ title, subtitle, onBackPress, right, safeArea = true
             hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            className="h-touch w-touch shrink-0 items-center justify-center rounded-full border border-border/60 bg-card shadow-xs active:bg-muted"
+            className="h-touch w-touch shrink-0 items-center justify-center rounded-full border border-border bg-card shadow-xs active:bg-muted"
           >
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </Pressable>
@@ -56,7 +56,7 @@ export function AppHeader({ title, subtitle, onBackPress, right, safeArea = true
             {translateText(title)}
           </Text>
           {subtitle ? (
-            <Text numberOfLines={1} className="mt-0.5 text-xs tablet:text-sm font-medium leading-snug text-muted-foreground">
+            <Text numberOfLines={2} className="mt-0.5 text-xs tablet:text-sm font-medium leading-snug text-muted-foreground">
               {translateText(subtitle)}
             </Text>
           ) : null}

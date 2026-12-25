@@ -162,16 +162,19 @@ export function ResidentMyTicketsScreen() {
           onLoadMore={loadMore}
           paginationSummary
           contentContainerClassName="pb-28"
-          ListHeaderComponent={
-            <>
-          {/* SECTION 1: SEARCH BAR */}
-          <SearchFilterBar
+          stickyHeader={
+  <SearchFilterBar
+            className="px-0 py-0 border-0"
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder={t('search_ticket_placeholder', 'Search ticket # or title...')}
             onFilterPress={() => setIsFilterOpen(true)}
             activeFilterCount={activeDrawerCount}
           />
+          }
+          ListHeaderComponent={
+            <>
+          {/* SECTION 1: SEARCH BAR */}
 
             </>
           }
@@ -195,7 +198,7 @@ export function ResidentMyTicketsScreen() {
           }}
           ListEmptyComponent={
             !isLoading && error && complaints.length === 0 ? (
-              <View className="mx-4 tablet:mx-6 mt-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="mx-4 tablet:mx-6 mt-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <EmptyState
                   icon={CloudOff}
                   title={t('tickets_load_failed', "Couldn't load your tickets")}
@@ -205,7 +208,7 @@ export function ResidentMyTicketsScreen() {
                 />
               </View>
             ) : !isLoading ? (
-              <View className="mx-4 tablet:mx-6 mt-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <View className="mx-4 tablet:mx-6 mt-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title={t('no_tickets_found', 'No Tickets Found')}

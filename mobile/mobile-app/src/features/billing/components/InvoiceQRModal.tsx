@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -65,7 +66,7 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
         <View className="w-full bg-muted rounded-2xl p-4">
           <View className="flex-row items-center justify-between mb-2">
             <View className="flex-row items-center gap-2">
-              <Building2 size={16} className="text-primary" />
+              <Icon as={Building2} size={16} className="text-primary" />
               <Text className="text-sm font-semibold text-foreground">{unitStr}</Text>
             </View>
             <StatusBadge label={statusStr.replace(/_/g, ' ')} variant={statusVariant} size="sm" />
@@ -101,7 +102,7 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
 
         {/* Front-Desk Settlement Instruction */}
         <View className="flex-row items-start gap-3 bg-info-soft rounded-2xl p-3 w-full">
-          <ShieldCheck size={18} className="text-info mt-0.5 shrink-0" />
+          <Icon as={ShieldCheck} size={18} className="text-info mt-0.5 shrink-0" />
           <View className="flex-1">
             <Text className="text-xs font-semibold text-foreground">Front-Desk Fast Checkout</Text>
             <Text className="text-2xs font-medium text-muted-foreground mt-0.5">

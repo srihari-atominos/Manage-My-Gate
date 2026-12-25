@@ -232,7 +232,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
           {isBanking && step === 'review' && (
             <View className="gap-3">
               <Text className="text-sm font-bold text-foreground text-start">Review bank details</Text>
-              <View className="gap-2 rounded-xl border border-border/60 p-3">
+              <View className="gap-2 rounded-xl border border-border p-3">
                 <Text className="text-xs text-muted-foreground text-start">Account holder</Text>
                 <Text className="text-sm font-semibold text-foreground text-start">{credentials.accountHolderName || credentials.accountName}</Text>
                 <Text className="text-xs text-muted-foreground text-start">Account number</Text>
@@ -252,7 +252,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
                 onCheckedChange={setConfirmed}
                 label="I confirm these details are correct."
               />
-              <View className="flex-row gap-3 pt-2 border-t border-border/60">
+              <View className="flex-row gap-3 pt-2 border-t border-border">
                 <Button variant="outline" onPress={() => setStep('form')} className="flex-1 rounded-xl">
                   <Text className="text-xs font-semibold text-foreground">Back</Text>
                 </Button>
@@ -287,7 +287,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
 
           {/* Dynamic Credential Schema Fields */}
           {selectedCatalogItem && selectedCatalogItem.fields?.length > 0 && (
-            <View className="gap-3 pt-2 border-t border-border/40">
+            <View className="gap-3 pt-2 border-t border-border">
               <Text className="text-xs font-bold text-foreground text-start uppercase tracking-wider">
                 Provider Credentials Schema
               </Text>
@@ -361,7 +361,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
           )}
 
           {/* Submit Action Row matching RoleFormSheetModal */}
-          <View className="flex-row gap-3 pt-4 mt-2 border-t border-border/60">
+          <View className="flex-row gap-3 pt-4 mt-2 border-t border-border">
             <Button variant="outline" onPress={onClose} className="flex-1 rounded-xl">
               <Text className="text-xs font-semibold text-foreground">Cancel</Text>
             </Button>

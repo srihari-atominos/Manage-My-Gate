@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -65,7 +66,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
               accessibilityRole="alert"
               className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
-            <AlertTriangle size={18} className="text-danger" />
+            <Icon as={AlertTriangle} size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
@@ -80,7 +81,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
         </View>
 
         {/* Live Simulation Card */}
-        <View className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+        <View className="gap-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
           {/* Header row */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2 flex-wrap flex-1 pe-2">
@@ -126,7 +127,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
                   </View>
                   {formData.isAnonymous && (
                     <View className="flex-row items-center gap-1 bg-info-soft px-2 py-0.5 rounded-full border border-info/20">
-                      <Lock size={10} className="text-info" />
+                      <Icon as={Lock} size={10} className="text-info" />
                       <Text className="text-2xs font-semibold text-info">
                         Anonymous
                       </Text>
@@ -137,7 +138,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
 
               {formData.isPinned && (
                 <View className="flex-row items-center gap-1 bg-warning-soft px-2 py-0.5 rounded-full border border-warning/20">
-                  <Pin size={11} className="text-warning" />
+                  <Icon as={Pin} size={11} className="text-warning" />
                   <Text className="text-2xs font-bold text-warning">PINNED</Text>
                 </View>
               )}
@@ -205,22 +206,22 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
 
           {/* Interaction preview footer */}
           {isNotice && (
-            <View className="flex-row items-center gap-4 pt-2 border-t border-border/60">
+            <View className="flex-row items-center gap-4 pt-2 border-t border-border">
               {formData.allowComments && (
                 <View className="flex-row items-center gap-2">
-                  <MessageSquare size={13} className="text-muted-foreground" />
+                  <Icon as={MessageSquare} size={13} className="text-muted-foreground" />
                   <Text className="text-2xs text-muted-foreground">Comments on</Text>
                 </View>
               )}
               {formData.allowReactions && (
                 <View className="flex-row items-center gap-2">
-                  <Smile size={13} className="text-muted-foreground" />
+                  <Icon as={Smile} size={13} className="text-muted-foreground" />
                   <Text className="text-2xs text-muted-foreground">Reactions on</Text>
                 </View>
               )}
               {formData.requiresAcknowledgement && (
                 <View className="flex-row items-center gap-2 ms-auto">
-                  <ShieldCheck size={13} className="text-info" />
+                  <Icon as={ShieldCheck} size={13} className="text-info" />
                   <Text className="text-2xs font-semibold text-info">
                     Sign-off required
                   </Text>
@@ -239,7 +240,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
           {/* Audience */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <Users size={14} className="text-primary" />
+              <Icon as={Users} size={14} className="text-primary" />
               <Text className="text-xs text-muted-foreground">Audience</Text>
             </View>
             <Text className="text-xs font-bold text-foreground">{audienceLabel}</Text>
@@ -248,7 +249,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
           {/* Estimated Recipients */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <CheckCircle size={14} className="text-primary" />
+              <Icon as={CheckCircle} size={14} className="text-primary" />
               <Text className="text-xs text-muted-foreground">Eligible Recipients</Text>
             </View>
             {previewLoading ? (
@@ -265,7 +266,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
           {/* Publication Date */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <Clock size={14} className="text-primary" />
+              <Icon as={Clock} size={14} className="text-primary" />
               <Text className="text-xs text-muted-foreground">Activation</Text>
             </View>
             <Text className="text-xs font-semibold text-foreground">
@@ -278,7 +279,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
           {/* Expiry Date */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <Calendar size={14} className="text-primary" />
+              <Icon as={Calendar} size={14} className="text-primary" />
               <Text className="text-xs text-muted-foreground">
                 {isNotice ? 'Archival Date' : 'Voting Closes'}
               </Text>
@@ -292,7 +293,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
           {!isNotice && formData.quorumPercentage > 0 && (
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <Percent size={14} className="text-primary" />
+                <Icon as={Percent} size={14} className="text-primary" />
                 <Text className="text-xs text-muted-foreground">Quorum Threshold</Text>
               </View>
               <Text className="text-xs font-bold text-primary-ink">

@@ -512,11 +512,11 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
                 <Animated.View
                   entering={reduceMotion ? undefined : FadeInDown.duration(220)}
                   accessibilityRole="alert"
-                  className="gap-3 overflow-hidden rounded-3xl border border-red-400/50 p-4"
+                  className="gap-3 overflow-hidden rounded-3xl border border-danger/50 p-4"
                 >
                   <BlurView intensity={50} tint="dark" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
                   <View className="flex-row items-start gap-3">
-                    <View className="h-10 w-10 items-center justify-center rounded-full bg-red-500/20">
+                    <View className="h-10 w-10 items-center justify-center rounded-full bg-danger/20">
                       <XCircle size={22} color={DANGER} />
                     </View>
                     <View className="min-w-0 flex-1">

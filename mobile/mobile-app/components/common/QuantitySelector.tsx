@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
@@ -46,7 +47,7 @@ export const QuantitySelector = ({
         accessibilityLabel="Decrease count"
         accessibilityState={{ disabled: value <= min }}
       >
-        <Minus size={16} className="text-foreground" />
+        <Icon as={Minus} size={16} className="text-foreground" />
       </Pressable>
 
       <View className="h-touch min-w-10 items-center justify-center px-1">
@@ -63,7 +64,7 @@ export const QuantitySelector = ({
         accessibilityLabel="Increase count"
         accessibilityState={{ disabled: value >= max }}
       >
-        <Plus size={16} className="text-foreground" />
+        <Icon as={Plus} size={16} className="text-foreground" />
       </Pressable>
     </View>
   );

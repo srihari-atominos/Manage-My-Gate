@@ -4,10 +4,10 @@
  */
 import React from 'react';
 import { waitFor } from '@testing-library/react-native';
-import InviteVisitorScreen from '@/app/(resident)/visitor/invite';
-import CabPassScreen from '@/app/(resident)/visitor/cab-pass';
-import DeliveryPassScreen from '@/app/(resident)/visitor/delivery-pass';
-import StaffPassScreen from '@/app/(resident)/visitor/staff-pass';
+import InviteVisitorScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/invite';
+import CabPassScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/cab-pass';
+import DeliveryPassScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/delivery-pass';
+import StaffPassScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/staff-pass';
 import { renderScreen, nav } from '../helpers/render';
 import { signInAs, ActorInfo } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';

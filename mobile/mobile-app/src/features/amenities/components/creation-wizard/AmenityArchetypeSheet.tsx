@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, TouchableOpacity, ScrollView } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -43,7 +44,7 @@ export const AmenityArchetypeSheet: React.FC<AmenityArchetypeSheetProps> = ({
                 'flex-row items-center bg-card border rounded-2xl p-4 gap-3',
                 isSelected
                   ? 'border-primary bg-primary/5'
-                  : 'border-border/60 active:bg-muted'
+                  : 'border-border active:bg-muted'
               )}
               accessibilityRole="button"
               accessibilityLabel={`Select archetype ${option.label}`}
@@ -86,7 +87,7 @@ export const AmenityArchetypeSheet: React.FC<AmenityArchetypeSheetProps> = ({
 
               {isSelected ? (
                 <View className="w-6 h-6 rounded-full bg-primary items-center justify-center ms-1">
-                  <Check size={14} className="text-primary-foreground" />
+                  <Icon as={Check} size={14} className="text-primary-foreground" />
                 </View>
               ) : null}
             </TouchableOpacity>

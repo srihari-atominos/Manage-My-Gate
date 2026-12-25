@@ -5,9 +5,9 @@
  */
 import React from 'react';
 import { waitFor } from '@testing-library/react-native';
-import DashboardScreen from '@/app/(resident)/amenities/dashboard';
-import LedgersScreen from '@/app/(resident)/amenities/ledgers';
-import AdminCalendarScreen from '@/app/(resident)/amenities/admin-calendar';
+import DashboardScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/dashboard';
+import LedgersScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/ledgers';
+import AdminCalendarScreen from '@/app/(resident)/(home,menu,people,preferences)/amenities/admin-calendar';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';
 import { apiAs } from '../helpers/backend';

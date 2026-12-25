@@ -180,7 +180,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
   return (
     <View
       testID="ai-amenity-booking-template-card"
-      className="mt-2 w-full gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+      className="mt-2 w-full gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs"
     >
       {/* 1. Header with Facility Info */}
       <View className="flex-row items-start gap-3">

@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { waitFor, fireEvent } from '@testing-library/react-native';
-import AdminBookingsRoute from '@/app/(resident)/amenities/admin-bookings';
+import AdminBookingsRoute from '@/app/(resident)/(home,menu,people,preferences)/amenities/admin-bookings';
 import { store } from '@/src/store/store';
 import { setAdminQueueTab, setAdminQueueSearch } from '@/src/features/amenities/store/amenityBookingSlice';
 import { renderScreen, nav } from '../helpers/render';

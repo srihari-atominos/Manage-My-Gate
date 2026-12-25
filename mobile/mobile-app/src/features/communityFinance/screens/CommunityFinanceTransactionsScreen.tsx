@@ -211,13 +211,6 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
       ) : (
         <View className="flex-1 bg-background">
           {/* 1. Standard SearchFilterBar (Matching User Management & Villa Management) */}
-          <SearchFilterBar
-            searchValue={filters.search || ''}
-            onSearchChange={changeSearch}
-            searchPlaceholder="Search transactions, receipts..."
-            onFilterPress={() => setShowFilterSheet(true)}
-            activeFilterCount={activeFilterCount}
-          />
 
           {/* 2. Premium Pill Tabs (Matching users.tsx & villas.tsx) */}
           <View className="pb-3 border-b border-border">
@@ -235,7 +228,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                     className={`py-2 px-5 rounded-full border transition-all flex-row items-center justify-center ${
                       isActive
                         ? 'bg-primary border-primary shadow-sm'
-                        : 'bg-card border-border/60'
+                        : 'bg-card border-border'
                     } min-h-[2.75rem]`}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}>
@@ -321,6 +314,18 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
           )}
 
           {/* Paginated Transactions FlatList */}
+          {/* Pinned above the list: in the list header it scrolled away
+              with the first rows and could not be reached again. */}
+          <View className="px-screen pb-2 pt-3 tablet:px-6">
+            <SearchFilterBar
+            className="px-0 py-0 border-0"
+                      searchValue={filters.search || ''}
+                      onSearchChange={changeSearch}
+                      searchPlaceholder="Search transactions, receipts..."
+                      onFilterPress={() => setShowFilterSheet(true)}
+                      activeFilterCount={activeFilterCount}
+                    />
+          </View>
           <FlatList<NormalizedTransaction>
             keyboardShouldPersistTaps="handled"
             {...scrollHandlerProps}
@@ -339,7 +344,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
             ListHeaderComponent={
               transactions.length > 0 ? (
-                <EnterView index={0} className="mb-4 p-4 rounded-3xl bg-card border border-border/60 shadow-sm flex-row items-center justify-between">
+                <EnterView index={0} className="mb-4 p-4 rounded-3xl bg-card border border-border shadow-sm flex-row items-center justify-between">
                   {/* Inflow */}
                   <View className="items-center flex-1">
                     <Text className="text-xs font-medium text-muted-foreground mb-0.5">

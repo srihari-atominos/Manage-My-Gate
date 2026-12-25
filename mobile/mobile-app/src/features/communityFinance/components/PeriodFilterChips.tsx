@@ -62,7 +62,7 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
 
   return (
     <View className="mb-4">
-      <View className="flex-row items-center justify-between rounded-2xl bg-card border border-border/60 p-3 shadow-xs">
+      <View className="flex-row items-center justify-between rounded-2xl bg-card border border-border p-3 shadow-xs">
         {/* Left: Interactive Reporting Period Indicator */}
         <Pressable
           disabled={disabled}
@@ -85,7 +85,7 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
             <Text className="shrink-0 text-sm font-semibold text-foreground">
               {selectedPeriod}
             </Text>
-            <Text className="ms-2 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="ms-2 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               • {rangeText}
             </Text>
           </View>

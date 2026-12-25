@@ -326,8 +326,8 @@ export function PaymentCheckoutSheet({
                   {paymentMode === 'FULL' ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
                 </View>
                 <View className="flex-1 min-w-0">
-                  <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{t('pay_full_remaining_amount', 'Pay Full Remaining Amount')}</Text>
-                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{t('settle_total_outstanding_balance', 'Settle total outstanding invoice balance')}</Text>
+                  <Text numberOfLines={2} className="text-sm font-semibold text-foreground">{t('pay_full_remaining_amount', 'Pay Full Remaining Amount')}</Text>
+                  <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">{t('settle_total_outstanding_balance', 'Settle total outstanding invoice balance')}</Text>
                 </View>
               </View>
 
@@ -404,8 +404,8 @@ export function PaymentCheckoutSheet({
                   <Icon as={Wallet} size={20} className="text-success" />
                 </View>
                 <View className="flex-1 min-w-0">
-                  <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{t('digital_wallet', 'Digital Wallet')}</Text>
-                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">
+                  <Text numberOfLines={2} className="text-sm font-semibold text-foreground">{t('digital_wallet', 'Digital Wallet')}</Text>
+                  <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
                     {t('available_wallet_balance', 'Available Balance')}: ₹{walletBalance.toLocaleString('en-IN')}
                   </Text>
                 </View>
@@ -440,7 +440,7 @@ export function PaymentCheckoutSheet({
               accessibilityState={{ selected: selectedMethod === 'RAZORPAY', disabled: !isGatewayConfigured }}
               className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-4 active:opacity-80 ${
                 !isGatewayConfigured
-                  ? 'border-border/60 bg-muted'
+                  ? 'border-border bg-muted'
                   : selectedMethod === 'RAZORPAY'
                   ? 'border-foreground bg-muted'
                   : 'border-border bg-card'
@@ -452,7 +452,7 @@ export function PaymentCheckoutSheet({
                 </View>
                 <View className="flex-1 min-w-0">
                   <View className="flex-row items-center gap-2">
-                    <Text numberOfLines={1} className={`shrink text-sm font-semibold ${isGatewayConfigured ? 'text-foreground' : 'text-muted-foreground'}`}>
+                    <Text numberOfLines={2} className={`shrink text-sm font-semibold ${isGatewayConfigured ? 'text-foreground' : 'text-muted-foreground'}`}>
                       {t('razorpay_online', 'Razorpay Online')}
                     </Text>
                     {!isGatewayConfigured ? (
@@ -461,7 +461,7 @@ export function PaymentCheckoutSheet({
                       </View>
                     ) : null}
                   </View>
-                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">
+                  <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
                     {isGatewayConfigured ? t('upi_card_netbanking', 'UPI, Credit/Debit Card, NetBanking') : t('disabled_by_administrator', 'Disabled by community administrator')}
                   </Text>
                 </View>
@@ -490,8 +490,8 @@ export function PaymentCheckoutSheet({
                   <Icon as={Landmark} size={20} className="text-warning" />
                 </View>
                 <View className="flex-1 min-w-0">
-                  <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{t('offline_payment_request', 'Offline Payment Request')}</Text>
-                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{t('offline_payment_methods_sub', 'Bank Transfer (NEFT/IMPS), UPI, Cheque, Cash')}</Text>
+                  <Text numberOfLines={2} className="text-sm font-semibold text-foreground">{t('offline_payment_request', 'Offline Payment Request')}</Text>
+                  <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">{t('offline_payment_methods_sub', 'Bank Transfer (NEFT/IMPS), UPI, Cheque, Cash')}</Text>
                 </View>
               </View>
 

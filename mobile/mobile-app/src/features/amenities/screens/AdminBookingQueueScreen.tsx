@@ -6,6 +6,7 @@
  */
 
 import Animated from 'react-native-reanimated';
+import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { EnterView, enter } from '@/lib/theme';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -87,16 +88,13 @@ export function AdminBookingQueueScreen() {
       scrollable={false}
       showBackButton
       headerRight={
-        <Button
-          size="sm"
+        <HeaderActionButton
+          icon={Plus}
+          label={t('amenity_staff_new_booking', 'New Booking')}
+          skipTranslate
           onPress={launcher.start}
-          className="flex-row items-center gap-2 rounded-full px-3"
-          accessibilityLabel={t('amenity_staff_new_booking', 'New booking')}
           testID="admin-new-booking"
-        >
-          <Plus size={16} className="text-primary-foreground" />
-          <Text className="text-xs font-bold text-primary-foreground">{t('amenity_staff_new_booking', 'New Booking')}</Text>
-        </Button>
+        />
       }
     >
       <View className="flex-1 bg-background">
@@ -118,6 +116,14 @@ export function AdminBookingQueueScreen() {
           refreshing={queue.refreshing}
           loading={queue.loading}
           paginationSummary
+          stickyHeader={
+  <SearchFilterBar
+            searchValue={queue.search}
+            onSearchChange={queue.setSearch}
+            searchPlaceholder={t('amenity_admin_search', 'Search booking # or resident')}
+            className="px-0 py-0 border-0"
+          />
+          }
           ListHeaderComponent={
             <EnterView index={0} className="mb-3 gap-3">
               <KPIRow
@@ -151,12 +157,6 @@ export function AdminBookingQueueScreen() {
                 className="my-0"
               />
 
-              <SearchFilterBar
-                searchValue={queue.search}
-                onSearchChange={queue.setSearch}
-                searchPlaceholder={t('amenity_admin_search', 'Search booking # or resident')}
-                className="px-0 py-0 border-0"
-              />
 
               {queue.error ? (
                 <ErrorBanner message={queue.error} onDismiss={queue.clearError} onRetry={queue.refresh} />

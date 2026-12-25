@@ -71,10 +71,10 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
 
             {/* Live Captured Gate Photo */}
             {item.photoUrl ? (
-              <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+              <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-2">
-                    <Camera size={15} className="text-primary" />
+                    <Icon as={Camera} size={15} className="text-primary" />
                     <Text className="text-xs font-semibold text-foreground">
                       Live Gate Photo
                     </Text>
@@ -132,8 +132,8 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
                 accessibilityRole="button"
                 accessibilityLabel={`Approve Entry for ${item.visitorName}`}
               >
-                <Icon as={Check} size={18} className="text-white" />
-                <Text className="font-bold text-white">Approve Entry</Text>
+                <Icon as={Check} size={18} className="text-success-foreground" />
+                <Text className="font-bold text-success-foreground">Approve Entry</Text>
               </Button>
             </ActionBar>
           </View>

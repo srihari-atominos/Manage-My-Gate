@@ -1,7 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { NavigationContext } from '@react-navigation/native';
+// expo-router carries its own copy of React Navigation. The context from
+// '@react-navigation/native' is always empty here, which silently turned
+// "claim while focused" into "claim while mounted".
+import { NavigationContext } from 'expo-router/react-navigation';
+import { SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context';
 import { BottomNavigationBar } from './BottomNavigationBar';
+import { usesNativeTabBar } from './tabConfig';
+import { FloatingAiButton } from '../ai/FloatingAiButton';
 
 /**
  * One bottom bar for the whole app.
@@ -18,10 +24,18 @@ type ClaimActions = { claim: (id: number, want: boolean) => void; release: (id: 
 
 const ClaimActionsContext = createContext<ClaimActions | null>(null);
 const VisibleContext = createContext<{ visible: boolean; everClaimed: boolean }>({ visible: false, everClaimed: false });
+const AppInsetsContext = createContext<EdgeInsets | null>(null);
+
+/** Whether the focused screen wants the bottom bar. The native tab bar follows this. */
+export const useBottomNavVisible = () => useContext(VisibleContext).visible;
+
+/** The device's own safe area, measured outside the tab bar. */
+export const useAppInsets = () => useContext(AppInsetsContext);
 
 export function GlobalBottomNavProvider({ children }: { children: React.ReactNode }) {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [everClaimed, setEverClaimed] = useState(false);
+  const insets = useContext(SafeAreaInsetsContext);
 
   const actions = useMemo<ClaimActions>(
     () => ({
@@ -44,7 +58,9 @@ export function GlobalBottomNavProvider({ children }: { children: React.ReactNod
 
   return (
     <ClaimActionsContext.Provider value={actions}>
-      <VisibleContext.Provider value={visibility}>{children}</VisibleContext.Provider>
+      <VisibleContext.Provider value={visibility}>
+        <AppInsetsContext.Provider value={insets}>{children}</AppInsetsContext.Provider>
+      </VisibleContext.Provider>
     </ClaimActionsContext.Provider>
   );
 }
@@ -92,7 +108,12 @@ export function GlobalBottomNav() {
       pointerEvents={visible ? 'box-none' : 'none'}
       style={[StyleSheet.absoluteFill, { display: visible ? 'flex' : 'none' }]}
     >
-      <BottomNavigationBar />
+      {/* The assistant rides above the page rather than living in the dock,
+          and shares the dock's visibility so it never floats over a screen
+          that has deliberately hidden the chrome. */}
+      <FloatingAiButton />
+      {/* On iOS 26 the system draws the bar (see MainTabs). */}
+      {usesNativeTabBar ? null : <BottomNavigationBar />}
     </View>
   );
 }

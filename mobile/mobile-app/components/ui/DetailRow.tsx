@@ -25,7 +25,7 @@ const detailRowVariants = cva(
     variants: {
       isLast: {
         true: '',
-        false: 'border-b border-border/60',
+        false: 'border-b border-border',
       },
     },
     defaultVariants: {

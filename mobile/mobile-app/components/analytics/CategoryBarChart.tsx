@@ -64,7 +64,7 @@ export const CategoryBarChart: React.FC<CategoryBarChartProps> = ({
             />
             <Text
               className="mt-2 text-center text-micro font-semibold text-muted-foreground"
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {category}
             </Text>

@@ -127,7 +127,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
           />
 
           {provider && provider.fields.length > 0 ? (
-            <View className="gap-3 pt-2 border-t border-border/40">
+            <View className="gap-3 pt-2 border-t border-border">
               <Text className="text-xs font-bold text-foreground text-start uppercase tracking-wider">
                 Update saved details (optional)
               </Text>
@@ -167,7 +167,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
             don't work, nothing is changed.
           </Text>
 
-          <View className="flex-row gap-3 pt-4 mt-2 border-t border-border/60">
+          <View className="flex-row gap-3 pt-4 mt-2 border-t border-border">
             <Button variant="outline" onPress={onClose} className="flex-1 rounded-xl">
               <Text className="text-xs font-semibold text-foreground">Cancel</Text>
             </Button>

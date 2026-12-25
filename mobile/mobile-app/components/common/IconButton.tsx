@@ -35,7 +35,7 @@ export const IconButton = ({
   };
 
   const variantClasses = {
-    default: 'bg-card border border-border/60 shadow-xs active:bg-muted',
+    default: 'bg-card border border-border shadow-xs active:bg-muted',
     primary: 'bg-primary active:bg-primary-strong',
     secondary: 'bg-secondary active:opacity-85',
     outline: 'bg-card border border-input active:bg-muted',

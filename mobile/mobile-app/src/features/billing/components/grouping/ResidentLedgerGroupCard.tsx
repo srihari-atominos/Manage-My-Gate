@@ -140,7 +140,7 @@ export const ResidentLedgerGroupCard: React.FC<ResidentLedgerGroupCardProps> = (
             {email && email !== '—' ? (
               <View className="flex-row items-center gap-1">
                 <Icon as={Mail} size={11} className="text-muted-foreground" />
-                <Text className="text-xs text-muted-foreground" numberOfLines={1}>{email}</Text>
+                <Text className="text-xs text-muted-foreground" numberOfLines={2}>{email}</Text>
               </View>
             ) : null}
           </View>

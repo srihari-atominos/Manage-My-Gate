@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -69,7 +70,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
 
       {isInvalidDateRange && (
         <View className="p-3 bg-destructive/10 border border-destructive/30 rounded-xl flex-row items-center gap-2">
-          <AlertCircle size={16} className="text-destructive" />
+          <Icon as={AlertCircle} size={16} className="text-destructive" />
           <Text className="text-xs font-semibold text-destructive flex-1">
             Pass start date cannot be after end date.
           </Text>
@@ -93,7 +94,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
         </View>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <DatePicker
           label="Pass Start Date"
           value={data.startDate ? new Date(data.startDate + 'T00:00:00') : new Date()}

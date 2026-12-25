@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Alert, ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
@@ -11,8 +12,6 @@ import Animated from 'react-native-reanimated';
 import { enter } from '@/lib/theme/motion';
 import { useResponsive } from '@/lib/theme/responsive';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
-import { KPICard as StatCard } from '@/components/ui/KPICard';
-import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -325,33 +324,16 @@ export default function ExpensesScreen() {
   const header = useMemo(
     () => (
       <View className="gap-4 pb-1">
-        {loading && summary?.totalExpenses == null ? (
-          <KPIDashboardStrip layout="grid2x2" loading cards={[]} />
-        ) : (
-          <AdaptiveGrid columns={{ phone: 2, tablet: 4 }}>
-            <StatCard
-              className="w-full"
-              title={primaryKpiTitle}
-              value={formatCurrency(summary?.totalExpenses)}
-              iconName="Receipt"
-            />
-            <StatCard
-              className="w-full"
-              title="Recorded as Paid"
-              value={formatCurrency(summary?.recordedPaid)}
-              iconName="CreditCard"
-              variant="success"
-            />
-            <StatCard
-              className="w-full"
-              title="Unpaid Balance"
-              value={formatCurrency(summary?.unpaidBalance)}
-              iconName="AlertCircle"
-              variant="warning"
-            />
-            <StatCard className="w-full" {...fourthKpiCard} />
-          </AdaptiveGrid>
-        )}
+        <KPIDashboardStrip
+          layout="grid2x2"
+          loading={loading && summary?.totalExpenses == null}
+          cards={[
+            { title: primaryKpiTitle, value: formatCurrency(summary?.totalExpenses), iconName: 'Receipt' },
+            { title: 'Recorded as Paid', value: formatCurrency(summary?.recordedPaid), iconName: 'CreditCard', variant: 'success' },
+            { title: 'Unpaid Balance', value: formatCurrency(summary?.unpaidBalance), iconName: 'AlertCircle', variant: 'warning' },
+            fourthKpiCard,
+          ]}
+        />
 
         {/* Action Buttons Row */}
         <View className="flex-row gap-3">
@@ -381,14 +363,6 @@ export default function ExpensesScreen() {
         />
 
         {/* Clean, perfectly aligned Search & Filter Bar from Component Catalog */}
-        <SearchFilterBar
-          searchValue={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Search expense, vendor, category..."
-          onFilterPress={() => setShowFilterDrawer(true)}
-          activeFilterCount={totalActiveFilterCount}
-          className="px-0 pt-0 pb-0"
-        />
 
         {/* Active Filter Chips with One-Tap Clear Action */}
         {(search || expenseType || category || (startDate && endDate)) ? (
@@ -407,7 +381,7 @@ export default function ExpensesScreen() {
                 className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Search: "{search}"</Text>
-                <X size={13} className="text-primary-ink" />
+                <Icon as={X} size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
             {category ? (
@@ -419,7 +393,7 @@ export default function ExpensesScreen() {
                 className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Category: {category}</Text>
-                <X size={13} className="text-primary-ink" />
+                <Icon as={X} size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
             {expenseType ? (
@@ -431,7 +405,7 @@ export default function ExpensesScreen() {
                 className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Type: {readable(expenseType)}</Text>
-                <X size={13} className="text-primary-ink" />
+                <Icon as={X} size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
             {startDate && endDate ? (
@@ -448,7 +422,7 @@ export default function ExpensesScreen() {
                 className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">{startDate} to {endDate}</Text>
-                <X size={13} className="text-primary-ink" />
+                <Icon as={X} size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
           </ScrollView>
@@ -479,7 +453,7 @@ export default function ExpensesScreen() {
             {isExporting ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <FileDown size={16} className="text-primary" />
+              <Icon as={FileDown} size={16} className="text-primary" />
             )}
             <Text className="text-xs font-semibold text-foreground">
               {isExporting ? 'Exporting…' : 'Export'}
@@ -520,6 +494,18 @@ export default function ExpensesScreen() {
       loading={loading && data.length === 0}
       showBackButton
     >
+      {/* Pinned above the list: in the list header it scrolled away
+          with the first rows and could not be reached again. */}
+      <View className="px-screen pb-2 pt-2 tablet:px-6">
+        <SearchFilterBar
+                  searchValue={search}
+                  onSearchChange={setSearch}
+                  searchPlaceholder="Search expense, vendor, category..."
+                  onFilterPress={() => setShowFilterDrawer(true)}
+                  activeFilterCount={totalActiveFilterCount}
+                  className="px-0 pt-0 pb-0"
+                />
+      </View>
       <FlatList
           {...scrollHandlerProps}
         data={data}
@@ -528,7 +514,7 @@ export default function ExpensesScreen() {
         key={`expenses-${listColumns}`}
         numColumns={listColumns}
         columnWrapperStyle={listColumns > 1 ? { gap: 12 } : undefined}
-        contentContainerClassName="gap-3 px-screen tablet:px-6 pb-28 pt-3"
+        contentContainerClassName="gap-3 px-screen tablet:px-6 pb-28 pt-2"
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
@@ -568,7 +554,7 @@ export default function ExpensesScreen() {
           return (
             <Animated.View
               entering={index > 8 ? undefined : enter.rise(index)}
-              className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
+              className="rounded-2xl bg-card border border-border p-4 shadow-xs"
               style={listColumns > 1 ? { flex: 1, maxWidth: '50%' } : undefined}
             >
               {/* Clickable Card Body leading to Details */}
@@ -584,7 +570,7 @@ export default function ExpensesScreen() {
                     <StatusBadge label={badgeLabel} variant={badgeVariant} size="sm" dot />
                     {item.category ? (
                       <View className="rounded-md bg-muted px-2 py-0.5 shrink min-w-0 max-w-[60%]">
-                        <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                        <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                           {item.category}
                         </Text>
                       </View>
@@ -603,7 +589,7 @@ export default function ExpensesScreen() {
                     <Text className="text-sm font-bold text-foreground" numberOfLines={2}>
                       {item.name}
                     </Text>
-                    <Text className="mt-0.5 text-xs text-muted-foreground capitalize" numberOfLines={1}>
+                    <Text className="mt-0.5 text-xs text-muted-foreground capitalize" numberOfLines={2}>
                       {readable(item.expenseType)}
                       {item.vendor?.name ? ` · Vendor: ${item.vendor.name}` : ''}
                     </Text>
@@ -645,7 +631,7 @@ export default function ExpensesScreen() {
                       hitSlop={8}
                       className="min-h-[2.25rem] flex-row items-center gap-2 px-3 rounded-full bg-success-soft active:opacity-75"
                     >
-                      <CheckCircle2 size={14} className="text-success" />
+                      <Icon as={CheckCircle2} size={14} className="text-success" />
                       <Text className="text-xs font-bold text-success">
                         Mark Paid
                       </Text>
@@ -659,7 +645,7 @@ export default function ExpensesScreen() {
                     className="min-h-[2.25rem] flex-row items-center gap-0.5 active:opacity-70"
                   >
                     <Text className="text-xs font-semibold text-primary-ink">Details</Text>
-                    <ChevronRight size={14} className="text-primary-ink" />
+                    <Icon as={ChevronRight} size={14} className="text-primary-ink" />
                   </Pressable>
                 </View>
               </View>
@@ -809,12 +795,12 @@ export default function ExpensesScreen() {
               handleExportCSV();
             }}
             disabled={isExporting}
-            className="p-4 rounded-2xl bg-card border border-border/60 shadow-xs flex-row items-center gap-3 active:bg-muted"
+            className="p-4 rounded-2xl bg-card border border-border shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download CSV report"
           >
             <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
-              <FileDown size={20} className="text-primary" />
+              <Icon as={FileDown} size={20} className="text-primary" />
             </View>
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-semibold text-foreground">CSV Spreadsheet (.csv)</Text>
@@ -831,12 +817,12 @@ export default function ExpensesScreen() {
               handleExportExcel();
             }}
             disabled={isExporting}
-            className="p-4 rounded-2xl bg-card border border-border/60 shadow-xs flex-row items-center gap-3 active:bg-muted"
+            className="p-4 rounded-2xl bg-card border border-border shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download Excel workbook"
           >
             <View className="h-11 w-11 rounded-full bg-success-soft items-center justify-center">
-              <FileSpreadsheet size={20} className="text-success" />
+              <Icon as={FileSpreadsheet} size={20} className="text-success" />
             </View>
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-semibold text-foreground">Microsoft Excel (.xlsx)</Text>
@@ -853,12 +839,12 @@ export default function ExpensesScreen() {
               handleExportPDF();
             }}
             disabled={isExporting}
-            className="p-4 rounded-2xl bg-card border border-border/60 shadow-xs flex-row items-center gap-3 active:bg-muted"
+            className="p-4 rounded-2xl bg-card border border-border shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download PDF report"
           >
             <View className="h-11 w-11 rounded-full bg-danger-soft items-center justify-center">
-              <FileText size={20} className="text-danger" />
+              <Icon as={FileText} size={20} className="text-danger" />
             </View>
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-semibold text-foreground">PDF Document (.pdf)</Text>

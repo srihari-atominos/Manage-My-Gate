@@ -19,11 +19,11 @@ export interface RawPayrollTableProps {
 
 export const RawPayrollTable = ({ data, className }: RawPayrollTableProps) => {
   return (
-    <View className={cn('rounded-3xl bg-card border border-border/60 overflow-hidden shadow-sm', className)}>
+    <View className={cn('rounded-3xl bg-card border border-border overflow-hidden shadow-sm', className)}>
       <ScrollView horizontal bounces={false} showsHorizontalScrollIndicator={false}>
         <View>
           {/* Header */}
-          <View className="flex-row border-b border-border/60 px-4 pb-3 pt-4">
+          <View className="flex-row border-b border-border px-4 pb-3 pt-4">
             <View className="w-24"><Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">ID</Text></View>
             <View className="w-32"><Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">EMP_ID</Text></View>
             <View className="w-24"><Text className="text-end text-micro font-bold uppercase tracking-widest text-muted-foreground">BASE</Text></View>
@@ -34,7 +34,7 @@ export const RawPayrollTable = ({ data, className }: RawPayrollTableProps) => {
           
           {/* Rows */}
           {data.map((row) => (
-            <View key={row.id} className="flex-row border-b border-border/60 px-4 py-3">
+            <View key={row.id} className="flex-row border-b border-border px-4 py-3">
               <View className="w-24"><Text className="font-mono text-xs text-foreground">{row.id}</Text></View>
               <View className="w-32"><Text className="font-mono text-xs text-foreground">{row.employeeId}</Text></View>
               <View className="w-24"><Text className="text-end font-mono text-xs text-foreground">{row.baseSalary}</Text></View>

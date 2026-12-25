@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,7 +34,7 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
   return (
     <View
       style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
-      className="bg-card border-t border-border/60 px-4 pt-3 flex-row items-center gap-3 z-30"
+      className="bg-card border-t border-border px-4 pt-3 flex-row items-center gap-3 z-30"
     >
       {/* No Back button here: the header's back arrow already does the same thing. */}
       {isLastStep ? (
@@ -46,16 +47,16 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
         />
       ) : (
         <Button
-          variant="continue"
+          variant="default"
           onPress={onNext}
           disabled={disabled || loading}
           loading={loading}
           className="flex-1 px-4"
         >
-          <Text numberOfLines={1} className="font-bold text-base flex-1 text-center text-foreground">
+          <Text numberOfLines={1} className="font-bold text-base shrink text-center text-primary-foreground">
             {labelText}
           </Text>
-          <ArrowRight size={16} className="text-foreground shrink-0" />
+          <Icon as={ArrowRight} size={16} className="text-primary-foreground shrink-0" />
         </Button>
       )}
     </View>

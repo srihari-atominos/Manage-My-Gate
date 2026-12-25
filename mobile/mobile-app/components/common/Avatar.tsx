@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, Image, ImageSourcePropType, ViewProps } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -86,7 +87,7 @@ export const Avatar = ({
           {fallback.substring(0, 2)}
         </Text>
       ) : (
-        <User size={iconSizes[size]} className="text-muted-foreground" />
+        <Icon as={User} size={iconSizes[size]} className="text-muted-foreground" />
       )}
     </View>
   );

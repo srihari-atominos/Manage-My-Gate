@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -30,7 +31,7 @@ export const ExpandableItem = ({
   });
 
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs">
+    <View className="mb-3 overflow-hidden rounded-2xl bg-card border border-border shadow-xs">
       <Pressable
         onPress={() => setExpanded(!expanded)}
         accessibilityRole="button"
@@ -49,15 +50,15 @@ export const ExpandableItem = ({
         </View>
         <View className="h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
           {expanded ? (
-            <ChevronUp size={16} className="text-muted-foreground" />
+            <Icon as={ChevronUp} size={16} className="text-muted-foreground" />
           ) : (
-            <ChevronDown size={16} className="text-muted-foreground" />
+            <Icon as={ChevronDown} size={16} className="text-muted-foreground" />
           )}
         </View>
       </Pressable>
 
       {expanded && (
-        <Animated.View style={animatedStyle} className="border-t border-border/60 p-4 pt-3">
+        <Animated.View style={animatedStyle} className="border-t border-border p-4 pt-3">
           {children}
         </Animated.View>
       )}

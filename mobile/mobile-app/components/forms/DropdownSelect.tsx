@@ -92,7 +92,7 @@ export const DropdownSelect = ({
       style={inline && isOpen ? { zIndex: 1000 } : undefined}
     >
       {Boolean(label) && (
-        <Text className="mb-2 font-sans text-xs font-semibold text-foreground">
+        <Text className="mb-2 text-xs font-semibold text-foreground">
           {splitRequiredLabel(translateText(label || ''), required).text}
           {splitRequiredLabel(label, required).isRequired ? (
             <Text className="font-semibold text-danger"> *</Text>
@@ -113,7 +113,7 @@ export const DropdownSelect = ({
         <Text
           numberOfLines={1}
           className={cn(
-            'min-w-0 flex-1 font-sans text-sm font-medium',
+            'min-w-0 flex-1 text-sm font-medium',
             selectedOption ? 'text-foreground' : 'text-muted-foreground'
           )}
           style={selectedOption ? undefined : { color: colors.subtle }}
@@ -126,12 +126,12 @@ export const DropdownSelect = ({
       {Boolean(error) && (
         <View className="mt-2 ms-0.5 flex-row items-center gap-2" accessibilityRole="alert">
           <AlertCircle size={14} color={colors.danger} />
-          <Text className="min-w-0 flex-1 font-sans text-xs font-medium text-danger">{translateText(error || '')}</Text>
+          <Text className="min-w-0 flex-1 text-xs font-medium text-danger">{translateText(error || '')}</Text>
         </View>
       )}
 
       {!error && Boolean(helperText) && (
-        <Text className="mt-2 ms-0.5 font-sans text-xs font-medium text-muted-foreground">{translateText(helperText || '')}</Text>
+        <Text className="mt-2 ms-0.5 text-xs font-medium text-muted-foreground">{translateText(helperText || '')}</Text>
       )}
 
       {/* Inline Dropdown List overlay */}
@@ -174,7 +174,7 @@ export const DropdownSelect = ({
                     >
                       {translateText(item.label)}
                     </Text>
-                    {isSelected && <Check size={16} color={colors.primary} />}
+                    {isSelected && <Check size={16} color={colors.primaryInk} />}
                   </Pressable>
                 );
               })
@@ -207,7 +207,7 @@ export const DropdownSelect = ({
             >
               <View className="mb-3 h-1 w-10 self-center rounded-full bg-border" />
               <Text
-                className="mb-3 text-center font-sans text-lg font-bold tracking-tight text-foreground"
+                className="mb-3 text-center text-lg font-bold tracking-tight text-foreground"
                 accessibilityRole="header"
               >
                 {label ? translateText(label) : t('select_option', 'Select Option')}
@@ -223,7 +223,7 @@ export const DropdownSelect = ({
                     onChangeText={setSearchQuery}
                     placeholder={t('search_options', 'Search options...')}
                     placeholderTextColor={colors.subtle}
-                    className="h-full min-w-0 flex-1 p-0 font-sans text-sm font-medium text-foreground"
+                    className="h-full min-w-0 flex-1 p-0 text-sm font-medium text-foreground"
                     style={{ outlineStyle: 'none' } as any}
                   />
                 </View>
@@ -278,13 +278,13 @@ export const DropdownSelect = ({
                             {translateText(item.label)}
                           </Text>
                           {item.description ? (
-                            <Text className="mt-0.5 font-sans text-xs text-muted-foreground" numberOfLines={1}>
+                            <Text className="mt-0.5 font-sans text-xs text-muted-foreground" numberOfLines={2}>
                               {translateText(item.description)}
                             </Text>
                           ) : null}
                         </View>
                       </View>
-                      {isSelected && <Check size={20} color={colors.primary} />}
+                      {isSelected && <Check size={20} color={colors.primaryInk} />}
                     </Pressable>
                   );
                 }}

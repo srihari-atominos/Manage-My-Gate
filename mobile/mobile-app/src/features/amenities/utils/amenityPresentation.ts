@@ -38,8 +38,8 @@ const ARCHETYPE_PRESENTATION_MAP: Record<AmenityArchetype, ArchetypePresentation
     shortLabel: 'Shared',
     iconName: 'Users',
     description: 'Shared community facility with concurrent capacity quota',
-    badgeBg: 'bg-blue-500/10',
-    badgeText: 'text-blue-600 dark:text-blue-400',
+    badgeBg: 'bg-info/10',
+    badgeText: 'text-info dark:text-info',
   },
   EXCLUSIVE_HOURLY: {
     archetype: 'EXCLUSIVE_HOURLY',
@@ -47,8 +47,8 @@ const ARCHETYPE_PRESENTATION_MAP: Record<AmenityArchetype, ArchetypePresentation
     shortLabel: 'Exclusive',
     iconName: 'Timer',
     description: 'Individual court or pitch with exclusive slot booking',
-    badgeBg: 'bg-indigo-500/10',
-    badgeText: 'text-indigo-600 dark:text-indigo-400',
+    badgeBg: 'bg-info/10',
+    badgeText: 'text-info dark:text-info',
   },
   EVENT_SPACE: {
     archetype: 'EVENT_SPACE',
@@ -56,8 +56,8 @@ const ARCHETYPE_PRESENTATION_MAP: Record<AmenityArchetype, ArchetypePresentation
     shortLabel: 'Event',
     iconName: 'Sparkles',
     description: 'Community banquet hall and terrace for gatherings & celebrations',
-    badgeBg: 'bg-amber-500/10',
-    badgeText: 'text-amber-600 dark:text-amber-400',
+    badgeBg: 'bg-warning/10',
+    badgeText: 'text-warning dark:text-warning',
   },
   ROOM_RESOURCE: {
     archetype: 'ROOM_RESOURCE',
@@ -65,8 +65,8 @@ const ARCHETYPE_PRESENTATION_MAP: Record<AmenityArchetype, ArchetypePresentation
     shortLabel: 'Room',
     iconName: 'DoorOpen',
     description: 'Dedicated room or resource for reserved meetings & activities',
-    badgeBg: 'bg-purple-500/10',
-    badgeText: 'text-purple-600 dark:text-purple-400',
+    badgeBg: 'bg-primary/10',
+    badgeText: 'text-primary dark:text-primary',
   },
   INVENTORY_TOOLS: {
     archetype: 'INVENTORY_TOOLS',
@@ -74,8 +74,8 @@ const ARCHETYPE_PRESENTATION_MAP: Record<AmenityArchetype, ArchetypePresentation
     shortLabel: 'Tools',
     iconName: 'Wrench',
     description: 'Equipment, kits, and machinery available for resident checkout',
-    badgeBg: 'bg-emerald-500/10',
-    badgeText: 'text-emerald-600 dark:text-emerald-400',
+    badgeBg: 'bg-success/10',
+    badgeText: 'text-success dark:text-success',
   },
 };
 

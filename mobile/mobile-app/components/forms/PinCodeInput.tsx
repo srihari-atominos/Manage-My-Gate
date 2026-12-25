@@ -47,7 +47,7 @@ export const PinCodeInput = ({
             secure ? (
               <View className="h-3 w-3 rounded-full bg-foreground" />
             ) : (
-              <Text className="font-sans text-xl font-bold text-foreground">
+              <Text className=" text-xl font-bold text-foreground">
                 {char}
               </Text>
             )
@@ -61,7 +61,7 @@ export const PinCodeInput = ({
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text className="mb-2 text-center font-sans text-xs font-semibold text-foreground">
+        <Text className="mb-2 text-center text-xs font-semibold text-foreground">
           {label}
         </Text>
       )}

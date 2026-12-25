@@ -1,9 +1,10 @@
 import React from 'react';
+import { AmountHeroPanel } from '@/components/ui/AmountHeroPanel';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck, Plus, RotateCcw } from 'lucide-react-native';
+import { ShieldCheck, Plus, RotateCcw, Wallet } from 'lucide-react-native';
 
 export interface WalletHeroCardProps {
   balance: number;
@@ -34,36 +35,17 @@ export function WalletHeroCard({
   const formattedBalance = `₹${balance.toLocaleString('en-IN')}`;
 
   return (
-    <View
-      className={`bg-navy rounded-3xl p-5 shadow-md mb-4 ${className}`}
+    <AmountHeroPanel
+      className={`mb-4 ${className}`}
+      label="Available Wallet Balance"
+      amount={formattedBalance}
+      chipLabel={isVerified ? 'Verified Ledger' : undefined}
+      chipIcon={ShieldCheck}
+      icon={Wallet}
     >
-      {/* Header Row: Label & Verified Badge */}
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="flex-1 min-w-0 text-micro font-bold text-navy-foreground/70 uppercase tracking-widest" numberOfLines={1}>
-          Available Wallet Balance
-        </Text>
-
-        {isVerified ? (
-          <View className="flex-row items-center bg-navy-foreground/10 px-3 py-1 rounded-full ms-2">
-            <Icon as={ShieldCheck} size={12} className="text-navy-foreground me-1 shrink-0" />
-            <Text className="text-2xs font-semibold text-navy-foreground">Verified Ledger</Text>
-          </View>
-        ) : null}
-      </View>
-
-      {/* Main Balance Display */}
-      <Text
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        className="text-3xl font-extrabold text-navy-foreground tracking-tight mb-5"
-      >
-        {formattedBalance}
-      </Text>
-
       {/* One orange primary (top-up); refund is the quiet secondary action. */}
       {onTopUpPress || onRefundPress ? (
-        <View className="flex-row gap-3">
+        <View className="mt-5 flex-row gap-3">
           {onTopUpPress ? (
             <Button
               variant="default"
@@ -82,7 +64,7 @@ export function WalletHeroCard({
           ) : null}
           {onRefundPress ? (
             <Button
-              variant="secondary"
+              variant="on-ink"
               size="lg"
               className="flex-1 px-3"
               onPress={onRefundPress}
@@ -96,7 +78,7 @@ export function WalletHeroCard({
           ) : null}
         </View>
       ) : null}
-    </View>
+    </AmountHeroPanel>
   );
 }
 

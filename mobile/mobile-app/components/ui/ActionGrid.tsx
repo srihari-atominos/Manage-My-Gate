@@ -29,10 +29,10 @@ export interface ActionGridItem {
   onPress?: () => void;
   iconName?: string;
   icon?: React.ReactNode;
-  colorBg?: string; // e.g., 'bg-primary/10' or 'bg-teal-500/10'
+  colorBg?: string; // e.g., 'bg-primary/10' or 'bg-info/10'
   colorIcon?: string; // e.g., '#14b8a6' or theme token
   badge?: string | number;
-  badgeColor?: string; // e.g., 'bg-primary' or 'bg-teal-500'
+  badgeColor?: string; // e.g., 'bg-primary' or 'bg-info'
   disabled?: boolean;
 }
 
@@ -70,7 +70,7 @@ export function ActionGrid({
   }, [items, searchQuery]);
 
   return (
-    <View className={cn('mb-6 rounded-3xl bg-card border border-border/40 p-4', className)} style={[elevation.raised, { backgroundColor: colors.card }]}>
+    <View className={cn('mb-6 rounded-3xl bg-card border border-border p-4', className)} style={[elevation.raised, { backgroundColor: colors.card }]}>
       {/* Optional Title Header, inside the panel */}
       {title ? (
         <View className="mb-4 flex-row items-center justify-between gap-3">
@@ -123,7 +123,7 @@ export function ActionGrid({
                   {/* Icon circle */}
                   <View
                     className={cn(
-                      'relative mb-2 h-14 w-14 items-center justify-center rounded-2xl border border-border/30',
+                      'relative mb-2 h-14 w-14 items-center justify-center rounded-2xl border border-border',
                       item.colorBg || 'bg-primary/10'
                     )}
                   >

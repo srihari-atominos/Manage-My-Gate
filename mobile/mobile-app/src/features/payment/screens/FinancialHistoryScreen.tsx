@@ -75,17 +75,6 @@ export function FinancialHistoryScreen() {
   const renderHeader = () => (
     <EnterView index={0} className="gap-3 mb-3">
       {/* Canonical Search & Filter Bar */}
-      <SearchFilterBar
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder={t('search_financial_history_placeholder', 'Search by invoice #, booking ID, or keyword...')}
-        sortOptions={sortOptions}
-        currentSort={selectedTab}
-        onSortChange={(tab) => setSelectedTab(tab as FinancialHistoryFilterTab)}
-        filterTitle={t('filter_financial_history', 'Filter Financial Records')}
-        variant="bordered"
-        className="px-0 py-0 border-0"
-      />
 
       {/* Partial Domain Failure Banner (Section 30) */}
       {partialError && (
@@ -196,6 +185,21 @@ export function FinancialHistoryScreen() {
       loading={isLoading}
     >
       <View className="flex-1 bg-background">
+        {/* Pinned above the list: in the list header it scrolled away
+            with the first rows and could not be reached again. */}
+        <View className="px-screen pb-2 pt-3 tablet:px-6">
+          <SearchFilterBar
+                    searchValue={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    searchPlaceholder={t('search_financial_history_placeholder', 'Search by invoice #, booking ID, or keyword...')}
+                    sortOptions={sortOptions}
+                    currentSort={selectedTab}
+                    onSortChange={(tab) => setSelectedTab(tab as FinancialHistoryFilterTab)}
+                    filterTitle={t('filter_financial_history', 'Filter Financial Records')}
+                    variant="bordered"
+                    className="px-0 py-0 border-0"
+                  />
+        </View>
         <FlatList<FinancialHistoryItem>
           keyboardShouldPersistTaps="handled"
           {...scrollHandlerProps}
@@ -212,7 +216,7 @@ export function FinancialHistoryScreen() {
           }
           ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmptyState}
-          contentContainerClassName="px-4 pt-3 pb-28 w-full max-w-[768px] native:tablet:max-w-full self-center"
+          contentContainerClassName="px-4 pt-2 pb-28 w-full max-w-[768px] native:tablet:max-w-full self-center"
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}

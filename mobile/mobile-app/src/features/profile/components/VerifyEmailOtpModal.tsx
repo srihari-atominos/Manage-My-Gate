@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect } from 'react';
 import { View, Modal, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -91,7 +92,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
             {/* Header Icon & Title */}
             <View className="items-center mt-2 mb-4">
               <View className="mb-3 size-14 items-center justify-center rounded-2xl bg-primary/10">
-                <Mail size={26} className="text-primary" />
+                <Icon as={Mail} size={26} className="text-primary" />
               </View>
               <Text className="text-center text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
                 {t('verify_new_email', 'Verify New Email')}
@@ -151,7 +152,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
                   accessibilityRole="button"
                   className="flex-row items-center gap-1 active:opacity-70"
                 >
-                  <RotateCw size={12} className="text-primary" />
+                  <Icon as={RotateCw} size={12} className="text-primary" />
                   <Text className="text-xs font-bold text-primary-ink">
                     {resending ? t('sending', 'Sending...') : t('resend_code', 'Resend Code')}
                   </Text>

@@ -282,7 +282,7 @@ export function WalletScreen() {
             emptyIcon="Receipt"
             emptyTitle="No Wallet Transactions Yet"
             emptySubtitle="Your top-ups and payments will appear here."
-            contentContainerClassName="px-4 pt-3 pb-28"
+            contentContainerClassName="px-4 pt-2 pb-28"
           />
         </View>
 
@@ -448,7 +448,7 @@ export function WalletScreen() {
                         <Text className={`font-semibold text-sm ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`} numberOfLines={1}>
                           {t('wallet_top_up', 'Wallet top-up')} • ₹{source.availableAmount.toLocaleString('en-IN')}
                         </Text>
-                        <Text className={`text-xs font-medium mt-0.5 ${isSelected ? 'text-background/75' : 'text-muted-foreground'}`} numberOfLines={1}>
+                        <Text className={`text-xs font-medium mt-0.5 ${isSelected ? 'text-background/75' : 'text-muted-foreground'}`} numberOfLines={2}>
                           {paidDate} • {t('original_payment_account', 'Original payment account')}
                         </Text>
                       </View>

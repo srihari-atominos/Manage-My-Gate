@@ -93,7 +93,7 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
         </View>
 
         {/* Actions */}
-        <View className="flex-row gap-3 border-t border-border/60 pt-4">
+        <View className="flex-row gap-3 border-t border-border pt-4">
           <Button variant="outline" className="flex-1" onPress={onReset}>
             Reset Filters
           </Button>

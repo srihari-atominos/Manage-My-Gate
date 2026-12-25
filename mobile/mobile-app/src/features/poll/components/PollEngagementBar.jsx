@@ -74,7 +74,7 @@ export function PollEngagementBar({
   };
 
   return (
-    <View className={`mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm ${className}`}>
+    <View className={`mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm ${className}`}>
       <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-xs font-semibold text-muted-foreground">
           Community Reactions

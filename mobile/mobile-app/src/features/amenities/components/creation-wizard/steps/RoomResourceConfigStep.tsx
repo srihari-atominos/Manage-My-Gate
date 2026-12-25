@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -103,10 +104,10 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
       </View>
 
       {/* Sub-Room / Pod List Builder */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
-            <DoorOpen size={20} className="text-primary" />
+            <Icon as={DoorOpen} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
@@ -158,7 +159,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
                   accessibilityLabel={`Remove ${room.name}`}
                   className="h-11 w-11 rounded-full bg-danger-soft items-center justify-center"
                 >
-                  <Trash2 size={16} className="text-danger" />
+                  <Icon as={Trash2} size={16} className="text-danger" />
                 </TouchableOpacity>
               )}
             </View>
@@ -201,19 +202,19 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
             disabled={!canAddRoom}
             className="flex-row items-center justify-center gap-2"
           >
-            <Plus size={16} className="text-foreground" />
+            <Icon as={Plus} size={16} className="text-foreground" />
             <Text className="text-sm font-bold text-foreground">Add Room Unit</Text>
           </Button>
         </View>
       </View>
 
       {/* Available Room Amenities Chips */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             In-Room Equipment & Amenities
           </Text>
-          <Sparkles size={14} className="text-muted-foreground" />
+          <Icon as={Sparkles} size={14} className="text-muted-foreground" />
         </View>
 
         <View className="flex-row flex-wrap gap-2">
@@ -232,7 +233,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
       </View>
 
       {/* Hourly rooms or overnight stays */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {t('amenity_create_stay_title', 'How are rooms booked?')}
         </Text>
@@ -289,7 +290,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
 
       {/* Slot Duration Chips */}
       {stayMode === 'HOURLY' ? (
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Booking Slot Duration
         </Text>

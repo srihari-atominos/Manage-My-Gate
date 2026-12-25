@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -39,7 +40,7 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         {/* Vehicle Type Selection */}
         <View className="gap-2">
           <Text className="text-sm font-semibold text-foreground">Vehicle Type</Text>
@@ -84,7 +85,7 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
         <Input
           label="License Plate Number"
           placeholder="e.g. KA-01-MJ-4920"
-          leftIcon={<Car size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Car} size={18} className="text-muted-foreground" />}
           value={data.vehicleNo}
           onChangeText={(val) => onChange({ ...data, vehicleNo: val.toUpperCase() })}
           error={error}

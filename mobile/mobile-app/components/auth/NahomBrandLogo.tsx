@@ -380,7 +380,7 @@ export const NahomTrustBadges: React.FC = () => {
   ];
 
   return (
-    <View className="w-full max-w-sm flex-row items-center justify-between self-center rounded-full border border-border/60 bg-card px-3 py-2 shadow-xs">
+    <View className="w-full max-w-sm flex-row items-center justify-between self-center rounded-full border border-border bg-card px-3 py-2 shadow-xs">
       {badges.map((badge, index) => (
         <React.Fragment key={badge.label}>
           {index > 0 && <View className="h-3 w-px bg-border" />}

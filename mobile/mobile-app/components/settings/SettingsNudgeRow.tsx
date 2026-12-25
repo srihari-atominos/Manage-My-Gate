@@ -39,7 +39,7 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
       onPress={onActionPress}
       style={[elevation.raised as any, { backgroundColor: colors.card }]}
       className={cn(
-        'mx-4 mt-2.5 rounded-3xl bg-card border border-border/40 px-3.5 py-3',
+        'mx-4 mt-2.5 rounded-3xl border border-border bg-card px-3.5 py-3',
         className
       )}
       accessibilityRole="button"
@@ -47,25 +47,25 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
     >
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-0">
-          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-soft">
-            <Icon as={CheckCircle2} size={18} className="text-success" />
+          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <Icon as={CheckCircle2} size={18} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <View className="flex-row items-center gap-2">
               <Text className="shrink text-sm font-bold text-foreground" numberOfLines={1}>
                 {displayTitle}
               </Text>
-              <View className="shrink-0 rounded-full bg-success-soft px-2 py-0.5">
-                <Text className="text-micro font-bold text-success">
+              <View className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5">
+                <Text className="text-micro font-bold text-primary-ink">
                   {percentage}%
                 </Text>
               </View>
             </View>
-            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {displayDesc}
             </Text>
             <View className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-              <View className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
+              <View className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
             </View>
           </View>
         </View>

@@ -57,7 +57,7 @@ export const WorkspaceModulesForm = () => {
         </View>
         {visibleModules.length > 0 ? (
           <View className="rounded-full bg-primary/10 px-3 py-1">
-            <Text className="text-2xs font-bold text-primary">
+            <Text className="text-2xs font-bold text-primary-ink">
               {activeCount} of {visibleModules.length} on
             </Text>
           </View>
@@ -77,7 +77,7 @@ export const WorkspaceModulesForm = () => {
         </TouchableOpacity>
       ) : null}
 
-      <View className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
+      <View className="overflow-hidden rounded-3xl bg-card border border-border shadow-sm">
         {allModules.length === 0 && !loading && (
           <View className="items-center p-8">
             <Text className="text-center text-sm font-medium text-muted-foreground">No modules available.</Text>
@@ -102,8 +102,11 @@ export const WorkspaceModulesForm = () => {
           );
           
           const iconName = catalogItem?.iconName || (key === 'staff' ? 'Users' : module.icon || 'Box');
-          const colorIcon = catalogItem?.colorIcon || colors.info;
-          const colorBg = catalogItem?.colorBg || 'bg-info-soft';
+          // The catalogue still carries legacy decorative colours (violet, teal,
+          // rose…). Module rows use the app's one glyph treatment instead, so
+          // the list reads as a system rather than a colour chart.
+          const colorIcon = colors.primaryInk;
+          const colorBg = 'bg-primary/10';
           
           return (
             <PressableScale
@@ -115,7 +118,7 @@ export const WorkspaceModulesForm = () => {
               accessibilityState={{ checked: !!module.enabled, disabled: saving, busy: pendingId === (module._id || module.moduleKey) }}
               accessibilityLabel={module.moduleName}
               className={`min-h-[4rem] flex-row items-center justify-between px-4 py-3 ${
-                index > 0 ? 'border-t border-border/60' : ''
+                index > 0 ? 'border-t border-border' : ''
               }`}
             >
               <View className="min-w-0 flex-1 flex-row items-center gap-3 pe-3">
@@ -126,7 +129,7 @@ export const WorkspaceModulesForm = () => {
                   <Text className={`text-sm font-bold ${module.enabled ? 'text-foreground' : 'text-muted-foreground'}`} numberOfLines={1}>
                     {module.moduleName}
                   </Text>
-                  <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                  <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                     System path: {module.route}
                   </Text>
                 </View>

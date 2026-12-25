@@ -17,22 +17,40 @@ export type ColorSchemeName = 'light' | 'dark';
 export const brand = {
   orange: '#FF8A24',
   orangeStrong: '#FF7A3D',
-  navy: '#101D35',
-  navySoft: '#172B4D',
+  /** Near-black "ink" used for hero panels, feature tiles and selected pills. */
+  ink: '#14161A',
+  inkSoft: '#1E232B',
+  /** Legacy aliases: navy is now the ink panel. Kept so call sites keep working. */
+  navy: '#14161A',
+  navySoft: '#1E232B',
+  paper: '#F3F3F0',
   ivory: '#FFF7F4',
-  night: '#0F172A',
+  night: '#0B0D10',
   white: '#FFFFFF',
   /** Duotone feature icon system: glyph colour and tile wash. */
-  iconInk: '#E87522',
-  iconWash: '#FFF1E6',
+  iconInk: '#C25A0E',
+  iconWash: '#FCEEE1',
 } as const;
 
 export interface ThemePalette {
   background: string;
   foreground: string;
+  /** Equals `background`: content groups are flat, drawn with hairlines. */
   card: string;
+  /** For the few things that genuinely float: dock, sheets, menus. */
+  elevated: string;
   popover: string;
   sunken: string;
+  /** Near-black panel for hero cards and feature tiles. */
+  cardInk: string;
+  /** A raised block sitting inside an ink panel. */
+  cardInkSoft: string;
+  onCardInk: string;
+  /** High-contrast "selected" pill (segmented tabs, active filters). */
+  chip: string;
+  onChip: string;
+  /** The rail a chip slides along. */
+  chipTrack: string;
   primary: string;
   primaryStrong: string;
   /** Orange that is readable as text on the current surface. */
@@ -49,10 +67,13 @@ export interface ThemePalette {
   /** Placeholder text and decorative icons. */
   subtle: string;
   border: string;
+  /** A heavier hairline for the outer boundary of a grouped section. */
+  borderStrong: string;
   input: string;
   destructive: string;
   onDestructive: string;
   success: string;
+  successForeground: string;
   successSoft: string;
   warning: string;
   warningSoft: string;
@@ -69,68 +90,86 @@ export interface ThemePalette {
 export const palette: Record<ColorSchemeName, ThemePalette> = {
   light: {
     background: '#FFFFFF',
-    foreground: '#172033',
+    foreground: '#171C26',
     card: '#FFFFFF',
+    elevated: '#FFFFFF',
     popover: '#FFFFFF',
-    sunken: '#FFF7F4',
+    sunken: '#F7F8F9',
+    cardInk: '#14161A',
+    cardInkSoft: '#1E232B',
+    onCardInk: '#FFFFFF',
+    chip: '#14161A',
+    onChip: '#FFFFFF',
+    chipTrack: '#FFFFFF',
     primary: '#FF8A24',
     primaryStrong: '#FF7A3D',
-    primaryInk: '#B0510A',
+    primaryInk: '#9B4708',
     onPrimary: '#101D35',
-    navy: '#101D35',
-    navySoft: '#172B4D',
+    navy: '#14161A',
+    navySoft: '#1E232B',
     onNavy: '#FFFFFF',
-    secondary: '#FFF7F4',
-    secondaryForeground: '#172B4D',
-    muted: '#F5F7FA',
-    mutedForeground: '#606B7B',
-    subtle: '#667085',
-    border: '#ECEFF3',
-    input: '#DDE2EA',
-    destructive: '#C62A2A',
+    secondary: '#F4F5F7',
+    secondaryForeground: '#14161A',
+    muted: '#F4F5F7',
+    mutedForeground: '#59616F',
+    subtle: '#5F6775',
+    border: '#E1E4E9',
+    borderStrong: '#CFD4DC',
+    input: '#D3D8DE',
+    destructive: '#B42424',
     onDestructive: '#FFFFFF',
-    success: '#0E7C50',
-    successSoft: '#E6F9F2',
-    warning: '#965508',
-    warningSoft: '#FFF5E0',
-    info: '#1E5FB8',
-    infoSoft: '#E2EEFE',
-    danger: '#C62A2A',
-    dangerSoft: '#FDECEA',
-    overlay: 'rgba(16, 29, 53, 0.48)',
-    shadow: '#101D35',
+    success: '#0C7249',
+    successForeground: '#FFFFFF',
+    successSoft: '#E3F5EC',
+    warning: '#7E4707',
+    warningSoft: '#FAEFDD',
+    info: '#1C5AAF',
+    infoSoft: '#E4ECF8',
+    danger: '#B42424',
+    dangerSoft: '#FAE8E4',
+    overlay: 'rgba(16, 18, 22, 0.52)',
+    shadow: '#14161A',
   },
   dark: {
-    background: '#0F172A',
-    foreground: '#F1F5F9',
-    card: '#182135',
-    popover: '#1D273E',
-    sunken: '#0D1321',
+    background: '#0E0F11',
+    foreground: '#F3F4F6',
+    card: '#0E0F11',
+    elevated: '#1B1D21',
+    popover: '#1B1D21',
+    sunken: '#16181B',
+    cardInk: '#2E3135',
+    cardInkSoft: '#3C4046',
+    onCardInk: '#FFFFFF',
+    chip: '#F3F4F6',
+    onChip: '#14161A',
+    chipTrack: '#1F2124',
     primary: '#FF9533',
     primaryStrong: '#FF8547',
     primaryInk: '#FFAD5C',
     onPrimary: '#101D35',
-    navy: '#19233E',
-    navySoft: '#232E4D',
+    navy: '#2E3135',
+    navySoft: '#3C4046',
     onNavy: '#FFFFFF',
-    secondary: '#212C45',
-    secondaryForeground: '#E2E8F0',
-    muted: '#212C45',
-    mutedForeground: '#A0ABBC',
-    subtle: '#8A97AF',
-    border: '#2A3651',
-    input: '#374462',
-    destructive: '#D22222',
+    secondary: '#212427',
+    secondaryForeground: '#F3F4F6',
+    muted: '#1F2124',
+    mutedForeground: '#A9B0BC',
+    subtle: '#8B94A3',
+    border: '#2C2E33',
+    borderStrong: '#3C3F46',
+    input: '#3C3F46',
+    destructive: '#DC2626',
     onDestructive: '#FFFFFF',
     success: '#4FCB8D',
-    successSoft: '#163B2A',
+    successForeground: '#07160F',
+    successSoft: '#13301F',
     warning: '#F9B43A',
-    warningSoft: '#412C10',
+    warningSoft: '#39280F',
     info: '#63A4F8',
-    infoSoft: '#1A2D4D',
+    infoSoft: '#18283F',
     danger: '#F87777',
-    dangerSoft: '#431A1A',
-    overlay: 'rgba(3, 7, 18, 0.64)',
+    dangerSoft: '#3A1717',
+    overlay: 'rgba(3, 5, 8, 0.68)',
     shadow: '#000000',
   },
 };
@@ -149,19 +188,20 @@ export const spacing = {
   '4xl': 40,
   '5xl': 48,
   /** Horizontal screen gutter (class: `px-screen`). */
-  screen: 16,
+  screen: 20,
   /** Gap between screen sections (class: `gap-section`). */
   section: 24,
 } as const;
 
 /** Corner radii. Mirrors the Tailwind `rounded-*` scale (base `--radius` = 16). */
 export const radius = {
-  sm: 8,
-  md: 10,
-  lg: 12,
-  xl: 16,
-  '2xl': 20,
-  '3xl': 24,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 20,
+  '2xl': 24,
+  '3xl': 28,
+  '4xl': 34,
   full: 9999,
 } as const;
 
@@ -223,34 +263,28 @@ export const sizes = {
 } as const;
 
 /** Elevation presets for `style` props (class equivalents: shadow-xs … shadow-2xl). */
+/**
+ * The app is flat. `card` and `raised` are intentionally empty so the many
+ * components that spread them stop casting a shadow without every call site
+ * having to change; content is grouped with hairlines instead. `floating` and
+ * `modal` remain real, for the dock, sheets and dialogs.
+ */
 export const elevation = {
   none: {},
-  card: {
-    shadowColor: '#101D35',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  raised: {
-    shadowColor: '#101D35',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: 4,
-  },
+  card: {},
+  raised: {},
   floating: {
-    shadowColor: '#101D35',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
+    shadowColor: '#14161A',
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.11,
+    shadowRadius: 40,
     elevation: 10,
   },
   modal: {
-    shadowColor: '#101D35',
-    shadowOffset: { width: 0, height: 20 },
+    shadowColor: '#14161A',
+    shadowOffset: { width: 0, height: 28 },
     shadowOpacity: 0.16,
-    shadowRadius: 48,
+    shadowRadius: 64,
     elevation: 24,
   },
 } as const;

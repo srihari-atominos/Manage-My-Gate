@@ -85,7 +85,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
             ) : null}
           </View>
           {subtitle ? (
-            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {subtitle}
             </Text>
           ) : null}
@@ -100,7 +100,9 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         ) : null}
       </Pressable>
 
-      {!isLast && <View className={cn('h-px bg-border/50', icon ? 'ms-[64px]' : 'ms-4')} />}
+      {/* One inset for every divider. Keying it to the icon made the rule
+          jump left and right down a group whose rows don't all carry one. */}
+      {!isLast && <View className="mx-4 h-px bg-border" />}
     </>
   );
 };

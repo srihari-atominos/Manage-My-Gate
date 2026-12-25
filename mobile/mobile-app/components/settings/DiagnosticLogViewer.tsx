@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -20,7 +21,7 @@ export const DiagnosticLogViewer = ({
     <View className={cn('overflow-hidden rounded-3xl bg-navy', className)}>
       <View className="flex-row items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-2">
-          <Terminal size={16} className="text-navy-foreground/70" />
+          <Icon as={Terminal} size={16} className="text-navy-foreground/70" />
           <Text className="text-micro font-bold uppercase tracking-widest text-navy-foreground/80">
             Diagnostic Logs
           </Text>
@@ -33,7 +34,7 @@ export const DiagnosticLogViewer = ({
             accessibilityLabel="Copy logs"
             className="h-9 w-9 items-center justify-center rounded-full active:bg-white/10"
           >
-            <Copy size={16} className="text-navy-foreground/80" />
+            <Icon as={Copy} size={16} className="text-navy-foreground/80" />
           </Pressable>
         )}
       </View>

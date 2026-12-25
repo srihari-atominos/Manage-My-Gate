@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -54,11 +55,11 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Event / Group Title"
           placeholder="e.g. Housewarming Party, Team Lunch"
-          leftIcon={<PartyPopper size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={PartyPopper} size={18} className="text-muted-foreground" />}
           value={data.eventTitle}
           onChangeText={(val) => updateField('eventTitle', val)}
           error={errors.eventTitle}
@@ -68,7 +69,7 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
           label="Total Expected Passes / Tokens"
           placeholder="e.g. 20"
           keyboardType="numeric"
-          leftIcon={<Ticket size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Ticket} size={18} className="text-muted-foreground" />}
           value={data.numberOfPasses}
           onChangeText={(val) => updateField('numberOfPasses', val)}
           error={errors.numberOfPasses}
@@ -77,7 +78,7 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
         <Input
           label="Event Description / Purpose"
           placeholder="e.g. Celebration at Villa #402"
-          leftIcon={<Tag size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Tag} size={18} className="text-muted-foreground" />}
           value={data.purpose}
           onChangeText={(val) => updateField('purpose', val)}
           error={errors.purpose}

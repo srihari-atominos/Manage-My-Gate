@@ -77,7 +77,7 @@ export const ContactPickerButton: React.FC<ContactPickerButtonProps> = ({ onPick
                 accessibilityRole="button"
               >
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                  <Phone size={16} color={colors.primary} />
+                  <Phone size={16} color={colors.primaryInk} />
                 </View>
                 <View className="min-w-0 flex-1">
                   <Text className="text-sm font-semibold text-foreground">{option.display}</Text>

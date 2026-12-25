@@ -33,7 +33,7 @@ export function AIAmenityCards({ items, disabled, onSelect }: {
           accessibilityLabel={`Book ${a.name}, ${a.pricing || 'Free'}`}
           disabled={disabled}
           onPress={() => onSelect(`book ${a.name}`)}
-          className="w-full overflow-hidden rounded-2xl border border-border/60 bg-card active:opacity-80"
+          className="w-full overflow-hidden rounded-2xl border border-border bg-card active:opacity-80"
         >
           {a.image ? (
             <Image accessible={false} source={{ uri: getImageUrl(a.image) }} className="h-32 w-full" resizeMode="cover" />

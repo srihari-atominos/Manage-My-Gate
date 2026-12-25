@@ -3,9 +3,10 @@
  * (total, paid, balance still owed or refunded). Laid out like the visitor gate-log card.
  */
 
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
-import { CalendarClock, Users, Wallet, ChevronRight } from 'lucide-react-native';
+import { CalendarClock, Users, Wallet, Eye } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import type { StatusVariant } from '@/components/ui/StatusBadge';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
@@ -93,17 +94,17 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
         <View className="gap-2">
           <View className="flex-row flex-wrap items-center justify-between gap-y-2">
             <View className="flex-row items-center gap-2">
-              <CalendarClock size={13} className="text-muted-foreground" />
+              <Icon as={CalendarClock} size={13} className="text-muted-foreground" />
               <Text className="text-xs text-foreground">{when}</Text>
             </View>
             <View className="flex-row items-center gap-1">
-              <Users size={13} className="text-muted-foreground" />
+              <Icon as={Users} size={13} className="text-muted-foreground" />
               <Text className="text-xs text-muted-foreground">{booking.numberOfPersons || 1}</Text>
             </View>
           </View>
           {methodKey ? (
             <View className="flex-row items-center gap-2">
-              <Wallet size={13} className="text-muted-foreground" />
+              <Icon as={Wallet} size={13} className="text-muted-foreground" />
               <Text className="text-xs text-muted-foreground">{t(methodKey, methodLabel)}</Text>
             </View>
           ) : null}
@@ -128,7 +129,7 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
             </Text>
           </View>
           <View className="flex-1 gap-0.5 rounded-xl bg-muted p-3">
-            <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {refunded > 0 ? t('amenity_ledger_refunded', 'Refunded') : t('amenity_payment_balance', 'Balance due')}
             </Text>
             <Text
@@ -144,7 +145,8 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
         {/* Action */}
         <View className="flex-row items-center justify-end pt-1">
           <HeaderActionButton
-            icon={ChevronRight}
+            quiet
+            icon={Eye}
             label={t('amenity_ledger_view', 'View details')}
             onPress={() => onPress(booking)}
             accessibilityLabel={t('amenity_ledger_view', 'View details')}

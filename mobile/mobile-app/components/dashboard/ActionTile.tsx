@@ -81,7 +81,7 @@ export const ActionTile: React.FC<ActionTileProps> = ({
         <View
           className={cn(
             'relative grow items-center px-0.5 py-1.5 rounded-2xl',
-            bareIcon ? 'bg-transparent' : 'bg-card border border-border/60'
+            bareIcon ? 'bg-transparent' : 'bg-card border border-border'
           )}>
           {showArrow ? (
             <View className="absolute right-1.5 top-1.5 z-10 h-5 w-5 items-center justify-center rounded-full bg-muted">

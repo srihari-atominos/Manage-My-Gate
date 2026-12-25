@@ -568,9 +568,9 @@ const PermissionMatrixGrid = ({
         return (
           <View
             key={category}
-            className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+            className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
             {/* Category Header */}
-            <View className="flex-row items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
+            <View className="flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                   <Icon as={CategoryIcon} size={18} className="text-primary" />
@@ -621,7 +621,7 @@ const PermissionMatrixGrid = ({
                     onPress={() => onTogglePermission(permValue, !isChecked)}
                     activeOpacity={0.7}
                     className={`min-h-[3.25rem] flex-row items-center px-4 py-3 ${
-                      idx > 0 ? 'border-t border-border/60' : ''
+                      idx > 0 ? 'border-t border-border' : ''
                     } ${isChecked ? 'bg-secondary' : ''}`}>
                     <View className="me-3">
                       <Checkbox

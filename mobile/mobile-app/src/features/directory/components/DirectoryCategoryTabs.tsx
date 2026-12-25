@@ -45,13 +45,13 @@ export const DirectoryCategoryTabs = ({
               accessibilityState={{ selected: isActive }}
               className={`min-h-[2.25rem] flex-row items-center justify-center rounded-full border px-4 ${
                 isActive
-                  ? 'border-primary bg-primary'
-                  : 'border-transparent bg-card shadow-xs active:bg-muted'
+                  ? 'border-transparent bg-chip shadow-md'
+                  : 'border-border bg-card shadow-2xs active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs ${
-                  isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                  isActive ? 'font-bold text-chip-foreground' : 'font-semibold text-muted-foreground'
                 }`}
               >
                 {cat.label}

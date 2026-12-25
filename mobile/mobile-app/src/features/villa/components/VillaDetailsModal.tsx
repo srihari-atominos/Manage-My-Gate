@@ -311,7 +311,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                 return (
                   <View
                     key={resId}
-                    className="gap-2 rounded-xl border border-border/60 bg-card p-3"
+                    className="gap-2 rounded-xl border border-border bg-card p-3"
                   >
                     <View className="flex-row items-center justify-between">
                       <View className="me-2 min-w-0 flex-1 gap-1">

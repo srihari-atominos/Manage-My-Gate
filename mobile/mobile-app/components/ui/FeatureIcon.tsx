@@ -117,7 +117,7 @@ export const FeatureIcon: React.FC<FeatureIconProps> = ({
   color,
   size = 28,
   strokeWidth = 2.3,
-  fill,
+  fill = 'none',
 }) => {
   const { isDark } = useTheme();
   const effectiveColor = (isDark && DARK_MODE_COLOR_MAP[color]) ? DARK_MODE_COLOR_MAP[color] : color;

@@ -1,3 +1,4 @@
+import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Alert, Platform } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -7,9 +8,7 @@ import { ScreenShell } from '@/components/ui/ScreenShell';
 import { TabBar } from '@/components/ui/TabBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
-import { ActionGrid } from '@/components/ui/ActionGrid';
 import { SectionHeader } from '@/components/common/SectionHeader';
-import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import Animated from 'react-native-reanimated';
 import { contentWidth, sizes, useResponsive, useTheme, EnterView, enter } from '@/lib/theme';
@@ -235,40 +234,6 @@ export default function PollDashboardScreen() {
     ];
   }, [isCommunityAdmin, activeTotal, myTotal, closedTotal]);
 
-  // Visitor Management style ActionGrid items (Community Admin only)
-  const pollActions = useMemo(() => [
-    {
-      id: 'active_polls',
-      name: 'Active Polls',
-      iconName: 'BarChart3',
-      colorBg: activeTab === 'active' ? 'bg-info/20' : 'bg-info-soft',
-      colorIcon: colors.info,
-      badge: activeTotal > 0 ? activeTotal : undefined,
-      badgeColor: 'bg-navy',
-      onPress: () => setActiveTab('active'),
-    },
-    {
-      id: 'closed_polls',
-      name: 'Closed Polls',
-      iconName: 'Clock',
-      colorBg: activeTab === 'closed' ? 'bg-muted-foreground/20' : 'bg-muted',
-      colorIcon: colors.mutedForeground,
-      badge: closedTotal > 0 ? closedTotal : undefined,
-      badgeColor: 'bg-navy',
-      onPress: () => setActiveTab('closed'),
-    },
-    {
-      id: 'my_polls',
-      name: 'My Polls',
-      iconName: 'CheckSquare',
-      colorBg: activeTab === 'my' ? 'bg-primary/20' : 'bg-primary/10',
-      colorIcon: colors.primary,
-      badge: myTotal > 0 ? myTotal : undefined,
-      badgeColor: 'bg-navy',
-      onPress: () => setActiveTab('my'),
-    },
-  ], [activeTab, activeTotal, closedTotal, myTotal, colors]);
-
   // Visitor Management style ListHeaderComponent
   const renderHeader = () => (
     <View className="mb-1 gap-4">
@@ -276,13 +241,6 @@ export default function PollDashboardScreen() {
       <EnterView index={0}>
         <KPIDashboardStrip cards={pollKpis} />
       </EnterView>
-
-      {/* Universal 3-Column ActionGrid - Community Admin only */}
-      {isCommunityAdmin && (
-        <EnterView index={1}>
-          <ActionGrid title="Quick Actions" items={pollActions} className="mb-0" />
-        </EnterView>
-      )}
 
       {/* Tab Navigation - Community Admin only */}
       {isCommunityAdmin && (
@@ -316,17 +274,11 @@ export default function PollDashboardScreen() {
       iconName="BarChart2"
       headerRight={
         isCommunityAdmin && canCreate ? (
-          <Button
-            variant="default"
-            size="sm"
+          <HeaderActionButton
+            icon={Plus}
+            label="Create Poll"
             onPress={() => router.push('/(resident)/community-engagement/create?type=POLL')}
-            leftIcon={Plus}
-            className="rounded-full"
-            accessibilityRole="button"
-            accessibilityLabel="Create Poll"
-          >
-            <Text className="text-xs font-bold text-primary-foreground">Create Poll</Text>
-          </Button>
+          />
         ) : undefined
       }
     >

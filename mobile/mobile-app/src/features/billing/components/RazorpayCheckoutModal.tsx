@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { X, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
+import { BackButton } from '@/components/ui/BackButton';
 
 type NativeRazorpayCheckout = {
   open: (options: Record<string, unknown>) => Promise<any>;
@@ -426,28 +427,23 @@ export function RazorpayCheckoutModal({
           style={{ paddingTop: insets.top + 12 }}
         >
           <View className="min-w-0 flex-1 flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-              <Icon as={ShieldCheck} size={20} className="text-primary" />
-            </View>
+            {/* Was a decorative shield tile, which left leaving the payment
+                screen to an X in the opposite corner. */}
+            <BackButton
+              onPress={() => {
+                if (!isHandledRef.current) {
+                  isHandledRef.current = true;
+                  onDismiss('User closed checkout modal');
+                }
+              }}
+              accessibilityLabel="Close checkout"
+            />
             <View className="min-w-0 flex-1">
-              <Text className="text-base font-semibold text-foreground" numberOfLines={1}>Razorpay Secure Checkout</Text>
-              <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>Order #{options.orderId.slice(-8)}</Text>
+              <Text className="text-base font-semibold text-foreground" numberOfLines={2}>Razorpay Secure Checkout</Text>
+              <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>Order #{options.orderId.slice(-8)}</Text>
             </View>
           </View>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            accessibilityLabel="Close checkout"
-            onPress={() => {
-              if (!isHandledRef.current) {
-                isHandledRef.current = true;
-                onDismiss('User closed checkout modal');
-              }
-            }}
-          >
-            <Icon as={X} size={18} className="text-muted-foreground" />
-          </Button>
         </View>
 
         {/* Apple App Store Review Guideline 3.1.3(e) Real-World Services Compliance Badge */}
@@ -471,7 +467,7 @@ export function RazorpayCheckoutModal({
                   Development Test Key Detected ({options.razorpayKeyId || 'Mock Mode'})
                 </Text>
 
-                <View className="mb-6 w-full max-w-md rounded-2xl bg-card border border-border/60 px-4 py-1 shadow-xs">
+                <View className="mb-6 w-full max-w-md rounded-2xl bg-card border border-border px-4 py-1 shadow-xs">
                   <View className="flex-row items-center justify-between gap-3 py-3">
                     <Text className="text-xs font-medium text-muted-foreground">Order ID</Text>
                     <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>#{options.orderId}</Text>
@@ -524,7 +520,7 @@ export function RazorpayCheckoutModal({
                   Online payment is temporarily unavailable for this community. Please contact your property administrator or settle this invoice via direct bank transfer or cheque.
                 </Text>
 
-                <View className="mb-6 w-full max-w-md rounded-2xl bg-card border border-border/60 px-4 py-1 shadow-xs">
+                <View className="mb-6 w-full max-w-md rounded-2xl bg-card border border-border px-4 py-1 shadow-xs">
                   <View className="flex-row items-center justify-between gap-3 py-3">
                     <Text className="text-xs font-medium text-muted-foreground">Invoice Reference</Text>
                     <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>#{options.orderId}</Text>

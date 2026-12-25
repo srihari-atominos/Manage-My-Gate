@@ -66,7 +66,7 @@ const dateRangePickerVariants = cva('w-full flex-col', {
   variants: {
     variant: {
       default: '',
-      bordered: 'rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
+      bordered: 'rounded-3xl bg-card border border-border p-4 shadow-sm',
     },
   },
   defaultVariants: {
@@ -258,7 +258,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                 'min-w-0 flex-1 text-sm font-medium',
                 startDate ? 'text-foreground' : 'text-muted-foreground'
               )}
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {formatDate(startDate, 'Select date')}
             </Text>
@@ -282,7 +282,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                     'min-w-0 flex-1 text-sm font-medium',
                     startDate ? 'text-foreground' : 'text-muted-foreground'
                   )}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {formatDate(startDate, 'Start date')}
                 </Text>
@@ -306,7 +306,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                     'min-w-0 flex-1 text-sm font-medium',
                     endDate ? 'text-foreground' : 'text-muted-foreground'
                   )}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {formatDate(endDate, 'End date')}
                 </Text>

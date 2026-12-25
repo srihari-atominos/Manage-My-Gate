@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { pickReceipt } from '@/src/utils/receiptPicker';
 import {
@@ -85,12 +86,12 @@ const MonthSelector = ({
       className="min-h-touch flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75"
       accessibilityRole="button"
       accessibilityLabel="Previous month">
-      <ChevronLeft size={16} className="text-secondary-foreground" />
+      <Icon as={ChevronLeft} size={16} className="text-secondary-foreground" />
       <Text className="font-bold text-xs text-secondary-foreground">Previous</Text>
     </Pressable>
 
     <View className="flex-row items-center gap-2 px-2">
-      <Calendar size={16} className="text-primary" />
+      <Icon as={Calendar} size={16} className="text-primary" />
       <Text className="font-bold text-sm text-foreground">{period}</Text>
     </View>
 
@@ -100,7 +101,7 @@ const MonthSelector = ({
       accessibilityRole="button"
       accessibilityLabel="Next month">
       <Text className="font-bold text-xs text-secondary-foreground">Next</Text>
-      <ChevronRight size={16} className="text-secondary-foreground" />
+      <Icon as={ChevronRight} size={16} className="text-secondary-foreground" />
     </Pressable>
   </View>
 );
@@ -122,16 +123,16 @@ const TransactionRow = ({
       className="mb-3"
       accessibilityRole="button"
       accessibilityLabel={`${item.categoryName}, ${item.amountMinor / 100} rupees`}>
-      <View className="flex-row items-center justify-between rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+      <View className="flex-row items-center justify-between rounded-2xl bg-card border border-border p-4 shadow-xs">
         <View className="flex-1 min-w-0 flex-row items-center gap-3 pe-2">
           <View
             className={`h-11 w-11 items-center justify-center rounded-full shrink-0 ${
               isIncome ? 'bg-success-soft' : 'bg-danger-soft'
             }`}>
             {isIncome ? (
-              <ArrowUpRight size={20} className="text-success" />
+              <Icon as={ArrowUpRight} size={20} className="text-success" />
             ) : (
-              <ArrowDownLeft size={20} className="text-danger" />
+              <Icon as={ArrowDownLeft} size={20} className="text-danger" />
             )}
           </View>
 
@@ -139,7 +140,7 @@ const TransactionRow = ({
             <Text className="font-bold text-sm text-foreground" numberOfLines={1}>
               {item.categoryName}
             </Text>
-            <Text className="mt-0.5 text-xs text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-xs text-muted-foreground" numberOfLines={2}>
               {item.transactionDate} • {item.paymentMethod.replace('_', ' ')}
               {item.merchantOrSource ? ` • ${item.merchantOrSource}` : ''}
             </Text>
@@ -199,7 +200,7 @@ const QuickActionTile = ({
       accessibilityLabel={label}>
       <View
         className={`mb-2 h-14 w-14 items-center justify-center rounded-full ${QUICK_ACTION_TONES[tone].well}`}>
-        <TileIcon size={24} className={QUICK_ACTION_TONES[tone].icon} strokeWidth={2.2} />
+        <Icon as={TileIcon as any} size={24} className={QUICK_ACTION_TONES[tone].icon} strokeWidth={2.2} />
       </View>
       <Text className="text-center font-semibold text-xs text-foreground" numberOfLines={2}>
         {label}
@@ -271,7 +272,7 @@ export function PersonalExpenseDashboardScreen() {
         {error && <ErrorBanner message={error} onRetry={load} className="mb-4" />}
 
         {loading && !data ? (
-          <View className="items-center justify-center rounded-3xl bg-card border border-border/60 py-12 shadow-sm">
+          <View className="items-center justify-center rounded-3xl bg-card border border-border py-12 shadow-sm">
             <ActivityIndicator size="large" color={colors.primary} />
             <Text className="mt-3 font-semibold text-xs text-muted-foreground">
               Calculating your monthly totals...
@@ -286,7 +287,7 @@ export function PersonalExpenseDashboardScreen() {
               <View className="mb-3 flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-navy-foreground/15">
-                    <WalletCards size={16} className="text-navy-foreground" />
+                    <Icon as={WalletCards} size={16} className="text-navy-foreground" />
                   </View>
                   <Text className="font-bold text-micro uppercase tracking-widest text-navy-foreground/80">
                     Available to Spend
@@ -308,7 +309,7 @@ export function PersonalExpenseDashboardScreen() {
               <View className="flex-row items-center gap-3">
                 <View className="flex-1 min-w-0 rounded-2xl bg-navy-foreground/10 p-3">
                   <View className="mb-1 flex-row items-center gap-2">
-                    <ArrowUpRight size={14} className="text-navy-foreground/70" />
+                    <Icon as={ArrowUpRight} size={14} className="text-navy-foreground/70" />
                     <Text className="font-semibold text-xs text-navy-foreground/70" numberOfLines={1}>Total Income</Text>
                   </View>
                   <Text className="font-bold text-base text-navy-foreground" numberOfLines={1} adjustsFontSizeToFit>
@@ -318,7 +319,7 @@ export function PersonalExpenseDashboardScreen() {
 
                 <View className="flex-1 min-w-0 rounded-2xl bg-navy-foreground/10 p-3">
                   <View className="mb-1 flex-row items-center gap-2">
-                    <ArrowDownLeft size={14} className="text-navy-foreground/70" />
+                    <Icon as={ArrowDownLeft} size={14} className="text-navy-foreground/70" />
                     <Text className="font-semibold text-xs text-navy-foreground/70" numberOfLines={1}>Total Spent</Text>
                   </View>
                   <Text className="font-bold text-base text-navy-foreground" numberOfLines={1} adjustsFontSizeToFit>
@@ -329,7 +330,7 @@ export function PersonalExpenseDashboardScreen() {
             </EnterView>
 
             {/* Quick Action Shortcuts */}
-            <EnterView index={1} className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView index={1} className="mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
               <View className="flex-row items-start justify-between">
                 <QuickActionTile
                   icon={ArrowDownLeft}
@@ -370,7 +371,7 @@ export function PersonalExpenseDashboardScreen() {
             </EnterView>
 
             {/* Spending Map Section */}
-            <EnterView index={2} className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView index={2} className="mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
               <View className="mb-4 flex-row items-center justify-between gap-2">
                 <View className="flex-1 min-w-0">
                   <Text accessibilityRole="header" className="font-bold text-lg tracking-tight text-foreground">Spending Breakdown</Text>
@@ -381,7 +382,7 @@ export function PersonalExpenseDashboardScreen() {
                   accessibilityRole="button"
                   className="min-h-[2.75rem] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
                   <Text className="font-bold text-xs text-primary-ink">All Reports</Text>
-                  <ChevronRight size={14} className="text-primary" />
+                  <Icon as={ChevronRight} size={14} className="text-primary" />
                 </Pressable>
               </View>
 
@@ -417,7 +418,7 @@ export function PersonalExpenseDashboardScreen() {
               ) : (
                 <View className="items-center py-6">
                   <View className="h-14 w-14 items-center justify-center rounded-full bg-muted">
-                    <PieChart size={24} className="text-muted-foreground" />
+                    <Icon as={PieChart} size={24} className="text-muted-foreground" />
                   </View>
                   <Text className="mt-3 font-bold text-sm text-foreground">
                     No expenses recorded yet
@@ -430,11 +431,11 @@ export function PersonalExpenseDashboardScreen() {
             </EnterView>
 
             {/* Monthly Budget Pulse */}
-            <EnterView index={3} className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView index={3} className="mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
               <View className="flex-row items-center justify-between">
                 <View className="flex-1 flex-row items-center gap-3 pe-2">
                   <View className="h-11 w-11 items-center justify-center rounded-full bg-warning-soft">
-                    <Target size={20} className="text-warning" />
+                    <Icon as={Target} size={20} className="text-warning" />
                   </View>
                   <View className="flex-1 min-w-0">
                     <Text className="font-bold text-sm text-foreground">
@@ -455,7 +456,7 @@ export function PersonalExpenseDashboardScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Budget"
                   className="h-touch w-touch items-center justify-center rounded-full active:bg-muted">
-                  <ChevronRight size={18} className="text-muted-foreground" />
+                  <Icon as={ChevronRight} size={18} className="text-muted-foreground" />
                 </Pressable>
               </View>
 
@@ -486,7 +487,7 @@ export function PersonalExpenseDashboardScreen() {
                   accessibilityRole="button"
                   className="min-h-[2.75rem] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
                   <Text className="font-bold text-xs text-primary-ink">View All</Text>
-                  <ChevronRight size={14} className="text-primary" />
+                  <Icon as={ChevronRight} size={14} className="text-primary" />
                 </Pressable>
               </View>
 
@@ -503,9 +504,9 @@ export function PersonalExpenseDashboardScreen() {
                     />
                   ))
               ) : (
-                <View className="items-center justify-center rounded-3xl bg-card border border-border/60 p-6 shadow-sm">
+                <View className="items-center justify-center rounded-3xl bg-card border border-border p-6 shadow-sm">
                   <View className="h-14 w-14 items-center justify-center rounded-full bg-muted">
-                    <ReceiptText size={24} className="text-muted-foreground" />
+                    <Icon as={ReceiptText} size={24} className="text-muted-foreground" />
                   </View>
                   <Text className="mt-3 text-xs text-muted-foreground">
                     No transactions recorded for {period}.
@@ -830,7 +831,7 @@ function TransactionForm({
       {/* =========================================================================
           TWO-SLIDE PAGE INDICATOR
          ========================================================================= */}
-      <View className="mx-4 mb-3 rounded-2xl bg-card border border-border/60 px-4 py-3 shadow-xs">
+      <View className="mx-4 mb-3 rounded-2xl bg-card border border-border px-4 py-3 shadow-xs">
         <View className="flex-row items-center gap-2 mb-2">
           {[0, 1].map((idx) => {
             const isActive = idx === currentSlide;
@@ -885,11 +886,11 @@ function TransactionForm({
             <Card className="rounded-3xl shadow-sm p-4 gap-4">
               <View className="flex-row items-center gap-2 border-b border-border pb-3">
                 <View className="h-10 w-10 rounded-full bg-primary/10 items-center justify-center">
-                  <FileText size={16} className="text-primary" />
+                  <Icon as={FileText} size={16} className="text-primary" />
                 </View>
                 <View className="flex-1 min-w-0">
                   <Text className="text-sm font-bold text-foreground">Receipt / Proof Document</Text>
-                  <Text className="text-2xs text-muted-foreground" numberOfLines={1}>
+                  <Text className="text-2xs text-muted-foreground" numberOfLines={2}>
                     Upload a bill, invoice, or payment screenshot for auto-extraction
                   </Text>
                 </View>
@@ -923,7 +924,7 @@ function TransactionForm({
                     <Image
                       accessible accessibilityLabel="Attached receipt"
                       source={{ uri: receipt.uri }}
-                      className="h-44 w-full rounded-xl bg-card border border-border/60"
+                      className="h-44 w-full rounded-xl bg-card border border-border"
                       resizeMode="contain"
                     />
                   )}
@@ -942,7 +943,7 @@ function TransactionForm({
               ) : (
                 <View className="gap-3 rounded-2xl border border-dashed border-input bg-muted p-6 items-center justify-center">
                   <View className="h-12 w-12 rounded-full bg-primary/10 items-center justify-center mb-1">
-                    <UploadCloud size={24} className="text-primary" />
+                    <Icon as={UploadCloud} size={24} className="text-primary" />
                   </View>
                   <Text className="font-bold text-sm text-foreground text-center">
                     Upload Bill, Invoice, or Receipt
@@ -992,9 +993,9 @@ function TransactionForm({
                   }`}>
                   <View className="flex-row items-start gap-2">
                     {ocrFeedback.tone === 'success' ? (
-                      <CheckCircle2 size={16} className="text-success mt-0.5 shrink-0" />
+                      <Icon as={CheckCircle2} size={16} className="text-success mt-0.5 shrink-0" />
                     ) : (
-                      <AlertTriangle
+                      <Icon as={AlertTriangle}
                         size={16}
                         className={
                           ocrFeedback.tone === 'error'
@@ -1028,7 +1029,7 @@ function TransactionForm({
                   <Text className="text-primary-foreground font-bold text-base">
                     Next: Review Extracted Details
                   </Text>
-                  <ArrowRight size={18} className="text-primary-foreground" />
+                  <Icon as={ArrowRight} size={18} className="text-primary-foreground" />
                 </View>
               </Button>
 
@@ -1056,7 +1057,7 @@ function TransactionForm({
             {review && (
               <View className="flex-row items-center justify-between rounded-2xl bg-info-soft p-3">
                 <View className="flex-row items-center gap-2">
-                  <Sparkles size={16} className="text-primary" />
+                  <Icon as={Sparkles} size={16} className="text-primary" />
                   <Text className="font-bold text-xs text-foreground">
                     {review.isPaymentScreenshot ? 'Payment Proof Extracted' : 'Receipt Extracted'}
                   </Text>
@@ -1075,11 +1076,11 @@ function TransactionForm({
             <Card className="rounded-3xl shadow-sm p-4 gap-4">
               <View className="flex-row items-center gap-2 border-b border-border pb-3">
                 <View className="h-10 w-10 rounded-full bg-primary/10 items-center justify-center">
-                  <ReceiptText size={16} className="text-primary" />
+                  <Icon as={ReceiptText} size={16} className="text-primary" />
                 </View>
                 <View className="flex-1 min-w-0">
                   <Text className="text-sm font-bold text-foreground">Extracted Bill Details</Text>
-                  <Text className="text-2xs text-muted-foreground" numberOfLines={1}>
+                  <Text className="text-2xs text-muted-foreground" numberOfLines={2}>
                     Auto-extracted from your receipt or entered manually
                   </Text>
                 </View>
@@ -1203,7 +1204,7 @@ function TransactionForm({
                   onPress={() => setCurrentSlide(0)}
                   className="flex-1">
                   <View className="flex-row items-center justify-center gap-2">
-                    <ArrowLeft size={16} className="text-foreground" />
+                    <Icon as={ArrowLeft} size={16} className="text-foreground" />
                     <Text className="font-bold text-sm text-foreground">Back to Receipt</Text>
                   </View>
                 </Button>
@@ -1478,7 +1479,7 @@ export function TransactionDetailsScreen() {
               </Text>
             </EnterView>
 
-            <EnterView index={1} className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+            <EnterView index={1} className="mb-4 rounded-3xl bg-card border border-border p-4 shadow-sm">
               <View>
                 <View className="flex-row items-center justify-between gap-3 py-3">
                   <Text className="text-xs font-medium text-muted-foreground">Payment Method</Text>
@@ -1487,7 +1488,7 @@ export function TransactionDetailsScreen() {
                   </Text>
                 </View>
 
-                <View className="flex-row items-center justify-between gap-3 border-t border-border/60 py-3">
+                <View className="flex-row items-center justify-between gap-3 border-t border-border py-3">
                   <Text className="text-xs font-medium text-muted-foreground">Settlement</Text>
                   <Text className="font-semibold text-sm text-foreground">
                     {item.paymentSettlement || 'PAID'}
@@ -1495,7 +1496,7 @@ export function TransactionDetailsScreen() {
                 </View>
 
                 {item.merchantOrSource ? (
-                  <View className="flex-row items-center justify-between gap-3 border-t border-border/60 py-3">
+                  <View className="flex-row items-center justify-between gap-3 border-t border-border py-3">
                     <Text className="text-xs font-medium text-muted-foreground">Merchant / Payee</Text>
                     <Text className="flex-1 text-right font-semibold text-sm text-foreground" numberOfLines={2}>
                       {item.merchantOrSource}
@@ -1504,7 +1505,7 @@ export function TransactionDetailsScreen() {
                 ) : null}
 
                 {item.notes ? (
-                  <View className="border-t border-border/60 py-3">
+                  <View className="border-t border-border py-3">
                     <Text className="mb-1 text-xs font-medium text-muted-foreground">Notes</Text>
                     <Text className="text-sm text-foreground">{item.notes}</Text>
                   </View>
@@ -1635,10 +1636,10 @@ export function CategoriesScreen() {
                   className={`h-11 w-11 items-center justify-center rounded-full ${
                     item.type === 'INCOME' ? 'bg-success-soft' : 'bg-primary/10'
                   }`}>
-                  <Tag size={20} className={item.type === 'INCOME' ? 'text-success' : 'text-primary'} />
+                  <Icon as={Tag} size={20} className={item.type === 'INCOME' ? 'text-success' : 'text-primary'} />
                 </View>
                 <View className="flex-1 min-w-0">
-                  <Text className="font-bold text-sm text-foreground" numberOfLines={1}>{item.name}</Text>
+                  <Text className="font-bold text-sm text-foreground" numberOfLines={2}>{item.name}</Text>
                   <Text className="text-xs text-muted-foreground">{item.type}</Text>
                 </View>
               </View>
@@ -1669,7 +1670,7 @@ export function CategoriesScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Delete category"
                   className="h-touch w-touch items-center justify-center rounded-full bg-danger-soft active:opacity-80">
-                  <Trash2 size={18} className="text-danger" />
+                  <Icon as={Trash2} size={18} className="text-danger" />
                 </Pressable>
               ) : (
                 <StatusBadge label="Default" variant="neutral" size="sm" />
@@ -1825,7 +1826,7 @@ export function BudgetsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Delete category"
                   className="h-touch w-touch items-center justify-center rounded-full bg-danger-soft active:opacity-80">
-                  <Trash2 size={18} className="text-danger" />
+                  <Icon as={Trash2} size={18} className="text-danger" />
                 </Pressable>
               </View>
 
@@ -1896,7 +1897,7 @@ export function ReportsScreen() {
                     {formatINR(data.incomeMinor)}
                   </Text>
                 </View>
-                <View className="flex-1 border-s border-border/60 ps-3">
+                <View className="flex-1 border-s border-border ps-3">
                   <Text className="text-xs text-muted-foreground">Total Expenses</Text>
                   <Text className="mt-0.5 font-bold text-sm text-danger">
                     {formatINR(data.expenseMinor)}

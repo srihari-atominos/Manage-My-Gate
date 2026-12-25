@@ -124,7 +124,7 @@ export const NoticeBoardFilters = ({
             }}
             placeholder={t('search_announcements', 'Search announcements...')}
             placeholderTextColor={colors.subtle}
-            className="h-full flex-1 p-0 font-sans text-xs font-medium text-foreground"
+            className="h-full flex-1 p-0 text-xs font-medium text-foreground"
             onSubmitEditing={handleSearchSubmit}
             returnKeyType="search"
           />
@@ -148,7 +148,7 @@ export const NoticeBoardFilters = ({
           accessibilityLabel="Reset all filters"
         >
           <RotateCcw size={16} color={colors.mutedForeground} />
-          <Text className="font-sans text-2xs font-bold text-foreground">{t('reset', 'Reset')}</Text>
+          <Text className=" text-2xs font-bold text-foreground">{t('reset', 'Reset')}</Text>
         </TouchableOpacity>
       </View>
 

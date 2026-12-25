@@ -394,8 +394,8 @@ export function OfflineSettleSheet({
                             />
                           </View>
                           <View className="min-w-0 flex-1">
-                            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{method.label}</Text>
-                            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>{method.sublabel}</Text>
+                            <Text className="text-sm font-semibold text-foreground" numberOfLines={2}>{method.label}</Text>
+                            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>{method.sublabel}</Text>
                           </View>
                         </View>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { CheckCircle2 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
@@ -52,8 +52,16 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
     }
   }, [createdAt]);
 
+  // flexGrow with justifyContent, not a centred View: the column stays
+  // centred while it fits, and starts scrolling once the detail rows and the
+  // Done button no longer do — on a short phone they were cut off the bottom
+  // with no way to reach them.
   return (
-    <View className="flex-1 justify-center bg-background py-8">
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 32 }}
+      showsVerticalScrollIndicator={false}
+    >
       <ResponsiveContainer size="form" className="items-center">
         {/* 1. Success Icon */}
         <Animated.View
@@ -82,8 +90,8 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
         </View>
 
         {/* 4. Report Summary Card */}
-        <EnterView index={1} className="mb-8 w-full rounded-3xl bg-card border border-border/60 px-4 py-1 shadow-sm">
-          <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+        <EnterView index={1} className="mb-8 w-full rounded-3xl bg-card border border-border px-4 py-1 shadow-sm">
+          <View className="flex-row items-center justify-between gap-3 border-b border-border py-3">
             <Text className="text-xs font-medium text-muted-foreground">
               {t('report_type_label', 'Report Type')}
             </Text>
@@ -93,7 +101,7 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
             />
           </View>
 
-          <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+          <View className="flex-row items-center justify-between gap-3 border-b border-border py-3">
             <Text className="text-xs font-medium text-muted-foreground">
               {t('feature_module_label', 'Feature / Module')}
             </Text>
@@ -102,7 +110,7 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
             </Text>
           </View>
 
-          <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+          <View className="flex-row items-center justify-between gap-3 border-b border-border py-3">
             <Text className="text-xs font-medium text-muted-foreground">
               {t('title_label', 'Title')}
             </Text>
@@ -115,7 +123,7 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
             <Text className="text-xs font-medium text-muted-foreground">
               {t('submitted_at_label', 'Submitted At')}
             </Text>
-            <Text className="min-w-0 flex-1 text-end text-xs font-semibold text-muted-foreground" numberOfLines={1}>
+            <Text className="min-w-0 flex-1 text-end text-xs font-semibold text-muted-foreground" numberOfLines={2}>
               {formattedDate}
             </Text>
           </View>
@@ -133,7 +141,7 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
           </Button>
         </EnterView>
       </ResponsiveContainer>
-    </View>
+    </ScrollView>
   );
 };
 

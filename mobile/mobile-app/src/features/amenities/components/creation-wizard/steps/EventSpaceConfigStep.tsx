@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -66,10 +67,10 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
       </View>
 
       {/* Guest Hall Capacity */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
-            <Sparkles size={20} className="text-primary" />
+            <Icon as={Sparkles} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
@@ -92,10 +93,10 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
       </View>
 
       {/* How the venue is booked */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
-            <LayoutGrid size={20} className="text-primary" />
+            <Icon as={LayoutGrid} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">{t('amenity_create_mode_title', 'How is it booked?')}</Text>
@@ -146,7 +147,7 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
       </View>
 
       {/* Mandatory Admin Approval Toggle */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-2">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-2">
         <ToggleSwitch
           label="Require Admin Review & Approval"
           description="Holds remain in 'PENDING_APPROVAL' until verified by community management"
@@ -156,10 +157,10 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
       </View>
 
       {/* Advance Notice Required */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
-            <Clock size={20} className="text-primary" />
+            <Icon as={Clock} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
@@ -187,10 +188,10 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
       </View>
 
       {/* Advance Booking Window */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
-            <Calendar size={20} className="text-primary" />
+            <Icon as={Calendar} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
@@ -221,7 +222,7 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
 
       {/* Approval & Deposit Note */}
       <View className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex-row gap-3 items-start">
-        <ShieldCheck size={18} className="text-primary mt-0.5 shrink-0" />
+        <Icon as={ShieldCheck} size={18} className="text-primary mt-0.5 shrink-0" />
         <View className="flex-1 gap-1">
           <Text className="text-xs font-bold text-primary-ink">
             Session Booking Workflow

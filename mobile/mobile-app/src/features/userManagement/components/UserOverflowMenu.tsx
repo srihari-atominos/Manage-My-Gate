@@ -56,7 +56,7 @@ const MenuRow: React.FC<MenuRowProps> = ({ icon, tone, label, description, onPre
       disabled={disabled}
       className={cn(
         'min-h-[3.5rem] flex-row items-center gap-3 px-4 py-3 active:bg-muted',
-        !first && 'border-t border-border/60',
+        !first && 'border-t border-border',
         disabled && 'opacity-40'
       )}
       accessibilityRole="button"
@@ -126,7 +126,7 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
         {/* User Mini Profile Header */}
         <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <Text className="text-sm font-bold text-primary-ink">
+            <Text skipTranslate className="text-sm font-bold text-primary-ink">
               {getInitials(user.name)}
             </Text>
           </View>
@@ -141,7 +141,7 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
                 size="sm"
               />
             </View>
-            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>
               {user.email}
             </Text>
             {user.phone ? (
@@ -164,11 +164,11 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
               return (
                 <View
                   key={idx}
-                  className="flex-row items-center gap-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
+                  className="flex-row items-center gap-2.5 p-3 rounded-xl bg-success/10 border border-success/20"
                 >
                   <Home size={14} color="#10b981" />
                   <View className="flex-1 min-w-0">
-                    <Text className="text-xs font-bold text-foreground font-sans">
+                    <Text className="text-xs font-bold text-foreground">
                       {unitName}
                       {unit.villaBlock ? ` (${unit.villaBlock})` : ''}
                     </Text>
@@ -183,7 +183,7 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
         ) : null}
 
         {/* Menu Options List */}
-        <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+        <View className="overflow-hidden rounded-2xl border border-border bg-card">
           {/* 1. Manage Roles */}
           <MenuRow
             icon={Key}

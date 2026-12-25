@@ -78,13 +78,19 @@ export default function MobileHandoffScreen() {
     };
   }, [handoffId, dispatch, router]);
 
+  // A deep link opens this screen with no history behind it, so the back button
+  // is given an explicit destination rather than hidden: every screen keeps a
+  // way out from the top-left of its header.
   return (
-    <ScreenShell title="Workspace Handoff" showBackButton={false}>
+    <ScreenShell
+      title="Workspace Handoff"
+      onBackPress={() => router.replace('/(auth)/login')}
+    >
       <View className="flex-1 items-center justify-center px-4 py-6">
         {status === 'loading' && (
           <View className="w-full max-w-sm items-center gap-4 py-12">
             <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-              <Smartphone size={32} color={colors.primary} />
+              <Smartphone size={32} color={colors.primaryInk} />
             </View>
             <AppLoader variant="block" />
             <View className="items-center gap-1">

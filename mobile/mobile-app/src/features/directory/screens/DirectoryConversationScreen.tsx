@@ -136,7 +136,7 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
 
   const renderStatusIcon = (msg: Message) => {
     if (msg.status === 'read') {
-      return <CheckCheck size={14} color={colors.primary} />;
+      return <CheckCheck size={14} color={colors.primaryInk} />;
     }
     if (msg.status === 'delivered') {
       return <CheckCheck size={14} color={colors.mutedForeground} />;

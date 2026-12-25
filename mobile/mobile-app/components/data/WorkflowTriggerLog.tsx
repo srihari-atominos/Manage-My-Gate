@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -20,10 +21,10 @@ export interface WorkflowTriggerLogProps {
 
 export const WorkflowTriggerLog = ({ events, className }: WorkflowTriggerLogProps) => {
   return (
-    <View className={cn('overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm', className)}>
+    <View className={cn('overflow-hidden rounded-3xl bg-card border border-border shadow-sm', className)}>
       <View className="flex-row items-center gap-3 px-4 pb-2 pt-4">
         <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-          <Zap size={20} className="text-primary" />
+          <Icon as={Zap} size={20} className="text-primary" />
         </View>
         <Text className="text-lg font-bold tracking-tight text-foreground">
           Trigger Logs
@@ -36,7 +37,7 @@ export const WorkflowTriggerLog = ({ events, className }: WorkflowTriggerLogProp
             key={event.id}
             className={cn(
               'flex-row items-center gap-3 px-4 py-3',
-              index !== events.length - 1 && 'border-b border-border/60'
+              index !== events.length - 1 && 'border-b border-border'
             )}
           >
             <View className="min-w-0 flex-1">
@@ -44,7 +45,7 @@ export const WorkflowTriggerLog = ({ events, className }: WorkflowTriggerLogProp
                 <Text numberOfLines={1} className="shrink text-xs font-bold text-foreground">
                   {event.triggerSource}
                 </Text>
-                <ArrowRight size={12} className="shrink-0 text-muted-foreground" />
+                <Icon as={ArrowRight} size={12} className="shrink-0 text-muted-foreground" />
                 <Text numberOfLines={1} className="shrink text-xs font-bold text-foreground">
                   {event.targetNode}
                 </Text>

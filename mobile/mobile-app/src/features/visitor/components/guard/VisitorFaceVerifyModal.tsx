@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Modal, Pressable, ActivityIndicator, ScrollView, Platform, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -169,12 +170,12 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
           <View className="p-4 rounded-2xl bg-card border border-border mb-4">
             <View className="flex-row items-center justify-between mb-3">
               <View className="flex-row items-center">
-                <CheckCircle2 size={22} className="text-emerald-500 me-2" />
+                <Icon as={CheckCircle2} size={22} className="text-success me-2" />
                 <Text className="text-base font-bold text-foreground">{summary.visitorName}</Text>
               </View>
               <StatusBadge label={`${pct}% Match`} variant="success" size="sm" />
             </View>
-            <View className="pt-2 border-t border-border/60">
+            <View className="pt-2 border-t border-border">
               <DetailRow label={t('pass_type', 'Pass Type')} value={summary.passType} />
               {summary.phone ? <DetailRow label={t('phone', 'Phone')} value={summary.phone} /> : null}
               {summary.validUntil ? (
@@ -191,7 +192,7 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
 
           <View className="flex-row gap-3">
             <Button variant="outline" className="flex-1" disabled={admitting} onPress={resetVerify}>
-              <RefreshCcw size={15} className="text-foreground me-1.5" />
+              <Icon as={RefreshCcw} size={15} className="text-foreground me-1.5" />
               <Text className="text-sm font-semibold text-foreground">{t('rescan', 'Rescan')}</Text>
             </Button>
             <Button variant="default" className="flex-1" disabled={admitting} onPress={handleApproveAdmit}>
@@ -316,7 +317,7 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={t('toggle_flash', 'Toggle flash')}
                 className={`h-10 w-10 rounded-full items-center justify-center ${
-                  torchOn ? 'bg-amber-400' : 'bg-white/15'
+                  torchOn ? 'bg-warning' : 'bg-white/15'
                 }`}
               >
                 {torchOn ? <Zap size={18} color="#000000" /> : <ZapOff size={18} color="#ffffff" />}
@@ -345,8 +346,8 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
         {!verifyResult ? (
           <View className="px-6 pt-4 items-center gap-3 bg-black" style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}>
             {error ? (
-              <View className="w-full px-3.5 py-2.5 rounded-xl bg-red-500/20 border border-red-400/50">
-                <Text className="text-red-200 text-xs font-semibold text-center">{error}</Text>
+              <View className="w-full px-3.5 py-2.5 rounded-xl bg-danger/20 border border-danger/50">
+                <Text className="text-[#FFB4B4] text-xs font-semibold text-center">{error}</Text>
               </View>
             ) : null}
             <View className="flex-row items-center justify-between w-full max-w-sm">

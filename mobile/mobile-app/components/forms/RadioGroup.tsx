@@ -56,7 +56,7 @@ export const RadioGroup = ({
               {isSelected && <View className="h-3 w-3 rounded-full bg-primary" />}
             </View>
             <View className={cn('ms-3', orientation === 'vertical' && 'min-w-0 flex-1')}>
-              <Text className="font-sans text-sm font-medium text-foreground">
+              <Text className=" text-sm font-medium text-foreground">
                 {option.label}
               </Text>
               {option.description && (

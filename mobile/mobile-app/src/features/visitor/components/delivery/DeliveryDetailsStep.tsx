@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -41,7 +42,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         {/* Entry Preference */}
         <View className="gap-2">
           <Text className="text-sm font-semibold text-foreground">Delivery Location</Text>
@@ -56,7 +57,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
                   : 'bg-background border-border'
               }`}
             >
-              <DoorOpen
+              <Icon as={DoorOpen}
                 size={20}
                 className={data.deliveryAction === 'DOORSTEP' ? 'text-primary' : 'text-muted-foreground'}
               />
@@ -82,7 +83,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
                   : 'bg-background border-border'
               }`}
             >
-              <ShieldCheck
+              <Icon as={ShieldCheck}
                 size={20}
                 className={data.deliveryAction === 'LEAVE_AT_GATE' ? 'text-primary' : 'text-muted-foreground'}
               />
@@ -103,7 +104,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
         <Input
           label="Order / Tracking ID (Optional)"
           placeholder="e.g. #ORD-992014"
-          leftIcon={<Hash size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Hash} size={18} className="text-muted-foreground" />}
           value={data.orderId}
           onChangeText={(val) => onChange({ ...data, orderId: val })}
         />
@@ -112,7 +113,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
           label="Number of Packages (Optional)"
           placeholder="1"
           keyboardType="numeric"
-          leftIcon={<Package size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Package} size={18} className="text-muted-foreground" />}
           value={data.packageCount}
           onChangeText={(val) => onChange({ ...data, packageCount: val })}
         />

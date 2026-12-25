@@ -97,12 +97,12 @@ export const RoleCard: React.FC<RoleCardProps> = ({
   return (
     <>
       <View
-        className={`mb-2 rounded-2xl bg-card border border-border/60 px-3 py-3 shadow-xs ${className}`}
+        className={`mb-2 rounded-2xl bg-card border border-border px-3 py-3 shadow-xs ${className}`}
       >
         {/* Row 1: avatar, name + scope, overflow menu */}
         <View className="flex-row items-center gap-3">
           <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <Text className="text-2xs font-bold text-primary-ink">
+            <Text skipTranslate className="text-2xs font-bold text-primary-ink">
               {getInitials(role?.name)}
             </Text>
           </View>
@@ -114,7 +114,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
               </Text>
               <StatusBadge label={scopeInfo.label} variant={scopeInfo.variant} size="sm" className="shrink-0" />
             </View>
-            <Text className="mt-0.5 text-2xs text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 text-2xs text-muted-foreground" numberOfLines={2}>
               {role?.description || t('no_description_provided', 'No description provided.')}
             </Text>
           </View>

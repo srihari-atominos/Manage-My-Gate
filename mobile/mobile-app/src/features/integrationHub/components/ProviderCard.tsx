@@ -66,7 +66,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
       onPress={() => onConnect(provider)}
       accessibilityRole="button"
       accessibilityLabel={`${isMapped ? 'Manage' : 'Connect'} ${provider.name}`}
-      className="me-3 w-44 items-center rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
+      className="me-3 w-44 items-center rounded-2xl bg-card border border-border p-4 shadow-xs"
     >
       <View
         className={`mb-3 h-14 w-14 items-center justify-center rounded-full ${getProviderColorClass(
@@ -87,7 +87,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
       <Text className="text-center text-sm font-bold text-foreground" numberOfLines={1}>
         {provider.name}
       </Text>
-      <Text className="mt-0.5 text-center text-xs font-medium text-muted-foreground" numberOfLines={1}>
+      <Text className="mt-0.5 text-center text-xs font-medium text-muted-foreground" numberOfLines={2}>
         {provider.category || 'Integration'}
       </Text>
 

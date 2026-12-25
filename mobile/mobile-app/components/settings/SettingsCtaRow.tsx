@@ -26,7 +26,7 @@ export const SettingsCtaRow: React.FC<SettingsCtaRowProps> = ({
     <View
       style={[elevation.raised as any, { backgroundColor: colors.card }]}
       className={cn(
-        'mx-4 mt-2.5 flex-row items-center justify-between gap-3 rounded-3xl bg-card border border-border/40 px-3.5 py-3',
+        'mx-4 mt-2.5 flex-row items-center justify-between gap-3 rounded-3xl border border-border bg-card px-3.5 py-3',
         className
       )}
     >
@@ -35,7 +35,7 @@ export const SettingsCtaRow: React.FC<SettingsCtaRowProps> = ({
           {label}
         </Text>
         {subLabel ? (
-          <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+          <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
             {subLabel}
           </Text>
         ) : null}

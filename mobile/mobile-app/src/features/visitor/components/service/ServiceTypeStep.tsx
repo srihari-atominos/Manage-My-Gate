@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -44,7 +45,7 @@ export const ServiceTypeStep: React.FC<ServiceTypeStepProps> = ({
               }`}
             >
               <View className="w-12 h-12 rounded-full bg-primary/10 items-center justify-center">
-                <Wrench size={24} className="text-primary" />
+                <Icon as={Wrench} size={24} className="text-primary" />
               </View>
               <Text
                 className={`text-xs font-bold text-center ${
@@ -55,7 +56,7 @@ export const ServiceTypeStep: React.FC<ServiceTypeStepProps> = ({
               </Text>
               {isSelected ? (
                 <View className="w-5 h-5 rounded-full bg-primary items-center justify-center">
-                  <Check size={12} className="text-primary-foreground" />
+                  <Icon as={Check} size={12} className="text-primary-foreground" />
                 </View>
               ) : null}
             </PressableScale>

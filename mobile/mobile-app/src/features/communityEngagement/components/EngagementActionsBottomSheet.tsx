@@ -376,7 +376,7 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
 
             {/* Card 2: Live Results & Quorum (Poll) OR Core Specs (Notice) */}
             {!isNotice ? (
-              <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
+              <View className="gap-3 rounded-2xl border border-border bg-card p-4">
                 <View className="flex-row items-center gap-3">
                   <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
                     <Icon as={BarChart2} size={20} className="text-primary" />
@@ -441,7 +441,7 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
                 )}
               </View>
             ) : (
-              <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
+              <View className="gap-3 rounded-2xl border border-border bg-card p-4">
                 <View className="flex-row items-center gap-3">
                   <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
                     <Icon as={Megaphone} size={20} className="text-primary" />
@@ -451,7 +451,7 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
                   </Text>
                 </View>
 
-                <View className="border-t border-border/60 pt-1">
+                <View className="border-t border-border pt-1">
                   <SpecRow label={t('category', 'Category')} value={translateText(item.category) || t('general', 'General')} />
                   <SpecRow label={t('priority', 'Priority')} value={translateText(item.priority) || t('priority_medium', 'Medium')} />
                   <SpecRow

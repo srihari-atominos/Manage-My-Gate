@@ -4,7 +4,7 @@
 import React from 'react';
 import { Share } from 'react-native';
 import { fireEvent, waitFor, within } from '@testing-library/react-native';
-import ResidentPassesScreen from '@/app/(resident)/visitor/resident-passes';
+import ResidentPassesScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/resident-passes';
 import { renderScreen } from '../helpers/render';
 import { signInAs, store } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';

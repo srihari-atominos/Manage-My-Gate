@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -78,7 +79,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
+      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
         {/* Entry Mode Toggle */}
         <View className="gap-2">
           <Text className="text-sm font-semibold text-foreground">Entry Mode</Text>
@@ -133,7 +134,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
         <Input
           label="Visitor Vehicle Number (Optional)"
           placeholder="e.g. KA-01-AB-1234"
-          leftIcon={<Car size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={Car} size={18} className="text-muted-foreground" />}
           value={data.vehicleNo}
           onChangeText={(val) => onChange({ ...data, vehicleNo: val.toUpperCase() })}
         />
@@ -142,7 +143,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
         <Input
           label="Special Security Instructions (Optional)"
           placeholder="e.g. Please direct vehicle to Visitor Parking Slot 14"
-          leftIcon={<ShieldAlert size={18} className="text-muted-foreground" />}
+          leftIcon={<Icon as={ShieldAlert} size={18} className="text-muted-foreground" />}
           value={data.gateInstructions}
           onChangeText={(val) => onChange({ ...data, gateInstructions: val })}
         />
@@ -159,7 +160,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
       >
         <View className="flex-row items-center gap-3 flex-1 pe-2">
           <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center">
-            <ShieldCheck size={20} className="text-primary" />
+            <Icon as={ShieldCheck} size={20} className="text-primary" />
           </View>
           <View className="flex-1">
             <Text className="text-sm font-bold text-foreground">Invite by ID Proof Pass</Text>
@@ -174,7 +175,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
             isIdProofPass ? 'border-primary bg-primary' : 'border-muted-foreground/40'
           }`}
         >
-          {isIdProofPass ? <Check size={12} className="text-primary-foreground" /> : null}
+          {isIdProofPass ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
         </View>
       </PressableScale>
 
@@ -215,7 +216,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
                 ? 'e.g. ABCDE1234F'
                 : 'e.g. XYZ1234567'
             }
-            leftIcon={<CreditCard size={18} className="text-muted-foreground" />}
+            leftIcon={<Icon as={CreditCard} size={18} className="text-muted-foreground" />}
             value={data.idProofNumber || ''}
             onChangeText={(val) => onChange({ ...data, idProofNumber: val })}
             error={idValidationError || undefined}

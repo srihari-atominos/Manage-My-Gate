@@ -79,8 +79,6 @@ export default function EventsListScreen() {
                 icon={CalendarX}
                 title={t('no_events_title', 'No upcoming events')}
                 description={t('no_events_desc', 'When your community plans an event, it will show up here.')}
-                actionLabel={manager ? t('plan_an_event', 'Plan an event') : undefined}
-                onAction={manager ? () => router.navigate('/(resident)/events/create' as any) : undefined}
               />
             </View>
           ) : undefined

@@ -223,7 +223,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
 
         {/* Error Feedback */}
         {error ? (
-          <View className="absolute bottom-24 inset-x-4 bg-red-600/90 rounded-xl p-3 z-20 items-center">
+          <View className="absolute bottom-24 inset-x-4 bg-destructive rounded-xl p-3 z-20 items-center">
             <Text className="text-white text-xs font-semibold">{error}</Text>
           </View>
         ) : null}

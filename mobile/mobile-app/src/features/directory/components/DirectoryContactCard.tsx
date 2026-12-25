@@ -33,7 +33,8 @@ export const DirectoryContactCard = ({
         return 'info';
       case 'admin':
       case 'management':
-        return 'critical';
+        // The ink "distinguished tier" badge: an office, not an alarm.
+        return 'gold';
       case 'resident':
       default:
         return 'success';
@@ -76,7 +77,7 @@ export const DirectoryContactCard = ({
     >
       {/* Contact Details Section */}
       {(Boolean(member.phone && member.showPhoneInDirectory !== false) || member.showPhoneInDirectory === false || Boolean(member.email)) && (
-        <View className="mt-3 gap-2 border-t border-border/60 pt-3">
+        <View className="mt-3 gap-2 border-t border-border pt-3">
           {member.phone && member.showPhoneInDirectory !== false ? (
             <View className="flex-row items-center justify-between gap-3">
               <View className="min-w-0 flex-1 flex-row items-center gap-2">
@@ -107,7 +108,7 @@ export const DirectoryContactCard = ({
           {member.email ? (
             <View className="flex-row items-center gap-2">
               <Mail size={16} color={colors.mutedForeground} />
-              <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+              <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={2}>
                 {member.email}
               </Text>
             </View>

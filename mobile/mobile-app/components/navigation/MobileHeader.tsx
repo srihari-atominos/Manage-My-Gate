@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { Bell, Home, Building2, ChevronDown, Sun, Moon, User } from 'lucide-react-native';
+import { Bell, Building2, ChevronDown, Sun, Moon, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
 import storage from '../../src/utils/storage';
@@ -233,47 +233,20 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
   const iconButtonClass =
     'size-10 items-center justify-center rounded-full border border-foreground bg-card shadow-sm';
 
-  const villaPillContent = (
-    <>
-      {isCompact ? null : <Icon as={Home} size={16} className="shrink-0 text-primary" />}
-      <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">
-        {activeVilla}
-      </Text>
-    </>
-  );
-
   return (
     <>
       <View
         style={{ paddingTop: Math.max(insets.top, 16) + 4 }}
         className={cn(
-          transparent ? 'bg-transparent' : 'border-b border-border/60 bg-card',
+          transparent ? 'bg-transparent' : 'border-b border-border bg-card',
           'flex-row items-center justify-between gap-2 px-screen pb-3 tablet:px-6'
         )}
       >
         {/* Left Section: Community & Villa Context Switchers */}
         <View className="min-w-0 flex-1 flex-row items-center gap-2">
-          {/* Villa / Unit Switcher Pill (Resident roles only) */}
-          {hasUnit && activeVilla ? (
-            hasMultipleUnits ? (
-              <PressableScale
-                onPress={() => setVillaModalVisible(true)}
-                style={{ maxWidth: '50%', flexShrink: 1 }}
-                accessibilityRole="button"
-                accessibilityLabel={`Unit ${activeVilla}. Tap to switch villa unit.`}
-              >
-                <View className={pillClass}>
-                  {villaPillContent}
-                  <Icon as={ChevronDown} size={14} className="shrink-0 text-muted-foreground" />
-                </View>
-              </PressableScale>
-            ) : (
-              <View className={cn(pillClass, 'max-w-[50%] shrink')} accessibilityLabel={`Unit ${activeVilla}`}>
-                {villaPillContent}
-              </View>
-            )
-          ) : null}
-
+          {/* The unit switcher is not here: the dashboard greeting right
+              below owns it ("Villa A-101"), and two of the same control in
+              one viewport left neither of them room to show its own label. */}
           {/* Community / Organisation Switcher Pill */}
           <PressableScale
             onPress={() => {
@@ -285,8 +258,16 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
             accessibilityLabel={`Community ${activeCommunity}.${hasMultipleOrgs ? ' Tap to switch community.' : ''}`}
           >
             <View className={pillClass}>
-              {isCompact ? null : <Icon as={Building2} size={16} className="shrink-0 text-muted-foreground" />}
-              <Text numberOfLines={1} ellipsizeMode="tail" className="shrink text-xs font-semibold text-foreground">
+              {isCompact ? null : <Icon as={Building2} size={16} className="shrink-0 text-primary" />}
+              {/* It shrinks a little before it ellipsizes, so a long community
+                  name reads in full rather than stopping mid-word. */}
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                adjustsFontSizeToFit
+                minimumFontScale={0.9}
+                className="shrink text-xs font-semibold text-foreground"
+              >
                 {activeCommunity ? translateText(activeCommunity) : t('community', 'Community')}
               </Text>
               {hasMultipleOrgs ? (

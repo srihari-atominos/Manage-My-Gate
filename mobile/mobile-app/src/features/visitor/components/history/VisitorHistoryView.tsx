@@ -114,13 +114,6 @@ export const VisitorHistoryView: React.FC = () => {
       />
 
       {/* Search Bar */}
-      <SearchFilterBar
-        searchValue={search}
-        onSearchChange={setSearch}
-        searchPlaceholder={t('search_visitor_passes', 'Search loaded history by name, phone, or code...')}
-        variant="bordered"
-        className="px-0 py-0 border-0"
-      />
 
       {/* Canonical Error Retry Banner */}
       {status === 'failed' && (
@@ -149,6 +142,15 @@ export const VisitorHistoryView: React.FC = () => {
         paginationSummary
         refreshing={refreshing}
         loading={isLoadingInitial}
+          stickyHeader={
+  <SearchFilterBar
+            searchValue={search}
+            onSearchChange={setSearch}
+            searchPlaceholder={t('search_visitor_passes', 'Search loaded history by name, phone, or code...')}
+            variant="bordered"
+            className="px-0 py-0 border-0"
+          />
+          }
         ListHeaderComponent={renderHeader()}
         emptyIcon="History"
         emptyTitle={t('no_recent_visitor_activity', 'No History Passes Found')}

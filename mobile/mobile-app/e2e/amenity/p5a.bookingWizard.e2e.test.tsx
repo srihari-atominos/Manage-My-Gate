@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { waitFor, fireEvent } from '@testing-library/react-native';
-import AmenityBookingRoute from '@/app/(resident)/amenities/booking/[id]';
+import AmenityBookingRoute from '@/app/(resident)/(home,menu,people,preferences)/amenities/booking/[id]';
 import { store } from '@/src/store/store';
 import { resetV2BookingState } from '@/src/features/amenities/store/amenityBookingSlice';
 import { renderScreen, nav } from '../helpers/render';

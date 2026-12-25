@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Pressable } from 'react-native';
 import { useSelector } from 'react-redux';
@@ -150,12 +151,12 @@ export const InsideVisitorsView: React.FC = () => {
       </View>
 
       {/* Active Count Banner */}
-      <View className="flex-row items-center justify-between gap-3 bg-card border border-border/60 rounded-2xl p-4 mb-3 shadow-xs">
+      <View className="flex-row items-center justify-between gap-3 bg-card border border-border rounded-2xl p-4 mb-3 shadow-xs">
         <View className="flex-1 min-w-0 flex-row items-center gap-2">
           {activeCategory === 'VISITORS' ? (
-            <Users size={18} className="text-success" />
+            <Icon as={Users} size={18} className="text-success" />
           ) : (
-            <UserCheck size={18} className="text-success" />
+            <Icon as={UserCheck} size={18} className="text-success" />
           )}
           <Text numberOfLines={1} className="shrink text-base font-semibold text-foreground">
             {activeCategory === 'VISITORS' ? 'Active Visitors Inside' : 'Active Staff Inside'}
@@ -220,7 +221,7 @@ export const InsideVisitorsView: React.FC = () => {
                     className="px-3"
                     accessibilityLabel="Check Out Visitor"
                   >
-                    <LogOut size={14} className="text-success" />
+                    <Icon as={LogOut} size={14} className="text-success" />
                     <Text className="text-xs font-bold text-success">Check Out</Text>
                   </Button>
                 }
@@ -277,7 +278,7 @@ export const InsideVisitorsView: React.FC = () => {
                     className="px-3"
                     accessibilityLabel="Check Out Staff"
                   >
-                    <LogOut size={14} className="text-success" />
+                    <Icon as={LogOut} size={14} className="text-success" />
                     <Text className="text-xs font-bold text-success">Check Out</Text>
                   </Button>
                 }

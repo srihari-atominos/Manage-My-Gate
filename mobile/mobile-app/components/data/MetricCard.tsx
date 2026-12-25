@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/text';
@@ -44,14 +45,14 @@ export const MetricCard = ({
 
   const getTrendIcon = () => {
     switch (direction) {
-      case 'up': return <TrendingUp size={20} className="text-success" />;
-      case 'down': return <TrendingDown size={20} className="text-danger" />;
-      case 'neutral': return <Minus size={20} className="text-muted-foreground" />;
+      case 'up': return <Icon as={TrendingUp} size={20} className="text-success" />;
+      case 'down': return <Icon as={TrendingDown} size={20} className="text-danger" />;
+      case 'neutral': return <Icon as={Minus} size={20} className="text-muted-foreground" />;
     }
   };
 
   return (
-    <View className={cn('rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}>
+    <View className={cn('rounded-2xl bg-card border border-border p-4 shadow-xs', className)}>
       <View className="mb-2 flex-row items-center justify-between gap-2">
         <View className={cn('h-10 w-10 items-center justify-center rounded-full', getTrendWell())}>
           {getTrendIcon()}
@@ -71,7 +72,7 @@ export const MetricCard = ({
       >
         {value}
       </Text>
-      <Text numberOfLines={1} className="mt-0.5 text-xs font-medium text-muted-foreground">
+      <Text numberOfLines={2} className="mt-0.5 text-xs font-medium text-muted-foreground">
         {title}
       </Text>
     </View>

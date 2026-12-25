@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { View, Linking, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -91,12 +92,6 @@ export const GuardVillaDirectoryView: React.FC = () => {
 
   const renderHeader = () => (
     <View className="gap-3 mb-3">
-      <SearchFilterBar
-        searchValue={search}
-        onSearchChange={setSearch}
-        searchPlaceholder={t('search_villa_block_or_resident_name', 'Search villa, block, or resident name...')}
-        className="px-0 py-0"
-      />
 
       {/* Filter Chips */}
       <View className="flex-row flex-wrap items-center gap-2">
@@ -140,6 +135,14 @@ export const GuardVillaDirectoryView: React.FC = () => {
         paginationSummary
         refreshing={refreshing}
         loading={loading && !refreshing && filteredVillas.length === 0}
+          stickyHeader={
+  <SearchFilterBar
+            searchValue={search}
+            onSearchChange={setSearch}
+            searchPlaceholder={t('search_villa_block_or_resident_name', 'Search villa, block, or resident name...')}
+            className="px-0 py-0"
+          />
+          }
         ListHeaderComponent={renderHeader()}
         emptyIcon="Building2"
         emptyTitle="No Villas Found"
@@ -186,7 +189,7 @@ export const GuardVillaDirectoryView: React.FC = () => {
                     className="px-3 border-primary/25 bg-primary/10"
                     accessibilityLabel={t('call_resident_villa', 'Call resident of Villa {unit}', { unit: villa.unitNumber })}
                   >
-                    <Phone size={14} className="text-primary-ink" />
+                    <Icon as={Phone} size={14} className="text-primary-ink" />
                     <Text className="text-xs font-bold text-primary-ink">{t('dial', 'Dial')}</Text>
                   </Button>
                 ) : null

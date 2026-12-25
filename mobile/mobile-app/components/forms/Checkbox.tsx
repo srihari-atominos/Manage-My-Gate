@@ -70,7 +70,7 @@ export const Checkbox = ({
           {Boolean(label) && (
             <Text
               style={labelStyle}
-              className={cn('text-[0.9375rem] font-medium font-sans text-foreground', labelClassName)}
+              className={cn('text-[0.9375rem] font-medium text-foreground', labelClassName)}
             >
               {label}
             </Text>

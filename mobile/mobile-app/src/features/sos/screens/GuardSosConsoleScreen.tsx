@@ -52,7 +52,7 @@ export const GuardSosConsoleScreen: React.FC = () => {
         ) : undefined
       }
     >
-      <View className="flex-1 gap-3 px-4 pt-3">
+      <View className="flex-1 gap-3 px-4 pt-2">
         {error ? <ErrorBanner message={error} onDismiss={clearError} /> : null}
 
         <PaginatedList

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image, Pressable } from 'react-native';
@@ -108,7 +109,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
           />
         ) : (
           <View className="w-full h-full items-center justify-center bg-primary/10">
-            <Building2 size={44} className="text-primary/50" />
+            <Icon as={Building2} size={44} className="text-primary/50" />
           </View>
         )}
 
@@ -168,9 +169,9 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
               {amenity.name}
             </Text>
             <View className="flex-row items-center gap-1 mt-1">
-              <MapPin size={13} className="text-muted-foreground shrink-0" />
+              <Icon as={MapPin} size={13} className="text-muted-foreground shrink-0" />
               <Text
-                numberOfLines={1}
+                numberOfLines={2}
                 className="text-xs font-medium text-muted-foreground flex-1"
               >
                 {amenity.location || 'Community Facilities'}
@@ -180,7 +181,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
         </View>
 
         {/* Maintenance Indicator / State Summary */}
-        <View className="mt-3 pt-3 border-t border-border/50 flex-row items-center justify-between">
+        <View className="mt-3 pt-3 border-t border-border flex-row items-center justify-between">
           <View className="flex-row items-center gap-2 flex-1 me-2">
             <View
               className={`w-2 h-2 rounded-full ${
@@ -214,7 +215,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
             <Text className="text-xs font-semibold text-primary-ink">
               Tap to view details
             </Text>
-            <ChevronRight size={14} className="text-primary" />
+            <Icon as={ChevronRight} size={14} className="text-primary" />
           </View>
         </View>
       </View>

@@ -296,7 +296,7 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
                         <Icon as={UserCheck} size={18} className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'} />
                       </View>
                       <View className="min-w-0 flex-1">
-                        <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{staff.name}</Text>
+                        <Text numberOfLines={2} className="text-sm font-semibold text-foreground">{staff.name}</Text>
                         <Text numberOfLines={2} className="mt-0.5 text-2xs font-medium text-muted-foreground">
                           {staff.specialization || staff.specialty || staff.department || 'Maintenance Staff'} • {staff.phone || 'No phone'}
                         </Text>
@@ -347,8 +347,8 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
                       {isChecked && <Icon as={Check} size={12} className="text-primary-foreground" />}
                     </View>
                     <View className="min-w-0 flex-1">
-                      <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{staff.name}</Text>
-                      <Text numberOfLines={1} className="mt-0.5 text-2xs font-medium text-muted-foreground">{staff.department || 'Staff Pool'}</Text>
+                      <Text numberOfLines={2} className="text-sm font-semibold text-foreground">{staff.name}</Text>
+                      <Text numberOfLines={2} className="mt-0.5 text-2xs font-medium text-muted-foreground">{staff.department || 'Staff Pool'}</Text>
                     </View>
                   </View>
                 </PressableScale>

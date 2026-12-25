@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { type PressableProps } from 'react-native';
 import { type LucideIcon } from 'lucide-react-native';
@@ -30,7 +31,7 @@ export const ListItem = ({
         subtitle={subtitle}
         leftIcon={leftIcon}
         showChevron={showChevron}
-        rightContent={RightIcon ? <RightIcon size={20} className="text-muted-foreground" /> : undefined}
+        rightContent={RightIcon ? <Icon as={RightIcon as any} size={20} className="text-muted-foreground" /> : undefined}
         onPress={onPress}
         onLongPress={onLongPress ? () => onLongPress(null as any) : undefined}
         variant="row"

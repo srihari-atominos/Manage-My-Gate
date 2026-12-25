@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, TouchableOpacity, ScrollView, Switch, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -59,7 +60,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               accessibilityRole="alert"
               className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
-            <AlertCircle size={18} className="text-danger" />
+            <Icon as={AlertCircle} size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
@@ -84,7 +85,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               {publishNow && (
                 <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/10" />
               )}
-              <Zap
+              <Icon as={Zap}
                 size={20}
                 className={publishNow ? 'text-primary' : 'text-muted-foreground'}
               />
@@ -117,7 +118,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               {!publishNow && (
                 <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/10" />
               )}
-              <CalendarClock
+              <Icon as={CalendarClock}
                 size={20}
                 className={!publishNow ? 'text-primary' : 'text-muted-foreground'}
               />
@@ -168,11 +169,11 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
 
         {/* Notice Pinning Card */}
         {isNotice && (
-          <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-2 mt-2">
+          <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-2 mt-2">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
                 <View className="h-11 w-11 rounded-xl bg-warning-soft items-center justify-center shrink-0">
-                  <Pin size={18} className="text-warning" />
+                  <Icon as={Pin} size={18} className="text-warning" />
                 </View>
                 <View className="flex-1 min-w-0">
                   <Text className="text-sm font-bold text-foreground">Pin to Top of Feed</Text>

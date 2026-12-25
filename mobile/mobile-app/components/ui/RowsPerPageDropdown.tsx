@@ -112,7 +112,7 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
                       {opt} {t('rows', 'rows')}
                     </Text>
                     {isSelected && (
-                      <Check size={18} color={colors.primary} strokeWidth={2.5} />
+                      <Check size={18} color={colors.primaryInk} strokeWidth={2.5} />
                     )}
                   </TouchableOpacity>
                 );

@@ -32,6 +32,13 @@ export interface PaginatedListProps<T> {
   emptyActionLabel?: string;
   onEmptyAction?: () => void;
   ListHeaderComponent?: React.ReactNode;
+  /**
+   * A band pinned directly above the list, outside the scroll. Put the search
+   * and filter controls here: in `ListHeaderComponent` they scroll away with
+   * the first rows, so on a long list there is no way to search without
+   * scrolling back to the top.
+   */
+  stickyHeader?: React.ReactNode;
   ListEmptyComponent?: React.ReactNode;
   keyExtractor?: (item: T, index: number) => string;
   contentContainerClassName?: string;
@@ -41,6 +48,13 @@ export interface PaginatedListProps<T> {
   paginationSummary?: boolean;
   /** Cells per row. Defaults to 1 on phones, 2 on tablets and 3 on wide tablets. */
   numColumns?: number;
+  /**
+   * The placeholder shown while the first page is loading and there is nothing
+   * to show yet. Pass the preset from `components/ui/Skeleton` that matches this
+   * list's rows (e.g. `<SkeletonCardList />` for card rows); omitted, compact
+   * avatar rows are used.
+   */
+  skeleton?: React.ReactNode;
 }
 
 /**
@@ -102,6 +116,7 @@ export function PaginatedList<T>({
   emptyActionLabel,
   onEmptyAction,
   ListHeaderComponent,
+  stickyHeader,
   ListEmptyComponent,
   keyExtractor,
   contentContainerClassName,
@@ -110,10 +125,11 @@ export function PaginatedList<T>({
   extraData: extraDataProp,
   paginationSummary = false,
   numColumns: requestedColumns,
+  skeleton,
 }: PaginatedListProps<T>) {
   const { language } = useTranslation();
   const { colors } = useTheme();
-  const { isTablet, width } = useResponsive();
+  const { isTablet, width, gutter } = useResponsive();
   const numColumns = requestedColumns ?? (!isTablet ? 1 : width >= 1200 ? 3 : 2);
   // Grid cells and the header share this inset so their edges stay aligned.
   const cellPadding = numColumns > 1 ? 6 : 0;
@@ -214,8 +230,12 @@ export function PaginatedList<T>({
 
   const renderEmptyOrSkeleton = () => {
     if (loading && data.length === 0) {
-      return (
-        <View className="flex-1 justify-center p-4">
+      // A preset passed in from the screen brings its own gutter; the fallback
+      // is a bare block, so it still needs one.
+      return skeleton ? (
+        <View className="flex-1">{skeleton}</View>
+      ) : (
+        <View className="flex-1 p-4">
           <Skeleton variant="listItem" count={5} />
         </View>
       );
@@ -272,7 +292,7 @@ export function PaginatedList<T>({
     [renderItemProp, cellPadding],
   );
 
-  return (
+  const list = (
     <RecyclingList
       listRef={listRef}
       style={{ flex: 1, minHeight: 0 }}
@@ -319,6 +339,19 @@ export function PaginatedList<T>({
         contentContainerClassName
       )}
     />
+  );
+
+  if (!stickyHeader) return list;
+
+  return (
+    <View style={{ flex: 1, minHeight: 0 }}>
+      {/* The band sits outside the scroll, so it carries the screen gutter
+          itself — the list's contentContainerStyle no longer reaches it. */}
+      <View style={{ paddingHorizontal: gutter }} className="pb-2 pt-3">
+        {stickyHeader}
+      </View>
+      {list}
+    </View>
   );
 }
 

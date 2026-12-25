@@ -7,6 +7,7 @@ import Animated, {
   FadeInDown,
   FadeInUp,
   ZoomIn,
+  SlideInDown,
   ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
@@ -51,6 +52,14 @@ const presets = {
       .delay(index * motion.duration.stagger)
       .easing(standardEasing)
       .reduceMotion(ReduceMotion.System),
+  /** A sheet rising from the bottom edge, with the backdrop fading separately. */
+  sheet: (index = 0) =>
+    SlideInDown.springify()
+      .damping(22)
+      .stiffness(220)
+      .mass(0.7)
+      .delay(index * motion.duration.stagger)
+      .reduceMotion(ReduceMotion.System),
   /** Small items popping in with a soft spring: icon tiles, chips, badges. */
   pop: (index = 0) =>
     ZoomIn.springify()
@@ -83,6 +92,7 @@ export const enter = {
   rise: safePreset('rise'),
   drop: safePreset('drop'),
   pop: safePreset('pop'),
+  sheet: safePreset('sheet'),
 } as const;
 
 /**

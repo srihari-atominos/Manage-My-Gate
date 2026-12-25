@@ -168,13 +168,13 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
             className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
           >
           {/* Header */}
-          <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border/60 pb-4">
+          <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border pb-4">
             <View className="min-w-0 flex-1 flex-row items-center gap-3">
               <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
                 <Icon as={Mail} size={18} className="text-primary" />
               </View>
               <View className="min-w-0 flex-1">
-                <Text accessibilityRole="header" className="text-start text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>Configure Invitation Mail</Text>
+                <Text accessibilityRole="header" className="text-start text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>Configure Invitation Mail</Text>
                 <Text className="text-start text-2xs font-medium text-muted-foreground" numberOfLines={2}>Customize invitation email & SMS template</Text>
               </View>
             </View>
@@ -338,7 +338,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
           {/* Footer */}
           <View
             style={{ flexDirection: isNarrowPhone ? 'column-reverse' : 'row', alignItems: isNarrowPhone ? 'stretch' : 'center' }}
-            className="mt-2 justify-end gap-2 border-t border-border/60 pt-3"
+            className="mt-2 justify-end gap-2 border-t border-border pt-3"
           >
             <Button variant="outline" size="sm" onPress={onClose} disabled={submitting}>
               Cancel

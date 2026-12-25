@@ -67,7 +67,7 @@ export const ThemeToggleSwitch = ({
         <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
           {t('theme_mode', 'Theme Mode')}
         </Text>
-        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
           {activeLabel}
         </Text>
       </View>

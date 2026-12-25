@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { useShakeToSos } from '@/src/features/sos/hooks/useShakeToSos';
 import '@/src/utils/passiveEventHelper';
 import '@/src/utils/consoleFilter';
@@ -16,6 +17,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { ReceiptSourceSheet } from '@/components/ui/ReceiptSourceSheet';
 import { ShareIntentHandler } from '@/src/features/personalExpense/ShareIntentHandler';
 import { recordPath } from '@/src/utils/navTrail';
+import { premiumScreenTransition } from '@/src/utils/screenTransitions';
 import { Stack, useSegments, useGlobalSearchParams, useRootNavigationState, usePathname } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { StatusBar } from 'expo-status-bar';
@@ -127,7 +129,7 @@ Date: ${new Date().toISOString()}`
   return (
     <View className="flex-1 items-center justify-center p-6 bg-background">
       <View className="w-14 h-14 rounded-2xl bg-destructive/10 border border-destructive/20 items-center justify-center mb-4">
-        <AlertTriangle size={28} className="text-destructive" />
+        <Icon as={AlertTriangle} size={28} className="text-destructive" />
       </View>
       <Text className="text-lg font-bold text-foreground text-center mb-1">
         Something Went Wrong
@@ -353,7 +355,7 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
           alignSelf: 'center',
         }}
       >
-        <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }} />
+        <Stack screenOptions={{ headerShown: false, freezeOnBlur: true, ...premiumScreenTransition }} />
         {/* One shared bottom bar for every screen that asks for it. */}
         <GlobalBottomNav />
         {/* One AI assistant for the whole app, so the AI button opens it instantly from any page. */}

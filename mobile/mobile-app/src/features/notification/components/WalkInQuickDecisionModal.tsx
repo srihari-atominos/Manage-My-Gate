@@ -160,7 +160,7 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
             <View className="bg-card border border-primary/20 rounded-2xl p-3.5 gap-2.5">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-1.5">
-                  <Camera size={15} className="text-primary" />
+                  <Icon as={Camera} size={15} className="text-primary" />
                   <Text className="text-xs font-bold text-foreground">
                     {t('live_gate_photo', 'Live Gate Photo')}
                   </Text>
@@ -181,7 +181,7 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
           ) : null}
 
           {/* Visitor Details */}
-          <View className="gap-2 rounded-2xl border border-border/60 bg-card p-3 shadow-xs">
+          <View className="gap-2 rounded-2xl border border-border bg-card p-3 shadow-xs">
             <DetailRow
               label={t('visitor_name', 'Visitor Name')}
               value={visitorName}

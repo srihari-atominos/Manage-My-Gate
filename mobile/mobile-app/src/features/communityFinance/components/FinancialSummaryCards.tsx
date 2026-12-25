@@ -26,7 +26,7 @@ interface FinancialSummaryCardsProps {
   onOpenSimulator?: () => void;
 }
 
-const TILE_CLASS = 'min-h-[7.75rem] rounded-2xl bg-card border border-border/60 p-4 shadow-xs';
+const TILE_CLASS = 'min-h-[7.75rem] rounded-2xl bg-card border border-border p-4 shadow-xs';
 
 /** Metric tile; tappable (with press feedback) when `onPress` is provided. */
 const SummaryTile: React.FC<{
@@ -98,7 +98,7 @@ const Tile: React.FC<{
   <Pressable
     onPress={onPress}
     disabled={!onPress}
-    className="flex-1 rounded-2xl border border-border/60 bg-card p-4 active:opacity-80"
+    className="flex-1 rounded-2xl border border-border bg-card p-4 active:opacity-80"
     accessibilityRole={onPress ? 'button' : undefined}
     accessibilityLabel={`${label} ${value}`}>
     <View className="mb-3 flex-row items-center justify-between">
@@ -175,10 +175,10 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
   const statusLabel = isDeficit ? 'Deficit' : isZero ? 'Balanced' : 'Surplus';
 
   const status = isDeficit
-    ? { label: 'Deficit', bg: 'bg-rose-500/10', fg: 'text-rose-700 dark:text-rose-300' }
+    ? { label: 'Deficit', bg: 'bg-danger/10', fg: 'text-danger dark:text-danger' }
     : isZero
     ? { label: 'No activity', bg: 'bg-muted', fg: 'text-muted-foreground' }
-    : { label: 'Surplus', bg: 'bg-emerald-500/10', fg: 'text-emerald-700 dark:text-emerald-300' };
+    : { label: 'Surplus', bg: 'bg-success/10', fg: 'text-success dark:text-success' };
 
   const balanceSentence = isZero
     ? 'Nothing was collected or spent in this period.'
@@ -214,7 +214,7 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
           className="text-3xl font-extrabold tracking-tight text-navy-foreground">
           {formatINR(netSurplus)}
         </Text>
-        <Text className="mt-1 text-xs text-muted-foreground">{balanceSentence}</Text>
+        <Text className="mt-1 text-xs text-card-ink-foreground/75">{balanceSentence}</Text>
 
         {/* Runway strip */}
         <View className="mt-5 rounded-2xl bg-navy-foreground/10 p-4">

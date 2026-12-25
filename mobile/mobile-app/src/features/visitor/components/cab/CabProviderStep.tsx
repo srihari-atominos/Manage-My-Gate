@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
@@ -64,7 +65,7 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
               }`}
             >
               <View className="w-12 h-12 rounded-full bg-primary/10 items-center justify-center">
-                <Car size={24} className="text-primary" />
+                <Icon as={Car} size={24} className="text-primary" />
               </View>
               <Text
                 className={`text-sm font-bold text-center ${
@@ -75,7 +76,7 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
               </Text>
               {isSelected ? (
                 <View className="w-5 h-5 rounded-full bg-primary items-center justify-center">
-                  <Check size={12} className="text-primary-foreground" />
+                  <Icon as={Check} size={12} className="text-primary-foreground" />
                 </View>
               ) : null}
             </PressableScale>

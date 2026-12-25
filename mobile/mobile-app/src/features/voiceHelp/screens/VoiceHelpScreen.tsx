@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Mic, Square } from 'lucide-react-native';
@@ -183,8 +184,8 @@ export function VoiceHelpScreen() {
           <View className="items-center gap-4 py-6">
             <PressableScale onPress={toggleMic} disabled={busy} accessibilityRole="button"
               accessibilityLabel={listening ? t.listening : t.tap}>
-              <View className={`h-40 w-40 items-center justify-center rounded-full ${listening ? 'bg-danger' : 'bg-primary'}`}>
-                {listening ? <Square size={56} color="#fff" /> : <Mic size={64} color="#fff" />}
+              <View className={`h-40 w-40 items-center justify-center rounded-full ${listening ? 'bg-destructive' : 'bg-primary'}`}>
+                {listening ? <Square size={56} color="#fff" /> : <Icon as={Mic} size={64} className="text-primary-foreground" />}
               </View>
             </PressableScale>
             <Text className="text-center text-2xl font-bold text-foreground">{listening ? t.listening : t.tap}</Text>
@@ -196,7 +197,7 @@ export function VoiceHelpScreen() {
           {draft?.intent === 'unknown' ? <Text className="text-center text-xl text-foreground">{t.unknown}</Text> : null}
 
           {draft && draft.intent !== 'unknown' ? (
-            <View className="gap-4 rounded-2xl border border-border/60 bg-card p-5">
+            <View className="gap-4 rounded-2xl border border-border bg-card p-5">
               <Text className="text-2xl font-bold text-foreground">{draft.intent === 'complaint' ? t.complaint : t.visitor}</Text>
               <Text className="text-xl text-foreground">
                 {draft.intent === 'complaint' ? `${draft.category}: ${draft.title}` : `${draft.visitorName} · ${visitTime}`}

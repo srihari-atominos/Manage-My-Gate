@@ -30,7 +30,7 @@ export const SosActiveBanner: React.FC<SosActiveBannerProps> = ({
           <Icon
             as={isAcknowledged ? CheckCircle2 : ShieldAlert}
             size={20}
-            className={isAcknowledged ? 'text-amber-600' : 'text-destructive'}
+            className={isAcknowledged ? 'text-warning' : 'text-destructive'}
           />
           <Text className="text-base font-bold text-foreground text-start">
             {alert.villaNumber

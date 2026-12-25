@@ -50,7 +50,9 @@ export function CommunityEngagementDashboardScreen() {
       {
         title: t('active_notices'),
         value: kpis.activeNotices,
-        variant: 'success',
+        // Ink, brand, muted, red: a deliberate ramp, so the one tile that
+        // signals a problem is the only loud one on the grid.
+        variant: 'accent',
         iconName: 'CheckCircle',
         subtitle: t('live_circulars'),
         onPress: () =>
@@ -62,7 +64,7 @@ export function CommunityEngagementDashboardScreen() {
       {
         title: t('active_polls'),
         value: kpis.activePolls,
-        variant: 'info',
+        variant: 'default',
         iconName: 'BarChart3',
         subtitle: t('open_for_vote'),
         onPress: () =>
@@ -74,7 +76,7 @@ export function CommunityEngagementDashboardScreen() {
       {
         title: t('draft_notices'),
         value: kpis.draftNotices,
-        variant: 'warning',
+        variant: 'muted',
         iconName: 'PenTool',
         subtitle: t('unpublished_drafts'),
         onPress: () =>
@@ -155,7 +157,7 @@ export function CommunityEngagementDashboardScreen() {
           </EnterView>
 
           {/* 2. Quick Actions Row */}
-          <EnterView index={2} className="flex-row rounded-3xl bg-card border border-border/60 px-2 py-4 shadow-sm">
+          <EnterView index={2} className="flex-row rounded-3xl bg-card border border-border px-2 py-4 shadow-sm">
             <PressableScale
               onPress={() => router.navigate('/(resident)/community-engagement/ledger' as any)}
               scaleTo={0.94}
@@ -198,7 +200,7 @@ export function CommunityEngagementDashboardScreen() {
           </EnterView>
 
           {/* 3. Recent Activity Section (Strict 3-Item Limit) */}
-          <EnterView index={3} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+          <EnterView index={3} className="rounded-3xl bg-card border border-border p-4 shadow-sm">
             <View className="mb-1 flex-row items-center justify-between gap-3">
               <Text
                 accessibilityRole="header"
@@ -260,7 +262,7 @@ export function CommunityEngagementDashboardScreen() {
                       onPress={() => router.navigate(item.route as any)}
                       className={cn(
                         'mb-0 rounded-none bg-transparent px-0 py-3 shadow-none',
-                        index < recentEngagements.length - 1 && 'border-b border-border/60',
+                        index < recentEngagements.length - 1 && 'border-b border-border',
                       )}
                     />
                   );

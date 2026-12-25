@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import { getLucideIcon } from '@/components/ui/iconRegistry';
+import { StatStrip } from '@/components/ui/StatStrip';
 import { cn } from '@/lib/utils';
+import type { ThemePalette } from '@/lib/theme/tokens';
 import { PressableScale, enter, useResponsive, useTheme } from '@/lib/theme';
 
 /**
@@ -13,17 +15,7 @@ import { PressableScale, enter, useResponsive, useTheme } from '@/lib/theme';
 
 export type VisitorTone = 'primary' | 'success' | 'warning' | 'info' | 'danger' | 'neutral';
 
-const TONE_BG: Record<VisitorTone, string> = {
-  primary: 'bg-primary/10',
-  success: 'bg-success-soft',
-  warning: 'bg-warning-soft',
-  info: 'bg-info-soft',
-  danger: 'bg-danger-soft',
-  neutral: 'bg-muted',
-};
-
-function useToneColor(tone: VisitorTone): string {
-  const { colors } = useTheme();
+function toneColor(tone: VisitorTone, colors: ThemePalette): string {
   switch (tone) {
     case 'success':
       return colors.success;
@@ -33,10 +25,8 @@ function useToneColor(tone: VisitorTone): string {
       return colors.info;
     case 'danger':
       return colors.danger;
-    case 'neutral':
-      return colors.mutedForeground;
     default:
-      return colors.primary;
+      return colors.mutedForeground;
   }
 }
 
@@ -49,15 +39,19 @@ export interface VisitorPanelProps {
   children?: React.ReactNode;
 }
 
-/** White section panel with its title inside. */
+/**
+ * A section, not a panel. It used to be an outlined white box, which produced
+ * box-in-box wherever the rows inside were cards of their own. The header and
+ * the content's own hairlines do the grouping now.
+ */
 export function VisitorPanel({ title, subtitle, action, className, children }: VisitorPanelProps) {
   return (
-    <View className={cn('rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
+    <View className={cn('px-1', className)}>
       {title || action ? (
         <View className="mb-3 flex-row items-center justify-between gap-3">
           <View className="min-w-0 flex-1">
             {title ? (
-              <Text accessibilityRole="header" numberOfLines={1} className="text-lg font-bold tracking-tight text-foreground">
+              <Text accessibilityRole="header" numberOfLines={1} className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                 {title}
               </Text>
             ) : null}
@@ -85,46 +79,14 @@ export interface VisitorStatTileProps {
   testID?: string;
 }
 
-/** Compact stat card: round tinted icon, big value, muted label. */
-export function VisitorStatTile({ label, value, iconName, tone = 'primary', caption, onPress, testID }: VisitorStatTileProps) {
-  const color = useToneColor(tone);
-  const IconComp = iconName ? getLucideIcon(iconName) : null;
-  const body = (
-    <>
-      <View className={cn('h-10 w-10 items-center justify-center rounded-full', TONE_BG[tone])}>
-        {IconComp ? <IconComp size={20} color={color} /> : null}
-      </View>
-      <Text numberOfLines={1} adjustsFontSizeToFit className="mt-3 text-2xl font-extrabold tracking-tight text-foreground">
-        {value}
-      </Text>
-      <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
-        {label}
-      </Text>
-      {caption ? (
-        <Text numberOfLines={1} className="mt-1 text-2xs font-semibold" style={{ color }}>
-          {caption}
-        </Text>
-      ) : null}
-    </>
-  );
-
-  if (onPress) {
-    return (
-      <PressableScale
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value}`}
-        testID={testID}
-        className="min-h-[7.75rem] rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
-      >
-        {body}
-      </PressableScale>
-    );
-  }
+/** The visitor screens' figures, on the shared card-free stat strip. The tone colours the caption. */
+export function VisitorStatStrip({ items, className }: { items: VisitorStatTileProps[]; className?: string }) {
+  const { colors } = useTheme();
   return (
-    <View testID={testID} className="min-h-[7.75rem] rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
-      {body}
-    </View>
+    <StatStrip
+      className={className}
+      items={items.map(({ tone = 'primary', ...item }) => ({ ...item, captionColor: toneColor(tone, colors) }))}
+    />
   );
 }
 
@@ -158,8 +120,7 @@ export function VisitorIconGrid({ items }: { items: VisitorIconAction[] }) {
 }
 
 function VisitorIconTile({ item }: { item: VisitorIconAction }) {
-  const tone = item.tone ?? 'primary';
-  const color = useToneColor(tone);
+  const { colors } = useTheme();
   const IconComp = getLucideIcon(item.iconName);
   return (
     <PressableScale
@@ -173,8 +134,8 @@ function VisitorIconTile({ item }: { item: VisitorIconAction }) {
       testID={item.testID}
       className={cn('items-center gap-2', item.disabled && 'opacity-50')}
     >
-      <View className={cn('h-14 w-14 items-center justify-center rounded-full', TONE_BG[tone])}>
-        <IconComp size={24} color={color} />
+      <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+        <IconComp size={24} color={colors.primaryInk} />
         {item.badge ? (
           <View className="absolute -end-1 -top-1 min-w-[1.25rem] items-center rounded-full bg-destructive px-2 py-0.5">
             <Text className="text-micro font-bold text-destructive-foreground">{item.badge}</Text>
@@ -211,13 +172,13 @@ export function VisitorFilterChip({ label, selected, onPress, index = 0, accessi
         testID={testID}
         className={cn(
           'min-h-9 flex-row items-center justify-center gap-2 rounded-full px-4',
-          selected ? 'bg-primary' : 'bg-card shadow-xs',
+          selected ? 'bg-chip shadow-md' : 'bg-card border border-border shadow-2xs',
         )}
       >
         {icon}
         <Text
           numberOfLines={1}
-          className={cn('text-xs font-bold', selected ? 'text-primary-foreground' : 'text-muted-foreground')}
+          className={cn('text-xs font-bold', selected ? 'text-chip-foreground' : 'text-muted-foreground')}
         >
           {label}
         </Text>

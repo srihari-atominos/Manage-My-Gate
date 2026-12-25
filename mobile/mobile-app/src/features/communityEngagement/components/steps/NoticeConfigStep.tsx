@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback } from 'react';
 import { View, Switch, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -80,7 +81,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
               accessibilityRole="alert"
               className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
-            <AlertCircle size={18} className="text-danger" />
+            <Icon as={AlertCircle} size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
@@ -95,7 +96,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Resident Interactions Section */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Resident Interaction
           </Text>
@@ -104,7 +105,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
               <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-                <MessageSquare size={18} className="text-primary" />
+                <Icon as={MessageSquare} size={18} className="text-primary" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">Allow Comments</Text>
@@ -123,10 +124,10 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
           </View>
 
           {/* Allow Reactions */}
-          <View className="flex-row items-center justify-between pt-2 border-t border-border/60">
+          <View className="flex-row items-center justify-between pt-2 border-t border-border">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
               <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-                <Smile size={18} className="text-primary" />
+                <Icon as={Smile} size={18} className="text-primary" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">Allow Reactions</Text>
@@ -146,7 +147,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Governance & Sign-off Section */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Compliance & Alerts
           </Text>
@@ -155,7 +156,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
               <View className="h-11 w-11 rounded-xl bg-info-soft items-center justify-center shrink-0">
-                <CheckSquare size={18} className="text-info" />
+                <Icon as={CheckSquare} size={18} className="text-info" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">
@@ -179,9 +180,9 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
 
           {/* Conditional Sign-off Deadline */}
           {requiresAcknowledgement && (
-            <View className="pt-2 border-t border-border/60 gap-2">
+            <View className="pt-2 border-t border-border gap-2">
               <View className="flex-row items-center gap-2">
-                <Calendar size={15} className="text-primary" />
+                <Icon as={Calendar} size={15} className="text-primary" />
                 <Text className="text-xs font-semibold text-foreground">Sign-off Deadline</Text>
               </View>
               <DatePicker
@@ -193,10 +194,10 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
           )}
 
           {/* Critical Emergency Broadcast */}
-          <View className="flex-row items-center justify-between pt-2 border-t border-border/60">
+          <View className="flex-row items-center justify-between pt-2 border-t border-border">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
               <View className="h-11 w-11 rounded-xl bg-danger-soft items-center justify-center shrink-0">
-                <ShieldAlert size={18} className="text-danger" />
+                <Icon as={ShieldAlert} size={18} className="text-danger" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">
@@ -218,9 +219,9 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Photos & Document Attachments (Details first, media at bottom) */}
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
-            <Paperclip size={16} className="text-primary" />
+            <Icon as={Paperclip} size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">
               Attachments ({images.length}/5)
             </Text>

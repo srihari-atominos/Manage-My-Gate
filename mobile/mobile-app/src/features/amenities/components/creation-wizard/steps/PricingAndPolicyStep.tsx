@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -81,10 +82,10 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
       </View>
 
       {/* Pricing Model Chips */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
-            <CircleDollarSign size={20} className="text-primary" />
+            <Icon as={CircleDollarSign} size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
@@ -123,7 +124,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
 
         {currentPricingType === 'FREE' ? (
           <View className="bg-success-soft p-3 rounded-xl border border-success/20 flex-row items-center gap-2 mt-1">
-            <Check size={16} className="text-success" />
+            <Icon as={Check} size={16} className="text-success" />
             <Text className="text-xs font-semibold text-foreground flex-1">
               Free Access — Residents can book without payment transactions.
             </Text>
@@ -154,7 +155,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
       </View>
 
       {/* Refundable deposit (allowed on free facilities too) */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-2">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-2">
         <TextInput
           label={t('amenity_create_deposit', 'Refundable deposit (₹)')}
           helperText={t('amenity_create_deposit_sub', 'Collected when booking and returned after use (minus any damage).')}
@@ -169,7 +170,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
 
       {/* When the price is paid */}
       {currentPricingType !== 'FREE' ? (
-        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-3">
           <Text className="text-sm font-bold text-foreground">{t('amenity_create_pay_title', 'When is it paid?')}</Text>
           <View className="flex-row flex-wrap gap-2">
             <Chip
@@ -236,7 +237,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
       ) : null}
 
       {/* Cancellation & Refund Policies */}
-      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+      <View className="rounded-3xl bg-card border border-border p-4 shadow-sm gap-4">
         <ToggleSwitch
           label="Allow Resident Cancellation"
           description="Enables residents to cancel active bookings within the cutoff window"
@@ -245,7 +246,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
         />
 
         {data.isCancellationAllowed && (
-          <View className="gap-3 pt-2 border-t border-border/60">
+          <View className="gap-3 pt-2 border-t border-border">
             <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Refund Tier Presets
             </Text>

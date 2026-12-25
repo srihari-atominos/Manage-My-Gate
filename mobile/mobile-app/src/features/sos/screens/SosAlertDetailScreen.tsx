@@ -90,7 +90,7 @@ export const SosAlertDetailScreen: React.FC = () => {
       scrollable
       loading={loading && !alert}
     >
-      <View className="gap-3 px-4 pt-3 pb-10">
+      <View className="gap-3 px-4 pt-2 pb-10">
         {error ? <ErrorBanner message={error} onDismiss={clearError} /> : null}
 
         {!alert ? (

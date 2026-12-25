@@ -243,7 +243,7 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
             className="bg-primary/20"
           />
           <View className="h-7 w-7 items-center justify-center rounded-full bg-navy">
-            <Sparkles size={14} color={colors.primary} />
+            <Sparkles size={14} color={colors.primaryInk} />
           </View>
         </View>
 

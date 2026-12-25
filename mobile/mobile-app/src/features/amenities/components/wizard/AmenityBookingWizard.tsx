@@ -70,7 +70,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
 
   const handleCloseToMyBookings = () => {
     wizard.handleRestartBooking();
-    router.replace('/(resident)/amenities/my-bookings');
+    router.replace('/(resident)/amenities/my-bookings' as any);
   };
 
   const handleCancelPress = () => {
@@ -85,7 +85,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
     } else {
       if (onClose) onClose();
       else if (router.canGoBack()) router.back();
-      else router.replace('/(resident)/amenities/my-bookings');
+      else router.replace('/(resident)/amenities/my-bookings' as any);
     }
   };
 

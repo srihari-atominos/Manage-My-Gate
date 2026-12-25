@@ -53,7 +53,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
   if (!items || items.length === 0) return null;
 
   return (
-    <View className={cn('rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
+    <View className={cn('rounded-3xl bg-card border border-border p-4 shadow-sm', className)}>
       {/* Top Header Line with Toggle */}
       <Pressable
         onPress={() => setIsExpanded(!isExpanded)}
@@ -64,7 +64,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
       >
         <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
           <Text className="text-sm font-bold text-foreground">Availability</Text>
-          <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+          <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
             • {items.length} {items.length === 1 ? 'facility' : 'facilities'}
           </Text>
         </View>

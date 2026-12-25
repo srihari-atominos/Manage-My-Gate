@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import { EnterView } from '@/lib/theme';
 import React from 'react';
 import { View, ScrollView, Share } from 'react-native';
@@ -121,13 +122,13 @@ export function BookingResultView({
                 : 'bg-destructive/20'
           }`}>
           {isPayAtGatePending ? (
-            <Clock size={32} className="text-warning" />
+            <Icon as={Clock} size={32} className="text-warning" />
           ) : isConfirmed ? (
-            <CheckCircle2 size={32} className="text-success" />
+            <Icon as={CheckCircle2} size={32} className="text-success" />
           ) : isPendingApproval ? (
-            <Clock size={32} className="text-warning" />
+            <Icon as={Clock} size={32} className="text-warning" />
           ) : (
-            <AlertCircle size={32} className="text-destructive" />
+            <Icon as={AlertCircle} size={32} className="text-destructive" />
           )}
         </View>
 
@@ -154,10 +155,10 @@ export function BookingResultView({
 
       {/* Access Pass QR Presentation (When Eligible & Returned) */}
       {isPassEligible && (primaryPass?.qrData || reservation._id) ? (
-        <View className="items-center gap-3 rounded-3xl bg-card border border-border/60 p-6 shadow-sm">
+        <View className="items-center gap-3 rounded-3xl bg-card border border-border p-6 shadow-sm">
           <View className="flex-row items-center justify-between w-full">
             <View className="flex-row items-center gap-2">
-              <QrCode size={18} className="text-primary" />
+              <Icon as={QrCode} size={18} className="text-primary" />
               <Text className="font-bold text-sm text-foreground">Digital Access Pass</Text>
             </View>
             <Button
@@ -165,7 +166,7 @@ export function BookingResultView({
               size="sm"
               onPress={handleSharePass}
               className="flex-row items-center gap-2 px-3 rounded-full border-primary/40 bg-primary/5 active:bg-primary/10">
-              <Share2 size={13} className="text-primary" />
+              <Icon as={Share2} size={13} className="text-primary" />
               <Text className="text-xs font-bold text-primary-ink">Share</Text>
             </Button>
           </View>

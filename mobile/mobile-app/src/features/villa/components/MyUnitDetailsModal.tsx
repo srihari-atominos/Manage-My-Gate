@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Home, User, Users } from 'lucide-react-native';
@@ -157,7 +158,7 @@ export const MyUnitDetailsModal: React.FC<MyUnitDetailsModalProps> = ({
                   className={`px-3 py-1.5 rounded-full border ${
                     isSelected
                       ? 'bg-primary border-primary'
-                      : 'bg-secondary border-border/60'
+                      : 'bg-secondary border-border'
                   }`}
                 >
                   <Text
@@ -174,17 +175,17 @@ export const MyUnitDetailsModal: React.FC<MyUnitDetailsModalProps> = ({
         ) : null}
 
         {/* Unit Summary Header Card */}
-        <View className="p-3.5 rounded-2xl bg-secondary/40 border border-border/60">
+        <View className="p-3.5 rounded-2xl bg-secondary/40 border border-border">
           <View className="flex-row items-center justify-between gap-2 mb-2.5">
             <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
               <View className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 items-center justify-center shrink-0">
-                <Home size={18} className="text-primary" />
+                <Icon as={Home} size={18} className="text-primary" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-base font-extrabold text-foreground" numberOfLines={2}>
                   {formatUnitTitle(activeUnit.unitNumber)}
                 </Text>
-                <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                <Text className="text-xs text-muted-foreground" numberOfLines={2}>
                   {activeUnit.type || 'Apartment'}
                 </Text>
               </View>
@@ -224,7 +225,7 @@ export const MyUnitDetailsModal: React.FC<MyUnitDetailsModalProps> = ({
         <View className="gap-2" testID="my-unit-members-list">
           <View className="flex-row items-center justify-between px-1">
             <View className="flex-row items-center gap-1.5">
-              <Users size={14} className="text-muted-foreground" />
+              <Icon as={Users} size={14} className="text-muted-foreground" />
               <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('unit_associate_members', 'Unit Associate Members')} ({residents.length})
               </Text>
@@ -232,7 +233,7 @@ export const MyUnitDetailsModal: React.FC<MyUnitDetailsModalProps> = ({
           </View>
 
           {residents.length === 0 ? (
-            <View className="p-3 rounded-xl bg-muted/40 border border-border/40">
+            <View className="p-3 rounded-xl bg-muted/40 border border-border">
               <Text className="text-xs text-muted-foreground text-center">
                 {t('no_unit_members', 'No associate members listed for this unit.')}
               </Text>
@@ -265,30 +266,30 @@ export const MyUnitDetailsModal: React.FC<MyUnitDetailsModalProps> = ({
               return (
                 <View
                   key={String(resId)}
-                  className="px-3 py-2.5 rounded-xl bg-muted/40 border border-border/40 gap-1.5"
+                  className="px-3 py-2.5 rounded-xl bg-muted/40 border border-border gap-1.5"
                 >
                   <View className="flex-row items-center min-w-0">
                     <View className="w-7 h-7 rounded-full bg-primary/10 items-center justify-center shrink-0 me-2.5">
-                      <User size={13} className="text-primary" />
+                      <Icon as={User} size={13} className="text-primary" />
                     </View>
                     <View className="flex-1 min-w-0">
                       <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
                         {displayName}
                       </Text>
-                      <Text className="text-micro text-muted-foreground" numberOfLines={1}>
+                      <Text className="text-micro text-muted-foreground" numberOfLines={2}>
                         {subLabel}
                       </Text>
                     </View>
                   </View>
                   <View className="flex-row flex-wrap items-center gap-1.5 ps-9">
-                    <View className="bg-secondary px-2 py-0.5 rounded-full border border-border/40">
+                    <View className="bg-secondary px-2 py-0.5 rounded-full border border-border">
                       <Text className="text-micro font-semibold text-secondary-foreground">
                         {res?.residencyType || 'Resident'}
                       </Text>
                     </View>
                     {isPrimary ? (
                       <View className="bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
-                        <Text className="text-micro font-bold text-primary">
+                        <Text className="text-micro font-bold text-primary-ink">
                           {t('primary', 'Primary')}
                         </Text>
                       </View>
