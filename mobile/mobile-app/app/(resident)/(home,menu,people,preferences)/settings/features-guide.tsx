@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { FeatureIcon } from '@/components/ui/FeatureIcon';
-import { EnterView, PressableScale } from '@/lib/theme/motion';
+import { EnterView, PressableScale, unlessReducedMotion } from '@/lib/theme/motion';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { FEATURE_GUIDE_TEXT } from '@/src/features/settings/featureGuideText';
 import { useTranslation } from '@/src/utils/i18n';
@@ -89,7 +89,7 @@ export default function FeaturesGuideScreen() {
           return (
             <EnterView key={area.key} index={Math.min(areaIndex, 8)}>
               <Animated.View
-                layout={LinearTransition.duration(220)}
+                layout={unlessReducedMotion(LinearTransition.duration(220))}
                 className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs"
               >
                 <PressableScale
@@ -115,8 +115,8 @@ export default function FeaturesGuideScreen() {
 
                 {open ? (
                   <Animated.View
-                    entering={FadeIn.duration(180)}
-                    exiting={FadeOut.duration(120)}
+                    entering={unlessReducedMotion(FadeIn.duration(180))}
+                    exiting={unlessReducedMotion(FadeOut.duration(120))}
                     className="gap-3 px-4 pb-4"
                   >
                     {area.items.map((item) => (

@@ -6,12 +6,13 @@
 
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { EnterView } from '@/lib/theme';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { formatBookingWindow } from '../../utils/amenityStateHelpers';
 import { AmenityFacility } from '../../types/amenityDomain.types';
+import { useBackInterceptor } from '@/components/navigation/useBackInterceptor';
 import { useAmenityBookingWizard, BookingOnBehalfOf } from '../../hooks/useAmenityBookingWizard';
 import { AmenityBookingFlowHeader } from './AmenityBookingFlowHeader';
 import { AmenityBookingStepIndicator } from './AmenityBookingStepIndicator';
@@ -50,6 +51,12 @@ export interface AmenityBookingWizardProps {
 export function AmenityBookingWizard({ facility, initialDate, initialSlot, initialStep, initialHeadcount, initialNotes, payOnline, onBehalfOf = null, onClose }: AmenityBookingWizardProps) {
   const router = useRouter();
   const wizard = useAmenityBookingWizard(facility, { initialDate, initialSlot, initialStep, initialHeadcount, initialNotes, payOnline, onBehalfOf });
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const detailsError = wizard.currentStep.key === 'details' ? wizard.stepError : null;
+  // The reason shows above the form while the button that failed is at its bottom.
+  useEffect(() => {
+    if (detailsError) scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [detailsError]);
 
   const windowLabel = formatBookingWindow(wizard.startUtcIso, wizard.endUtcIso, facility.timezone || 'Asia/Kolkata');
   // Largest party the facility type allows for this booking.
@@ -89,6 +96,13 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
     }
   };
 
+  // Android back: previous step. From the first step, or while a slot is held, it follows the close button.
+  useBackInterceptor(() => {
+    if (isResultStep || wizard.isFirstStep) handleCancelPress();
+    else wizard.handleBack();
+    return true;
+  });
+
   const handleDonePress = () => {
     handleCloseToMyBookings();
   };
@@ -120,6 +134,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
 
       {/* Main Scrollable Step Canvas */}
       <ScrollView {...screenScrollProps}
+        ref={scrollRef}
         className="flex-1 px-4 pt-3"
         contentContainerStyle={{ paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"

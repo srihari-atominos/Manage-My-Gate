@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import type { SubmitStatus } from '@/components/ui/SubmitStatusButton';
-import { View, ScrollView, Platform, StatusBar, BackHandler, KeyboardAvoidingView } from 'react-native';
+import { View, ScrollView, StatusBar, BackHandler } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setGlobalBottomNavCompact } from '@/components/navigation/BottomNavScrollContext';
 import { useColorScheme } from 'nativewind';
@@ -347,8 +348,7 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
       <StatusBar
         barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'}
       />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         className="flex-1"
       >
         {/* Header */}
@@ -497,7 +497,7 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
             loading={isSubmitting}
             createStatus={createStatus}
           />
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </View>
   );
 };

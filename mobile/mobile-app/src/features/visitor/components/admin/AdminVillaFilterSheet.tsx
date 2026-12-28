@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
+import { Checkbox } from '@/components/forms/Checkbox';
 import { Building2, Check, User, ChevronRight } from 'lucide-react-native';
 
 import {
@@ -12,13 +13,17 @@ import {
   VillaOption,
   VillaResidentOption,
 } from '../../../villa/hooks/useVillaResidentOptions';
+import type { SelectedWalkInDestination } from '../guard/WalkInDestinationChips';
 
-export type { VillaOption, VillaResidentOption };
+export type { VillaOption, VillaResidentOption, SelectedWalkInDestination };
 
 export interface AdminVillaFilterSheetProps {
   visible: boolean;
+  mode?: 'single' | 'multi';
+  maxSelections?: number;
   selectedVillaId?: string;
   selectedResidentId?: string;
+  selectedDestinations?: SelectedWalkInDestination[];
   onClose: () => void;
   onSelectVilla: (
     villaId: string | undefined,
@@ -26,17 +31,30 @@ export interface AdminVillaFilterSheetProps {
     residentId?: string,
     residentName?: string
   ) => void;
+  onConfirmMulti?: (destinations: SelectedWalkInDestination[]) => void;
 }
 
 export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
   visible,
+  mode = 'single',
+  maxSelections = 10,
   selectedVillaId,
   selectedResidentId,
+  selectedDestinations = [],
   onClose,
   onSelectVilla,
+  onConfirmMulti,
 }) => {
+  const isMulti = mode === 'multi';
   const [search, setSearch] = useState('');
   const [expandedVillaId, setExpandedVillaId] = useState<string | null>(null);
+  const [draftDestinations, setDraftDestinations] = useState<SelectedWalkInDestination[]>([]);
+
+  useEffect(() => {
+    if (visible && isMulti) {
+      setDraftDestinations(selectedDestinations);
+    }
+  }, [visible, isMulti, selectedDestinations]);
 
   const { options: villaOptions } = useVillaResidentOptions(visible);
 
@@ -45,13 +63,66 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
     v.residents.some((r) => r.name.toLowerCase().includes(search.toLowerCase()))
   );
 
+  const isLimitReached = isMulti && draftDestinations.length >= maxSelections;
+
+  const findDraftForVilla = (villaId: string) =>
+    draftDestinations.find((d) => d.villaId === villaId);
+
+  const toggleVillaDefault = (villa: VillaOption) => {
+    const existing = findDraftForVilla(villa.id);
+    if (existing) {
+      setDraftDestinations((prev) => prev.filter((d) => d.villaId !== villa.id));
+      return;
+    }
+    if (draftDestinations.length >= maxSelections) return;
+    setDraftDestinations((prev) => [
+      ...prev,
+      {
+        key: `villa:${villa.id}`,
+        villaId: villa.id,
+        villaName: villa.name,
+        residentId: undefined,
+        residentName: undefined,
+      },
+    ]);
+  };
+
+  const toggleSpecificResident = (villa: VillaOption, resident: VillaResidentOption) => {
+    const exactMatch = draftDestinations.find(
+      (d) => d.villaId === villa.id && d.residentId === resident.id
+    );
+    if (exactMatch) {
+      setDraftDestinations((prev) =>
+        prev.filter((d) => !(d.villaId === villa.id && d.residentId === resident.id))
+      );
+      return;
+    }
+    const hasVilla = draftDestinations.some((d) => d.villaId === villa.id);
+    if (!hasVilla && draftDestinations.length >= maxSelections) return;
+    setDraftDestinations((prev) => [
+      ...prev.filter((d) => d.villaId !== villa.id),
+      {
+        key: `villa:${villa.id}:${resident.id}`,
+        villaId: villa.id,
+        villaName: villa.name,
+        residentId: resident.id,
+        residentName: resident.name,
+      },
+    ]);
+  };
+
+  const handleConfirmMulti = () => {
+    onConfirmMulti?.(draftDestinations);
+    onClose();
+  };
+
   return (
     <BottomSheet
       visible={visible}
       onClose={onClose}
       snapPoints={['80%']}
       scrollable={false}
-      title="Select Villa & Resident Host"
+      title={isMulti ? 'Select Villas for Walk-In' : 'Select Villa & Resident Host'}
     >
       <View style={{ flex: 1, minHeight: 0 }} className="gap-3 pb-4">
         {/* Search */}
@@ -62,34 +133,46 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
           variant="bordered"
         />
 
+        {isMulti && (
+          <View className="flex-row items-center justify-end px-1">
+            <Text className={`text-2xs font-bold ${isLimitReached ? 'text-warning' : 'text-primary-ink'}`}>
+              {draftDestinations.length} / {maxSelections} selected
+            </Text>
+          </View>
+        )}
+
         {/* Options */}
         <ScrollView className="max-h-[55vh]" contentContainerClassName="gap-3 pb-2" showsVerticalScrollIndicator={false}>
-          <TouchableOpacity
-            onPress={() => {
-              onSelectVilla(undefined, 'All Villas', undefined, undefined);
-              onClose();
-            }}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityState={{ selected: !selectedVillaId }}
-            className={`min-h-[3.25rem] flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
-              !selectedVillaId ? 'border-primary bg-primary/10' : 'border-border bg-card'
-            }`}
-          >
-            <View className="flex-1 min-w-0 flex-row items-center gap-3">
-              <Icon as={Building2} size={18} className={!selectedVillaId ? 'text-primary' : 'text-muted-foreground'} />
-              <Text
-                className={`flex-1 text-sm font-semibold ${!selectedVillaId ? 'text-primary-ink' : 'text-foreground'}`}
-                numberOfLines={2}
-              >
-                All Villas & Common Areas
-              </Text>
-            </View>
-            {!selectedVillaId && <Icon as={Check} size={18} className="text-primary" />}
-          </TouchableOpacity>
+          {!isMulti && (
+            <TouchableOpacity
+              onPress={() => {
+                onSelectVilla(undefined, 'All Villas', undefined, undefined);
+                onClose();
+              }}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityState={{ selected: !selectedVillaId }}
+              className={`min-h-[3.25rem] flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+                !selectedVillaId ? 'border-primary bg-primary/10' : 'border-border bg-card'
+              }`}
+            >
+              <View className="flex-1 min-w-0 flex-row items-center gap-3">
+                <Icon as={Building2} size={18} className={!selectedVillaId ? 'text-primary' : 'text-muted-foreground'} />
+                <Text
+                  className={`flex-1 text-sm font-semibold ${!selectedVillaId ? 'text-primary-ink' : 'text-foreground'}`}
+                  numberOfLines={2}
+                >
+                  All Villas & Common Areas
+                </Text>
+              </View>
+              {!selectedVillaId && <Icon as={Check} size={18} className="text-primary" />}
+            </TouchableOpacity>
+          )}
 
           {filteredVillas.map((villa) => {
-            const isVillaSelected = selectedVillaId === villa.id;
+            const draftForVilla = isMulti ? findDraftForVilla(villa.id) : undefined;
+            const isVillaSelected = isMulti ? Boolean(draftForVilla) : selectedVillaId === villa.id;
+            const isDisabledByCap = isMulti && !isVillaSelected && isLimitReached;
             const isExpanded = expandedVillaId === villa.id || search.trim().length > 0;
 
             return (
@@ -97,11 +180,15 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                 key={villa.id}
                 className={`overflow-hidden rounded-2xl border bg-card ${
                   isVillaSelected ? 'border-primary' : 'border-border'
-                }`}
+                } ${isDisabledByCap ? 'opacity-50' : ''}`}
               >
                 {/* Villa Header Row */}
                 <TouchableOpacity
                   onPress={() => {
+                    if (isMulti) {
+                      toggleVillaDefault(villa);
+                      return;
+                    }
                     const primaryRes = villa.residents[0] || {
                       id: villa.primaryResidentId || villa.id,
                       name: villa.primaryResidentName || 'Primary Resident',
@@ -109,23 +196,37 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                     onSelectVilla(villa.id, villa.name, primaryRes.id, `${primaryRes.name} (${villa.name})`);
                     onClose();
                   }}
+                  disabled={isDisabledByCap}
                   activeOpacity={0.8}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: isVillaSelected }}
+                  accessibilityState={{ selected: isVillaSelected, disabled: isDisabledByCap }}
                   className={`min-h-[3.5rem] flex-row items-center justify-between gap-3 px-4 py-3 ${
                     isVillaSelected ? 'bg-primary/5' : ''
                   }`}
                 >
-                  <View className="flex-1 min-w-0">
-                    <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{villa.name}</Text>
-                    {villa.residents.length > 0 && (
-                      <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
-                        {villa.residents.length} Resident occupant{villa.residents.length > 1 ? 's' : ''} tied to unit
-                      </Text>
+                  <View className="flex-1 min-w-0 flex-row items-center gap-3">
+                    {isMulti && (
+                      <Checkbox
+                        checked={isVillaSelected}
+                        disabled={isDisabledByCap}
+                        onCheckedChange={() => toggleVillaDefault(villa)}
+                      />
                     )}
+                    <View className="flex-1 min-w-0">
+                      <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{villa.name}</Text>
+                      {isMulti && draftForVilla?.residentName ? (
+                        <Text className="mt-0.5 text-2xs font-semibold text-primary-ink" numberOfLines={1}>
+                          Specific host: {draftForVilla.residentName}
+                        </Text>
+                      ) : villa.residents.length > 0 ? (
+                        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                          {villa.residents.length} Resident occupant{villa.residents.length > 1 ? 's' : ''} tied to unit
+                        </Text>
+                      ) : null}
+                    </View>
                   </View>
                   <View className="flex-row items-center gap-2">
-                    {isVillaSelected && <Icon as={Check} size={18} className="text-primary" />}
+                    {!isMulti && isVillaSelected && <Icon as={Check} size={18} className="text-primary" />}
                     {villa.residents.length > 0 ? (
                       <TouchableOpacity
                         onPress={(e) => {
@@ -152,14 +253,20 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                 {isExpanded && villa.residents.length > 0 && (
                   <View className="gap-2 border-t border-border bg-muted p-3">
                     <Text className="px-2 pt-0.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
-                      Select Specific Resident Host:
+                      {isMulti ? 'Override Host (Optional):' : 'Select Specific Resident Host:'}
                     </Text>
                     {villa.residents.map((resident) => {
-                      const isResSelected = selectedResidentId === resident.id;
+                      const isResSelected = isMulti
+                        ? draftForVilla?.residentId === resident.id
+                        : selectedResidentId === resident.id;
                       return (
                         <TouchableOpacity
                           key={resident.id}
                           onPress={() => {
+                            if (isMulti) {
+                              toggleSpecificResident(villa, resident);
+                              return;
+                            }
                             onSelectVilla(
                               villa.id,
                               villa.name,
@@ -168,6 +275,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                             );
                             onClose();
                           }}
+                          disabled={isDisabledByCap}
                           activeOpacity={0.8}
                           accessibilityRole="button"
                           accessibilityState={{ selected: isResSelected }}
@@ -206,9 +314,27 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
           })}
         </ScrollView>
 
-        <Button variant="outline" onPress={onClose}>
-          <Text className="text-sm font-semibold text-foreground">Cancel</Text>
-        </Button>
+        {isMulti ? (
+          <View className="flex-row gap-3">
+            <Button variant="outline" className="flex-1" onPress={onClose}>
+              <Text className="text-sm font-semibold text-foreground">Cancel</Text>
+            </Button>
+            <Button
+              variant="default"
+              className="flex-1"
+              onPress={handleConfirmMulti}
+              disabled={draftDestinations.length === 0}
+            >
+              <Text className="text-sm font-bold text-primary-foreground">
+                Confirm ({draftDestinations.length})
+              </Text>
+            </Button>
+          </View>
+        ) : (
+          <Button variant="outline" onPress={onClose}>
+            <Text className="text-sm font-semibold text-foreground">Cancel</Text>
+          </Button>
+        )}
       </View>
     </BottomSheet>
   );

@@ -1,4 +1,5 @@
 import { DEFAULT_OVERSTAY_MINUTES, getOverstayLimits, updateOverstayLimits } from './visitorLog.overstay.js';
+import { getWalkInSettings, updateWalkInSettings } from './visitorLog.walkInSettings.js';
 import path from 'path';
 import visitorLogService from './visitorLog.service.js';
 import visitorPassTokenService from '../visitorPassToken/visitorPassToken.service.js';
@@ -62,6 +63,8 @@ export class VisitorLogController {
         ...req.body,
         orgId: req.tenant.orgId,
         ...(residentId ? { residentId } : {}),
+        ...(req.body.villaId && /^[0-9a-fA-F]{24}$/.test(req.body.villaId) ? { villaId: req.body.villaId } : {}),
+        ...(Array.isArray(req.body.destinations) ? { destinations: req.body.destinations } : {}),
       }, req.user);
       res.success(data, 'Walk-in visitor check-in request initiated', 201);
     } catch (error) {
@@ -104,6 +107,50 @@ export class VisitorLogController {
           .map((key) => [key, Number(req.body[key])])
       );
       res.success(await updateOverstayLimits(req.tenant.orgId, changes), 'Overstay limits updated successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getWalkInSettings(req, res, next) {
+    try {
+      assertVisitorPermission(['gate', 'manager'], req.user);
+      if (!req.tenant?.orgId) throw new HttpError(403, 'Tenant context is required');
+      res.success(await getWalkInSettings(req.tenant.orgId), 'Walk-in settings retrieved successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updateWalkInSettings(req, res, next) {
+    try {
+      assertVisitorPermission(['manager'], req.user);
+      if (!req.tenant?.orgId) throw new HttpError(403, 'Tenant context is required');
+      const allowed = ['maxDestinations', 'multiVillaApprovalMode'];
+      const changes = Object.fromEntries(
+        allowed
+          .filter((key) => req.body?.[key] !== undefined)
+          .map((key) => [key, req.body[key]])
+      );
+      res.success(await updateWalkInSettings(req.tenant.orgId, changes), 'Walk-in settings updated successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Check out all active INSIDE logs in a multi-villa walk-in batch.
+   */
+  async checkoutBatch(req, res, next) {
+    try {
+      const { batchId } = req.params;
+      const { gateName, reason } = req.body || {};
+      const data = await visitorLogService.checkoutBatch(batchId, req.user, {
+        orgId: req.tenant.orgId,
+        gateName,
+        reason,
+      });
+      res.success(data, 'Walk-in batch checked out successfully');
     } catch (error) {
       next(error);
     }

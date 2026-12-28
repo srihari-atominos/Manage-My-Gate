@@ -64,12 +64,20 @@ export class VisitorLogRepository {
     })
     .sort({ checkInTime: -1 })
     .populate({
+      path: 'villaId',
+      select: 'unitNumber blockOrBuilding villaNumber block'
+    })
+    .populate({
       path: 'residentId',
       select: 'username name phone email villaId',
       populate: {
         path: 'villaId',
         select: 'unitNumber blockOrBuilding villaNumber block'
       }
+    })
+    .populate({
+      path: 'resolvedById',
+      select: 'username name'
     })
     .populate({
       path: 'passId',
@@ -103,6 +111,38 @@ export class VisitorLogRepository {
   }
 
   /**
+   * Find all active INSIDE logs belonging to a walk-in batch.
+   */
+  async findActiveLogsByBatchId(orgId, batchId, session = null) {
+    return await VisitorLog.find({
+      orgId,
+      batchId,
+      logStatus: 'INSIDE',
+    }).session(session || null);
+  }
+
+  /**
+   * Atomically resolve a PENDING walk-in log so concurrent occupant taps follow first-click-wins.
+   */
+  async resolvePendingAtomic(id, orgId, updateData, actionEntry, session = null) {
+    return await VisitorLog.findOneAndUpdate(
+      { _id: id, orgId, logStatus: 'PENDING' },
+      {
+        $set: updateData,
+        $push: {
+          actionHistory: actionEntry,
+        },
+      },
+      { returnDocument: 'after', runValidators: true, ...(session ? { session } : {}) }
+    )
+      .populate({ path: 'villaId', select: 'unitNumber blockOrBuilding villaNumber block' })
+      .populate({ path: 'residentId', select: 'username name email' })
+      .populate({ path: 'resolvedById', select: 'username name' })
+      .populate({ path: 'guardId', select: 'username name' })
+      .exec();
+  }
+
+  /**
    * Update an existing VisitorLog.
    * @param {string} id - The ID of the log.
    * @param {Object} updateData - The update parameters.
@@ -127,8 +167,16 @@ export class VisitorLogRepository {
     return await VisitorLog.find(query)
       .sort({ createdAt: -1 })
       .populate({
+        path: 'villaId',
+        select: 'unitNumber blockOrBuilding villaNumber block'
+      })
+      .populate({
         path: 'residentId',
         select: 'username name email'
+      })
+      .populate({
+        path: 'resolvedById',
+        select: 'username name'
       })
       .populate({
         path: 'guardId',
@@ -236,7 +284,29 @@ export class VisitorLogRepository {
           preserveNullAndEmptyArrays: true
         }
       },
-      // The visited unit: the pass's villa, or the host's villa for walk-ins (no pass).
+      // The visited unit: explicit log villa, the pass's villa, or the host's villa for legacy walk-ins.
+      {
+        $lookup: {
+          from: 'villas',
+          localField: 'villaId',
+          foreignField: '_id',
+          as: 'logVilla'
+        }
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'resolvedById',
+          foreignField: '_id',
+          as: 'resolvedBy'
+        }
+      },
+      {
+        $unwind: {
+          path: '$resolvedBy',
+          preserveNullAndEmptyArrays: true
+        }
+      },
       {
         $lookup: {
           from: 'villas',
@@ -264,6 +334,7 @@ export class VisitorLogRepository {
               $project: {
                 _id: 1,
                 orgId: 1,
+                batchId: 1,
                 entryType: 1,
                 logStatus: 1,
                 snapshot: 1,
@@ -274,7 +345,12 @@ export class VisitorLogRepository {
                 villa: {
                   $let: {
                     vars: {
-                      v: { $ifNull: [{ $arrayElemAt: ['$passVilla', 0] }, { $arrayElemAt: ['$residentVilla', 0] }] }
+                      v: {
+                        $ifNull: [
+                          { $arrayElemAt: ['$logVilla', 0] },
+                          { $ifNull: [{ $arrayElemAt: ['$passVilla', 0] }, { $arrayElemAt: ['$residentVilla', 0] }] }
+                        ]
+                      }
                     },
                     in: {
                       $cond: {
@@ -283,6 +359,17 @@ export class VisitorLogRepository {
                         else: null
                       }
                     }
+                  }
+                },
+                resolvedById: {
+                  $cond: {
+                    if: { $ne: ['$resolvedBy._id', null] },
+                    then: {
+                      _id: '$resolvedBy._id',
+                      username: '$resolvedBy.username',
+                      name: '$resolvedBy.name',
+                    },
+                    else: null
                   }
                 },
                 createdAt: 1,

@@ -4,9 +4,9 @@ import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
-import { Shield, Phone, Home, MoreVertical } from 'lucide-react-native';
+import { Shield, Phone, MoreVertical } from 'lucide-react-native';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
-import { useTranslation, i18n } from '@/src/utils/i18n';
+import { i18n } from '@/src/utils/i18n';
 import { UserData, AssignedUnit } from '../services/userService';
 import { UserOverflowMenu } from './UserOverflowMenu';
 
@@ -33,7 +33,6 @@ export const UserCard: React.FC<UserCardProps> = ({
   onToggleStatus,
   className = '',
 }) => {
-  const { t } = useTranslation();
   const [internalMenuOpen, setInternalMenuOpen] = useState(false);
 
   const isPending = user.status === 'Pending' || user.status === 'Pending Verification';
@@ -148,46 +147,6 @@ export const UserCard: React.FC<UserCardProps> = ({
             </View>
           ))}
         </View>
-
-        {/* Bottom Section: Assigned Villa Units */}
-        {user.assignedUnits && user.assignedUnits.length > 0 ? (
-          <View className="mt-3 gap-2">
-            {user.assignedUnits.map((unit, idx) => (
-              <View
-                key={idx}
-                className="flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-3"
-              >
-                <View className="min-w-0 flex-1 flex-row items-center gap-2">
-                  <Icon as={Home} size={16} className="shrink-0 text-success" />
-                  <View className="min-w-0 flex-1 flex-row items-center">
-                    <Text
-                      className="shrink text-xs font-semibold text-foreground"
-                      numberOfLines={1}
-                    >
-                      {t('unit_label', 'Unit')} {unit.villaNumber} {unit.villaBlock ? `(${unit.villaBlock})` : ''}
-                    </Text>
-                    {unit.residentType && unit.residentType !== 'None' && (!unit.role || i18n.tRole(unit.residentType) !== i18n.tRole(unit.role)) ? (
-                      <Text className="ms-1 shrink-0 text-2xs font-medium text-muted-foreground">
-                        | {i18n.tRole(unit.residentType)}
-                      </Text>
-                    ) : null}
-                  </View>
-                </View>
-
-                {unit.role || (unit.residentType && unit.residentType !== 'None') ? (
-                  <View className="shrink rounded-md bg-card px-2 py-1">
-                    <Text
-                      className="text-center text-2xs font-semibold text-foreground"
-                      numberOfLines={2}
-                    >
-                      {i18n.tRole(unit.role || unit.residentType)}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            ))}
-          </View>
-        ) : null}
 
         {/* Inline Action Buttons */}
         <View className="mt-4 flex-row items-center gap-2 border-t border-border pt-3">

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, ScrollView, Modal, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Modal, Platform, Pressable, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { X, Mail, CheckCircle2, AlertTriangle, Plus } from 'lucide-react-native';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
@@ -31,6 +33,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
 }) => {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const isNarrowPhone = windowWidth < 390;
   const sheetHeight = Math.min(Math.round(windowHeight * 0.92), Platform.OS === 'web' ? 720 : windowHeight);
   const [connections, setConnections] = useState<any[]>([]);
@@ -157,15 +160,14 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={false} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={onClose} />
           <View
-            style={{ height: sheetHeight, width: '100%', maxWidth: 560 }}
-            className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
+            style={{ height: sheetHeight, maxHeight: '100%', width: '100%', maxWidth: 560, paddingBottom: Math.max(insets.bottom, 12) }}
+            className="flex-col rounded-t-3xl bg-popover px-4 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
           >
           {/* Header */}
           <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border pb-4">
@@ -355,7 +357,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
           </View>
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingContainer>
   </Modal>
   );
 };

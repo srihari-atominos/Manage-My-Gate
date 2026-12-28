@@ -18,6 +18,7 @@ export interface GroupVisitDetailsData {
   startTime: string;
   endTime: string;
   numberOfPasses: string;
+  aadhaarNumber?: string;
 }
 
 export interface GroupVisitDetailsStepProps {

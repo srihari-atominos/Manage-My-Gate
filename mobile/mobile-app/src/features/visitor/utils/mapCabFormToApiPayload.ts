@@ -2,6 +2,7 @@ import { CabVehicleData } from '../components/cab/CabVehicleStep';
 import { CabScheduleData } from '../components/cab/CabScheduleStep';
 import { UserAuthContext } from './mapGuestFormToApiPayload';
 import { toLocalDateKey } from './localDate';
+import { normalizeAadhaar } from '@/src/utils/aadhaar';
 
 export interface ApiCabVisitorPassPayload {
   orgId?: string;
@@ -12,6 +13,8 @@ export interface ApiCabVisitorPassPayload {
   visitorDetails: {
     name: string;
     phone?: string;
+    idProofType?: string;
+    idProofNumber?: string;
   };
   vehicleDetails: {
     vendor: string;
@@ -106,11 +109,13 @@ export const mapCabFormToApiPayload = (
     ? `${vehicleType} Multi-Use Pre-Approval via ${vendorName} (${(allowedDays || []).length} Days/wk)`
     : `${vehicleType} Pre-Approval via ${vendorName}`;
 
+  const normalizedAadhaar = vehicle.aadhaarNumber ? normalizeAadhaar(vehicle.aadhaarNumber) : '';
   const payload: ApiCabVisitorPassPayload = {
     passType: 'CAB',
     visitorDetails: {
       name: visitorName,
       phone: vehicle.driverPhone && vehicle.driverPhone.trim() !== '' ? vehicle.driverPhone.trim() : undefined,
+      ...(normalizedAadhaar ? { idProofType: 'Aadhaar Card', idProofNumber: normalizedAadhaar } : {}),
     },
     vehicleDetails: {
       vendor: vendorName,

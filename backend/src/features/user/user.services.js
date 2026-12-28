@@ -9,6 +9,7 @@ import { hashPassword } from '../../utils/crypto.utils.js';
 import HttpError from '../../utils/httpError.utils.js';
 import logger, { loggerStorage } from '../../utils/logger.utils.js';
 import { normalizePhone, maskPhone } from '../../utils/phone.utils.js';
+import { isValidAadhaar, normalizeAadhaar } from '../../utils/aadhaar.utils.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -714,6 +715,7 @@ export class UserService {
         designation: staffExtra.designation || '',
         defaultDesignation: roleNames[0] || 'Staff',
         staffCode: staffExtra.staffCode || null,
+        aadhaarNumber: staffExtra.aadhaarNumber || staffExtra.authorId || '',
         status: status || 'Active',
         allowReactivateDeleted: !!staffExtra.allowReactivateDeleted,
       }, session);
@@ -1350,7 +1352,8 @@ export class UserService {
           : ['community admin', 'security guard', 'community staff'].includes((roleName || '').toLowerCase().trim());
 
         // If not a global role (or if it's a unit-scoped staff role) and not 'None', resolve villa / unit number if provided
-        const isNoneUnit = !villaNumber || String(villaNumber).trim().toLowerCase() === 'none';
+        const hasExplicitVillaId = Boolean(villaId);
+        const isNoneUnit = !hasExplicitVillaId && (!villaNumber || String(villaNumber).trim().toLowerCase() === 'none');
         if (!isGlobalRole && !villaId && !isNoneUnit) {
           const rawUnitStr = String(villaNumber).trim();
           let villa = await villaService.getVillaByNumber(rawUnitStr, orgId);
@@ -1378,6 +1381,18 @@ export class UserService {
           villaId = null;
         }
 
+        const rawAadhaar =
+          invite.aadhaarNumber ||
+          invite.aadhaar ||
+          invite.aadhar ||
+          invite.authorId ||
+          invite.staffData?.aadhaarNumber ||
+          '';
+        if (isStaff && String(rawAadhaar).trim() && !isValidAadhaar(rawAadhaar)) {
+          throw new HttpError(400, 'Aadhaar number must contain exactly 12 digits.');
+        }
+        const normalizedAadhaar = isStaff && rawAadhaar ? normalizeAadhaar(rawAadhaar) : '';
+
         const staffData = isStaff
           ? {
               isStaff: true,
@@ -1385,6 +1400,7 @@ export class UserService {
               staffType: invite.staffType || invite.type || 'In-House Staff',
               designation: invite.designation || (roleObj ? roleObj.name : roleName),
               staffCode: invite.staffCode || null,
+              aadhaarNumber: normalizedAadhaar,
             }
           : {};
 
@@ -1843,13 +1859,8 @@ export class UserService {
     try {
       // Internal audit search (non-disclosing)
       if (email || mobile) {
-        const searchConditions = [];
-        if (email) searchConditions.push({ email: email.toLowerCase() });
-        // The user model stores the number as `phone`; searching a non-existent `mobile` field never matched
-        const normalizedMobile = mobile ? normalizePhone(mobile) : null;
-        if (normalizedMobile) searchConditions.push({ phone: normalizedMobile });
-
-        const existingUser = await userRepository.findOne({ $or: searchConditions });
+        const existingUser =
+          (await userRepository.findByEmail(email)) || (await userRepository.findByPhone(mobile));
         if (existingUser) {
           logger.info(`[Public Deletion Request] Matched existing user ID: ${existingUser._id}. Pending verification ticket generated.`);
           userEvents.emit('USER_UPDATED', { userId: existingUser._id, action: 'deletion_requested', email, mobile });

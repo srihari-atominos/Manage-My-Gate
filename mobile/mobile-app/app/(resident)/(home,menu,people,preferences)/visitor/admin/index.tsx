@@ -112,8 +112,18 @@ export default function AdminVisitorDashboardScreen() {
       tone: 'primary',
       ...openRoute('/(resident)/visitor/admin-logs'),
     },
+    {
+      id: 'settings',
+      label: actionLabel('walk_in_settings', 'Walk-In Settings'),
+      iconName: 'Settings',
+      tone: 'neutral',
+      ...openRoute('/(resident)/visitor/admin/walk-in-settings'),
+    },
   ];
-  const adminVisitorActions = allVisitorActions.filter((action) => !hiddenActions.includes(action.id));
+  const canSettings = isFeatureAllowedForUser({ id: 'visitor_admin_dashboard', permission: 'visitor:admin_console' }, authUser);
+  const adminVisitorActions = allVisitorActions.filter(
+    (action) => !hiddenActions.includes(action.id) && (action.id !== 'settings' || canSettings)
+  );
 
   return (
     <ScreenShell

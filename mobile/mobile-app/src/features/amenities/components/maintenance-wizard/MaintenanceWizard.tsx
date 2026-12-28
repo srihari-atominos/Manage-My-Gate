@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '@/components/ui/text';
 import { Amenity, MaintenanceTask } from '../../store/amenitySlice';
 import { MaintenanceFlowHeader } from './MaintenanceFlowHeader';
@@ -265,9 +266,10 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={onClose}
+      // Android back goes one step back; swiping the sheet down on iOS closes it.
+      onRequestClose={Platform.OS === 'ios' || isFirstStep ? onClose : handleBack}
     >
-      <View className="flex-1 bg-background">
+      <KeyboardAvoidingContainer className="flex-1 bg-background">
         {/* Step Flow Header */}
         <MaintenanceFlowHeader
           category={selectedFacility?.category || selectedFacility?.type || 'FACILITY'}
@@ -372,7 +374,7 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
               : 'Next'
           }
         />
-      </View>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

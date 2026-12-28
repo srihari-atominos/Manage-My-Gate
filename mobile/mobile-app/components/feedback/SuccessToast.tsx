@@ -2,10 +2,10 @@ import { Icon } from '@/components/ui/icon';
 import React, { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { CheckCircle, Trash2, X } from 'lucide-react-native';
-import Animated, { FadeOutUp, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeOutUp } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
-import { enter } from '@/lib/theme/motion';
+import { enter, unlessReducedMotion } from '@/lib/theme/motion';
 import { motion } from '@/lib/theme/tokens';
 
 export interface SuccessToastProps {
@@ -41,7 +41,7 @@ export const SuccessToast = ({
   return (
     <Animated.View
       entering={enter.drop()}
-      exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
+      exiting={unlessReducedMotion(FadeOutUp.duration(motion.duration.base))}
       accessibilityRole="alert"
       className={cn(
         'flex-row items-center gap-3 rounded-2xl p-3',

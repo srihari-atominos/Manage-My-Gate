@@ -11,12 +11,12 @@ import { amenityApiAs, bookAs, facility, amenityCollection, eventually, walletBa
 afterAll(closeDb);
 
 describe('P1 roles: residents never get amenity admin powers', () => {
-  it('seeds the default Resident Owner / Tenant roles without the admin "amenities:amenities" permission', async () => {
+  it('seeds the default Resident Owner / Tenant roles without the admin "amenities:master" permission', async () => {
     // The E2E seed builds tenant roles from the same defaults new communities get.
     const roles = await collection('roles');
     const perms = await collection('permissions');
     const rolePerms = await collection('rolepermissions');
-    const adminPerm = await perms.findOne({ name: 'amenities:amenities' });
+    const adminPerm = await perms.findOne({ name: 'amenities:master' });
     // 'Resident Tenant' is seeded the legacy way (with the grant); the boot self-heal must strip it.
     for (const name of ['Resident Owner', 'Family Member', 'Resident Tenant']) {
       const role = await roles.findOne({ name, orgId: oid(fixture().orgs.A) });

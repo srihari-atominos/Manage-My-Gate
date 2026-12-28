@@ -1,5 +1,5 @@
 import { Icon } from '@/components/ui/icon';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Pressable } from 'react-native';
 import { useSelector } from 'react-redux';
 import { Text } from '@/components/ui/text';
@@ -10,7 +10,10 @@ import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { selectActiveOrgId } from '@/src/features/auth/store/authSelectors';
 import { useVisitorPass } from '../../hooks/useVisitorPass';
-import { ActiveVisitorLog } from '../../store/visitorPassSlice';
+import {
+  groupActiveVisitorsByBatch,
+  type ActiveVisitorBatchGroup,
+} from '../../utils/groupWalkInsByBatch';
 import staffService, { StaffAttendanceRecord } from '@/src/features/staff/services/staffService';
 import { LogOut, Users, UserCheck, HardHat } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
@@ -23,6 +26,7 @@ export const InsideVisitorsView: React.FC = () => {
     activeVisitorsStatus,
     fetchActiveVisitors,
     checkoutVisitor,
+    checkoutBatch,
   } = useVisitorPass();
 
   const [activeCategory, setActiveCategory] = useState<'VISITORS' | 'STAFF'>('VISITORS');
@@ -33,7 +37,13 @@ export const InsideVisitorsView: React.FC = () => {
 
   const [refreshing, setRefreshing] = useState(false);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
+  const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const groupedVisitors = useMemo(
+    () => groupActiveVisitorsByBatch(activeVisitors),
+    [activeVisitors]
+  );
 
   const fetchLogs = useCallback(async () => {
     if (!activeOrgId) return;
@@ -64,6 +74,18 @@ export const InsideVisitorsView: React.FC = () => {
   }, [fetchLogs, fetchStaffLogs]);
 
   const handleConfirmCheckout = async () => {
+    if (selectedBatchId) {
+      try {
+        await checkoutBatch(selectedBatchId);
+        setCheckoutError(null);
+      } catch (err: any) {
+        setCheckoutError(err?.message || 'Failed to check out batch.');
+        fetchLogs();
+      } finally {
+        setSelectedBatchId(null);
+      }
+      return;
+    }
     if (selectedLogId) {
       try {
         await checkoutVisitor(selectedLogId);
@@ -172,12 +194,12 @@ export const InsideVisitorsView: React.FC = () => {
   return (
     <View className="flex-1 bg-background">
       {activeCategory === 'VISITORS' ? (
-        <PaginatedList<ActiveVisitorLog>
-          data={activeVisitors}
+        <PaginatedList<ActiveVisitorBatchGroup>
+          data={groupedVisitors}
           pagination={{
             currentPage: 1,
             totalPages: 1,
-            totalRecords: activeVisitors.length,
+            totalRecords: groupedVisitors.length,
             limit: 50,
           }}
           onLoadMore={handleRefresh}
@@ -189,13 +211,21 @@ export const InsideVisitorsView: React.FC = () => {
           emptyTitle="No Active Visitors Inside"
           emptySubtitle="All entered visitors have been checked out at the security gate."
           contentContainerClassName="px-4 pt-3 pb-28 gap-3"
-          renderItem={(log) => {
-            if (!log) return null;
+          renderItem={(group) => {
+            if (!group) return null;
+            const log = group.primary;
+            const isBatch = group.logs.length > 1 && Boolean(group.batchId);
 
-            const villaInfo = log.passId?.villaId || log.residentId?.villaId;
-            const villaUnit = villaInfo?.unitNumber || villaInfo?.villaNumber || '';
-            const villaBlock = villaInfo?.blockOrBuilding || villaInfo?.block ? ` (${villaInfo.blockOrBuilding || villaInfo.block})` : '';
-            const villaText = villaUnit ? `Villa ${villaUnit}${villaBlock}` : 'Community Premises';
+            const formatVilla = (entry: any) => {
+              const v = entry.villaId || entry.passId?.villaId || entry.residentId?.villaId;
+              const u = v?.unitNumber || v?.villaNumber || '';
+              const b = v?.blockOrBuilding || v?.block ? ` (${v.blockOrBuilding || v.block})` : '';
+              return u ? `Villa ${u}${b}` : 'Community Premises';
+            };
+
+            const villaText = isBatch
+              ? group.logs.map(formatVilla).join(', ')
+              : formatVilla(log);
 
             const hostName = log.residentId?.name || log.residentId?.username || 'Host Resident';
             const vehiclePlate = log.snapshot?.vehicleNumber || log.passId?.vehicleDetails?.number || '';
@@ -204,7 +234,7 @@ export const InsideVisitorsView: React.FC = () => {
               ? new Date(log.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
               : 'Recently';
 
-            const subtitle = `${villaText} • Host: ${hostName}\n⏰ In: ${inTime}${vehiclePlate ? ` •${vehiclePlate}` : ''} • ${passType}`;
+            const subtitle = `${villaText}${isBatch ? '' : ` • Host: ${hostName}`}\n⏰ In: ${inTime}${vehiclePlate ? ` • ${vehiclePlate}` : ''} • ${passType}`;
 
             return (
               <ListCard
@@ -212,17 +242,25 @@ export const InsideVisitorsView: React.FC = () => {
                 subtitle={subtitle}
                 leftIcon="ShieldCheck"
                 leftIconBgColor="bg-success-soft"
-                status={{ label: 'INSIDE', variant: 'success' }}
+                status={{ label: isBatch ? `${group.logs.length} VILLAS` : 'INSIDE', variant: 'success' }}
                 rightContent={
                   <Button
                     variant="edit"
                     size="sm"
-                    onPress={() => setSelectedLogId(log._id)}
+                    onPress={() => {
+                      if (isBatch && group.batchId) {
+                        setSelectedBatchId(group.batchId);
+                      } else {
+                        setSelectedLogId(log._id);
+                      }
+                    }}
                     className="px-3"
-                    accessibilityLabel="Check Out Visitor"
+                    accessibilityLabel={isBatch ? 'Check Out All Villas' : 'Check Out Visitor'}
                   >
                     <Icon as={LogOut} size={14} className="text-success" />
-                    <Text className="text-xs font-bold text-success">Check Out</Text>
+                    <Text className="text-xs font-bold text-success">
+                      {isBatch ? 'Check Out All' : 'Check Out'}
+                    </Text>
                   </Button>
                 }
               />
@@ -288,15 +326,22 @@ export const InsideVisitorsView: React.FC = () => {
         />
       )}
 
-      {/* Confirmation Modal for Visitor Checkout */}
+      {/* Confirmation Modal for Visitor / Batch Checkout */}
       <ConfirmationModal
-        visible={Boolean(selectedLogId)}
-        title="Check Out Visitor?"
-        message="Are you sure you want to mark this visitor as checked out at the gate desk?"
+        visible={Boolean(selectedLogId || selectedBatchId)}
+        title={selectedBatchId ? 'Check Out All Villas?' : 'Check Out Visitor?'}
+        message={
+          selectedBatchId
+            ? 'This will mark every active villa visit for this visitor as checked out.'
+            : 'Are you sure you want to mark this visitor as checked out at the gate desk?'
+        }
         variant="info"
-        confirmLabel="Confirm Check-Out"
+        confirmLabel={selectedBatchId ? 'Check Out All' : 'Confirm Check-Out'}
         onConfirm={handleConfirmCheckout}
-        onCancel={() => setSelectedLogId(null)}
+        onCancel={() => {
+          setSelectedLogId(null);
+          setSelectedBatchId(null);
+        }}
       />
 
       {/* Confirmation Modal for Staff Checkout */}

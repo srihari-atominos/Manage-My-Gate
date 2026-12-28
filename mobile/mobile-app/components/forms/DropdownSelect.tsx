@@ -8,11 +8,10 @@ import {
   Modal,
   FlatList,
   ScrollView,
-  Platform,
   TextInput as RNTextInput,
   Image,
-  KeyboardAvoidingView,
 } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { ChevronDown, Check, AlertCircle, Search } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import { useTranslation } from '../../src/utils/i18n';
@@ -191,8 +190,7 @@ export const DropdownSelect = ({
         statusBarTranslucent={true}
         onRequestClose={() => setModalVisible(false)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        <KeyboardAvoidingContainer
           style={{ flex: 1 }}
         >
           <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
@@ -293,7 +291,7 @@ export const DropdownSelect = ({
               />
             </View>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAvoidingContainer>
       </Modal>
     </View>
   );

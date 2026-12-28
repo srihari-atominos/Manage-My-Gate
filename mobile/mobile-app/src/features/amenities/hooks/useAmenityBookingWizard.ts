@@ -506,8 +506,9 @@ export function useAmenityBookingWizard(
       if (!activeHold) {
         try {
           await handleCreateHold();
-        } catch (err: any) {
-          console.warn('[handleNext] hold creation warning:', err);
+        } catch {
+          // Nothing is held, so there is nothing to pay for: stay here, where the reason is shown.
+          return;
         }
       }
     } else if (nextKey === 'review') {
@@ -726,7 +727,15 @@ export function useAmenityBookingWizard(
     [dispatch, t]
   );
 
-  const handleRestartBooking = useCallback(() => {
+  const handleRestartBooking = useCallback(async () => {
+    // Give the held time back first, otherwise the resident's own hold blocks picking it again.
+    if (activeHold?._id && !isHoldExpired) {
+      try {
+        await dispatch(releaseHoldThunk(activeHold._id)).unwrap();
+      } catch {
+        // The hold also lapses on its own when its time runs out.
+      }
+    }
     operationIdRef.current = createOperationId();
     setGatewayReservation(null);
     setRazorpayOptions(null);
@@ -734,7 +743,7 @@ export function useAmenityBookingWizard(
     dispatch(resetV2BookingState());
     setCurrentStepIndex(0);
     setStepError(null);
-  }, [dispatch]);
+  }, [activeHold?._id, isHoldExpired, dispatch]);
 
   const displayReservation = gatewayReservation || v2CurrentReservation;
   const displayPasses: AmenityAccessPass[] = v2AccessPasses;

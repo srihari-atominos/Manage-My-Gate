@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Modal } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmenityArchetype } from '../../types/amenityDomain.types';
 import {
@@ -64,6 +65,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [errorFocusTrigger, setErrorFocusTrigger] = useState(0);
 
   // Unified Form State
   const [form, setForm] = useState<AmenityCreationFormState>({
@@ -106,6 +108,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
     checkOutTime: '11:00',
     maxNights: 3,
     paymentMode: 'FULL',
+    paymentCollectWhen: 'AT_BOOKING',
     advanceType: 'PERCENT',
     advanceValue: '',
   });
@@ -224,6 +227,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
         checkOutTime: amenity.checkOutTime || '11:00',
         maxNights: amenity.maxNights || 3,
         paymentMode: amenity.paymentPolicy?.mode || 'FULL',
+        paymentCollectWhen: amenity.paymentPolicy?.collectWhen || 'AT_BOOKING',
         advanceType: amenity.paymentPolicy?.advanceType || 'PERCENT',
         advanceValue: amenity.paymentPolicy?.advanceValue ? amenity.paymentPolicy.advanceValue : '',
       });
@@ -279,6 +283,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
         checkOutTime: '11:00',
         maxNights: 3,
         paymentMode: 'FULL',
+        paymentCollectWhen: 'AT_BOOKING',
         advanceType: 'PERCENT',
         advanceValue: '',
       });
@@ -302,8 +307,11 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
     const errors = stepErrorsFor(currentStep.key, form);
     setStepErrors(errors);
     const first = Object.values(errors)[0];
-    if (first && ['schedule', 'pricing'].includes(currentStep.key)) {
-      showCrossPlatformAlert('Validation Error', first);
+    if (first) {
+      setErrorFocusTrigger((n) => n + 1);
+      if (['schedule', 'pricing'].includes(currentStep.key)) {
+        showCrossPlatformAlert('Validation Error', first);
+      }
     }
     return !first;
   };
@@ -338,6 +346,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
         setPublishError(wholeFormCheck.message);
         setCurrentStepIndex(wholeFormCheck.errorStepIndex);
         setStepErrors(wholeFormCheck.errors);
+        setErrorFocusTrigger((n) => n + 1);
         showCrossPlatformAlert('Required Field Missing', wholeFormCheck.message);
         return;
       }
@@ -396,8 +405,9 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
   if (!visible) return null;
 
   return (
-    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" onRequestClose={isFirstStep ? onClose : handleBack}>
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
+        <KeyboardAvoidingContainer className="flex-1">
         {/* Step Header */}
         <AmenityCreationFlowHeader
           archetype={selectedArchetype}
@@ -434,6 +444,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
               }}
               onChange={(updated) => setForm((prev) => ({ ...prev, ...updated }))}
               errors={stepErrors as any}
+              errorFocusTrigger={errorFocusTrigger}
             />
           )}
 
@@ -521,6 +532,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
           {currentStep.key === 'pricing' && (
             <PricingAndPolicyStep
               archetype={selectedArchetype}
+              requiresApproval={Boolean(form.requiresApproval)}
               data={{
                 pricingType: form.pricingType,
                 baseRate: form.baseRate,
@@ -529,6 +541,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
                 refundCutoffHours: form.refundCutoffHours,
                 refundPercentage: form.refundPercentage,
                 paymentMode: form.paymentMode,
+                paymentCollectWhen: form.paymentCollectWhen,
                 advanceType: form.advanceType,
                 advanceValue: form.advanceValue,
                 maxBookingsPerDay: form.maxBookingsPerDay,
@@ -559,6 +572,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
           savingDraft={savingDraft}
           isEditing={isEditing}
         />
+        </KeyboardAvoidingContainer>
       </SafeAreaView>
     </Modal>
   );

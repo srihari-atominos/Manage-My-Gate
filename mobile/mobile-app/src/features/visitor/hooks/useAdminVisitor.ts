@@ -10,6 +10,10 @@ import {
   removeBlacklistEntry,
   forceRevokeAdminPass,
   forceCheckoutAdminVisitor,
+  fetchWalkInSettings,
+  saveWalkInSettings,
+  DEFAULT_WALK_IN_SETTINGS,
+  WalkInSettings,
 } from '../store/adminVisitorThunks';
 import { visitorAdminService } from '../services/visitorAdminService';
 
@@ -67,6 +71,17 @@ export const useAdminVisitor = () => {
     [dispatch]
   );
 
+  const loadWalkInSettings = useCallback(() => {
+    return dispatch(fetchWalkInSettings());
+  }, [dispatch]);
+
+  const updateWalkInSettings = useCallback(
+    (payload: Partial<WalkInSettings>) => {
+      return dispatch(saveWalkInSettings(payload));
+    },
+    [dispatch]
+  );
+
   const createAdminPass = useCallback(
     async (payload: any) => {
       const enrichedPayload = { ...payload, orgId: payload?.orgId || activeOrgId };
@@ -80,6 +95,10 @@ export const useAdminVisitor = () => {
     communityPasses: admin?.communityPasses || [],
     blacklist: admin?.blacklist || [],
     analytics: admin?.analytics || null,
+    walkInSettings: admin?.walkInSettings || DEFAULT_WALK_IN_SETTINGS,
+    walkInSettingsStatus: admin?.walkInSettingsStatus || 'idle',
+    walkInSettingsSaving: Boolean(admin?.walkInSettingsSaving),
+    walkInSettingsError: admin?.walkInSettingsError || null,
     pagination: admin?.pagination || { currentPage: 1, totalPages: 1, totalRecords: 0, limit: 10 },
     status: admin?.status || 'idle',
     actionStatus: admin?.actionStatus || 'idle',
@@ -93,6 +112,8 @@ export const useAdminVisitor = () => {
     removeFromBlacklist,
     forceRevoke,
     forceCheckout,
+    loadWalkInSettings,
+    updateWalkInSettings,
     createAdminPass,
   };
 };

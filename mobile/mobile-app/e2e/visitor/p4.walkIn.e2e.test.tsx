@@ -7,6 +7,7 @@ import { fireEvent, waitFor } from '@testing-library/react-native';
 import GateConsoleScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/gate-console';
 import WalkInApprovalsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/walk-ins';
 import { GuardWalkInStatusView } from '@/src/features/visitor/components/guard/GuardWalkInStatusView';
+import { useGlobalAppSocket } from '@/src/hooks/useGlobalAppSocket';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';
 import { findCalls, lastCall } from '../helpers/api';
@@ -28,15 +29,21 @@ beforeEach(async () => {
 
 const logs = async () => collection('visitorlogs');
 
+/** The board under the app root's live-event listener, as app/_layout.tsx mounts it. */
+const LiveWalkInBoard = () => {
+  useGlobalAppSocket();
+  return <GuardWalkInStatusView />;
+};
+
 /** Guard fills the walk-in form on the console for a visitor to villa `unit`. */
 const guardRegistersWalkIn = async (view: View, name: string, phone: string, unit = 'A-101') => {
-  await fireEvent.press(await view.findByLabelText('Initiate Walk-In'));
+  await fireEvent.press(await view.findByLabelText('Gate Actions'));
   await tap(view, 'Choose Host');
   const rows = await view.findAllByText(new RegExp(`^Villa ${unit}\\b`));
   await fireEvent.press(rows[rows.length - 1]);
   await typeInto(view, 'e.g. Rahul Sharma', name);
   await typePhone(view, 'guard-walkin-phone', phone);
-  await tap(view, 'Send Resident Request');
+  await tap(view, 'Continue');
   await waitFor(() => expect(findCalls('POST', '/visitor-log/walk-in').length).toBe(1));
   return lastCall('POST', '/visitor-log/walk-in')!;
 };
@@ -95,6 +102,13 @@ describe('P4 walk-in — guard request → resident decision → guard outcome',
     expect(req.status).toBe(403);
     expect(await view.findByText(/blacklisted/i)).toBeOnTheScreen();
     expect(await (await logs()).countDocuments({ 'snapshot.visitorName': 'Different Name' })).toBe(0);
+    // The community's admin hears about the refused visitor.
+    const alerts = await collection('notifications');
+    await waitFor(async () =>
+      expect(
+        await alerts.countDocuments({ recipientId: oid(actor('adminA').id), title: 'Blacklisted Visitor Blocked', body: /Different Name/ })
+      ).toBe(1)
+    );
   });
 
   it('resident approves from their walk-in list; visitor is inside and the guard sees APPROVED live', async () => {
@@ -121,8 +135,10 @@ describe('P4 walk-in — guard request → resident decision → guard outcome',
   it('guard’s walk-in board flips the request to DENIED BY HOST when the resident denies it', async () => {
     const walkIn = await pendingWalkIn('Deny Dev');
     await signInAs('guardA');
-    const guardView = await renderScreen(<GuardWalkInStatusView />);
+    const guardView = await renderScreen(<LiveWalkInBoard />);
     await guardView.findByText('Deny Dev');
+    // Give the live connection time to open; the list itself loads without it.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     // The board also lists today's earlier walk-ins, so count this request's new badge.
     const deniedBefore = guardView.queryAllByText('DENIED BY HOST').length;
 
@@ -184,10 +200,10 @@ describe('P4 walk-in — guard request → resident decision → guard outcome',
     await signInAs('guardA');
     const view = await renderScreen(<GateConsoleScreen />);
 
-    await fireEvent.press(await view.findByLabelText('Initiate Walk-In'));
+    await fireEvent.press(await view.findByLabelText('Gate Actions'));
     await typeInto(view, 'e.g. Rahul Sharma', 'No Host Nina');
     await typePhone(view, 'guard-walkin-phone', '9863333333');
-    await tap(view, 'Send Resident Request');
+    await tap(view, 'Continue');
 
     expect(await view.findByText('Please select target villa and resident host')).toBeOnTheScreen();
     expect(findCalls('POST', '/visitor-log/walk-in')).toHaveLength(0);

@@ -99,12 +99,66 @@ export const fetchPendingApprovals = createAsyncThunk(
   },
 )
 
+export const DEFAULT_WALK_IN_SETTINGS = {
+  maxDestinations: 10,
+  multiVillaApprovalMode: 'ANY_ONE_VILLA',
+}
+
+export const fetchWalkInSettings = createAsyncThunk(
+  'visitorLog/fetchWalkInSettings',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await VisitorAPI.getWalkInSettings()
+      const body = response && response.success !== undefined ? response : response?.data
+      const data = body?.data || body
+      return {
+        maxDestinations:
+          typeof data?.maxDestinations === 'number'
+            ? data.maxDestinations
+            : DEFAULT_WALK_IN_SETTINGS.maxDestinations,
+        multiVillaApprovalMode:
+          data?.multiVillaApprovalMode === 'ALL_VILLAS' ? 'ALL_VILLAS' : 'ANY_ONE_VILLA',
+      }
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to load walk-in settings')
+    }
+  },
+)
+
+export const saveWalkInSettings = createAsyncThunk(
+  'visitorLog/saveWalkInSettings',
+  async (payload, { rejectWithValue }) => {
+    try {
+      const response = await VisitorAPI.updateWalkInSettings(payload)
+      const body = response && response.success !== undefined ? response : response?.data
+      const data = body?.data || body
+      return {
+        maxDestinations:
+          typeof data?.maxDestinations === 'number'
+            ? data.maxDestinations
+            : DEFAULT_WALK_IN_SETTINGS.maxDestinations,
+        multiVillaApprovalMode:
+          data?.multiVillaApprovalMode === 'ALL_VILLAS' ? 'ALL_VILLAS' : 'ANY_ONE_VILLA',
+      }
+    } catch (error) {
+      const detail = error?.response?.data?.details?.[0]?.message
+      return rejectWithValue(
+        detail || error?.response?.data?.message || error.message || 'Failed to save walk-in settings',
+      )
+    }
+  },
+)
+
 const initialState = {
   activeVisitors: [],
   pendingApprovals: [],
   historyLogs: [],
   historyTotalRecords: 0,
   activeGateRequest: null,
+  walkInSettings: DEFAULT_WALK_IN_SETTINGS,
+  walkInSettingsStatus: 'idle',
+  walkInSettingsSaving: false,
+  walkInSettingsError: null,
   status: 'idle',
   actionStatus: 'idle',
   error: null,
@@ -247,6 +301,32 @@ export const visitorLogSlice = createSlice({
       .addCase(checkoutVisitor.rejected, (state, action) => {
         state.actionStatus = 'failed'
         state.error = action.payload
+      })
+
+      // walkInSettings
+      .addCase(fetchWalkInSettings.pending, (state) => {
+        state.walkInSettingsStatus = 'loading'
+        state.walkInSettingsError = null
+      })
+      .addCase(fetchWalkInSettings.fulfilled, (state, action) => {
+        state.walkInSettingsStatus = 'succeeded'
+        state.walkInSettings = action.payload
+      })
+      .addCase(fetchWalkInSettings.rejected, (state, action) => {
+        state.walkInSettingsStatus = 'failed'
+        state.walkInSettingsError = action.payload
+      })
+      .addCase(saveWalkInSettings.pending, (state) => {
+        state.walkInSettingsSaving = true
+        state.walkInSettingsError = null
+      })
+      .addCase(saveWalkInSettings.fulfilled, (state, action) => {
+        state.walkInSettingsSaving = false
+        state.walkInSettings = action.payload
+      })
+      .addCase(saveWalkInSettings.rejected, (state, action) => {
+        state.walkInSettingsSaving = false
+        state.walkInSettingsError = action.payload
       })
   },
 })

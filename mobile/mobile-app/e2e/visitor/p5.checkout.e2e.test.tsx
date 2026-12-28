@@ -12,7 +12,7 @@ import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';
 import { lastCall, resetApiLog } from '../helpers/api';
 import { tap } from '../helpers/ui';
-import { simulateScan } from '../helpers/camera';
+import { openScannerAndScan } from '../helpers/camera';
 import { apiAs, createGuestPassAs } from '../helpers/backend';
 import { collection, oid, closeDb } from '../helpers/db';
 
@@ -83,7 +83,7 @@ describe('P5 inside & checkout', () => {
     await signInAs('guardA');
     const view = await renderScreen(<GateConsoleScreen />);
 
-    await simulateScan(encodeAppBarcode('GUEST', pass.shortKey, pass._id, 'Exit Esha'));
+    await openScannerAndScan(view, encodeAppBarcode('GUEST', pass.shortKey, pass._id, 'Exit Esha'));
 
     expect(await view.findByText('Visitor Currently On-Premises')).toBeOnTheScreen();
     // The console has its own 'Gate Check-Out' shortcut; the scan sheet's action is the last one.
@@ -113,7 +113,7 @@ describe('P5 inside & checkout', () => {
   it('a walk-in approved by the host appears inside and can be checked out', async () => {
     const req = await apiAs('guardA', 'POST', '/visitor-log/walk-in', {
       residentId: actor('residentA').id,
-      snapshot: { visitorName: 'Walked Wasi' },
+      snapshot: { visitorName: 'Walked Wasi', phone: '9866666602' },
     });
     await apiAs('residentA', 'PATCH', `/visitor-log/walk-in/${req.body.data._id}/resolve`, { action: 'APPROVE' });
     await signInAs('guardA');

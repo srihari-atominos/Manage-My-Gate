@@ -31,15 +31,16 @@ describe('ResidentRaiseTicketScreen wizard', () => {
   });
 
   // Interaction tests last: a press in one test can leave the next render empty.
-  it('blocks Continue on step 1 until a title is entered, then advances and goes back', async () => {
+  it('blocks Continue on step 1 with inline error until a title is entered, then advances and goes back', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    const { getByText, getByPlaceholderText } = await render(<ResidentRaiseTicketScreen />);
+    const { getByText, queryByText, getByPlaceholderText } = await render(<ResidentRaiseTicketScreen />);
 
     await fireEvent.press(getByText('Continue'));
-    expect(alert).toHaveBeenCalledWith('Required Field', 'Please enter an Issue Title / Subject.');
+    expect(getByText('Please enter an Issue Title / Subject.')).toBeTruthy();
     expect(getByText(/Step 1 of 3/)).toBeTruthy();
 
     await fireEvent.changeText(getByPlaceholderText('e.g. Water leak under kitchen sink'), 'Leak');
+    expect(queryByText('Please enter an Issue Title / Subject.')).toBeNull();
     await fireEvent.press(getByText('Continue'));
     expect(getByText(/Step 2 of 3/)).toBeTruthy();
 

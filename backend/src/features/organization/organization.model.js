@@ -90,6 +90,14 @@ const organizationSchema = new mongoose.Schema(
         SERVICE: Number,
         WALK_IN: Number,
       },
+      walkIn: {
+        maxDestinations: { type: Number, min: 1, max: 25, default: 10 },
+        multiVillaApprovalMode: {
+          type: String,
+          enum: ['ANY_ONE_VILLA', 'ALL_VILLAS'],
+          default: 'ANY_ONE_VILLA',
+        },
+      },
     },
     financialSettings: {
       fyStartMonth: { type: Number, default: 4 }, // April

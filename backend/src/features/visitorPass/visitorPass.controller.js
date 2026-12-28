@@ -171,7 +171,11 @@ export class VisitorPassController {
       }
       let data;
       if (status === 'REVOKED') {
-        data = await visitorPassService.revokePass(id, req.tenant?.orgId, null, { actorId: getActorId(req.user), reason: req.body.reason });
+        data = await visitorPassService.revokePass(id, req.tenant?.orgId, null, {
+          actorId: getActorId(req.user),
+          reason: req.body.reason,
+          canManagePasses: managesPasses,
+        });
       } else {
         if (!managesPasses) {
           throw new HttpError(403, 'Forbidden. Only community managers can set a pass status other than revoked.');

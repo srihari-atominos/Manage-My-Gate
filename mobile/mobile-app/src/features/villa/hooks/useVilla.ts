@@ -1,3 +1,4 @@
+import type { DuesOverride } from '../services/villaService';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../store/store';
@@ -171,8 +172,8 @@ export const useVilla = () => {
   );
 
   const unassignResident = useCallback(
-    async (villaId: string, userId: string) => {
-      const result = await dispatch(removeResidentThunk({ villaId, userId }));
+    async (villaId: string, userId: string, override?: DuesOverride) => {
+      const result = await dispatch(removeResidentThunk({ villaId, userId, override }));
       if (removeResidentThunk.fulfilled.match(result)) {
         dispatch(getVillaById(villaId));
         fetchVillas();

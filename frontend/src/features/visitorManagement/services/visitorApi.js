@@ -129,6 +129,33 @@ export const VisitorAPI = {
     const body = res?.data?.data ?? res?.data ?? res
     return body?.visitorConfig ?? null
   },
+
+  /**
+   * Fetch community walk-in settings (maxDestinations, multiVillaApprovalMode).
+   * @returns {Promise<Object>}
+   */
+  getWalkInSettings: async () => {
+    return await axios.get('/visitor-log/settings/walk-in')
+  },
+
+  /**
+   * Update community walk-in settings (manager/admin only).
+   * @param {Object} payload
+   * @returns {Promise<Object>}
+   */
+  updateWalkInSettings: async (payload) => {
+    return await axios.put('/visitor-log/settings/walk-in', payload)
+  },
+
+  /**
+   * Check out all active INSIDE logs in a multi-villa walk-in batch.
+   * @param {string} batchId
+   * @param {Object} [payload]
+   * @returns {Promise<Object>}
+   */
+  checkoutBatch: async (batchId, payload = {}) => {
+    return await axios.patch(`/visitor-log/batch/${batchId}/checkout`, payload)
+  },
 }
 
 export default VisitorAPI

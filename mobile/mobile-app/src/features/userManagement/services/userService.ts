@@ -34,6 +34,7 @@ export interface InviteUserData {
   name?: string;
   phone?: string;
   villaId?: string | null;
+  villaNumber?: string;
   residentType?: string;
   roleName?: string | null;
   invitationSource?: 'WEB' | 'APP';
@@ -43,6 +44,7 @@ export interface InviteUserData {
     staffType?: string;
     designation?: string;
     staffCode?: string;
+    aadhaarNumber?: string;
   };
 }
 

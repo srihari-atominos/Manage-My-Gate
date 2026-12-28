@@ -49,6 +49,11 @@ describe('Phase 7: Granular RBAC Permissions & Audit Trails Tests', () => {
       assert.ok(!expanded.includes('polls:create'));
       assert.ok(!expanded.includes('polls:view_voters'));
     });
+
+    it('lets an Amenity Master through the routes that check its older name', () => {
+      assert.ok(expandUserPermissions(['amenities:master']).includes('amenities:amenities'));
+      assert.ok(!expandUserPermissions(['amenities:discover', 'amenities:my_booking']).includes('amenities:amenities'));
+    });
   });
 
   describe('3. Legacy Role Fallback Resolution (getPermissionsForUser)', () => {

@@ -79,7 +79,7 @@ export class VisitorPassRepository {
    * @param {import('mongoose').ClientSession} [session] - Optional Mongoose session.
    * @returns {Promise<Object|null>} The updated pass document.
    */
-  async updateStatus(id, orgId = null, status, session = null, currentStatusCondition = null) {
+  async updateStatus(id, orgId = null, status, session = null, currentStatusCondition = null, historyItem = null) {
     let resolvedOrgId = orgId;
     let resolvedStatus = status;
     let resolvedSession = session;
@@ -93,7 +93,7 @@ export class VisitorPassRepository {
     if (currentStatusCondition) query.status = currentStatusCondition;
     return await VisitorPass.findOneAndUpdate(
       query,
-      { status: resolvedStatus },
+      { $set: { status: resolvedStatus }, ...(historyItem ? { $push: { statusHistory: historyItem } } : {}) },
       { returnDocument: 'after', runValidators: true, ...(resolvedSession ? { session: resolvedSession } : {}) }
     );
   }

@@ -227,23 +227,51 @@ export const syncPermissions = async () => {
       }
     }
 
-    // 6.5b Self-healing: every community gets the default "Family Member" role.
-    // Communities created before it was added to the defaults never received it.
-    // Its baseline permissions are seeded by step 6.5c below.
+    // 6.5b Self-healing: every community gets the later-added default roles
+    // ("Family Member", "Community Staff", "Household Staff") if missing.
+    // For staff roles, match by name OR roleScope so renaming a role in live never recreates a duplicate.
+    // Baseline permissions are seeded by step 6.5c below (only when the role has 0 permissions,
+    // so admin edits in Role Builder are never overwritten).
+    const SELF_HEALED_DEFAULT_ROLES = [
+      {
+        name: 'Family Member',
+        description: 'Family member of a resident.',
+        isTenantRole: true,
+        roleScope: 'UNIT',
+        existsQuery: (orgId) => ({ orgId, name: 'Family Member' }),
+      },
+      {
+        name: 'Community Staff',
+        description: 'Community Staff (Global Staff): community complaints, maintenance, gate pass and attendance.',
+        isTenantRole: false,
+        roleScope: 'COMMUNITY_STAFF',
+        existsQuery: (orgId) => ({ orgId, $or: [{ name: 'Community Staff' }, { roleScope: 'COMMUNITY_STAFF' }] }),
+      },
+      {
+        name: 'Household Staff',
+        description: 'Unit Staff (Internal Staff): works only on units allocated by residents.',
+        isTenantRole: true,
+        roleScope: 'STAFF',
+        existsQuery: (orgId) => ({ orgId, $or: [{ name: 'Household Staff' }, { roleScope: 'STAFF' }] }),
+      },
+    ];
     const communityOrgIds = await RoleModel.distinct('orgId', { name: 'Resident Owner', orgId: { $ne: null } });
     for (const orgId of communityOrgIds) {
-      const hasFamily = await RoleModel.exists({ orgId, name: 'Family Member' });
-      if (!hasFamily) {
-        try {
-          await roleService.createRole({
-            name: 'Family Member',
-            description: 'Family member of a resident.',
-            orgId,
-            isTenantRole: true,
-          });
-          logger.info(`Self-healed missing default "Family Member" role for community ${orgId}.`);
-        } catch (err) {
-          logger.warn(`Could not create default "Family Member" role for community ${orgId}: ${err.message}`);
+      for (const roleDef of SELF_HEALED_DEFAULT_ROLES) {
+        const hasRole = await RoleModel.exists(roleDef.existsQuery(orgId));
+        if (!hasRole) {
+          try {
+            await roleService.createRole({
+              name: roleDef.name,
+              description: roleDef.description,
+              orgId,
+              isTenantRole: roleDef.isTenantRole,
+              roleScope: roleDef.roleScope,
+            });
+            logger.info(`Self-healed missing default "${roleDef.name}" role for community ${orgId}.`);
+          } catch (err) {
+            logger.warn(`Could not create default "${roleDef.name}" role for community ${orgId}: ${err.message}`);
+          }
         }
       }
     }

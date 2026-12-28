@@ -26,6 +26,8 @@ function toLegacyAmenityDoc(f) {
     archetype: f.archetype,
     code: f.code,
     location: f.location || '',
+    images: Array.isArray(f.images) ? f.images : [],
+    imageUrl: f.imageUrl || (Array.isArray(f.images) ? f.images[0] : '') || '',
     pricing: {
       baseRate: pConfig.baseRate || 0,
       pricingType: (pConfig.pricingType || 'FREE').toLowerCase(),

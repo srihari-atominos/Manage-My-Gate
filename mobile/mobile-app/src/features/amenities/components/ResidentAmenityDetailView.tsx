@@ -6,9 +6,9 @@
  * Consumed by both ResidentAmenityDetailSheet and the standalone detail route.
  */
 
+import { AmenityImage, useImageFailed } from './AmenityImage';
 import React from 'react';
-import { getImageUrl } from '@/src/utils/imageUrl';
-import { View, Image, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -49,6 +49,10 @@ export function ResidentAmenityDetailView({
 }: ResidentAmenityDetailViewProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const imageUrl =
+    Array.isArray(facility?.images) && facility.images.length > 0 ? facility.images[0] : '';
+  // Hooks must run before the early return below, or the screen crashes when the facility loads.
+  const [imageFailed, onImageError] = useImageFailed(imageUrl);
 
   if (!facility) {
     return (
@@ -70,8 +74,6 @@ export function ResidentAmenityDetailView({
     facility.timezone
   );
 
-  const imageUrl =
-    Array.isArray(facility.images) && facility.images.length > 0 ? facility.images[0] : '';
   const isMaintenance = facility.status === 'MAINTENANCE';
   const bookingRules = facility.bookingRules;
 
@@ -97,9 +99,9 @@ export function ResidentAmenityDetailView({
   const content = (
     <View className="gap-3 py-2 pb-6">
       {/* 1. Hero image with a soft navy scrim */}
-      {imageUrl ? (
+      {imageUrl && !imageFailed ? (
         <EnterView index={0} className="h-52 w-full overflow-hidden rounded-3xl bg-navy tablet:h-72">
-          <Image accessible={false} source={{ uri: getImageUrl(imageUrl) }} className="h-full w-full" resizeMode="cover" />
+          <AmenityImage uri={imageUrl} className="h-full w-full" onError={onImageError} />
           <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-16 bg-navy/30" />
         </EnterView>
       ) : null}

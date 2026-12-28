@@ -282,6 +282,14 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
         </Text>
       ) : null}
 
+      {schedule?.payAfterApproval && !isStaffBooking ? (
+        <Text testID="pay-after-approval-note" variant="muted" className="text-xs">
+          {t('amenity_booking_pay_after_approval', 'You pay nothing now. Once an admin approves, you will be asked to pay {amount}.', {
+            amount: money(Number(schedule.priceAmount || 0) + Number(schedule.depositAmount || 0), currency),
+          })}
+        </Text>
+      ) : null}
+
       {/* 4. Payment Method Selector */}
       {mustPayNow && !isHoldExpired ? (
         <View className="bg-card p-4 rounded-3xl gap-3 shadow-sm">

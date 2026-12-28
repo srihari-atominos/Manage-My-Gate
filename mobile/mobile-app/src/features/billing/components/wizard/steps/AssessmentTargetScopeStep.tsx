@@ -88,10 +88,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
   const isSpecificUsers = scopeType === 'SPECIFIC_USERS';
   const showScopeTable = isSpecificUnits || isSpecificUsers;
 
-  const displayRoles = roles && roles.length > 0 ? roles : [
-    { _id: '6ac77acd5a8b365df008a39a', id: '6ac77acd5a8b365df008a39a', name: 'Resident Owner' },
-    { _id: '6ac77acd5a8b365df008a3a0', id: '6ac77acd5a8b365df008a3a0', name: 'Resident Tenant' },
-  ];
+  const displayRoles = Array.isArray(roles) ? roles : [];
 
   const allSelected = scopeRows.length > 0 && scopeRows.every((r) => selectedIds.includes(r._id));
 
@@ -153,6 +150,11 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
         </Text>
 
         <View className="mt-1 flex-row flex-wrap gap-2">
+          {displayRoles.length === 0 && (
+            <Text className="text-xs italic text-muted-foreground">
+              No resident roles loaded yet.
+            </Text>
+          )}
           {displayRoles.map((role) => {
             const roleId = String(role._id || role.id);
             const isChecked = checkedRoles.includes(roleId);

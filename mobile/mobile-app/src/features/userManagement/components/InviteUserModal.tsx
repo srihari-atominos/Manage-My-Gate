@@ -27,6 +27,7 @@ import {
   parseBackendError,
   ValidationStatus,
 } from '@/src/utils/validation';
+import { isValidAadhaar, normalizeAadhaar } from '@/src/utils/aadhaar';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -70,6 +71,8 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
   const [departmentOther, setDepartmentOther] = useState('');
   const [departmentOtherError, setDepartmentOtherError] = useState<string | undefined>(undefined);
   const [designation, setDesignation] = useState('');
+  const [aadhaarNumber, setAadhaarNumber] = useState('');
+  const [aadhaarError, setAadhaarError] = useState<string | undefined>(undefined);
   const [staffPhoto, setStaffPhoto] = useState<StaffPhotoFile | null>(null);
   const [photoUploadFailed, setPhotoUploadFailed] = useState(false);
   const [staffCode, setStaffCode] = useState('');
@@ -174,6 +177,8 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
     setDepartmentOther('');
     setDepartmentOtherError(undefined);
     setDesignation('');
+    setAadhaarNumber('');
+    setAadhaarError(undefined);
     setStaffCode('');
     setEmailStatus('idle');
     setEmailMessage(undefined);
@@ -387,6 +392,18 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
       return;
     }
 
+    // Aadhaar Number is required for Global Staff & Unit Staff single invitations
+    if (isStaff) {
+      if (!aadhaarNumber.trim()) {
+        setAadhaarError(t('aadhaar_required', 'Aadhaar number is required'));
+        return;
+      }
+      if (!isValidAadhaar(aadhaarNumber)) {
+        setAadhaarError(t('aadhaar_invalid', 'Aadhaar number must contain exactly 12 digits'));
+        return;
+      }
+    }
+
     // Validate villa (mandatory for tenant resident roles, optional for staff)
     if (isTenantRole && !isStaff && !selectedVillaId) {
       setVillaError(t('select_villa_error', 'Please choose a villa or unit'));
@@ -431,6 +448,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
           departmentOther: department === 'Others' ? departmentOther.trim() : '',
           designation: designation.trim() || selectedRoleName,
           staffCode: staffCode.trim() || undefined,
+          aadhaarNumber: normalizeAadhaar(aadhaarNumber),
         };
       }
 
@@ -710,6 +728,12 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                       departmentOtherError={departmentOtherError}
                       designation={designation}
                       onDesignationChange={setDesignation}
+                      aadhaarNumber={aadhaarNumber}
+                      onAadhaarChange={(val) => {
+                        setAadhaarNumber(val);
+                        if (aadhaarError) setAadhaarError(undefined);
+                      }}
+                      aadhaarError={aadhaarError}
                       disabled={submitting}
                     />
                   )}

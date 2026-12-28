@@ -1,6 +1,7 @@
 import { body, param, query } from 'express-validator';
 import mongoose from 'mongoose';
 import { normalizePhone } from '../../utils/phone.utils.js';
+import { isValidAadhaar, normalizeAadhaar } from '../../utils/aadhaar.utils.js';
 
 /**
  * Validation rules for inviting a new user.
@@ -67,6 +68,33 @@ export const inviteUserRules = [
     .isString()
     .withMessage('staffCode must be a string')
     .trim(),
+  body('aadhaarNumber')
+    .optional({ nullable: true, checkFalsy: true })
+    .isString()
+    .trim()
+    .custom((value) => {
+      if (!isValidAadhaar(value)) throw new Error('Aadhaar number must contain exactly 12 digits');
+      return true;
+    })
+    .customSanitizer(normalizeAadhaar),
+  body('staffData.aadhaarNumber')
+    .optional({ nullable: true, checkFalsy: true })
+    .isString()
+    .trim()
+    .custom((value) => {
+      if (!isValidAadhaar(value)) throw new Error('Aadhaar number must contain exactly 12 digits');
+      return true;
+    })
+    .customSanitizer(normalizeAadhaar),
+  body('staffData.authorId')
+    .optional({ nullable: true, checkFalsy: true })
+    .isString()
+    .trim()
+    .custom((value) => {
+      if (!isValidAadhaar(value)) throw new Error('Aadhaar number must contain exactly 12 digits');
+      return true;
+    })
+    .customSanitizer(normalizeAadhaar),
 ];
 
 /**

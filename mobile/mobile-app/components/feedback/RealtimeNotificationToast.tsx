@@ -1,7 +1,7 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useEffect, useState } from 'react';
 import { View, Pressable, Image } from 'react-native';
-import Animated, { FadeOutUp, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeOutUp } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import {
   X,
@@ -17,7 +17,7 @@ import { NotificationItemData } from '@/src/features/notification/services/notif
 import { resolveVisitorPhotoUrl } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme/useTheme';
-import { enter } from '@/lib/theme/motion';
+import { enter, unlessReducedMotion } from '@/lib/theme/motion';
 import { motion } from '@/lib/theme/tokens';
 
 export interface RealtimeNotificationToastProps {
@@ -84,7 +84,7 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
   return (
     <Animated.View
       entering={enter.drop()}
-      exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
+      exiting={unlessReducedMotion(FadeOutUp.duration(motion.duration.base))}
       className={cn(
         'mx-4 my-2 rounded-3xl bg-popover border border-border shadow-xl',
         className

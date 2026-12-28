@@ -155,5 +155,39 @@ describe('Role Builder — Community Directory & Notes Dynamic Permissions', () 
     expect(adminPreset?.permissions).toContain('visitor:admin');
     expect(adminPreset?.permissions).toContain('directory:read');
     expect(adminPreset?.permissions).toContain('directory:notes');
+
+    const communityStaffPreset = COMMUNITY_DEFAULT_ROLE_PRESETS.find((p) => p.name === 'Community Staff');
+    expect(communityStaffPreset?.roleScope).toBe('COMMUNITY_STAFF');
+    expect(communityStaffPreset?.isTenantRole).toBe(false);
+    expect(communityStaffPreset?.permissions).toEqual([
+      'complaints:assignee',
+      'directory:read',
+      'directory:notes',
+    ]);
+
+    const householdStaffPreset = COMMUNITY_DEFAULT_ROLE_PRESETS.find((p) => p.name === 'Household Staff');
+    expect(householdStaffPreset?.roleScope).toBe('STAFF');
+    expect(householdStaffPreset?.isTenantRole).toBe(true);
+    expect(householdStaffPreset?.permissions).toEqual([
+      'staff:view_own',
+      'complaints:assignee',
+      'directory:read',
+      'directory:notes',
+    ]);
+
+    const communityStaffScope = ROLE_SCOPE_OPTIONS.find((o) => o.value === 'COMMUNITY_STAFF');
+    expect(communityStaffScope?.defaultPermissions).toEqual([
+      'complaints:assignee',
+      'directory:read',
+      'directory:notes',
+    ]);
+
+    const unitStaffScope = ROLE_SCOPE_OPTIONS.find((o) => o.value === 'STAFF');
+    expect(unitStaffScope?.defaultPermissions).toEqual([
+      'staff:view_own',
+      'complaints:assignee',
+      'directory:read',
+      'directory:notes',
+    ]);
   });
 });

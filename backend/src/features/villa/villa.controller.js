@@ -1,4 +1,5 @@
 import villaService from './villa.services.js';
+import { getDuesForUnitResident, buildNoDuesCertificate } from './residentDues.service.js';
 import ExcelJS from 'exceljs';
 
 const UNIT_ADMIN_PERMISSIONS = new Set([
@@ -273,11 +274,37 @@ export class VillaController {
     }
   }
 
+  async getResidentDues(req, res, next) {
+    try {
+      const { id, userId } = req.params;
+      const dues = await getDuesForUnitResident(id, userId, req.tenant.orgId);
+      res.success(dues, 'Resident dues fetched successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async downloadNoDuesCertificate(req, res, next) {
+    try {
+      const { id, userId } = req.params;
+      const { filename, buffer } = await buildNoDuesCertificate(id, userId, req.tenant.orgId);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(buffer);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async removeResident(req, res, next) {
     try {
       const { id, userId } = req.params;
       const orgId = req.tenant.orgId;
-      const villa = await villaService.removeResident(id, userId, orgId);
+      const villa = await villaService.removeResident(id, userId, orgId, {
+        acknowledgeDues: req.query.acknowledgeDues === 'true',
+        reason: String(req.query.reason || '').slice(0, 500),
+        actorId: req.user?.id || req.user?._id || null,
+      });
       res.success(villa, 'Resident removed successfully');
     } catch (error) {
       next(error);

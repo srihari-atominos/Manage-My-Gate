@@ -60,6 +60,8 @@ export const FEATURE_GUIDE_TEXT: Record<string, string> = {
     'The team and outside vendors who fix problems, with their trade and contact details, ready to be assigned to tickets.',
   complaints_assignee:
     'For staff: the tickets assigned to you. Start the work, add notes and photos, and mark it complete.',
+  complaints_issue_reports:
+    'For admins: read-only inbox of app bugs, feature requests, and support inquiries residents submitted from Contact Support.',
 
   // Community engagement
   community_engagement:

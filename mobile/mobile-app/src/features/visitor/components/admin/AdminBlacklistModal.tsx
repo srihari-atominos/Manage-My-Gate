@@ -1,6 +1,7 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
-import { View, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions } from 'react-native';
+import { View, Modal, TouchableOpacity, Pressable, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -12,6 +13,7 @@ import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { validatePhone } from '@/src/utils/validation';
 import { useTheme } from '@/lib/theme';
 import { type VisitorPhotoFile, VisitorPhotoCapture } from '../guard/VisitorPhotoCapture';
+import { isValidAadhaar, normalizeAadhaar } from '@/src/utils/aadhaar';
 
 interface AdminBlacklistModalProps {
   visible: boolean;
@@ -63,8 +65,11 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
     }
 
     setError(null);
+    const normalizedId = idProofNumber.trim()
+      ? (isValidAadhaar(idProofNumber) ? normalizeAadhaar(idProofNumber) : idProofNumber.trim())
+      : undefined;
     try {
-      await onSubmit({ visitorName, phone, idProofNumber, reason, photo });
+      await onSubmit({ visitorName, phone, idProofNumber: normalizedId, reason, photo });
       setVisitorName('');
       setPhone('');
       setIdProofNumber('');
@@ -78,9 +83,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="fade" transparent statusBarTranslucent={true} onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={0}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
@@ -188,7 +191,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

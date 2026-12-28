@@ -7,6 +7,8 @@
  *   ADVANCE     — a fixed ₹ or % advance is paid when booking; the balance is paid
  *                 online before the slot or collected at the gate.
  *   PAY_AT_GATE — nothing is paid online for the price; it is collected at the gate.
+ * On a facility that needs approval, collectWhen AFTER_APPROVAL moves the whole payment to
+ * after the admin approves.
  * A refundable security deposit is always collected with the booking payment.
  */
 
@@ -24,8 +26,13 @@ export const paymentPolicyOf = (facility) => {
     mode,
     advanceType: ADVANCE_TYPES.includes(p.advanceType) ? p.advanceType : 'PERCENT',
     advanceValue: Math.max(0, Number(p.advanceValue) || 0),
+    collectWhen: p.collectWhen === 'AFTER_APPROVAL' ? 'AFTER_APPROVAL' : 'AT_BOOKING',
   };
 };
+
+/** Whether bookings of this facility wait for an admin's approval. */
+export const facilityNeedsApproval = (facility) =>
+  Boolean(facility?.requiresApproval || facility?.approvalWorkflow?.requireAdminApproval);
 
 /**
  * @param {Object} facility
@@ -44,13 +51,19 @@ export const computeAmountSchedule = (facility, pricing) => {
   else if (policy.advanceType === 'FIXED') advancePaise = Math.min(pricePaise, toPaise(policy.advanceValue));
   else advancePaise = Math.min(pricePaise, Math.round((pricePaise * Math.min(100, policy.advanceValue)) / 100));
 
+  // "Pay after approval": nothing is taken when booking. The resident pays the whole amount
+  // (advance, deposit and balance) once an admin has approved.
+  const payAfterApproval = policy.collectWhen === 'AFTER_APPROVAL' && facilityNeedsApproval(facility);
+  const dueNowPaise = payAfterApproval ? 0 : advancePaise + depositPaise;
+
   return {
     mode: policy.mode,
     priceAmount: toRupees(pricePaise),
     depositAmount: toRupees(depositPaise),
     advanceAmount: toRupees(advancePaise),
-    dueNowAmount: toRupees(advancePaise + depositPaise),
+    dueNowAmount: toRupees(dueNowPaise),
     balanceAmount: toRupees(pricePaise - advancePaise),
+    payAfterApproval,
   };
 };
 

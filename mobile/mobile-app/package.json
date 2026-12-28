@@ -1,7 +1,7 @@
 {
   "name": "mobile-app",
   "main": "./index.js",
-  "version": "1.0.12",
+  "version": "1.0.15",
   "scripts": {
     "start": "node --max-old-space-size=8192 node_modules/expo/bin/cli start --go -c",
     "dev": "node --max-old-space-size=8192 node_modules/expo/bin/cli start --go -c",
@@ -153,6 +153,15 @@
   "reanimated": {
     "staticFeatureFlags": {
       "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
+    }
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          ".*"
+        ]
+      }
     }
   }
 }

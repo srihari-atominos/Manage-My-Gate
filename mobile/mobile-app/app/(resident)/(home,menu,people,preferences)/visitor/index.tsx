@@ -23,8 +23,6 @@ import { ExtendedVisitorPass, PassTypeKey } from '@/src/features/visitor/mocks/v
 import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
 import { mapBackendPassToHistoryItem } from '@/src/features/visitor/utils/mapBackendPassToHistoryItem';
 import i18n, { useTranslation } from '@/src/utils/i18n';
-import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { ShieldCheck, Plus } from 'lucide-react-native';
 import { useResponsive, EnterView, enter, sizes } from '@/lib/theme';
 
@@ -36,7 +34,6 @@ export default function VisitorDashboardScreen() {
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const { t } = useTranslation();
-  const { user } = useAuth();
   const { gutter, isTablet } = useResponsive();
 
   const { dashboard, fetchDashboardData, activeVisitors, fetchActiveVisitors } = useVisitorPass();
@@ -98,11 +95,6 @@ export default function VisitorDashboardScreen() {
     },
   ];
 
-  const canUseGateConsole = isFeatureAllowedForUser(
-    { id: 'visitor_gate_console', permission: 'visitor:gate_console' },
-    user
-  );
-
   const actionLabel = (id: string, name: string) => i18n.t(id, name) || i18n.translateText(name);
   const openRoute = (route: string) => ({
     onPress: () => router.push(route as any),
@@ -110,13 +102,6 @@ export default function VisitorDashboardScreen() {
   });
 
   const visitorActions: VisitorIconAction[] = [
-    ...(canUseGateConsole ? [{
-      id: 'gate_console',
-      label: actionLabel('gate_console', t('gate_console', 'Gate Console')),
-      iconName: 'DoorOpen',
-      tone: 'primary',
-      ...openRoute('/(resident)/visitor/gate-console'),
-    } as VisitorIconAction] : []),
     {
       id: 'history',
       label: actionLabel('history', t('history_logs', 'History Logs')),

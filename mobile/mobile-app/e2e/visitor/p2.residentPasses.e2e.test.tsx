@@ -2,7 +2,7 @@
  * P2 — Resident pass management: list, details, share, revoke.
  */
 import React from 'react';
-import { Share } from 'react-native';
+import { Linking, Share } from 'react-native';
 import { fireEvent, waitFor, within } from '@testing-library/react-native';
 import ResidentPassesScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/resident-passes';
 import { renderScreen } from '../helpers/render';
@@ -57,17 +57,21 @@ describe('P2 resident passes — list, details, share, revoke', () => {
   it('opens pass details with the entry code and shares a message containing it', async () => {
     await signInAs('residentA');
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as any);
+    // No picture sharing and no WhatsApp on this phone: the pass must still go out through the share sheet.
+    const openUrl = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('not installed'));
     const view = await renderScreen(<ResidentPassesScreen />);
 
     await tap(view, 'Meera Visitor');
     expect(await view.findByText(mine.shortKey)).toBeOnTheScreen();
 
-    await tap(view, 'Share Pass');
+    await tap(view, 'Share Visitor Pass');
     await waitFor(() => expect(share).toHaveBeenCalled());
     const shared = JSON.stringify(share.mock.calls[0][0]);
     expect(shared).toContain(mine.shortKey);
     expect(shared).toContain('Meera Visitor');
+    expect(openUrl).toHaveBeenCalledWith(expect.stringMatching(/^whatsapp:/));
     share.mockRestore();
+    openUrl.mockRestore();
   });
 
   it('revokes a pass: backend marks it revoked, deletes its entry code, and records who did it', async () => {

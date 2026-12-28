@@ -35,7 +35,7 @@ export const E2E_RAZORPAY = { keyId: 'rzp_test_amenity_e2e', keySecret: 'amenity
 export const E2E_PASSWORD = 'E2e@Test1234';
 
 // Amenity tiers mirror the Role Builder tiers (mobile useRoleForm.ts AMENITY_V2_TIER_PERMISSIONS).
-const AMENITY_ADMIN = ['amenities', 'admin_calander', 'maintenance', 'settings', 'dashboard', 'ledgers'].map((a) => `amenities:${a}`);
+const AMENITY_ADMIN = ['master', 'admin_calendar', 'booking_queue', 'maintenance', 'settings', 'dashboard', 'ledgers'].map((a) => `amenities:${a}`);
 const AMENITY_RESIDENT = ['discover', 'my_booking', 'wallet'].map((a) => `amenities:${a}`);
 const AMENITY_GUARD = ['scanner', 'security_logs'].map((a) => `amenities:${a}`);
 

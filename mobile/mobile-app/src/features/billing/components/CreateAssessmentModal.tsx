@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useTheme } from '@/lib/theme/useTheme';
-import { View, Modal, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { View, Modal, TouchableOpacity, Alert, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
@@ -43,6 +45,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
   onSuccess,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [type, setType] = useState('RECURRING');
   const [billingCycle, setBillingCycle] = useState('MONTHLY');
@@ -161,8 +164,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={false} animationType="slide" onRequestClose={handleModalClose}>
       <KeyboardLiftContext.Provider value>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
@@ -286,7 +288,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
             </KeyboardAwareScrollView>
 
             {/* Modal Bottom Action Footer */}
-            <View className="flex-row items-center justify-end gap-3 border-t border-border px-5 py-4">
+            <View className="flex-row items-center justify-end gap-3 border-t border-border px-5 pt-4" style={{ paddingBottom: Math.max(insets.bottom, 16) }}>
               <Button variant="outline" onPress={handleModalClose} disabled={isSubmitting}>
                 Cancel
               </Button>
@@ -301,7 +303,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
       </KeyboardLiftContext.Provider>
     </Modal>
   );

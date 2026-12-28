@@ -5,6 +5,7 @@ import { TextInput } from '@/components/forms/TextInput';
 import { useTranslation } from '@/src/utils/i18n';
 import { StaffPhotoPicker } from './StaffPhotoPicker';
 import type { StaffPhotoFile } from '../services/staffService';
+import { formatAadhaarInput } from '@/src/utils/aadhaar';
 
 export const STAFF_DEPARTMENTS = ['Electrical', 'Plumbing', 'Housekeeping', 'Security', 'Carpentry', 'Others'] as const;
 export const STAFF_TYPES = ['In-House Staff', 'External Vendor', 'Community Staff'] as const;
@@ -19,6 +20,9 @@ interface StaffInviteDetailsSectionProps {
   departmentOtherError?: string;
   designation: string;
   onDesignationChange: (value: string) => void;
+  aadhaarNumber?: string;
+  onAadhaarChange?: (value: string) => void;
+  aadhaarError?: string;
   disabled?: boolean;
 }
 
@@ -43,6 +47,9 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
   departmentOtherError,
   designation,
   onDesignationChange,
+  aadhaarNumber = '',
+  onAadhaarChange,
+  aadhaarError,
   disabled = false,
 }) => {
   const { t } = useTranslation();
@@ -106,6 +113,25 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
           editable={!disabled}
         />
       </View>
+
+      {/* Aadhaar Number (Required for Global & Unit Staff invitations) */}
+      {onAadhaarChange ? (
+        <View>
+          <TextInput
+            label={t('aadhaar_number', 'Aadhaar Number')}
+            placeholder="1234 5678 9012"
+            value={formatAadhaarInput(aadhaarNumber)}
+            onChangeText={(text) => onAadhaarChange(formatAadhaarInput(text))}
+            keyboardType="number-pad"
+            maxLength={14}
+            required
+            error={aadhaarError}
+            helperText={t('aadhaar_staff_helper', '12-digit government ID stored for staff verification')}
+            inputClassName="font-mono text-sm"
+            editable={!disabled}
+          />
+        </View>
+      ) : null}
     </View>
   );
 };

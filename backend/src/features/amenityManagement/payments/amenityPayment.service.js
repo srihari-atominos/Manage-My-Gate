@@ -61,6 +61,9 @@ export class AmenityPaymentService {
       if (!['CONFIRMED', 'PENDING_APPROVAL'].includes(reservation.bookingStatus)) {
         throw new HttpError(400, 'This booking is no longer active.');
       }
+      if (reservation.amountSchedule?.payAfterApproval && reservation.approvalStatus === 'PENDING_REVIEW') {
+        throw new HttpError(400, 'Payment opens once your booking is approved.');
+      }
       const due = round2(reservation.balanceAmount);
       if (due <= 0) throw new HttpError(400, 'Nothing is left to pay on this booking.');
       if (amount !== undefined && Math.abs(Number(amount) - due) > 0.01) {
@@ -120,7 +123,54 @@ export class AmenityPaymentService {
       },
       { returnDocument: 'after', session: session || undefined }
     );
-    return updated;
+    return this._releaseHeldPass(updated, session);
+  }
+
+  /**
+   * "Pay after approval": an approved booking has no pass until it is paid in full. The first
+   * payment that clears the balance issues it. Claiming the access status first keeps a repeated
+   * or concurrent payment from issuing a second pass.
+   */
+  async _releaseHeldPass(reservation, session) {
+    if (
+      !reservation?.amountSchedule?.payAfterApproval ||
+      Number(reservation.balanceAmount) > 0 ||
+      reservation.approvalStatus !== 'APPROVED' ||
+      reservation.bookingStatus !== 'CONFIRMED'
+    ) {
+      return reservation;
+    }
+    const Reservation = mongoose.model('AmenityReservation');
+    const claimed = await Reservation.findOneAndUpdate(
+      { _id: reservation._id, accessStatus: { $ne: 'PASS_GENERATED' } },
+      { $set: { accessStatus: 'PASS_GENERATED' } },
+      { returnDocument: 'after', session: session || undefined }
+    );
+    if (!claimed) return reservation;
+
+    const { default: amenityAccessPassService } = await import('../passes/amenityAccessPass.service.js');
+    const { default: amenityOutboxEventRepository } = await import('../outbox/amenityOutboxEvent.repository.js');
+    const { pass } = await amenityAccessPassService.issueAccessPass(
+      {
+        orgId: claimed.orgId,
+        reservationId: claimed._id,
+        passType: 'QR_DYNAMIC',
+        validFrom: claimed.effectiveStartDateTime,
+        validUntil: claimed.effectiveEndDateTime,
+      },
+      session
+    );
+    await amenityOutboxEventRepository.createEvent(
+      {
+        orgId: claimed.orgId,
+        eventType: 'GATE_PASS_ISSUED',
+        aggregateId: pass._id,
+        aggregateType: 'AmenityAccessPass',
+        payload: { passId: pass._id, reservationId: claimed._id, residentId: idOf(claimed.residentId) },
+      },
+      session
+    );
+    return claimed;
   }
 
   /**

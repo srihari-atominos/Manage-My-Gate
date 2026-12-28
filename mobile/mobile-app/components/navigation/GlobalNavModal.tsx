@@ -78,8 +78,8 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
       defaultTitle: 'COMMUNITY & DIRECTORY',
       items: [
         { id: 'cd-engagement', labelKey: 'community_engagement', defaultLabel: 'Community Engagement', route: '/(resident)/community-engagement', icon: Megaphone, permission: 'notices:polls' },
-        { id: 'cd-directory', labelKey: 'community_directory', defaultLabel: 'Community Directory', route: '/(resident)/directory/index', icon: Users, permission: 'directory:read' },
-        { id: 'cd-notes', labelKey: 'all_community_notes', defaultLabel: 'All Community Notes', route: '/(resident)/notes/index', icon: Sparkles, permission: 'directory:notes' },
+        { id: 'cd-directory', labelKey: 'community_directory', defaultLabel: 'Community Directory', route: '/(resident)/directory', icon: Users, permission: 'directory:read' },
+        { id: 'cd-notes', labelKey: 'all_community_notes', defaultLabel: 'All Community Notes', route: '/(resident)/notes', icon: Sparkles, permission: 'directory:notes' },
       ],
     },
     {
@@ -121,7 +121,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
       titleKey: 'nav_billing_invoices',
       defaultTitle: 'BILLING & INVOICES',
       items: [
-        { id: 'b-main', labelKey: 'feature_billing_dashboard_name', defaultLabel: 'Billing Center', route: '/(resident)/billing', icon: Receipt, permission: 'billing:billing_hub' },
+        { id: 'b-main', labelKey: 'feature_billing_dashboard_name', defaultLabel: 'Billing Center', route: '/(resident)/admin/billing', icon: Receipt, permission: 'billing:billing_hub' },
         { id: 'b-dues', labelKey: 'feature_billing_my_dues_name', defaultLabel: 'My Outstanding Dues', route: '/(resident)/billing/my-dues', icon: Receipt },
         { id: 'community_finance', labelKey: 'community_finance', defaultLabel: 'Community Finance', route: '/(resident)/admin/billing/community-finance', icon: LineChart, permission: 'billing:dashboard' },
       ],

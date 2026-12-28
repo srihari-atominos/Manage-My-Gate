@@ -23,6 +23,7 @@ import { useComplaints } from '../hooks/useComplaints';
 import { SimilarComplaints } from './SimilarComplaints';
 import complaintService from '../services/complaintService';
 import { parseBackendError } from '@/src/utils/validation';
+import { useFormErrorFocus } from '@/src/hooks/useFormErrorFocus';
 
 const CATEGORY_OPTIONS = [
   { label: 'Plumbing (Leaks, Pipes, Taps)', value: 'Plumbing' },
@@ -69,6 +70,8 @@ export function RaiseTicketForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [successModalOpen, setSuccessModalOpen] = useState(false);
   const [createdTicketId, setCreatedTicketId] = useState<string | null>(null);
+  const { scrollViewRef, setFieldRef, setInputRef, focusFirstError, scrollToField, lastErrorField } =
+    useFormErrorFocus();
 
   const {
     control,
@@ -168,11 +171,20 @@ export function RaiseTicketForm() {
       subtitle="Report a maintenance issue or community incident"
       iconName="PlusCircle"
     >
-      <ScrollContainer contentContainerStyle={{ paddingVertical: 16, paddingBottom: 110 }}>
+      <ScrollContainer
+        ref={scrollViewRef}
+        contentContainerStyle={{ paddingVertical: 16, paddingBottom: 110 }}
+      >
         <ResponsiveContainer size="form">
         {/* Error Banner */}
         {submitError || error ? (
-          <View className="mb-4">
+          <PressableScale
+            className="mb-4"
+            onPress={() => {
+              if (lastErrorField) scrollToField(lastErrorField);
+            }}
+            disabled={!lastErrorField}
+          >
             <ErrorBanner
               message={submitError || error || 'An error occurred'}
               onDismiss={() => {
@@ -180,7 +192,7 @@ export function RaiseTicketForm() {
                 clearErrors();
               }}
             />
-          </View>
+          </PressableScale>
         ) : null}
 
         <SimilarComplaints title={typedTitle || ''} category={selectedCategory} />
@@ -190,22 +202,24 @@ export function RaiseTicketForm() {
           <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Issue Classification</Text>
 
           {/* Category Dropdown */}
-          <Controller
-            control={control}
-            name="category"
-            render={({ field: { onChange, value } }) => (
-              <DropdownSelect
-                label="Maintenance Category *"
-                options={CATEGORY_OPTIONS}
-                value={value}
-                onValueChange={onChange}
-                error={errors.category?.message}
-              />
-            )}
-          />
+          <View ref={setFieldRef('category')} collapsable={false}>
+            <Controller
+              control={control}
+              name="category"
+              render={({ field: { onChange, value } }) => (
+                <DropdownSelect
+                  label="Maintenance Category *"
+                  options={CATEGORY_OPTIONS}
+                  value={value}
+                  onValueChange={onChange}
+                  error={errors.category?.message}
+                />
+              )}
+            />
+          </View>
 
           {/* Priority Level Selector */}
-          <View className="gap-2">
+          <View ref={setFieldRef('priority')} collapsable={false} className="gap-2">
             <Text className="text-xs font-semibold text-foreground">Priority Level *</Text>
             <View className="flex-row gap-2">
               {PRIORITY_OPTIONS.map((p) => {
@@ -243,41 +257,44 @@ export function RaiseTicketForm() {
           <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Incident Details</Text>
 
           {/* Title Input */}
-          <Controller
-            control={control}
-            name="title"
-            render={({ field: { onChange, onBlur, value } }) => {
-              const trimmedLen = (value || '').trim().length;
-              let status: 'idle' | 'incomplete' | 'valid' | 'invalid' = 'idle';
-              let helperText: string | undefined = undefined;
+          <View ref={setFieldRef('title')} collapsable={false}>
+            <Controller
+              control={control}
+              name="title"
+              render={({ field: { onChange, onBlur, value } }) => {
+                const trimmedLen = (value || '').trim().length;
+                let status: 'idle' | 'incomplete' | 'valid' | 'invalid' = 'idle';
+                let helperText: string | undefined = undefined;
 
-              if (errors.title?.message) {
-                status = 'invalid';
-              } else if (trimmedLen > 0 && trimmedLen < 5) {
-                status = 'incomplete';
-                helperText = `${trimmedLen}/5 characters (at least 5 required)`;
-              } else if (trimmedLen >= 5) {
-                status = 'valid';
-                helperText = `${(value || '').length}/100 characters`;
-              }
+                if (errors.title?.message) {
+                  status = 'invalid';
+                } else if (trimmedLen > 0 && trimmedLen < 5) {
+                  status = 'incomplete';
+                  helperText = `${trimmedLen}/5 characters (at least 5 required)`;
+                } else if (trimmedLen >= 5) {
+                  status = 'valid';
+                  helperText = `${(value || '').length}/100 characters`;
+                }
 
-              return (
-                <TextInput
-                  label="Issue Title"
-                  required
-                  placeholder="E.g., Water leakage under bathroom sink"
-                  value={value}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  status={status}
-                  helperText={helperText}
-                  error={errors.title?.message}
-                  clearable
-                  onClear={() => onChange('')}
-                />
-              );
-            }}
-          />
+                return (
+                  <TextInput
+                    ref={setInputRef('title')}
+                    label="Issue Title"
+                    required
+                    placeholder="E.g., Water leakage under bathroom sink"
+                    value={value}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    status={status}
+                    helperText={helperText}
+                    error={errors.title?.message}
+                    clearable
+                    onClear={() => onChange('')}
+                  />
+                );
+              }}
+            />
+          </View>
 
           {/* Location Input */}
           <Controller
@@ -296,42 +313,45 @@ export function RaiseTicketForm() {
           />
 
           {/* Description Input */}
-          <Controller
-            control={control}
-            name="description"
-            render={({ field: { onChange, onBlur, value } }) => {
-              const trimmedLen = (value || '').trim().length;
-              let status: 'idle' | 'incomplete' | 'valid' | 'invalid' = 'idle';
-              let helperText: string | undefined = undefined;
+          <View ref={setFieldRef('description')} collapsable={false}>
+            <Controller
+              control={control}
+              name="description"
+              render={({ field: { onChange, onBlur, value } }) => {
+                const trimmedLen = (value || '').trim().length;
+                let status: 'idle' | 'incomplete' | 'valid' | 'invalid' = 'idle';
+                let helperText: string | undefined = undefined;
 
-              if (errors.description?.message) {
-                status = 'invalid';
-              } else if (trimmedLen > 0 && trimmedLen < 10) {
-                status = 'incomplete';
-                helperText = `${trimmedLen}/10 characters (at least 10 required)`;
-              } else if (trimmedLen >= 10) {
-                status = 'valid';
-                helperText = `${(value || '').length} characters`;
-              }
+                if (errors.description?.message) {
+                  status = 'invalid';
+                } else if (trimmedLen > 0 && trimmedLen < 10) {
+                  status = 'incomplete';
+                  helperText = `${trimmedLen}/10 characters (at least 10 required)`;
+                } else if (trimmedLen >= 10) {
+                  status = 'valid';
+                  helperText = `${(value || '').length} characters`;
+                }
 
-              return (
-                <TextInput
-                  label="Detailed Description"
-                  required
-                  placeholder="Describe the issue, when it started, and any immediate hazards..."
-                  value={value}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  multiline
-                  numberOfLines={4}
-                  className="min-h-[6.25rem] text-start"
-                  status={status}
-                  helperText={helperText}
-                  error={errors.description?.message}
-                />
-              );
-            }}
-          />
+                return (
+                  <TextInput
+                    ref={setInputRef('description')}
+                    label="Detailed Description"
+                    required
+                    placeholder="Describe the issue, when it started, and any immediate hazards..."
+                    value={value}
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    multiline
+                    numberOfLines={4}
+                    className="min-h-[6.25rem] text-start"
+                    status={status}
+                    helperText={helperText}
+                    error={errors.description?.message}
+                  />
+                );
+              }}
+            />
+          </View>
         </View>
 
         {/* Section 3: Photo Attachments */}
@@ -367,7 +387,16 @@ export function RaiseTicketForm() {
         <Button
           variant="default"
           className="flex-1 ms-2"
-          onPress={() => void handleSubmit(onSubmit)()}
+          onPress={() =>
+            void handleSubmit(onSubmit, (invalidErrors) => {
+              focusFirstError(invalidErrors as Record<string, unknown>, [
+                'category',
+                'priority',
+                'title',
+                'description',
+              ]);
+            })()
+          }
           loading={isSubmitting}
           disabled={isSubmitting}
         >

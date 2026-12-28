@@ -505,6 +505,9 @@ export class AmenityReservationService {
         throw new HttpError(400, 'This booking is no longer active');
       }
       if (Number(reservation.balanceAmount) <= 0) throw new HttpError(400, 'Nothing is left to pay on this booking');
+      if (reservation.amountSchedule?.payAfterApproval && reservation.approvalStatus === 'PENDING_REVIEW') {
+        throw new HttpError(400, 'Payment opens once your booking is approved.');
+      }
       return amenityPaymentService.payFromWallet(
         { reservation, amount: reservation.balanceAmount, purpose: 'BALANCE', userId: payerId },
         trx
@@ -980,8 +983,12 @@ export class AmenityReservationService {
     if (action === 'APPROVED') {
       // Any outstanding balance is collected before check-in, so approval always confirms.
       const shouldConfirm = true;
+      // "Pay after approval": the slot is confirmed now, but the pass waits until the resident has
+      // paid in full (see AmenityPaymentService.applySettledPayment).
+      const holdPassUntilPaid =
+        Boolean(reservation.amountSchedule?.payAfterApproval) && Number(reservation.balanceAmount) > 0;
       const bookingStatus = shouldConfirm ? 'CONFIRMED' : 'PENDING_APPROVAL';
-      const accessStatus = shouldConfirm ? 'PASS_GENERATED' : 'NOT_APPLICABLE';
+      const accessStatus = shouldConfirm && !holdPassUntilPaid ? 'PASS_GENERATED' : 'NOT_APPLICABLE';
 
       await amenityReservationRepository.appendApprovalHistory(
         reservationId,
@@ -1009,33 +1016,35 @@ export class AmenityReservationService {
 
       // Only generate pass and emit confirmation events when fully confirmed (paid or free)
       if (shouldConfirm) {
-        const passResult = await amenityAccessPassService.issueAccessPass(
-          {
-            orgId,
-            reservationId: reservation._id,
-            passType: 'QR_DYNAMIC',
-            validFrom: reservation.effectiveStartDateTime,
-            validUntil: reservation.effectiveEndDateTime,
-          },
-          session
-        );
-        pass = passResult.pass;
-        rawToken = passResult.rawToken;
-
-        await amenityOutboxEventRepository.createEvent(
-          {
-            orgId,
-            eventType: 'GATE_PASS_ISSUED',
-            aggregateId: pass._id,
-            aggregateType: 'AmenityAccessPass',
-            payload: {
-              passId: pass._id,
+        if (!holdPassUntilPaid) {
+          const passResult = await amenityAccessPassService.issueAccessPass(
+            {
+              orgId,
               reservationId: reservation._id,
-              residentId: reservation.residentId,
+              passType: 'QR_DYNAMIC',
+              validFrom: reservation.effectiveStartDateTime,
+              validUntil: reservation.effectiveEndDateTime,
             },
-          },
-          session
-        );
+            session
+          );
+          pass = passResult.pass;
+          rawToken = passResult.rawToken;
+
+          await amenityOutboxEventRepository.createEvent(
+            {
+              orgId,
+              eventType: 'GATE_PASS_ISSUED',
+              aggregateId: pass._id,
+              aggregateType: 'AmenityAccessPass',
+              payload: {
+                passId: pass._id,
+                reservationId: reservation._id,
+                residentId: reservation.residentId,
+              },
+            },
+            session
+          );
+        }
 
         await amenityOutboxEventRepository.createEvent(
           {
@@ -1047,6 +1056,8 @@ export class AmenityReservationService {
               reservationId: reservation._id,
               reservationNumber: reservation.reservationNumber,
               residentId: reservation.residentId,
+              payAfterApproval: Boolean(reservation.amountSchedule?.payAfterApproval),
+              balanceAmount: reservation.balanceAmount,
             },
           },
           session

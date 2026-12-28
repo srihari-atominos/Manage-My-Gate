@@ -1,4 +1,5 @@
 import React from 'react'
+import { formatAadhaarDisplay } from '../../../utils/aadhaar'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   CModal,
@@ -95,7 +96,7 @@ export const GlobalGateApprovalModal = () => {
             <div>
               <strong>ID Proof:</strong>{' '}
               <span className="text-muted">
-                {idProofType}: {idProofNumber}
+                {idProofType}: {formatAadhaarDisplay(idProofNumber, { canViewFull: false })}
               </span>
             </div>
           )}

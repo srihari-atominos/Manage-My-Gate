@@ -7,6 +7,7 @@ import { fireEvent, waitFor } from '@testing-library/react-native';
 import CommunityPassesScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/community-passes';
 import BlacklistScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/blacklist';
 import AdminAnalyticsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/analytics';
+import AdminWalkInConsoleScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/admin/walk-in-console';
 import WalkInApprovalsScreen from '@/app/(resident)/(home,menu,people,preferences)/visitor/walk-ins';
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor, store } from '../helpers/session';
@@ -28,8 +29,10 @@ describe('P6 admin console', () => {
 
     expect(await view.findByText('Comm Alpha')).toBeOnTheScreen();
     expect(view.getByText('Comm Beta')).toBeOnTheScreen();
-    expect(view.getByText(new RegExp(`Code: ${alpha.shortKey}|${alpha.shortKey}`))).toBeOnTheScreen();
-    expect(view.getByText(new RegExp(`Code: ${beta.shortKey}|${beta.shortKey}`))).toBeOnTheScreen();
+    // The card identifies the visitor by villa and phone; the entry code is in the details.
+    await tap(view, 'Comm Alpha');
+    expect(await view.findByText(alpha.shortKey)).toBeOnTheScreen();
+    expect(view.queryByText(beta.shortKey)).toBeNull();
   });
 
   it('admin revokes a resident’s pass with one confirmation, recorded with a reason', async () => {
@@ -53,7 +56,7 @@ describe('P6 admin console', () => {
     it('lists every entry, not just the first page', async () => {
       await (await collection('blacklists')).deleteMany({ orgId: orgA() });
       for (let i = 1; i <= 12; i++) {
-        const res = await apiAs('adminA', 'POST', '/blacklist', { orgId: actor('adminA').orgId, name: `Listed ${i}`, reason: 'Test' });
+        const res = await apiAs('adminA', 'POST', '/blacklist', { orgId: actor('adminA').orgId, name: `Listed ${i}`, phone: `98765001${String(i).padStart(2, '0')}`, reason: 'Test' });
         expect(res.status).toBe(201);
       }
       await signInAs('adminA');
@@ -85,6 +88,7 @@ describe('P6 admin console', () => {
 
       await tap(view, 'Add Entry');
       await typeInto(view, 'e.g. Alexander Wright', 'Barred Barry');
+      await typePhone(view, 'blacklist-phone', '9877777777');
       await typeInto(view, 'Describe reason for restricting entry...', 'Again');
       await tap(view, 'Add to Blacklist');
       await waitFor(() => expect(lastCall('POST', '/blacklist')?.status).toBe(400));
@@ -98,11 +102,38 @@ describe('P6 admin console', () => {
     });
   });
 
+  it('admin registers a walk-in: refused for a blacklisted number, then sent to the host with the phone number', async () => {
+    const banned = await apiAs('adminA', 'POST', '/blacklist', { orgId: actor('adminA').orgId, name: 'Banned Bala', phone: '9877000001', reason: 'Trespass' });
+    expect(banned.status).toBe(201);
+    await signInAs('adminA');
+    const view = await renderScreen(<AdminWalkInConsoleScreen />);
+
+    await tap(view, 'Register');
+    await tap(view, 'Select Unit');
+    const rows = await view.findAllByText(/^Villa A-102\b/);
+    await fireEvent.press(rows[rows.length - 1]);
+    await typeInto(view, 'e.g. Alexander Wright', 'Desk Deepa');
+    await typePhone(view, 'admin-walkin-phone', '9877000001');
+    await fireEvent.press(view.getByLabelText('Dispatch Resident Push Notification'));
+    expect(await view.findByText(/blacklisted/i)).toBeOnTheScreen();
+    // A refusal keeps what was typed, so only the number needs correcting.
+    expect(view.getByDisplayValue('Desk Deepa')).toBeOnTheScreen();
+
+    await typePhone(view, 'admin-walkin-phone', '9877000002');
+    await fireEvent.press(view.getByLabelText('Dispatch Resident Push Notification'));
+    await waitFor(() => expect(lastCall('POST', '/visitor-log/walk-in')?.status).toBe(201));
+    expect(await (await collection('visitorlogs')).findOne({ orgId: orgA(), 'snapshot.visitorName': 'Desk Deepa' })).toMatchObject({
+      logStatus: 'PENDING',
+      residentId: oid(actor('residentB').id),
+      snapshot: expect.objectContaining({ phone: '+919877000002' }),
+    });
+  });
+
   it('admin sees every resident’s walk-in and can approve on the host’s behalf', async () => {
     await (await collection('visitorlogs')).updateMany({ logStatus: 'PENDING' }, { $set: { logStatus: 'REJECTED' } });
     const forB = await apiAs('guardA', 'POST', '/visitor-log/walk-in', {
       residentId: actor('residentB').id,
-      snapshot: { visitorName: 'For Bhavna' },
+      snapshot: { visitorName: 'For Bhavna', phone: '9866666602' },
     });
     const adminA = await signInAs('adminA');
     const view = await renderScreen(<WalkInApprovalsScreen />);
@@ -126,7 +157,7 @@ describe('P6 admin console', () => {
     }
     const first = await logs.findOne({ 'snapshot.visitorName': 'Stat One' });
     expect((await apiAs('guardA', 'PATCH', `/visitor-log/${first._id}/checkout`, {})).status).toBe(200);
-    await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Stat Pending' } });
+    await apiAs('guardA', 'POST', '/visitor-log/walk-in', { residentId: actor('residentA').id, snapshot: { visitorName: 'Stat Pending', phone: '9866666602' } });
 
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);

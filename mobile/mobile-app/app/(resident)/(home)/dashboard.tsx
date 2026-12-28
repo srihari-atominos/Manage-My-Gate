@@ -6,7 +6,7 @@ import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MobileHeader from '@/components/navigation/MobileHeader';
 import RoleBasedGreeting from '@/components/dashboard/RoleBasedGreeting';
-import HeroBanner from '@/components/dashboard/HeroBanner';
+import HeroBanner, { resolveBannerRoute } from '@/components/dashboard/HeroBanner';
 import NeedsYouToday from '@/components/dashboard/NeedsYouToday';
 import QuickActionsGrid from '@/components/dashboard/QuickActionsGrid';
 import CommunityUpdates from '@/components/dashboard/CommunityUpdates';
@@ -125,33 +125,9 @@ export default function DashboardScreen() {
       router.push(banner.resolvedRoute as any);
       return;
     }
-    switch (banner.id) {
-      case '1':
-        router.push('/(resident)/all-features' as any);
-        break;
-      case '2':
-        router.push('/(resident)/visitor' as any);
-        break;
-      case '3':
-        router.push('/(resident)/amenities/discover' as any);
-        break;
-      case '4':
-        router.push('/(resident)/billing' as any);
-        break;
-      case '5':
-        router.push('/(resident)/complaints' as any);
-        break;
-      case '6':
-        router.push('/(resident)/community-engagement' as any);
-        break;
-      case '7':
-        router.push('/(resident)/admin/staff/directory' as any);
-        break;
-      case '8':
-        router.push('/(resident)/directory' as any);
-        break;
-      default:
-        break;
+    const matched = banner?.roleRoutes ? resolveBannerRoute(banner, user) : null;
+    if (matched?.route) {
+      router.push(matched.route as any);
     }
   };
 
@@ -160,11 +136,7 @@ export default function DashboardScreen() {
   const splitGap = 32;
   const splitPaneWidth = (windowWidth - gutter * 2 - splitGap) / 2;
 
-  const greeting = (
-    <View className="gap-3">
-      <RoleBasedGreeting />
-    </View>
-  );
+  const greeting = <RoleBasedGreeting />;
   const quickActions = (
     <QuickActionsGrid
       activeFeatureIds={activeQuickActions}

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { BackHandler, View, Text } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ScreenShell } from '../ScreenShell';
+import { useBackInterceptor } from '../../navigation/useBackInterceptor';
 
 const mockBack = jest.fn();
 
@@ -111,5 +112,50 @@ describe('ScreenShell Component', () => {
 
     expect(getByText('Notifications')).toBeTruthy();
     expect(getByText('Fixed Header View')).toBeTruthy();
+  });
+
+  describe('Android back button', () => {
+    const StepFlow = ({ intercept }: { intercept: () => boolean }) => {
+      useBackInterceptor(intercept);
+      return <Text>Step</Text>;
+    };
+
+    const renderWithBack = async (intercept: () => boolean) => {
+      const handlers: (() => boolean | null | undefined)[] = [];
+      const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_: string, handler: any) => {
+        handlers.push(handler);
+        return { remove: () => handlers.splice(handlers.indexOf(handler), 1) };
+      }) as any);
+      const onBackPress = jest.fn();
+      const ui = () => (
+        <ScreenShell title="Wizard" onBackPress={() => onBackPress()}>
+          <StepFlow intercept={intercept} />
+        </ScreenShell>
+      );
+      const view = await render(ui());
+      await view.rerender(ui());
+      return { handlers, onBackPress, spy };
+    };
+
+    it('lets a step flow handle back before the screen closes', async () => {
+      const { handlers, onBackPress, spy } = await renderWithBack(() => true);
+      expect(handlers).toHaveLength(1);
+      expect(handlers[0]()).toBe(true);
+      expect(onBackPress).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it('leaves the screen when the step flow is on its first step', async () => {
+      const { handlers, onBackPress, spy } = await renderWithBack(() => false);
+      expect(handlers[0]()).toBe(true);
+      expect(onBackPress).toHaveBeenCalledTimes(1);
+      spy.mockRestore();
+    });
+
+    it('registers once, so re-renders cannot jump ahead of an open menu', async () => {
+      const { spy } = await renderWithBack(() => false);
+      expect(spy).toHaveBeenCalledTimes(1);
+      spy.mockRestore();
+    });
   });
 });

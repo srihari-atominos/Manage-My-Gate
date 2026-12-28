@@ -3,6 +3,7 @@ import FeatureTabs from '../../../components/common/FeatureTabs'
 import toast from 'react-hot-toast'
 import { CFormLabel, CFormInput, CButton, CFormSelect } from '@coreui/react'
 import Glyph from '../../../components/common/Glyph'
+import { normalizeAadhaar } from '../../../utils/aadhaar'
 
 export const GuardInviteVisitorForm = ({
   dbVillas = [],
@@ -149,8 +150,11 @@ export const GuardInviteVisitorForm = ({
       residentId: targetHostId,
       snapshot: {
         visitorName: visitorName.trim(),
+        idProofType: walkInType === 'id_proof' ? idProofType : undefined,
         idProofNumber:
-          walkInType === 'id_proof' ? `${idProofType}: ${idProofNumber.trim()}` : undefined,
+          walkInType === 'id_proof'
+            ? (idProofType === 'Aadhaar Card' ? normalizeAadhaar(idProofNumber) : idProofNumber.trim())
+            : undefined,
         vehicleNumber: walkInType === 'vehicle' ? vehicleNumber.trim().toUpperCase() : undefined,
       },
     }

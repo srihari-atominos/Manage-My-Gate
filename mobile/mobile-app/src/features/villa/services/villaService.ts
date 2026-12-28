@@ -1,4 +1,8 @@
-import apiClient from '../../../services/apiClient';
+import apiClient, { getApiBaseUrl } from '../../../services/apiClient';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
+import storage from '../../../utils/storage';
 
 export interface FetchVillasParams {
   page?: number;
@@ -114,8 +118,48 @@ export const updateResidencyType = async (villaId: string, userId: string, resid
   });
 };
 
-export const removeResident = async (villaId: string, userId: string) => {
-  return await apiClient.delete(`/villas/${villaId}/residents/${userId}`);
+export interface ResidentDues {
+  totalOutstanding: number;
+  hasDues: boolean;
+  invoices: { invoiceId: string; invoiceNumber: string; outstandingAmount: number }[];
+}
+
+/** Sent only when an admin removes a resident who still owes money. */
+export interface DuesOverride {
+  acknowledgeDues: true;
+  reason: string;
+}
+
+export const fetchResidentDues = async (villaId: string, userId: string): Promise<ResidentDues> => {
+  const response: any = await apiClient.get(`/villas/${villaId}/residents/${userId}/dues`);
+  const body = response?.success !== undefined ? response : response?.data;
+  return body?.data || body;
+};
+
+export const downloadNoDuesCertificate = async (villaId: string, userId: string) => {
+  const token = await storage.getItem('token');
+  if (!token) throw new Error('Session expired. Please log in again.');
+  const url = `${getApiBaseUrl()}/villas/${villaId}/residents/${userId}/no-dues-certificate`;
+  const headers = { Authorization: `Bearer ${token}` };
+
+  if (Platform.OS === 'web') {
+    const response = await fetch(url, { headers });
+    if (!response.ok) throw new Error('Could not create the certificate.');
+    window.open(URL.createObjectURL(await response.blob()), '_blank');
+    return;
+  }
+
+  const base = FileSystem.cacheDirectory || FileSystem.documentDirectory;
+  if (!base) throw new Error('Local file storage is unavailable on this device.');
+  const result = await FileSystem.downloadAsync(url, `${base}no-dues-${userId}.pdf`, { headers });
+  if (result.status !== 200) throw new Error('Could not create the certificate.');
+  if (await Sharing.isAvailableAsync()) {
+    await Sharing.shareAsync(result.uri, { mimeType: 'application/pdf', dialogTitle: 'No-dues certificate' });
+  }
+};
+
+export const removeResident = async (villaId: string, userId: string, override?: DuesOverride) => {
+  return await apiClient.delete(`/villas/${villaId}/residents/${userId}`, { params: override });
 };
 
 export default {

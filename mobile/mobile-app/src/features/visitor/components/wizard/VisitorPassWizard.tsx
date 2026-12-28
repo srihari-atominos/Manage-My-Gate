@@ -1,6 +1,8 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState, useMemo } from 'react';
-import { View, ScrollView, Platform, KeyboardAvoidingView, Pressable, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Pressable } from 'react-native';
+import { useBackInterceptor } from '@/components/navigation/useBackInterceptor';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { useKeyboard } from '@/components/layout/useKeyboard';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -47,6 +49,7 @@ import { ServiceTimeWindowData } from '../service/ServiceTimeWindowStep';
 
 import { toLocalDateKey } from '../../utils/localDate';
 import { validatePhone } from '@/src/utils/validation';
+import { isValidAadhaar } from '@/src/utils/aadhaar';
 
 /**
  * Streamlined 1-page & 2-page step definitions per pass type.
@@ -71,7 +74,8 @@ const STEP_DEFINITIONS: Record<PassTypeKey, { key: string; title: string }[]> = 
   ],
 };
 
-// Mirrors the backend rule for visitorDetails.phone: optional, but a valid number (any country) when given.
+// Mirrors the backend rule for visitorDetails.phone: always a valid number (any country) when given,
+// and required for guest passes. Service staff may leave it out.
 const INVALID_PHONE_MESSAGE = 'Please enter a valid phone number.';
 const isValidOptionalPhone = (phone?: string) => !phone?.trim() || validatePhone(phone.trim()).isValid;
 
@@ -112,17 +116,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   const [faceSheetOpen, setFaceSheetOpen] = useState(false);
   const [generatedPass, setGeneratedPass] = useState<GeneratedPassData | null>(null);
   const isAdmin = roleContext.role === 'ADMIN';
-  const { height: windowHeight } = useWindowDimensions();
-  const { keyboardShown, keyboardHeight } = useKeyboard();
-  const [wizardHeight, setWizardHeight] = useState<number | null>(null);
-  const androidKeyboardPadding =
-    Platform.OS === 'android' &&
-    keyboardShown &&
-    keyboardHeight > 0 &&
-    wizardHeight !== null &&
-    wizardHeight >= windowHeight - 80
-      ? keyboardHeight
-      : 0;
+  const { keyboardShown } = useKeyboard();
 
   const steps = useMemo(() => {
     return STEP_DEFINITIONS[selectedPassType] || STEP_DEFINITIONS.GUEST;
@@ -205,8 +199,26 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           setSubmitError('Please enter the guest name.');
           return;
         }
+        if (!guestDetails.phone?.trim()) {
+          setSubmitError('Please enter the guest phone number.');
+          return;
+        }
         if (!isValidOptionalPhone(guestDetails.phone)) {
           setSubmitError(INVALID_PHONE_MESSAGE);
+          return;
+        }
+        if (guestDetails.aadhaarNumber?.trim() && !isValidAadhaar(guestDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
+          return;
+        }
+      } else if (selectedPassType === 'CAB') {
+        if (cabVehicle.aadhaarNumber?.trim() && !isValidAadhaar(cabVehicle.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
+          return;
+        }
+      } else if (selectedPassType === 'DELIVERY') {
+        if (deliveryDetails.aadhaarNumber?.trim() && !isValidAadhaar(deliveryDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
           return;
         }
       } else if (selectedPassType === 'GROUP') {
@@ -218,6 +230,10 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           setSubmitError('Please add at least one guest to the group list.');
           return;
         }
+        if (groupDetails.aadhaarNumber?.trim() && !isValidAadhaar(groupDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
+          return;
+        }
       } else if (selectedPassType === 'SERVICE') {
         if (!staffDetails.staffName.trim()) {
           setSubmitError('Please enter the service staff / contractor name.');
@@ -225,6 +241,10 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         }
         if (!isValidOptionalPhone(staffDetails.phone)) {
           setSubmitError(INVALID_PHONE_MESSAGE);
+          return;
+        }
+        if (staffDetails.aadhaarNumber?.trim() && !isValidAadhaar(staffDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
           return;
         }
       }
@@ -253,6 +273,13 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       onClose();
     }
   };
+
+  // Android back goes to the previous step instead of discarding the form.
+  useBackInterceptor(() => {
+    if (generatedPass || currentStepIndex === 0) return false;
+    if (!loading) handleBack();
+    return true;
+  });
 
   const handleFinalSubmit = async () => {
     setLoading(true);
@@ -364,13 +391,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      onLayout={(e) => {
-        const h = e?.nativeEvent?.layout?.height;
-        if (h && h > 0) setWizardHeight(h);
-      }}
-      style={androidKeyboardPadding > 0 ? { paddingBottom: androidKeyboardPadding } : undefined}
+    <KeyboardAvoidingContainer
       className="flex-1 bg-background"
     >
       {/* Pinned, like every other header in the app. Collapsing it on scroll
@@ -542,7 +563,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           setTypeSheetOpen(false);
         }}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingContainer>
   );
 };
 

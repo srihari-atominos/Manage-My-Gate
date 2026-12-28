@@ -88,6 +88,9 @@ const villaSchema = new mongoose.Schema(
         moveInDate: {
           type: Date,
         },
+        duesAtMoveOut: { type: Number },
+        duesOverrideReason: { type: String, trim: true, maxlength: 500 },
+        duesOverrideBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
         moveOutDate: {
           type: Date,
         }

@@ -23,6 +23,10 @@ export interface ExtendedVisitorPass extends VisitorPass {
 
 export interface WalkInApprovalItem {
   id: string;
+  batchId?: string;
+  villaId?: string;
+  villaLabel?: string;
+  resolvedByName?: string;
   visitorName: string;
   phone: string;
   purpose: string;

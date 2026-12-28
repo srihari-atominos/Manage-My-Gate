@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, ScrollView, TextInput, Platform, Pressable, Modal, KeyboardAvoidingView } from 'react-native';
+import { View, ScrollView, TextInput, Pressable, Modal } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
@@ -8,6 +9,7 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { useKeyboard } from '@/components/layout/useKeyboard';
 import { useTheme } from '@/lib/theme';
+import { unlessReducedMotion } from '@/lib/theme/motion';
 import {
   Mic,
   MicOff,
@@ -320,8 +322,7 @@ const VoiceAssistantModalContent: React.FC = () => {
       }}
     >
       <AssistantReveal shown={windowShown} backgroundColor={colors.background}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1, backgroundColor: colors.background }}
       >
         {/* Header: close · title · actions (one compact row) */}
@@ -613,7 +614,7 @@ const VoiceAssistantModalContent: React.FC = () => {
             )}
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
       </AssistantReveal>
 
       {/* Inside the full-screen modal so it opens on top of the chat, not behind it. */}

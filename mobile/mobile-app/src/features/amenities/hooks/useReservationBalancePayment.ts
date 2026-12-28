@@ -34,7 +34,9 @@ export function useReservationBalancePayment(reservation: AmenityReservation | n
     amountDue > 0 &&
     Boolean(reservation) &&
     ['CONFIRMED', 'PENDING_APPROVAL'].includes(String(reservation?.bookingStatus)) &&
-    reservation?.completionStatus !== 'NO_SHOW';
+    reservation?.completionStatus !== 'NO_SHOW' &&
+    // With "pay after approval", payment opens only once an admin approves.
+    !(reservation?.amountSchedule?.payAfterApproval && reservation?.approvalStatus === 'PENDING_REVIEW');
 
   useEffect(() => {
     if (!canPay) return;

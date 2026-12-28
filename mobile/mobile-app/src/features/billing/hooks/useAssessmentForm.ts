@@ -4,11 +4,6 @@ import billingService from '../services/billingService';
 import { fetchVillas, fetchVillaBlocks } from '../../villa/services/villaService';
 import apiClient from '../../../services/apiClient';
 
-export const FALLBACK_BILLABLE_ROLES = [
-  { _id: '6ac77acd5a8b365df008a39a', id: '6ac77acd5a8b365df008a39a', name: 'Resident Owner' },
-  { _id: '6ac77acd5a8b365df008a3a0', id: '6ac77acd5a8b365df008a3a0', name: 'Resident Tenant' },
-];
-
 interface UseAssessmentFormProps {
   communityId?: string;
   assessment?: any;
@@ -57,15 +52,13 @@ export const useAssessmentForm = ({ communityId, assessment = null }: UseAssessm
 
   // ── Step 4: Target Scope & Resident Roles ──────────────────────────────
   const [scopeType, setScopeType] = useState('ALL_COMMUNITY');
-  const [checkedRoles, setCheckedRoles] = useState<string[]>(() =>
-    FALLBACK_BILLABLE_ROLES.map((r) => r._id)
-  );
+  const [checkedRoles, setCheckedRoles] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedUnitTypes, setSelectedUnitTypes] = useState<string[]>([]);
 
   // Search & Dynamic List State
   const [searchQuery, setSearchQuery] = useState('');
-  const [roles, setRoles] = useState<any[]>(FALLBACK_BILLABLE_ROLES);
+  const [roles, setRoles] = useState<any[]>([]);
   const [rawVillas, setRawVillas] = useState<any[]>([]);
   const [units, setUnits] = useState<any[]>([]);
   const [blocks, setBlocks] = useState<any[]>([]);
@@ -212,9 +205,6 @@ export const useAssessmentForm = ({ communityId, assessment = null }: UseAssessm
           if (billableRoles.length === 0 && rolesList.length > 0) {
             billableRoles = rolesList;
           }
-          if (billableRoles.length === 0) {
-            billableRoles = FALLBACK_BILLABLE_ROLES;
-          }
 
           const normalizedRoles = billableRoles.map((r: any) => ({
             ...r,
@@ -229,13 +219,7 @@ export const useAssessmentForm = ({ communityId, assessment = null }: UseAssessm
           }
         }
       } catch (err) {
-        console.warn('Failed to fetch dynamic roles in mobile form, using fallback roles:', err);
-        if (active) {
-          setRoles((prev) => (prev.length > 0 ? prev : FALLBACK_BILLABLE_ROLES));
-          setCheckedRoles((prev) =>
-            prev.length > 0 ? prev : FALLBACK_BILLABLE_ROLES.map((r) => r._id)
-          );
-        }
+        console.warn('Failed to fetch dynamic roles in mobile form:', err);
       }
 
       try {

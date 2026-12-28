@@ -13,6 +13,7 @@ import {
   mimeForKey,
 } from '../../utils/staffPhoto.utils.js';
 import { STAFF_CATEGORIES, STAFF_CATEGORY_VALUES, isResidentAssignable, isStaffRoleScope, staffCategoryForRoleScope } from './staffCategory.utils.js';
+import { normalizeAadhaar } from '../../utils/aadhaar.utils.js';
 
 // Fields an admin may set through the create/update API. Anything else (orgId, userId, isDeleted, ...)
 // is dropped so a request body can never move a record across tenants or re-link it to another user.
@@ -30,6 +31,7 @@ const WRITABLE_FIELDS = [
   'whatsappEnabled',
   'designation',
   'staffCode',
+  'aadhaarNumber',
   'authorId',
   'qrValidFrom',
   'qrValidUntil',
@@ -56,6 +58,13 @@ const pickWritable = (data = {}) => {
   if (out.communityOnly !== undefined) out.communityOnly = out.communityOnly === true || out.communityOnly === 'true';
   // "Community only" is a community staff setting; unit staff exist to serve units.
   if (out.staffCategory === STAFF_CATEGORIES.UNIT) out.communityOnly = false;
+  // Canonicalize aadhaarNumber and legacy authorId to 12 raw digits.
+  const rawAadhaar = out.aadhaarNumber !== undefined ? out.aadhaarNumber : out.authorId;
+  if (rawAadhaar !== undefined) {
+    const normalized = rawAadhaar ? normalizeAadhaar(rawAadhaar) : '';
+    out.aadhaarNumber = normalized;
+    out.authorId = normalized;
+  }
   return out;
 };
 
@@ -167,11 +176,14 @@ class TechnicianService {
       designation = '',
       defaultDesignation = '',
       staffCode = null,
+      aadhaarNumber = '',
+      authorId = '',
       status = 'Active',
       allowReactivateDeleted = false,
     },
     session = null
   ) {
+    const normalizedAadhaar = normalizeAadhaar(aadhaarNumber || authorId || '');
     const existing = await technicianRepository.findAnyByContactOrUserId(
       userId,
       orgId,
@@ -202,6 +214,10 @@ class TechnicianService {
         }
         if (designation) updateData.designation = designation;
         if (staffCode) updateData.staffCode = staffCode;
+        if (normalizedAadhaar) {
+          updateData.aadhaarNumber = normalizedAadhaar;
+          updateData.authorId = normalizedAadhaar;
+        }
         return await technicianRepository.restoreOrUpdate(existing._id, orgId, updateData, session);
       }
 
@@ -223,6 +239,10 @@ class TechnicianService {
       }
       if (designation) updateData.designation = designation;
       if (staffCode) updateData.staffCode = staffCode;
+      if (normalizedAadhaar) {
+        updateData.aadhaarNumber = normalizedAadhaar;
+        updateData.authorId = normalizedAadhaar;
+      }
       return await technicianRepository.update(existing._id, orgId, updateData, session);
     }
 
@@ -249,6 +269,7 @@ class TechnicianService {
       communityOnly: staffCategory === STAFF_CATEGORIES.UNIT ? false : communityOnly === true,
       designation: designation || defaultDesignation || '',
       ...(staffCode ? { staffCode } : {}),
+      ...(normalizedAadhaar ? { aadhaarNumber: normalizedAadhaar, authorId: normalizedAadhaar } : {}),
       status: status || 'Active',
       whatsappEnabled: true,
       isDeleted: false,

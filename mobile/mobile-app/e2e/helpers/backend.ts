@@ -38,10 +38,11 @@ export const createGuestPassAs = async (who: Actor, overrides: Record<string, an
   const payload = {
     passType: 'GUEST',
     villaId: me.villaId,
-    visitorDetails: { name: `Guest of ${me.name}`, phone: '9800000000' },
     validity: { startDate: now.toISOString(), endDate: new Date(now.getTime() + 4 * HOUR).toISOString() },
     usageLimit: { maxUses: 1 },
     ...overrides,
+    // Guest passes must carry a phone number, so overrides that only name the visitor keep the default one.
+    visitorDetails: { name: `Guest of ${me.name}`, phone: '9800000000', ...overrides.visitorDetails },
   };
   const res = await apiAs(who, 'POST', '/visitor-pass', payload);
   if (res.status !== 201) {

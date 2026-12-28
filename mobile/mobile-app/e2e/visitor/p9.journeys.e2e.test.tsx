@@ -14,7 +14,7 @@ import { InsideVisitorsView } from '@/src/features/visitor/components/guard/Insi
 import { renderScreen } from '../helpers/render';
 import { signInAs, actor } from '../helpers/session';
 import { lastCall, resetApiLog } from '../helpers/api';
-import { tap, typeInto, visibleTexts, typePhone } from '../helpers/ui';
+import { tap, holdToConfirm, typeInto, visibleTexts, typePhone } from '../helpers/ui';
 import { collection, oid, closeDb } from '../helpers/db';
 
 type View = Awaited<ReturnType<typeof renderScreen>>;
@@ -23,8 +23,6 @@ afterAll(closeDb);
 beforeEach(async () => {
   await (await collection('visitorlogs')).updateMany({ logStatus: { $in: ['INSIDE', 'PENDING'] } }, { $set: { logStatus: 'COMPLETED' } });
 });
-
-const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 /** Reads the 6-digit entry code the resident sees on the generated pass ("123 456"). */
 const codeOnScreen = async (view: View) => {
@@ -60,7 +58,7 @@ describe('P9 full journeys', () => {
     const invite = await renderScreen(<InviteVisitorScreen />);
     await typeInto(invite, 'e.g. Ramesh Chandra', 'Journey Jaya');
     await typePhone(invite, 'guest-phone', '9812345678');
-    await tap(invite, 'Generate Pass');
+    await holdToConfirm(invite, 'Hold to Generate Pass');
     const code = await codeOnScreen(invite);
     await invite.unmount();
 
@@ -89,13 +87,13 @@ describe('P9 full journeys', () => {
   it('walk-in: guard request → resident approves → inside → checkout', async () => {
     await signInAs('guardA');
     const console1 = await renderScreen(<GateConsoleScreen />);
-    await fireEvent.press(await console1.findByLabelText('Initiate Walk-In'));
+    await fireEvent.press(await console1.findByLabelText('Gate Actions'));
     await tap(console1, 'Choose Host');
     const rows = await console1.findAllByText(/^Villa A-101\b/);
     await fireEvent.press(rows[rows.length - 1]);
     await typeInto(console1, 'e.g. Rahul Sharma', 'Journey Walker');
     await typePhone(console1, 'guard-walkin-phone', '9813333333');
-    await tap(console1, 'Send Resident Request');
+    await tap(console1, 'Continue');
     expect(await console1.findByText('PENDING APPROVAL')).toBeOnTheScreen();
     await console1.unmount();
 
@@ -119,11 +117,7 @@ describe('P9 full journeys', () => {
     await typePhone(wizard, 'staff-phone', '9814444444');
     await tap(wizard, 'Continue'); // page 1 → page 2
     if (wizard.queryByText('Select All Days')) await tap(wizard, 'Select All Days');
-    await tap(wizard, 'Custom Time Slot');
-    const now = Date.now();
-    await typeInto(wizard, '09:00 AM', hhmm(new Date(now - 60 * 60 * 1000)));
-    await typeInto(wizard, '06:00 PM', hhmm(new Date(now + 60 * 60 * 1000)));
-    await tap(wizard, 'Generate Pass');
+    await holdToConfirm(wizard, 'Hold to Generate Pass');
     const code = await codeOnScreen(wizard);
     await wizard.unmount();
 

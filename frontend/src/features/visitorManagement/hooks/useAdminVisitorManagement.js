@@ -2,9 +2,17 @@ import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { isValidAadhaar, normalizeAadhaar } from '../../../utils/aadhaar'
 import { getPasses, createPass, updatePassStatus } from '../store/visitorPassSlice.js'
 import { fetchBlacklist, addBlockProfile, removeBlockProfile } from '../store/blacklistSlice.js'
-import { fetchHistoryLogs, fetchPendingApprovals, resolveWalkIn } from '../store/visitorLogSlice.js'
+import {
+  fetchHistoryLogs,
+  fetchPendingApprovals,
+  resolveWalkIn,
+  fetchWalkInSettings,
+  saveWalkInSettings,
+  DEFAULT_WALK_IN_SETTINGS,
+} from '../store/visitorLogSlice.js'
 import useAuth from '../../auth/hooks/useAuth.js'
 import apiClient from '../../../services/apiClient.js'
 
@@ -40,6 +48,12 @@ export const useAdminVisitorManagement = () => {
   const reduxBlacklist = useSelector((state) => state.blacklist.blacklist)
   const reduxLogs = useSelector((state) => state.visitorLog.historyLogs)
   const reduxPendingApprovals = useSelector((state) => state.visitorLog.pendingApprovals)
+  const walkInSettings = useSelector(
+    (state) => state.visitorLog.walkInSettings || DEFAULT_WALK_IN_SETTINGS,
+  )
+  const walkInSettingsStatus = useSelector((state) => state.visitorLog.walkInSettingsStatus)
+  const walkInSettingsSaving = useSelector((state) => state.visitorLog.walkInSettingsSaving)
+  const walkInSettingsError = useSelector((state) => state.visitorLog.walkInSettingsError)
 
   const [dbRoles, setDbRoles] = useState([])
 
@@ -89,6 +103,7 @@ export const useAdminVisitorManagement = () => {
       dispatch(fetchBlacklist({ orgId: activeOrgId, params: { page: 1, limit: 10 } }))
       dispatch(fetchHistoryLogs({ orgId: activeOrgId, params: { page: 1, limit: 10 } }))
       dispatch(fetchPendingApprovals(activeOrgId))
+      dispatch(fetchWalkInSettings())
     }
   }, [dispatch, activeOrgId])
 
@@ -440,13 +455,17 @@ export const useAdminVisitorManagement = () => {
         name: visitorName,
         idProofType:
           (inviteMethod === 'guest' && guestPassType === 'id_proof') ||
-          (inviteMethod === 'service' && servicePassType === 'id_proof')
+          (inviteMethod === 'service' && servicePassType === 'id_proof') ||
+          ((inviteMethod === 'group' || inviteMethod === 'cab_delivery') && idProofInput)
             ? idProofTypeInput
             : 'None',
         idProofNumber:
           (inviteMethod === 'guest' && guestPassType === 'id_proof') ||
-          (inviteMethod === 'service' && servicePassType === 'id_proof')
-            ? idProofInput
+          (inviteMethod === 'service' && servicePassType === 'id_proof') ||
+          ((inviteMethod === 'group' || inviteMethod === 'cab_delivery') && idProofInput)
+            ? (idProofTypeInput === 'Aadhaar Card' && isValidAadhaar(idProofInput)
+                ? normalizeAadhaar(idProofInput)
+                : idProofInput)
             : '',
       },
       vehicleDetails: {
@@ -629,6 +648,17 @@ export const useAdminVisitorManagement = () => {
     }
   }
 
+  const handleSaveWalkInSettings = async (payload) => {
+    try {
+      await dispatch(saveWalkInSettings(payload)).unwrap()
+      toast.success('Walk-in settings saved for this community.')
+      return true
+    } catch (err) {
+      toast.error(typeof err === 'string' ? err : err?.message || 'Failed to save walk-in settings.')
+      return false
+    }
+  }
+
   return {
     activeTab,
     setActiveTab,
@@ -664,6 +694,11 @@ export const useAdminVisitorManagement = () => {
     activeOrgId,
     generatedPass,
     setGeneratedPass,
+    walkInSettings,
+    walkInSettingsStatus,
+    walkInSettingsSaving,
+    walkInSettingsError,
+    handleSaveWalkInSettings,
   }
 }
 

@@ -12,6 +12,7 @@ import { Icon } from '@/components/ui/icon';
 import { UserCheck, Mail, UserPlus, Check } from 'lucide-react-native';
 import { Villa } from '../store/villaSlice';
 import useVilla from '../hooks/useVilla';
+import { fetchResidentDues, downloadNoDuesCertificate, ResidentDues } from '../services/villaService';
 import { fetchUsers, inviteUser, UserData } from '@/src/features/userManagement/services/userService';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
@@ -43,6 +44,46 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
   const canManageUnits =
     hasPermission(currentUser, 'villas:update') || hasPermission(currentUser, 'villas:create');
 
+  const [residentToDelete, setResidentToDelete] = useState<{ id: string; nameOrEmail: string } | null>(null);
+  // Dues of the resident about to be removed (null while unknown)
+  const [dues, setDues] = useState<ResidentDues | null>(null);
+  const [duesLoading, setDuesLoading] = useState(false);
+  const [overrideReason, setOverrideReason] = useState('');
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const [certificateBusy, setCertificateBusy] = useState(false);
+
+  const villaId = villa?._id;
+  const removingId = residentToDelete?.id;
+
+  useEffect(() => {
+    setDues(null);
+    setOverrideReason('');
+    setRemoveError(null);
+    if (!villaId || !removingId) return;
+    let cancelled = false;
+    setDuesLoading(true);
+    fetchResidentDues(villaId, removingId)
+      .then((result) => !cancelled && setDues(result))
+      .catch(() => !cancelled && setRemoveError('Could not check pending dues.'))
+      .finally(() => !cancelled && setDuesLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [villaId, removingId]);
+
+  const handleCertificate = async () => {
+    if (!villaId || !removingId) return;
+    setCertificateBusy(true);
+    setRemoveError(null);
+    try {
+      await downloadNoDuesCertificate(villaId, removingId);
+    } catch (err: any) {
+      setRemoveError(err?.message || 'Could not create the certificate.');
+    } finally {
+      setCertificateBusy(false);
+    }
+  };
+
   // Tab State: 1 = Assign Existing, 2 = Invite via Email
   const [activeTab, setActiveTab] = useState<1 | 2>(1);
 
@@ -69,7 +110,6 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
   const [editResidencyTypeVal, setEditResidencyTypeVal] = useState('Tenant');
 
   // Confirmation Modals State
-  const [residentToDelete, setResidentToDelete] = useState<{ id: string; nameOrEmail: string } | null>(null);
   const [deleteResidentLoading, setDeleteResidentLoading] = useState(false);
   const [showDeleteUnitConfirm, setShowDeleteUnitConfirm] = useState(false);
 
@@ -544,19 +584,28 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
         visible={!!residentToDelete}
         title="Remove Resident"
         message={`Are you sure you want to remove ${residentToDelete?.nameOrEmail || 'this resident'} from Unit ${villa.unitNumber}? Confirm to proceed.`}
-        confirmLabel="Confirm"
+        confirmLabel={dues?.hasDues ? 'Remove anyway' : 'Confirm'}
         cancelLabel="Cancel"
         variant="danger"
-        loading={deleteResidentLoading}
+        loading={deleteResidentLoading || duesLoading}
         onCancel={() => {
           if (deleteResidentLoading) return;
           setResidentToDelete(null);
         }}
         onConfirm={async () => {
           if (!residentToDelete) return;
+          const reason = overrideReason.trim();
+          if (dues?.hasDues && !reason) {
+            setRemoveError('Enter a reason to remove a resident with pending dues.');
+            return;
+          }
           setDeleteResidentLoading(true);
           try {
-            await unassignResident(villa._id, residentToDelete.id);
+            await unassignResident(
+              villa._id,
+              residentToDelete.id,
+              dues?.hasDues ? { acknowledgeDues: true, reason } : undefined
+            );
             setResidentToDelete(null);
           } catch (err: any) {
             const errMsg = typeof err === 'string' ? err : (err?.message || 'Failed to remove resident');
@@ -566,7 +615,35 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
             setDeleteResidentLoading(false);
           }
         }}
-      />
+      >
+        {dues?.hasDues ? (
+          <View className="mt-4 gap-2">
+            <Text className="text-center text-base font-bold text-danger">
+              Pending dues: ₹{dues.totalOutstanding.toLocaleString('en-IN')}
+            </Text>
+            {dues.invoices.map((inv) => (
+              <Text key={inv.invoiceId} className="text-center text-xs text-muted-foreground">
+                {inv.invoiceNumber}: ₹{inv.outstandingAmount.toLocaleString('en-IN')}
+              </Text>
+            ))}
+            <TextInput
+              label="Reason for removing with dues"
+              required
+              value={overrideReason}
+              onChangeText={setOverrideReason}
+              maxLength={500}
+            />
+          </View>
+        ) : dues ? (
+          <View className="mt-4 gap-2">
+            <Text className="text-center text-sm font-bold text-success">No pending dues</Text>
+            <Button variant="outline" disabled={certificateBusy} onPress={handleCertificate}>
+              <Text className="text-xs font-bold text-foreground">Download no-dues certificate</Text>
+            </Button>
+          </View>
+        ) : null}
+        {removeError ? <Text className="mt-2 text-center text-xs text-danger">{removeError}</Text> : null}
+      </ConfirmationModal>
 
       {/* Delete Unit Confirmation Modal */}
       <ConfirmationModal

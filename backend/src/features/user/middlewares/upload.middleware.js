@@ -1,6 +1,7 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import config from '../../../config/config.js';
 import HttpError from '../../../utils/httpError.utils.js';
@@ -22,7 +23,7 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = crypto.randomBytes(16).toString('hex');
     let ext = path.extname(file.originalname || '').toLowerCase();
     if (!ext || !['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
       const mime = (file.mimetype || '').toLowerCase();

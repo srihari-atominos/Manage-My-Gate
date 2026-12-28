@@ -61,7 +61,7 @@ export const ROLE_SCOPE_OPTIONS: RoleScopeOption[] = [
     label: 'Unit Staff (Internal Staff)',
     tag: 'INTERNAL STAFF',
     description: 'Works only on the units residents allocate them to. Auto-syncs to Staff Management.',
-    defaultPermissions: ['staff:view_own', 'directory:read', 'directory:notes'],
+    defaultPermissions: ['staff:view_own', 'complaints:assignee', 'directory:read', 'directory:notes'],
     selectedCardClass: 'bg-warning/10 border-warning',
     titleClass: 'text-warning dark:text-warning',
     tagClass: 'bg-warning/15',
@@ -205,7 +205,6 @@ export const COMMUNITY_DEFAULT_ROLE_PRESETS: CommunityRolePreset[] = [
     roleScope: 'COMMUNITY_STAFF',
     isTenantRole: false,
     permissions: [
-      'workspaces:read',
       'complaints:assignee',
       'directory:read',
       'directory:notes',
@@ -213,11 +212,12 @@ export const COMMUNITY_DEFAULT_ROLE_PRESETS: CommunityRolePreset[] = [
   },
   {
     name: 'Household Staff',
-    description: 'Private unit staff with portal pass and community directory access.',
+    description: 'Private unit staff with portal pass, assignee console, and community directory access.',
     roleScope: 'STAFF',
     isTenantRole: true,
     permissions: [
       'staff:view_own',
+      'complaints:assignee',
       'directory:read',
       'directory:notes',
     ],

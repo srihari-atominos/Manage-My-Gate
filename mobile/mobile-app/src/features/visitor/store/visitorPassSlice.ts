@@ -12,6 +12,10 @@ import {
   removeBlacklistEntry,
   forceRevokeAdminPass,
   forceCheckoutAdminVisitor,
+  fetchWalkInSettings,
+  saveWalkInSettings,
+  DEFAULT_WALK_IN_SETTINGS,
+  WalkInSettings,
   BlacklistVisitorItem,
   VisitorAnalyticsData,
 } from './adminVisitorThunks';
@@ -30,12 +34,15 @@ export interface VisitorPass {
 export interface ActiveVisitorLog {
   _id: string;
   id?: string;
+  batchId?: string;
+  villaId?: any;
   passId?: any;
   visitorName?: string;
   entryType?: string;
   checkInTime?: string;
   logStatus?: string;
   residentId?: any;
+  resolvedById?: any;
   guardId?: any;
   snapshot?: {
     visitorName?: string;
@@ -67,6 +74,10 @@ export interface AdminVisitorState {
   communityPasses: VisitorPass[];
   blacklist: BlacklistVisitorItem[];
   analytics: VisitorAnalyticsData | null;
+  walkInSettings: WalkInSettings;
+  walkInSettingsStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  walkInSettingsSaving: boolean;
+  walkInSettingsError: string | null;
   pagination: {
     currentPage: number;
     totalPages: number;
@@ -121,6 +132,10 @@ const initialState: VisitorPassState = {
     communityPasses: [],
     blacklist: [],
     analytics: null,
+    walkInSettings: DEFAULT_WALK_IN_SETTINGS,
+    walkInSettingsStatus: 'idle',
+    walkInSettingsSaving: false,
+    walkInSettingsError: null,
     pagination: {
       currentPage: 1,
       totalPages: 1,
@@ -386,6 +401,23 @@ export const checkoutVisitorThunk = createAsyncThunk(
       return { logId, data };
     } catch (error: any) {
       return rejectWithValue(error?.response?.data?.message || error?.message || 'Failed to checkout visitor');
+    }
+  }
+);
+
+export const checkoutBatchThunk = createAsyncThunk(
+  'visitorPass/checkoutBatch',
+  async (
+    { batchId, gateName, reason }: { batchId: string; gateName?: string; reason?: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await visitorService.checkoutBatch(batchId, { gateName, reason });
+      const body = response && (response as any).success !== undefined ? response : (response as any)?.data;
+      const data = body?.data || body;
+      return { batchId, data };
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data?.message || error?.message || 'Failed to check out batch');
     }
   }
 );
@@ -781,6 +813,38 @@ export const visitorPassSlice = createSlice({
       .addCase(checkoutVisitorThunk.fulfilled, (state, action) => {
         const logId = action.payload.logId;
         state.activeVisitors = state.activeVisitors.filter((l) => (l._id || l.id) !== logId);
+      })
+
+      // checkoutBatchThunk
+      .addCase(checkoutBatchThunk.fulfilled, (state, action) => {
+        const batchId = action.payload.batchId;
+        state.activeVisitors = state.activeVisitors.filter((l) => l.batchId !== batchId);
+      })
+
+      // walk-in settings
+      .addCase(fetchWalkInSettings.pending, (state) => {
+        state.admin.walkInSettingsStatus = 'loading';
+        state.admin.walkInSettingsError = null;
+      })
+      .addCase(fetchWalkInSettings.fulfilled, (state, action) => {
+        state.admin.walkInSettingsStatus = 'succeeded';
+        state.admin.walkInSettings = action.payload;
+      })
+      .addCase(fetchWalkInSettings.rejected, (state, action) => {
+        state.admin.walkInSettingsStatus = 'failed';
+        state.admin.walkInSettingsError = (action.payload as string) || 'Failed to load walk-in settings';
+      })
+      .addCase(saveWalkInSettings.pending, (state) => {
+        state.admin.walkInSettingsSaving = true;
+        state.admin.walkInSettingsError = null;
+      })
+      .addCase(saveWalkInSettings.fulfilled, (state, action) => {
+        state.admin.walkInSettingsSaving = false;
+        state.admin.walkInSettings = action.payload;
+      })
+      .addCase(saveWalkInSettings.rejected, (state, action) => {
+        state.admin.walkInSettingsSaving = false;
+        state.admin.walkInSettingsError = (action.payload as string) || 'Failed to save walk-in settings';
       });
   },
 });

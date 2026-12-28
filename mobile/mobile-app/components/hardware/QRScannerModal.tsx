@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useKeyboard } from '@/components/layout/useKeyboard';
-import { View, Modal, Pressable, KeyboardAvoidingView, Platform, useWindowDimensions, ActivityIndicator } from 'react-native';
+import { View, Modal, Pressable, useWindowDimensions, ActivityIndicator } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
@@ -96,15 +97,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   const [manualOpen, setManualOpen] = useState(false);
   const [manualCode, setManualCode] = useState('');
   const manualInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  // Android: this full-screen modal draws under the status bar, so its window does not shrink
-  // when the keyboard opens and the code box would sit behind the keyboard. Measure the modal
-  // and lift the panel by the keyboard height only when the window did not resize itself.
-  const { keyboardShown, keyboardHeight } = useKeyboard();
-  const [modalHeight, setModalHeight] = useState<number | null>(null);
-  const androidKeyboardLift =
-    Platform.OS === 'android' && keyboardShown && keyboardHeight > 0 && modalHeight !== null && modalHeight >= sh - 40
-      ? keyboardHeight
-      : 0;
+  const { keyboardShown } = useKeyboard();
 
   // autoFocus is unreliable inside an entering animation on Android; focus once the panel is in.
   useEffect(() => {
@@ -442,10 +435,8 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
-        onLayout={(e) => setModalHeight(e.nativeEvent.layout.height)}
       >
         {/* Dark-on-camera styling is intentional: the whole screen frames the live feed. */}
         <View className="flex-1 bg-black">
@@ -506,7 +497,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
           {permission?.granted ? (
             <View
               className="absolute inset-x-0 bottom-0 px-4"
-              style={{ paddingBottom: androidKeyboardLift ? androidKeyboardLift + 12 : Math.max(insets.bottom, 16) + 8 }}
+              style={{ paddingBottom: keyboardShown ? 12 : Math.max(insets.bottom, 16) + 8 }}
             >
               {phase === 'error' && failure ? (
                 <Animated.View
@@ -539,7 +530,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
                   </View>
                 </Animated.View>
               ) : phase !== 'scanning' ? null : manualOpen ? (
-                <Animated.View entering={FadeIn.duration(180)} className="gap-3 overflow-hidden rounded-3xl bg-popover p-4">
+                <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(180)} className="gap-3 overflow-hidden rounded-3xl bg-popover p-4">
                   <View className="flex-row items-center justify-between">
                     <Text className="text-sm font-bold text-foreground">Enter the code</Text>
                     <Pressable onPress={() => setManualOpen(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back to camera">
@@ -578,7 +569,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
             </View>
           ) : null}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

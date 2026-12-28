@@ -4,14 +4,14 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  KeyboardAvoidingView,
-  Linking,
+    Linking,
   Platform,
   Pressable,
   ScrollView,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { pickReceipt } from '@/src/utils/receiptPicker';
 import { useRouter } from '@/src/utils/safeRouter';
 import {
@@ -485,7 +485,7 @@ export default function PayOnlineExpenseScreen() {
         </ResponsiveContainer>
       </View>
 
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingContainer className="flex-1">
         <ScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerClassName="pb-32 pt-2"
@@ -890,7 +890,7 @@ export default function PayOnlineExpenseScreen() {
           )}
           </ResponsiveContainer>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
 
       {/* Live Camera Modal for taking in-app receipt photos */}
       <ReceiptCameraCaptureModal

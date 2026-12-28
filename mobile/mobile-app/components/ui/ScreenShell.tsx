@@ -7,8 +7,8 @@ import {
   BackHandler,
   Keyboard,
   Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import Animated from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -24,9 +24,10 @@ import { PressableScale } from '../../lib/theme/motion';
 import { Icon } from './icon';
 import { SkeletonList } from './Skeleton';
 import { ProgressLoader } from '../feedback/ProgressLoader';
-import { KeyboardAwareScrollView, KeyboardLiftContext } from '../layout/KeyboardAwareScrollView';
+import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
 import { cn } from '../../lib/utils';
 import { lazyComponent } from '../../src/utils/lazyComponent';
+import { BackInterceptorContext, type BackInterceptor } from '../navigation/useBackInterceptor';
 import { useBottomNavClaim } from '../navigation/GlobalBottomNav';
 import { useBottomNavScroll, YOUTUBE_PHYSICS } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
@@ -104,7 +105,7 @@ export interface ScreenShellProps {
 
 /** Route folders (under /(resident)) that have their own index screen, used as the back-navigation parent. */
 const SECTION_HOME_ROUTES = new Set([
-  'account', 'billing', 'community-engagement', 'complaints', 'directory', 'events', 'expense-manager',
+  'account', 'community-engagement', 'complaints', 'directory', 'events', 'expense-manager',
   'notes', 'notices', 'polls', 'profile', 'settings', 'sos', 'visitor', 'admin/billing', 'visitor/admin',
 ]);
 
@@ -242,18 +243,34 @@ export function ScreenShell({
     return true;
   }, [onBackPress, router, navigation, pathname]);
 
+  // Read through a ref so the listener is registered once: Android calls the newest listener first, and
+  // registering again on every render would put the shell ahead of an open menu or step flow.
+  const executeBackRef = useRef(executeBackNavigation);
+  executeBackRef.current = executeBackNavigation;
+  const backInterceptorsRef = useRef<BackInterceptor[]>([]);
+  const registerBackInterceptor = React.useCallback((interceptor: BackInterceptor) => {
+    backInterceptorsRef.current.push(interceptor);
+    return () => {
+      backInterceptorsRef.current = backInterceptorsRef.current.filter((item) => item !== interceptor);
+    };
+  }, []);
+
   // Hardware Back Button Handler for Android / Mobile devices
   React.useEffect(() => {
     if (!showBackButton) return;
 
     const onHardwareBack = () => {
-      executeBackNavigation();
+      // The most recently mounted step flow gets the first say.
+      for (const intercept of [...backInterceptorsRef.current].reverse()) {
+        if (intercept()) return true;
+      }
+      executeBackRef.current();
       return true;
     };
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', onHardwareBack);
     return () => subscription.remove();
-  }, [showBackButton, executeBackNavigation]);
+  }, [showBackButton]);
 
   // Mobile Gesture Shortcut: Double Tap Header Title to Switch Role / Villa Unit Context
   const handleHeaderPress = () => {
@@ -314,6 +331,7 @@ export function ScreenShell({
   const ink = lightHeader ? 'text-foreground' : 'text-navy-foreground';
 
   return (
+    <BackInterceptorContext.Provider value={showBackButton ? registerBackInterceptor : null}>
     <View className={cn('flex-1 min-h-0 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
       {/* Calm canvas wash shared with the rest of the app. It sits at the root so
           the light falls across the header band as well as the content. */}
@@ -542,18 +560,14 @@ Time: ${new Date().toISOString()}`
           </View>
         </KeyboardAwareScrollView>
       ) : (
-        <KeyboardLiftContext.Provider value>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={0}
+        <KeyboardAvoidingContainer
           className="flex-1 min-h-0 bg-transparent"
           style={{ flex: 1, minHeight: 0 }}
         >
           <View className="flex-1 min-h-0 bg-transparent max-w-4xl mx-auto w-full" style={fullWidthStyle}>
             {children}
           </View>
-        </KeyboardAvoidingView>
-        </KeyboardLiftContext.Provider>
+        </KeyboardAvoidingContainer>
       )}
 
       </Animated.View>
@@ -585,5 +599,6 @@ Time: ${new Date().toISOString()}`
       )}
 
     </View>
+    </BackInterceptorContext.Provider>
   );
 }

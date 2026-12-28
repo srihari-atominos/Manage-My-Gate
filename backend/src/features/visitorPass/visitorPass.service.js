@@ -33,6 +33,26 @@ export class VisitorPassService {
       throw new HttpError(403, 'This visitor cannot receive a pass because they are on the visitor blacklist.');
     }
 
+    if (Array.isArray(passData.groupGuests) && passData.groupGuests.length > 0) {
+      for (const guest of passData.groupGuests) {
+        if (!guest?.idProofNumber && !guest?.phone) continue;
+        const blacklistedGuest = await blacklistService.checkMatch(passData.orgId, {
+          name: guest.name,
+          phone: guest.phone,
+          idProofNumber: guest.idProofNumber,
+        });
+        if (blacklistedGuest) {
+          blacklistService.notifyBlockedAttempt(passData.orgId, {
+            entry: blacklistedGuest,
+            visitorName: guest.name || passData.visitorDetails?.name,
+            hostId: passData.createdById,
+            source: 'group pass creation',
+          });
+          throw new HttpError(403, `Guest ${guest.name || ''} cannot receive a pass because they are on the visitor blacklist.`);
+        }
+      }
+    }
+
     if (passData && passData.validity) {
       if (passData.validity.startDate) {
         const start = new Date(passData.validity.startDate);
@@ -75,6 +95,8 @@ export class VisitorPassService {
    * @param {string} passId - The ID of the pass to revoke.
    * @param {string} orgId - The organization ID.
    * @param {import('mongoose').ClientSession} [session] - Optional Mongoose session.
+   * @param {Object} [metadata] - actorId and reason for the history; canManagePasses when the caller has
+   *   already verified that the actor may manage other people's passes.
    * @returns {Promise<Object>} The revoked pass document.
    */
   async revokePass(passId, orgId = null, session = null, metadata = {}) {
@@ -100,9 +122,9 @@ export class VisitorPassService {
 
     if (actualMetadata?.actorId) {
       const isCreator = String(pass.createdById?._id || pass.createdById) === String(actualMetadata.actorId);
-      const isManager = actualMetadata.actor
+      const isManager = actualMetadata.canManagePasses === true || (actualMetadata.actor
         ? (actualMetadata.actor.role === 'Community Admin' || actualMetadata.actor.role === 'Super Admin' || actualMetadata.actor.role === 'admin')
-        : ['Community Admin', 'admin', 'Super Admin'].includes(actualMetadata.role);
+        : ['Community Admin', 'admin', 'Super Admin'].includes(actualMetadata.role));
       if (!isCreator && !isManager) {
         throw new HttpError(403, 'Forbidden. This visitor pass belongs to another resident.');
       }
@@ -113,7 +135,14 @@ export class VisitorPassService {
       actualOrgId,
       'REVOKED',
       actualSession,
-      { $nin: ['REVOKED', 'EXPIRED'] }
+      { $nin: ['REVOKED', 'EXPIRED'] },
+      {
+        fromStatus: pass.status,
+        toStatus: 'REVOKED',
+        ...(actualMetadata?.actorId ? { actorId: actualMetadata.actorId } : {}),
+        ...(actualMetadata?.reason ? { reason: actualMetadata.reason } : {}),
+        occurredAt: new Date(),
+      }
     );
 
     if (!updatedPass) {

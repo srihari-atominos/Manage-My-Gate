@@ -1,4 +1,4 @@
-import { LogBox } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 
 const IGNORED_WARNINGS = [
   'Listening to push token changes is not yet fully supported on web',
@@ -39,6 +39,16 @@ const IGNORED_WARNINGS = [
 ];
 
 LogBox.ignoreLogs(IGNORED_WARNINGS);
+
+// On the web, react-native's LogBox does nothing: the red error overlay belongs to Expo's own log box,
+// which has a separate ignore list. Without this the warnings above still pop up in the browser.
+if (Platform.OS === 'web') {
+  try {
+    require('@expo/log-box/LogBox').default.ignoreLogs(IGNORED_WARNINGS);
+  } catch {
+    // Not present in this build: the console filters below still apply.
+  }
+}
 
 const originalConsoleWarn = console.warn;
 console.warn = (...args) => {

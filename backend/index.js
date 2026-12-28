@@ -19,6 +19,8 @@ import sanitizeRequest from './src/middlewares/sanitize.middleware.js';
 import { apiLimiter } from './src/middlewares/rateLimiter.middleware.js';
 import maintenanceGuard from './src/middlewares/maintenance.middleware.js';
 import { serveAzureBlobFallback } from './src/middlewares/azureUploadSync.middleware.js';
+import { parseProtectedUploadPath } from './src/utils/uploadUrlSigner.util.js';
+import { requireSignedUpload } from './src/middlewares/uploadSignature.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -144,9 +146,12 @@ app.use(responseHandler);
 
 // Static public folder with explicit cross-origin headers
 const staticOptions = {
-  setHeaders: (res) => {
+  setHeaders: (res, filePath) => {
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    // Personal uploads are gated by signed URLs; don't also grant any website fetch() access to them.
+    if (!parseProtectedUploadPath(path.relative(__dirname, filePath))) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    }
   }
 };
 
@@ -167,8 +172,10 @@ app.use(['/uploads', '/public'], (req, res, next) => {
   const isPrivate =
     requested === null ||
     requested.split(/[\\/]+/).some((segment) => PRIVATE_UPLOAD_FOLDERS.has(segment.toLowerCase().replace(/[. ]+$/, '')));
-  if (!isPrivate) return next();
-  return res.status(404).json({ success: false, message: 'Not found' });
+  if (isPrivate) return res.status(404).json({ success: false, message: 'Not found' });
+
+  // Personal uploads need the signed URL the API issues with them (?exp=&sig=); bare links no longer work.
+  return requireSignedUpload(requested, req, res, next);
 });
 app.use('/public/uploads', express.static(path.join(__dirname, 'uploads'), staticOptions));
 app.use('/public/uploads', serveAzureBlobFallback);

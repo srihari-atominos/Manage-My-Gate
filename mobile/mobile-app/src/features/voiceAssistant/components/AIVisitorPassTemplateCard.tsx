@@ -236,6 +236,9 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       if (!visitorName.trim()) {
         return 'Visitor Full Name is compulsory for Guest Pass security approval.';
       }
+      if (!phone.trim()) {
+        return 'Visitor Phone Number is compulsory for Guest Pass security approval.';
+      }
     } else if (passType === 'CAB') {
       const activeVendor = isCustomCab ? customCabText.trim() : vendor.trim();
       if (!activeVendor) {
@@ -505,7 +508,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
           <Pressable
             accessibilityRole="button"
             testID="view-passes-btn"
-            onPress={() => onNavigate?.('/(resident)/visitor/passes')}
+            onPress={() => onNavigate?.('/(resident)/visitor/resident-passes')}
             className="min-h-touch flex-1 py-3 px-3 rounded-full bg-primary flex-row items-center justify-center gap-2 active:opacity-90"
           >
             <Text className="text-xs font-semibold text-primary-foreground">View Pass</Text>
@@ -594,9 +597,9 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
           </View>
 
           <View>
-            <Text className="text-xs font-semibold text-foreground mb-2">Contact Phone (Optional)</Text>
+            <Text className="text-xs font-semibold text-foreground mb-2">Contact Phone *</Text>
             <RNTextInput
-              accessibilityLabel={"Contact Phone (Optional)"}
+              accessibilityLabel={"Contact Phone, required"}
               testID="input-phone"
               placeholder="10-digit mobile number"
               placeholderTextColor={colors.subtle}

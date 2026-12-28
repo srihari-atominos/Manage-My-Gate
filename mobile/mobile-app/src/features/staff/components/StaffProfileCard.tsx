@@ -7,6 +7,7 @@ import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { StaffMember } from '../services/staffService';
 import { ShieldCheck, QrCode } from 'lucide-react-native';
 import { StaffAvatar } from './StaffAvatar';
+import { formatAadhaarDisplay } from '@/src/utils/aadhaar';
 
 interface StaffProfileCardProps {
   member: StaffMember;
@@ -84,6 +85,12 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
       <View className="pt-3">
         <DetailRow label="Department / Trade" value={member.department} />
         <DetailRow label="Employment Type" value={member.type} />
+        {(member.aadhaarNumber || member.authorId) ? (
+          <DetailRow
+            label="Aadhaar Number"
+            value={formatAadhaarDisplay(member.aadhaarNumber || member.authorId, { canViewFull: false })}
+          />
+        ) : null}
         {member.phone ? <DetailRow label="Phone" value={member.phone} /> : null}
         {member.email ? <DetailRow label="Email" value={member.email} /> : null}
       </View>

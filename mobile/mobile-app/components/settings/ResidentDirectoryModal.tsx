@@ -1,7 +1,8 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
-import { View, Modal, Pressable, ScrollView, Image, Alert, Linking, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Modal, Pressable, ScrollView, Image, Alert, Linking } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import { X, Users, User as UserIcon, MessageCircle, Send, Phone, MessageSquare } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { useDirectory } from '@/src/features/directory/hooks/useDirectory';
+import { directoryMessagingApi } from '@/src/features/directory/services/directoryMessagingApi';
 import { DirectoryMember } from '@/src/features/directory/types/directoryTypes';
 import { useTheme } from '@/lib/theme/useTheme';
 import { contentWidth } from '@/lib/theme/tokens';
@@ -21,6 +23,7 @@ export interface ResidentDirectoryModalProps {
 
 export interface ResidentProfileItem {
   id: string;
+  userId?: string;
   name: string;
   villa: string;
   role: string;
@@ -90,9 +93,11 @@ export const ResidentDirectoryModal = ({
   const { members, searchQuery, setSearchQuery, activeTab, setActiveTab } = useDirectory();
   const [connectNeighbor, setConnectNeighbor] = useState<ResidentProfileItem | null>(null);
   const [messageText, setMessageText] = useState('');
+  const [sendingMessage, setSendingMessage] = useState(false);
 
   const neighborList: ResidentProfileItem[] = (members || []).map((member: DirectoryMember) => ({
     id: member.id || member.userId,
+    userId: member.userId || member.id,
     name: member.name || 'Resident',
     villa: member.unitNumber || 'Villa',
     role: member.role || 'Resident',
@@ -135,12 +140,32 @@ export const ResidentDirectoryModal = ({
     });
   };
 
-  const handleSendMessage = () => {
-    if (!connectNeighbor) return;
+  const handleSendMessage = async () => {
+    if (!connectNeighbor || sendingMessage) return;
+    const receiverId = connectNeighbor.userId || connectNeighbor.id;
+    if (!receiverId) {
+      Alert.alert('Error', 'Unable to identify recipient.');
+      return;
+    }
     const finalMsg = messageText.trim() || 'Hi! I saw your status on Community Pulse.';
-    Alert.alert('Notification Sent!', `"${finalMsg}" sent to ${connectNeighbor.name}.`);
-    setMessageText('');
-    setConnectNeighbor(null);
+    setSendingMessage(true);
+    try {
+      await directoryMessagingApi.sendMessage({
+        receiverId,
+        text: finalMsg,
+        messageType: 'QUICK_INTERACTION',
+      });
+      Alert.alert('Message Sent', `"${finalMsg}" sent to ${connectNeighbor.name}.`);
+      setMessageText('');
+      setConnectNeighbor(null);
+    } catch (err: any) {
+      Alert.alert(
+        'Error',
+        err?.response?.data?.message || err?.message || 'Failed to send message. Please try again.'
+      );
+    } finally {
+      setSendingMessage(false);
+    }
   };
 
   if (!visible) return null;
@@ -150,8 +175,7 @@ export const ResidentDirectoryModal = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
@@ -395,8 +419,8 @@ export const ResidentDirectoryModal = ({
                   </Button>
                 </View>
 
-                <Button onPress={handleSendMessage} leftIcon={Send}>
-                  Send In-App Notification
+                <Button onPress={handleSendMessage} leftIcon={Send} loading={sendingMessage} disabled={sendingMessage}>
+                  Send In-App Message
                 </Button>
               </View>
               <View style={{ height: Math.max(insets.bottom, 16) }} />
@@ -404,7 +428,7 @@ export const ResidentDirectoryModal = ({
           </View>
         ) : null}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
     </Modal>
   );
 };

@@ -260,8 +260,7 @@ export const StaffDirectoryScreen: React.FC = () => {
         columnWrapperStyle={listColumns > 1 ? { gap: 12 } : undefined}
         data={staffList}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="px-4 pt-2 pb-32"
-        contentContainerStyle={{ paddingBottom: 128 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 128 }}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={10}
         maxToRenderPerBatch={10}

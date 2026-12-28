@@ -1,6 +1,7 @@
 import { Icon } from './icon';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
+import { unlessReducedMotion } from '../../lib/theme/motion';
 import { cva } from 'class-variance-authority';
 import { ChevronDown } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
@@ -113,8 +114,8 @@ const DetailSection = React.forwardRef<React.ComponentRef<typeof View>, DetailSe
 
         {(!collapsible || isExpanded) && (
           <Animated.View
-            entering={collapsible ? FadeIn.duration(200) : undefined}
-            exiting={collapsible ? FadeOut.duration(150) : undefined}
+            entering={collapsible ? unlessReducedMotion(FadeIn.duration(200)) : undefined}
+            exiting={collapsible ? unlessReducedMotion(FadeOut.duration(150)) : undefined}
             className="mt-3.5"
           >
             {children}

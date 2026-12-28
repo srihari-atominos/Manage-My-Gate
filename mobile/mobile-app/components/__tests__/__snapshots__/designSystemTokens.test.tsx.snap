@@ -1556,11 +1556,11 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
       <View />
     </View>
     <View
-      className="min-h-[3.625rem] justify-end"
+      className="justify-end min-h-[3.625rem]"
     >
       <Text
         adjustsFontSizeToFit={true}
-        className="text-left text-3xl font-extrabold tracking-tight text-foreground"
+        className="text-left font-extrabold tracking-tight text-foreground text-3xl"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
         minimumFontScale={0.7}
@@ -1570,7 +1570,7 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
       </Text>
       <Text
         adjustsFontSizeToFit={true}
-        className="text-left mt-0.5 text-xs font-medium text-muted-foreground"
+        className="text-left mt-0.5 font-medium text-muted-foreground text-xs"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
         minimumFontScale={0.82}
@@ -1642,11 +1642,11 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
       <View />
     </View>
     <View
-      className="min-h-[3.625rem] justify-end"
+      className="justify-end min-h-[3.625rem]"
     >
       <Text
         adjustsFontSizeToFit={true}
-        className="text-left text-3xl font-extrabold tracking-tight text-foreground"
+        className="text-left font-extrabold tracking-tight text-foreground text-3xl"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
         minimumFontScale={0.7}
@@ -1656,7 +1656,7 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
       </Text>
       <Text
         adjustsFontSizeToFit={true}
-        className="text-left mt-0.5 text-xs font-medium text-muted-foreground"
+        className="text-left mt-0.5 font-medium text-muted-foreground text-xs"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
         minimumFontScale={0.82}

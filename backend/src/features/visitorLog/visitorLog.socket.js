@@ -10,7 +10,8 @@ export const dispatchWalkInPending = (log) => {
     const io = getIO();
 
     if (log.residentId) {
-      const roomName = `user:${log.residentId}`;
+      const recipientId = String(log.residentId?._id || log.residentId);
+      const roomName = `user:${recipientId}`;
       logger.info(`Dispatching GATE_APPROVAL_REQUEST to room ${roomName} for log ${log._id}`);
       io.to(roomName).emit('GATE_APPROVAL_REQUEST', log);
     }
@@ -27,7 +28,7 @@ export const dispatchWalkInPending = (log) => {
 };
 
 /**
- * Dispatches walk-in resolution (approved/rejected) to the organization guards socket room.
+ * Dispatches walk-in resolution (approved/rejected) to the organization guards and target resident.
  * @param {Object} log - The visitor log document.
  */
 export const dispatchWalkInResolved = (log) => {
@@ -41,7 +42,8 @@ export const dispatchWalkInResolved = (log) => {
     }
 
     if (log.residentId) {
-      const residentRoom = `user:${log.residentId}`;
+      const recipientId = String(log.residentId?._id || log.residentId);
+      const residentRoom = `user:${recipientId}`;
       logger.info(`Dispatching GATE_APPROVAL_RESOLVED to resident room ${residentRoom} for log ${log._id} with status ${log.logStatus}`);
       io.to(residentRoom).emit('GATE_APPROVAL_RESOLVED', log);
     }

@@ -34,4 +34,15 @@ describe('Complaints dashboard RBAC', () => {
       expect(isFeatureAllowedForUser({ id, permission, categoryKey: 'complaints_helpdesk' }, user)).toBe(false);
     }
   });
+
+  it('restricts complaints_issue_reports to admin, facility manager, and platform admin roles', () => {
+    const item = { id: 'complaints_issue_reports', permission: 'complaints:issue_reports', categoryKey: 'complaints_helpdesk' };
+
+    expect(isFeatureAllowedForUser(item, { role: 'Community Admin', permissions: ['complaints:dashboard'] })).toBe(true);
+    expect(isFeatureAllowedForUser(item, { role: 'Facility Manager', permissions: ['complaints:complaint_management'] })).toBe(true);
+    expect(isFeatureAllowedForUser(item, { role: 'Platform Super Admin', isPlatform: true, permissions: [] })).toBe(true);
+    expect(isFeatureAllowedForUser(item, { role: 'Resident Owner', permissions: ['complaints:raise_ticket'] })).toBe(false);
+    expect(isFeatureAllowedForUser(item, { role: 'Security Guard', permissions: ['visitor:guard'] })).toBe(false);
+    expect(isFeatureAllowedForUser(item, { role: 'Staff', permissions: ['complaints:assignee'] })).toBe(false);
+  });
 });

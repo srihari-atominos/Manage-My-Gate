@@ -6,18 +6,26 @@ import { TextInput } from '@/components/forms/TextInput';
 import { Button } from '@/components/ui/button';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { AdminVillaFilterSheet } from '../admin/AdminVillaFilterSheet';
+import {
+  WalkInDestinationChips,
+  type SelectedWalkInDestination,
+} from './WalkInDestinationChips';
 import { ShieldAlert, Building2 } from 'lucide-react-native';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { validatePhone } from '@/src/utils/validation';
 import { VisitorPhotoCapture, type VisitorPhotoFile } from './VisitorPhotoCapture';
+import { AadhaarNumberInput } from '../shared/AadhaarNumberInput';
+import { isValidAadhaar, normalizeAadhaar } from '@/src/utils/aadhaar';
 
 export interface GuardInitiateWalkInModalProps {
   visible: boolean;
   loading?: boolean;
+  maxDestinations?: number;
   onClose: () => void;
   onSubmit: (data: {
     visitorName: string;
     phone: string;
+    destinations: SelectedWalkInDestination[];
     villaId?: string;
     villaName?: string;
     residentId?: string;
@@ -31,6 +39,7 @@ export interface GuardInitiateWalkInModalProps {
 export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> = ({
   visible,
   loading = false,
+  maxDestinations = 10,
   onClose,
   onSubmit,
 }) => {
@@ -39,10 +48,7 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
   const [photo, setPhoto] = useState<VisitorPhotoFile | null>(null);
   const [idProofNumber, setIdProofNumber] = useState('');
   const [vehicleNumber, setVehicleNumber] = useState('');
-  const [villaId, setVillaId] = useState<string | undefined>(undefined);
-  const [villaName, setVillaName] = useState<string>('Select Target Villa & Resident *');
-  const [residentId, setResidentId] = useState<string | undefined>(undefined);
-  const [residentName, setResidentName] = useState<string | undefined>(undefined);
+  const [destinations, setDestinations] = useState<SelectedWalkInDestination[]>([]);
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,21 +65,27 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
       setError('Enter a valid phone number for the selected country.');
       return;
     }
-    if (!villaId && !residentId) {
-      setError('Please select target villa and resident host');
+    if (destinations.length === 0) {
+      setError('Please select at least one target villa');
+      return;
+    }
+    if (idProofNumber.trim() && !isValidAadhaar(idProofNumber)) {
+      setError('Aadhaar number must contain exactly 12 digits.');
       return;
     }
 
     setError(null);
+    const first = destinations[0];
     try {
       await onSubmit({
         visitorName,
         phone,
-        villaId,
-        villaName,
-        residentId,
-        residentName,
-        idProofNumber,
+        destinations,
+        villaId: first?.villaId,
+        villaName: first?.villaName,
+        residentId: first?.residentId,
+        residentName: first?.residentName,
+        idProofNumber: idProofNumber.trim() ? normalizeAadhaar(idProofNumber) : undefined,
         vehicleNumber,
         photo,
       });
@@ -82,10 +94,7 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
       setPhoto(null);
       setIdProofNumber('');
       setVehicleNumber('');
-      setVillaId(undefined);
-      setVillaName('Select Target Villa & Resident *');
-      setResidentId(undefined);
-      setResidentName(undefined);
+      setDestinations([]);
       onClose();
     } catch (err: any) {
       setError(err?.message || 'Failed to initiate walk-in request');
@@ -107,9 +116,11 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
             </View>
           )}
 
-          {/* Target Villa & Resident Selection */}
-          <View>
-            <Text className="text-xs font-semibold text-foreground mb-2">Target Resident Host & Villa *</Text>
+          {/* Target Villas Selection (multi-select up to community limit) */}
+          <View className="gap-2">
+            <Text className="text-xs font-semibold text-foreground">
+              Target Villas & Resident Hosts *
+            </Text>
             <TouchableOpacity
               onPress={() => setVillaSheetOpen(true)}
               activeOpacity={0.8}
@@ -119,18 +130,36 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
               <View className="flex-row items-center gap-3 flex-1 min-w-0 me-2">
                 <Icon as={Building2} size={18} className="text-primary shrink-0" />
                 <View className="flex-1 min-w-0">
-                  <Text numberOfLines={2} className={`text-sm font-semibold ${villaId ? 'text-foreground' : 'text-muted-foreground'}`}>
-                    {residentName ? residentName : villaName}
+                  <Text
+                    numberOfLines={2}
+                    className={`text-sm font-semibold ${destinations.length > 0 ? 'text-foreground' : 'text-muted-foreground'}`}
+                  >
+                    {destinations.length === 0
+                      ? `Select up to ${maxDestinations} villas *`
+                      : destinations.length === 1
+                      ? destinations[0].residentName
+                        ? `${destinations[0].residentName} (${destinations[0].villaName})`
+                        : destinations[0].villaName
+                      : `${destinations.length} villas selected`}
                   </Text>
-                  {residentName && (
-                    <Text className="text-2xs text-muted-foreground font-medium">
-                      Host User selected for gate push notification
-                    </Text>
-                  )}
+                  <Text className="text-2xs text-muted-foreground font-medium">
+                    Notifies primary resident per villa by default
+                  </Text>
                 </View>
               </View>
-              <Text className="text-xs font-bold text-primary-ink shrink-0">Choose Host</Text>
+              <Text className="text-xs font-bold text-primary-ink shrink-0">
+                {destinations.length > 0 ? 'Edit' : 'Choose'}
+              </Text>
             </TouchableOpacity>
+
+            <WalkInDestinationChips
+              destinations={destinations}
+              maxDestinations={maxDestinations}
+              disabled={loading}
+              onRemove={(key) =>
+                setDestinations((prev) => prev.filter((item) => item.key !== key))
+              }
+            />
           </View>
 
           {/* Visitor Name */}
@@ -168,12 +197,12 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
             inputClassName="font-mono text-sm"
           />
 
-          {/* ID Proof Number */}
-          <TextInput
-            label="Govt ID / Aadhaar Number (Optional)"
+          {/* ID Proof Number (Optional) */}
+          <AadhaarNumberInput
+            label="Aadhaar Number (Optional)"
             value={idProofNumber}
             onChangeText={setIdProofNumber}
-            placeholder="e.g. XXXX XXXX 1234"
+            helperText="Optional 12-digit ID for gate verification & blacklist check"
           />
 
           {/* Action Buttons */}
@@ -190,15 +219,12 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
         {/* Inside the sheet on purpose: iOS will not show a second pop-up opened beside the first. */}
         <AdminVillaFilterSheet
           visible={villaSheetOpen}
-          selectedVillaId={villaId}
-          selectedResidentId={residentId}
+          mode="multi"
+          maxSelections={maxDestinations}
+          selectedDestinations={destinations}
           onClose={() => setVillaSheetOpen(false)}
-          onSelectVilla={(vId, vName, rId, rName) => {
-            setVillaId(vId);
-            setVillaName(vName || 'Select Target Villa *');
-            setResidentId(rId);
-            setResidentName(rName);
-          }}
+          onSelectVilla={() => {}}
+          onConfirmMulti={(selected) => setDestinations(selected)}
         />
       </BottomSheet>
     </>

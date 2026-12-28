@@ -17,14 +17,20 @@ import { TextInput } from '@/components/forms/TextInput';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { Icon } from '@/components/ui/icon';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
-import { EnterView, useTheme } from '@/lib/theme';
+import { EnterView, PressableScale, useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { ComplaintsBannerCard } from '../components/ComplaintsBannerCard';
 import { ComplaintCard } from '../components/ComplaintCard';
 import { ComplaintDetailSheet } from '../components/ComplaintDetailSheet';
 import { ComplaintTypeSheet } from '../components/ComplaintTypeSheet';
+import { ResidentFeedbackSheet } from '../components/ResidentFeedbackSheet';
+import { Rating } from '@/components/common/Rating';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { getFeedbackItems, getFeedbackTimestamp, hasTicketRating, isGeneralFeedbackTicket } from '../utils/complaintFeedback';
 import { Complaint } from '../types';
 import { useComplaints } from '../hooks/useComplaints';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { checkIsAdmin, getUserRoleName, isFeatureAllowedForUser } from '@/src/utils/rbac';
 import amenityManagementService from '@/src/features/amenities/services/amenityManagementService';
 import { ApiAmenityFacility } from '@/src/features/amenities/types/amenityApi.types';
 import { useTranslation } from '@/src/utils/i18n';
@@ -33,6 +39,7 @@ import {
   Plus,
   AlertTriangle,
   MessageSquare,
+  Star,
 } from 'lucide-react-native';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
@@ -48,6 +55,7 @@ export function ComplaintDashboardScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const {
     complaints,
     dashboardAnalytics,
@@ -73,9 +81,28 @@ export function ComplaintDashboardScreen() {
 
   // General Community Feedback State
   const [showFeedbackSheet, setShowFeedbackSheet] = useState(false);
+  const [showRatingsSheet, setShowRatingsSheet] = useState(false);
   const [generalFeedback, setGeneralFeedback] = useState('');
   const [feedbackError, setFeedbackError] = useState('');
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+
+  const canViewResidentFeedback = useMemo(() => {
+    if (!user) return false;
+    const roleLower = getUserRoleName(user).toLowerCase();
+    return (
+      checkIsAdmin(user) ||
+      roleLower.includes('facility manager') ||
+      roleLower.includes('facilitymanager') ||
+      isFeatureAllowedForUser(
+        { id: 'complaints_complaint_management', permission: 'complaints:complaint_management', categoryKey: 'complaints_helpdesk' },
+        user
+      ) ||
+      isFeatureAllowedForUser(
+        { id: 'complaints_dashboard', permission: 'complaints:dashboard', categoryKey: 'complaints_helpdesk' },
+        user
+      )
+    );
+  }, [user]);
 
   const loadData = useCallback(async () => {
     try {
@@ -205,6 +232,8 @@ export function ComplaintDashboardScreen() {
     };
   }, [complaints]);
   const ticketsForCounts: Complaint[] = allTickets ?? complaints;
+
+  const feedbackItems = useMemo(() => getFeedbackItems(ticketsForCounts), [ticketsForCounts]);
 
   // Dynamic KPI Calculations
   const openCount = useMemo(() => {
@@ -455,7 +484,82 @@ export function ComplaintDashboardScreen() {
           </EnterView>
         ) : null}
 
-        <EnterView index={5} className="gap-3">
+        {/* Admin / Manager Ratings & Feedback Preview (Strict 3-Item Limit) */}
+        {canViewResidentFeedback ? (
+          <EnterView index={5} className="gap-3">
+            <SectionHeader
+              title={t('ratings_and_feedback', 'Ratings & Feedback')}
+              actionLabel={feedbackItems.length > 0 ? `${t('view_all', 'View All')} (${feedbackItems.length})` : t('view_all', 'View All')}
+              onAction={() => setShowRatingsSheet(true)}
+              className="px-0 bg-transparent"
+            />
+
+            {feedbackItems.length === 0 ? (
+              <View className="rounded-3xl border border-border bg-card p-4 shadow-sm">
+                <EmptyState
+                  icon={Star}
+                  title={t('no_feedback_yet', 'No Feedback Submitted Yet')}
+                  description={t(
+                    'no_feedback_yet_desc',
+                    'Service ratings from completed tickets and resident feedback will appear here.'
+                  )}
+                />
+              </View>
+            ) : (
+              <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }}>
+                {feedbackItems.slice(0, 3).map((item: Complaint) => {
+                  const rated = hasTicketRating(item);
+                  const general = isGeneralFeedbackTicket(item);
+                  const ratingValue = item.feedback?.overallRating || (item.feedback as any)?.rating || 0;
+                  const message = item.feedback?.remarks || (general ? item.description : '');
+                  const timestamp = getFeedbackTimestamp(item);
+
+                  return (
+                    <PressableScale
+                      key={item._id}
+                      onPress={() => {
+                        setSelectedComplaint(item);
+                        setDetailsSheetOpen(true);
+                      }}
+                      scaleTo={0.98}
+                      accessibilityRole="button"
+                      accessibilityLabel={item.title}
+                      className="gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs"
+                    >
+                      <View className="flex-row items-center justify-between gap-2">
+                        <StatusBadge
+                          label={general && !rated ? t('general_feedback', 'General Feedback') : t('service_rating', 'Service Rating')}
+                          variant={general && !rated ? 'info' : 'success'}
+                          size="sm"
+                        />
+                        {rated && ratingValue > 0 ? <Rating rating={ratingValue} size={14} /> : null}
+                      </View>
+                      <Text className="text-sm font-bold text-foreground text-start" numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      {message ? (
+                        <Text className="text-xs font-medium italic text-muted-foreground text-start" numberOfLines={2}>
+                          "{message}"
+                        </Text>
+                      ) : null}
+                      <View className="flex-row items-center justify-between gap-2 pt-1">
+                        <Text numberOfLines={1} className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground text-start">
+                          {item.residentName || t('resident', 'Resident')}
+                          {item.location?.flat ? ` · ${item.location.flat}` : ''}
+                        </Text>
+                        <Text className="text-2xs font-medium text-muted-foreground">
+                          {timestamp ? new Date(timestamp).toLocaleDateString() : ''}
+                        </Text>
+                      </View>
+                    </PressableScale>
+                  );
+                })}
+              </AdaptiveGrid>
+            )}
+          </EnterView>
+        ) : null}
+
+        <EnterView index={6} className="gap-3">
           {/* Canonical Section Header */}
           <SectionHeader
             title={t('recent_activity', 'Recent Activity')}
@@ -530,6 +634,15 @@ export function ComplaintDashboardScreen() {
         }}
         isResident={true}
       />
+
+      {/* Admin / Manager Ratings & Feedback Sheet */}
+      {canViewResidentFeedback ? (
+        <ResidentFeedbackSheet
+          visible={showRatingsSheet}
+          complaints={ticketsForCounts}
+          onClose={() => setShowRatingsSheet(false)}
+        />
+      ) : null}
 
       {/* General Feedback & Suggestion Sheet */}
       <BottomSheet

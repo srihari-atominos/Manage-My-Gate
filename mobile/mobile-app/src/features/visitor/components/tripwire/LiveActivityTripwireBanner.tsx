@@ -18,6 +18,7 @@ import {
 import { useTranslation } from '@/src/utils/i18n';
 import { GATE_TRIPWIRE_ACTIONS, resolveTripwireAction } from '../../services/gateTripwireService';
 import { useTheme, brand } from '@/lib/theme';
+import { unlessReducedMotion } from '@/lib/theme/motion';
 
 export interface LiveActivityTripwireBannerProps {
   logId: string;
@@ -90,8 +91,8 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
 
   return (
     <Animated.View
-      entering={FadeInUp.springify().damping(16)}
-      exiting={FadeOutUp.duration(160)}
+      entering={unlessReducedMotion(FadeInUp.springify().damping(16))}
+      exiting={unlessReducedMotion(FadeOutUp.duration(160))}
       className="bg-card border border-primary/30 rounded-3xl p-4 gap-3 shadow-xl mx-3 my-2"
     >
       {/* Top Bar: Dynamic Island Indicator & Timer */}

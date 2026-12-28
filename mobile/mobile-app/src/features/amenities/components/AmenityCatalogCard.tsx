@@ -6,6 +6,7 @@
  * Fully supports AmenityFacility (Phase 6A/6B) and preserves backwards compatibility with legacy Amenity.
  */
 
+import { AmenityImage } from './AmenityImage';
 import React from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image, StyleSheet } from 'react-native';

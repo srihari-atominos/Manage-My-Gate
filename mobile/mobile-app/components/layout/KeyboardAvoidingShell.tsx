@@ -1,17 +1,16 @@
 import React from 'react';
 import {
-  KeyboardAvoidingView,
   Pressable,
   Platform,
-  KeyboardAvoidingViewProps,
   ScrollViewProps,
   View,
   Keyboard,
 } from 'react-native';
+import { KeyboardAvoidingContainer, type KeyboardAvoidingContainerProps } from './KeyboardAvoidingContainer';
 import { cn } from '../../lib/utils';
-import { KeyboardAwareScrollView, KeyboardLiftContext } from './KeyboardAwareScrollView';
+import { KeyboardAwareScrollView } from './KeyboardAwareScrollView';
 
-export interface KeyboardAvoidingShellProps extends KeyboardAvoidingViewProps {
+export interface KeyboardAvoidingShellProps extends KeyboardAvoidingContainerProps {
   children: React.ReactNode;
   scrollable?: boolean;
   scrollViewProps?: ScrollViewProps;
@@ -28,12 +27,6 @@ export const KeyboardAvoidingShell = ({
   extraScrollHeight = 40,
   ...props
 }: KeyboardAvoidingShellProps) => {
-  // Android is configured with adjustResize. iOS needs an explicit padding
-  // response so the focused field and submit action remain above the keyboard
-  // ONLY if not using KeyboardAwareScrollView, because KeyboardAwareScrollView handles it natively.
-  const defaultBehavior = Platform.OS === 'ios' ? 'padding' : undefined;
-  const activeBehavior = props.behavior ?? defaultBehavior;
-
   if (scrollable) {
     return (
       <View className={cn('flex-1 bg-background', className)}>
@@ -56,10 +49,7 @@ export const KeyboardAvoidingShell = ({
   }
 
   return (
-    <KeyboardLiftContext.Provider value>
-    <KeyboardAvoidingView
-      behavior={activeBehavior}
-      keyboardVerticalOffset={props.keyboardVerticalOffset ?? 0}
+    <KeyboardAvoidingContainer
       className={cn('flex-1 bg-background', className)}
       {...props}
     >
@@ -74,8 +64,7 @@ export const KeyboardAvoidingShell = ({
           </View>
         </Pressable>
       )}
-    </KeyboardAvoidingView>
-    </KeyboardLiftContext.Provider>
+    </KeyboardAvoidingContainer>
   );
 };
 

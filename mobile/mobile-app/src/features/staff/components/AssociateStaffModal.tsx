@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { View } from 'react-native';
+import React, { useState, useEffect, useMemo } from 'react';
+import { View, TouchableOpacity } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
+import { Chip } from '@/components/common/Chip';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -10,17 +11,22 @@ import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import {
   AuthorizedUnit,
   EligibleStaff,
+  StaffUnitAssociation,
   CreateStaffAssociationPayload,
   staffService,
   resolveStaffPhotoUrl,
 } from '../services/staffService';
-import { AlertTriangle } from 'lucide-react-native';
+import { AlertTriangle, Building2 } from 'lucide-react-native';
 import { StaffAvatar } from './StaffAvatar';
+import { UnitMultiSelectSheet } from './UnitMultiSelectSheet';
+
+const MAX_VISIBLE_UNIT_CHIPS = 4;
 
 interface AssociateStaffModalProps {
   visible: boolean;
   myUnits: AuthorizedUnit[];
   eligibleStaff: EligibleStaff[];
+  existingAssociations?: StaffUnitAssociation[];
   isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (data: CreateStaffAssociationPayload) => Promise<any>;
@@ -30,11 +36,13 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
   visible,
   myUnits,
   eligibleStaff,
+  existingAssociations = [],
   isSubmitting,
   onClose,
   onSubmit,
 }) => {
-  const [selectedUnitId, setSelectedUnitId] = useState<string>('');
+  const [selectedUnitIds, setSelectedUnitIds] = useState<string[]>([]);
+  const [unitPickerOpen, setUnitPickerOpen] = useState(false);
   const [selectedStaffId, setSelectedStaffId] = useState<string>('');
   const [roleOrTrade, setRoleOrTrade] = useState<string>('');
   const [startTime, setStartTime] = useState<string>('08:00');
@@ -49,11 +57,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
 
   useEffect(() => {
     if (visible) {
-      if (myUnits.length > 0) {
-        setSelectedUnitId(myUnits[0]._id);
-      } else {
-        setSelectedUnitId('');
-      }
+      setSelectedUnitIds(myUnits.length === 1 ? [myUnits[0]._id] : myUnits.length > 0 ? [myUnits[0]._id] : []);
       setSelectedStaffId('');
       setRoleOrTrade('');
       setStartTime('08:00');
@@ -66,7 +70,38 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
     }
   }, [visible, myUnits]);
 
-  const triggerConflictCheck = async (staffId: string, sTime: string, eTime: string, days: string[]) => {
+  // Map unitId -> existing Active/Pending status for the selected staff member
+  const linkedStatusByUnitId = useMemo(() => {
+    const map = new Map<string, 'Active' | 'Pending'>();
+    if (!selectedStaffId) return map;
+    for (const assoc of existingAssociations) {
+      const techId =
+        typeof assoc.technicianId === 'object' && assoc.technicianId
+          ? assoc.technicianId._id
+          : (assoc.technicianId as any);
+      if (String(techId) !== String(selectedStaffId)) continue;
+      if (assoc.status !== 'Active' && assoc.status !== 'Pending') continue;
+      const vId =
+        typeof assoc.villaId === 'object' && assoc.villaId
+          ? assoc.villaId._id
+          : (assoc.villaId as any);
+      if (vId) map.set(String(vId), assoc.status);
+    }
+    return map;
+  }, [existingAssociations, selectedStaffId]);
+
+  const selectableUnits = useMemo(
+    () => myUnits.filter((u) => !linkedStatusByUnitId.has(String(u._id))),
+    [myUnits, linkedStatusByUnitId]
+  );
+
+  const triggerConflictCheck = async (
+    staffId: string,
+    sTime: string,
+    eTime: string,
+    days: string[],
+    excludeIds: string[]
+  ) => {
     if (!staffId || !sTime || !eTime) return;
     try {
       setIsCheckingConflict(true);
@@ -76,10 +111,12 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
           days,
           timeWindow: { start: sTime, end: eTime },
         },
-        excludeVillaId: selectedUnitId || undefined,
+        excludeVillaIds: excludeIds.length > 0 ? excludeIds : undefined,
       });
       if (res && res.hasConflict) {
-        setConflictWarning(res.conflictMessage || 'This staff member is already assigned to another unit during these hours.');
+        setConflictWarning(
+          res.conflictMessage || 'This staff member is already assigned to another unit during these hours.'
+        );
       } else {
         setConflictWarning(null);
       }
@@ -90,7 +127,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
     }
   };
 
-  // When staff is selected, prefill suggested role and trigger conflict check
+  // When staff is selected, prefill role, drop already-linked units, and check conflicts
   const handleStaffChange = async (staffId: string) => {
     setSelectedStaffId(staffId);
     setConflictWarning(null);
@@ -102,9 +139,46 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
       setErrors((prev) => ({ ...prev, staffId: '' }));
     }
 
-    if (staffId && startTime && endTime) {
-      triggerConflictCheck(staffId, startTime, endTime, selectedDays);
+    // Automatically drop any previously checked units that are already linked to this staff member
+    const blockedIds = new Set<string>();
+    for (const assoc of existingAssociations) {
+      const techId =
+        typeof assoc.technicianId === 'object' && assoc.technicianId
+          ? assoc.technicianId._id
+          : (assoc.technicianId as any);
+      if (String(techId) !== String(staffId)) continue;
+      if (assoc.status !== 'Active' && assoc.status !== 'Pending') continue;
+      const vId =
+        typeof assoc.villaId === 'object' && assoc.villaId
+          ? assoc.villaId._id
+          : (assoc.villaId as any);
+      if (vId) blockedIds.add(String(vId));
     }
+    const nextUnitIds = selectedUnitIds.filter((id) => !blockedIds.has(String(id)));
+    setSelectedUnitIds(nextUnitIds);
+
+    if (staffId && startTime && endTime) {
+      triggerConflictCheck(staffId, startTime, endTime, selectedDays, nextUnitIds);
+    }
+  };
+
+  const selectedUnits = useMemo(
+    () => myUnits.filter((u) => selectedUnitIds.includes(u._id)),
+    [myUnits, selectedUnitIds]
+  );
+
+  const applySelectedUnits = (updated: string[]) => {
+    setSelectedUnitIds(updated);
+    if (errors.unitId && updated.length > 0) {
+      setErrors((prev) => ({ ...prev, unitId: '' }));
+    }
+    if (selectedStaffId && startTime && endTime) {
+      triggerConflictCheck(selectedStaffId, startTime, endTime, selectedDays, updated);
+    }
+  };
+
+  const removeSelectedUnit = (unitId: string) => {
+    applySelectedUnits(selectedUnitIds.filter((id) => id !== unitId));
   };
 
   const toggleDay = (day: string) => {
@@ -113,14 +187,14 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
       : [...selectedDays, day];
     setSelectedDays(updated);
     if (selectedStaffId && startTime && endTime) {
-      triggerConflictCheck(selectedStaffId, startTime, endTime, updated);
+      triggerConflictCheck(selectedStaffId, startTime, endTime, updated, selectedUnitIds);
     }
   };
 
   const validateForm = (): boolean => {
     const errs: Record<string, string> = {};
-    if (!selectedUnitId) {
-      errs.unitId = 'Please select an authorized unit';
+    if (selectedUnitIds.length === 0) {
+      errs.unitId = 'Please select at least one authorized unit';
     }
     if (!selectedStaffId) {
       errs.staffId = 'Please select an eligible staff member';
@@ -144,7 +218,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
     setServerError(null);
 
     const payload: CreateStaffAssociationPayload = {
-      villaId: selectedUnitId,
+      villaIds: selectedUnitIds,
       technicianId: selectedStaffId,
       roleOrTrade: roleOrTrade.trim() || undefined,
       notes: notes.trim() || undefined,
@@ -156,14 +230,9 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
 
     const result = await onSubmit(payload);
     if (!result?.success) {
-      setServerError(result?.error || 'Failed to associate staff with unit');
+      setServerError(result?.error || 'Failed to associate staff with selected units');
     }
   };
-
-  const unitOptions = myUnits.map((u) => ({
-    label: `${u.unitNumber}${u.blockOrBuilding ? ` (${u.blockOrBuilding})` : ''} • ${u.type || 'Unit'}`,
-    value: u._id,
-  }));
 
   const staffOptions = eligibleStaff.map((s) => ({
     label: s.name,
@@ -176,7 +245,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title="Associate Staff to Unit"
+      title="Associate Staff to Units"
     >
       <View className="p-4 pb-8">
         <ResponsiveContainer size="form" noGutter>
@@ -189,27 +258,6 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             <Text className="flex-1 text-xs font-medium text-foreground">{serverError}</Text>
           </View>
         )}
-
-        {/* Unit Selector */}
-        <View className="mb-4">
-          <DropdownSelect
-            label="Authorized Unit"
-            required
-            placeholder="Select Unit / Villa"
-            options={unitOptions}
-            value={selectedUnitId}
-            onValueChange={(val) => {
-              setSelectedUnitId(val);
-              if (errors.unitId) setErrors((prev) => ({ ...prev, unitId: '' }));
-            }}
-            error={errors.unitId}
-          />
-          {myUnits.length === 0 && (
-            <Text className="mt-2 text-xs font-medium text-danger">
-              No authorized residential units found for your account.
-            </Text>
-          )}
-        </View>
 
         {/* Staff Member Selector */}
         <View className="mb-4">
@@ -243,6 +291,81 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
           )}
         </View>
 
+        {/* Compact Multi-Select Authorized Units Trigger + Capped Chips */}
+        <View className="mb-4 gap-2">
+          <Text className="text-xs font-semibold text-foreground">
+            Authorized Units / Villas *
+          </Text>
+
+          {myUnits.length === 0 ? (
+            <Text className="text-xs font-medium text-danger">
+              No authorized residential units found for your account.
+            </Text>
+          ) : (
+            <>
+              <TouchableOpacity
+                onPress={() => setUnitPickerOpen(true)}
+                disabled={isSubmitting}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Choose authorized units"
+                className={`min-h-[3.25rem] flex-row items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3 ${
+                  errors.unitId ? 'border-danger' : 'border-input'
+                }`}
+              >
+                <View className="flex-1 min-w-0 flex-row items-center gap-3">
+                  <Icon as={Building2} size={18} className="shrink-0 text-primary" />
+                  <View className="flex-1 min-w-0">
+                    <Text
+                      numberOfLines={1}
+                      className={`text-sm font-semibold ${
+                        selectedUnits.length > 0 ? 'text-foreground' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {selectedUnits.length === 0
+                        ? 'Select one or more units'
+                        : selectedUnits.length === 1
+                        ? `${selectedUnits[0].unitNumber}${selectedUnits[0].blockOrBuilding ? ` (${selectedUnits[0].blockOrBuilding})` : ''}`
+                        : `${selectedUnits.length} units selected`}
+                    </Text>
+                    <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                      {selectableUnits.length} available
+                      {myUnits.length > selectableUnits.length
+                        ? ` · ${myUnits.length - selectableUnits.length} already linked`
+                        : ''}
+                    </Text>
+                  </View>
+                </View>
+                <Text className="shrink-0 text-xs font-bold text-primary-ink">
+                  {selectedUnits.length > 0 ? 'Edit' : 'Choose'}
+                </Text>
+              </TouchableOpacity>
+
+              {selectedUnits.length > 0 && (
+                <View className="flex-row flex-wrap gap-2 pt-0.5">
+                  {selectedUnits.slice(0, MAX_VISIBLE_UNIT_CHIPS).map((unit) => (
+                    <Chip
+                      key={unit._id}
+                      label={`${unit.unitNumber}${unit.blockOrBuilding ? ` (${unit.blockOrBuilding})` : ''}`}
+                      selected
+                      onRemove={isSubmitting ? undefined : () => removeSelectedUnit(unit._id)}
+                    />
+                  ))}
+                  {selectedUnits.length > MAX_VISIBLE_UNIT_CHIPS && (
+                    <Chip
+                      label={`+${selectedUnits.length - MAX_VISIBLE_UNIT_CHIPS} more`}
+                      onPress={() => setUnitPickerOpen(true)}
+                    />
+                  )}
+                </View>
+              )}
+            </>
+          )}
+          {errors.unitId ? (
+            <Text className="text-xs font-medium text-danger">{errors.unitId}</Text>
+          ) : null}
+        </View>
+
         {/* Role / Trade in Household */}
         <View className="mb-4">
           <TextInput
@@ -260,7 +383,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             Daily Working Hours (Start - End)
           </Text>
           <Text className="mb-3 text-xs font-medium leading-snug text-muted-foreground">
-            Specify the allocated time window to prevent double-booking across households.
+            Specify the allocated time window to prevent double-booking across other households.
           </Text>
 
           <View className="flex-row gap-3">
@@ -272,7 +395,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
                 onChangeText={(t) => {
                   setStartTime(t);
                   if (selectedStaffId && t && endTime) {
-                    triggerConflictCheck(selectedStaffId, t, endTime, selectedDays);
+                    triggerConflictCheck(selectedStaffId, t, endTime, selectedDays, selectedUnitIds);
                   }
                 }}
                 error={errors.startTime}
@@ -287,7 +410,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
                 onChangeText={(t) => {
                   setEndTime(t);
                   if (selectedStaffId && startTime && t) {
-                    triggerConflictCheck(selectedStaffId, startTime, t, selectedDays);
+                    triggerConflictCheck(selectedStaffId, startTime, t, selectedDays, selectedUnitIds);
                   }
                 }}
                 error={errors.endTime}
@@ -333,7 +456,6 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
           </View>
         ) : null}
 
-
         {/* Notes */}
         <View className="mb-6">
           <TextInput
@@ -361,13 +483,33 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             variant="default"
             className="flex-1"
             onPress={handleSubmit}
-            disabled={isSubmitting || myUnits.length === 0 || eligibleStaff.length === 0}
+            disabled={
+              isSubmitting ||
+              isCheckingConflict ||
+              myUnits.length === 0 ||
+              eligibleStaff.length === 0 ||
+              selectedUnitIds.length === 0
+            }
           >
-            {isSubmitting ? 'Associating...' : 'Associate Staff'}
+            {isSubmitting
+              ? 'Associating...'
+              : selectedUnitIds.length > 1
+              ? `Associate (${selectedUnitIds.length} Units)`
+              : 'Associate Staff'}
           </Button>
         </View>
         </ResponsiveContainer>
       </View>
+
+      {/* Nested searchable multi-select unit sheet (keeps main modal compact even with 100+ units) */}
+      <UnitMultiSelectSheet
+        visible={unitPickerOpen}
+        units={myUnits}
+        selectedUnitIds={selectedUnitIds}
+        linkedStatusByUnitId={linkedStatusByUnitId}
+        onClose={() => setUnitPickerOpen(false)}
+        onConfirm={applySelectedUnits}
+      />
     </BottomSheet>
   );
 };

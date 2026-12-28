@@ -1,6 +1,6 @@
+import { AmenityImage, useImageFailed } from './AmenityImage';
 import React from 'react';
-import { getImageUrl } from '@/src/utils/imageUrl';
-import { View, Image } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -34,6 +34,11 @@ export function AmenityDetailSheet({
   onScheduleMaintenanceClick,
 }: AmenityDetailSheetProps) {
   const { t, translateText } = useTranslation();
+  const imageUrl =
+    amenity?.imageUrl ||
+    (Array.isArray(amenity?.images) && amenity.images.length > 0 ? amenity.images[0] : '');
+  // Hooks must run before the early return below, or opening the sheet crashes the screen.
+  const [imageFailed, onImageError] = useImageFailed(imageUrl);
   if (!visible || !amenity) return null;
 
   const archetypeMeta = getArchetypeMeta(amenity.archetype || amenity.type || amenity.category);
@@ -104,10 +109,6 @@ export function AmenityDetailSheet({
         ]
       : []);
 
-  const imageUrl =
-    amenity.imageUrl ||
-    (Array.isArray(amenity.images) && amenity.images.length > 0 ? amenity.images[0] : '');
-
   const formattedHours = formatFacilityOperatingHours(
     amenity.operatingHours,
     amenity.timezone || 'UTC'
@@ -132,9 +133,9 @@ export function AmenityDetailSheet({
     <BottomSheet visible={visible} onClose={onClose} title={t('facility_master_specifications', 'Facility Master Specifications')}>
       <View className="py-1">
         {/* Amenity Cover Image Banner */}
-        {imageUrl ? (
+        {imageUrl && !imageFailed ? (
           <View className="h-44 w-full rounded-2xl overflow-hidden mb-3 border border-border">
-            <Image accessible={false} source={{ uri: getImageUrl(imageUrl) }} className="w-full h-full" resizeMode="cover" />
+            <AmenityImage uri={imageUrl} className="w-full h-full" onError={onImageError} />
           </View>
         ) : null}
 

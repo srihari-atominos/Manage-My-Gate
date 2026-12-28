@@ -15,6 +15,9 @@ import { StaffPhotoPicker } from './StaffPhotoPicker';
 import { StaffFaceConsentSheet } from './StaffFaceConsentSheet';
 import { StaffCameraCaptureModal } from './StaffCameraCaptureModal';
 import { useStaffFace } from '../hooks/useStaffFace';
+import { formatAadhaarDisplay } from '@/src/utils/aadhaar';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { checkIsAdmin } from '@/src/utils/rbac';
 import {
   StaffMember,
   StaffAttendanceRecord,
@@ -114,6 +117,8 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
   onEdit,
 }) => {
   const { colors } = useTheme();
+  const { user } = useAuth();
+  const canViewFullAadhaar = checkIsAdmin(user);
   const [activeTab, setActiveTab] = useState<TabKey>('profile');
 
   // Attendance state
@@ -475,6 +480,13 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 <DetailRow label="Role / Designation" value={member.designation || 'Staff Member'} />
                 {member.staffCode ? (
                   <DetailRow label="Staff Code" value={member.staffCode} copyable />
+                ) : null}
+                {(member.aadhaarNumber || member.authorId) ? (
+                  <DetailRow
+                    label="Aadhaar Number"
+                    value={formatAadhaarDisplay(member.aadhaarNumber || member.authorId, { canViewFull: canViewFullAadhaar })}
+                    copyable={canViewFullAadhaar}
+                  />
                 ) : null}
                 <DetailRow label="Employment Type" value={member.type} />
                 <DetailRow label="Status" value={member.status} isLast />

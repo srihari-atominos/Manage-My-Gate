@@ -1,6 +1,6 @@
 import React from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, TouchableOpacity, Image, Alert, Platform } from 'react-native';
+import { View, TouchableOpacity, Image, Alert, Platform, ActivityIndicator } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
@@ -10,11 +10,13 @@ import { Icon } from '@/components/ui/icon';
 import { UploadCloud, X } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { SECONDARY_CATEGORIES, STATUS_OPTIONS } from '../../../constants/amenityCatalogPresets';
-import { generateFacilityCode } from '../../../services/amenityManagementService';
+import { generateFacilityCode, amenityManagementService } from '../../../services/amenityManagementService';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { prepareImageForUpload } from '@/src/utils/imageUpload';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
+import { useFormErrorFocus } from '@/src/hooks/useFormErrorFocus';
 export interface BasicFacilityInfoData {
   name: string;
   code: string;
@@ -29,13 +31,47 @@ export interface BasicFacilityInfoStepProps {
   data: BasicFacilityInfoData;
   onChange: (data: BasicFacilityInfoData) => void;
   errors?: Partial<Record<keyof BasicFacilityInfoData, string>>;
+  errorFocusTrigger?: number;
 }
 
 export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
   data,
   onChange,
   errors = {},
+  errorFocusTrigger = 0,
 }) => {
+  const { scrollViewRef, setFieldRef, setInputRef, focusFirstError } = useFormErrorFocus();
+
+  React.useEffect(() => {
+    if (errorFocusTrigger > 0) {
+      focusFirstError(errors as Record<string, unknown>, ['name', 'category', 'location']);
+    }
+  }, [errorFocusTrigger]);
+  // A photo is uploaded as soon as it is picked; only the returned server URL is stored in the form.
+  // Saving the picker's own uri (file://, content://, blob:) would show the photo on this device only.
+  const [previewUri, setPreviewUri] = React.useState<string | null>(null);
+  const [uploading, setUploading] = React.useState(false);
+  const dataRef = React.useRef(data);
+  dataRef.current = data;
+
+  const uploadPickedImage = async (image: { uri: string; name?: string; type?: string; file?: any }) => {
+    setPreviewUri(image.uri);
+    setUploading(true);
+    try {
+      const url = await amenityManagementService.uploadFacilityImage(image);
+      onChange({ ...dataRef.current, imageUrl: url });
+      setPreviewUri(null);
+    } catch (err: any) {
+      setPreviewUri(null);
+      Alert.alert(
+        'Photo upload failed',
+        err?.response?.data?.message || err?.message || 'Could not upload the photo. Check your connection and try again.'
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const updateField = (field: keyof BasicFacilityInfoData, val: any) => {
     onChange({
       ...data,
@@ -68,8 +104,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
     input.onchange = async (e: any) => {
       const file = e.target?.files?.[0];
       if (!file) return;
-      const objectUrl = URL.createObjectURL(file);
-      updateField('imageUrl', objectUrl);
+      await uploadPickedImage({ uri: URL.createObjectURL(file), name: file.name, type: file.type, file });
     };
     input.click();
   };
@@ -100,7 +135,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const image = await prepareImageForUpload(result.assets[0], { maxDimension: 1440, quality: 0.72, prefix: 'facility' });
-        updateField('imageUrl', image.uri);
+        await uploadPickedImage({ uri: image.uri, name: image.name, type: image.type });
       }
     } catch (err: any) {
       console.warn('[BasicFacilityInfoStep] launchImageLibraryAsync failed, falling back to document picker:', err);
@@ -111,7 +146,8 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           copyToCacheDirectory: true,
         });
         if (!docResult.canceled && docResult.assets && docResult.assets.length > 0) {
-          updateField('imageUrl', docResult.assets[0].uri);
+          const picked = docResult.assets[0];
+          await uploadPickedImage({ uri: picked.uri, name: picked.name, type: picked.mimeType || 'image/jpeg' });
           return;
         }
       } catch (fallbackErr: any) {
@@ -122,6 +158,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
 
   return (
     <KeyboardAwareScrollView {...screenScrollProps}
+      ref={scrollViewRef}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -142,8 +179,9 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           General Specifications
         </Text>
 
-        <View className="gap-1">
+        <View ref={setFieldRef('name')} collapsable={false} className="gap-1">
           <TextInput
+            ref={setInputRef('name')}
             label="Amenity Facility Name *"
             placeholder="e.g. Olympic Swimming Pool, Tennis Court #1"
             value={data.name}
@@ -153,7 +191,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
         </View>
 
         <View className="flex-row gap-3">
-          <View className="flex-1">
+          <View ref={setFieldRef('category')} collapsable={false} className="flex-1">
             <DropdownSelect
               label="Category Tag"
               options={SECONDARY_CATEGORIES}
@@ -171,13 +209,16 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           </View>
         </View>
 
-        <TextInput
-          label="Location / Zone *"
-          placeholder="e.g. Clubhouse West Wing, Block B"
-          value={data.location}
-          onChangeText={(val) => updateField('location', val)}
-          error={errors.location}
-        />
+        <View ref={setFieldRef('location')} collapsable={false}>
+          <TextInput
+            ref={setInputRef('location')}
+            label="Location / Zone *"
+            placeholder="e.g. Clubhouse West Wing, Block B"
+            value={data.location}
+            onChangeText={(val) => updateField('location', val)}
+            error={errors.location}
+          />
+        </View>
 
         <TextInput
           label="Description & House Rules (Optional)"
@@ -195,15 +236,21 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           Facility Cover Photo (Optional)
         </Text>
 
-        {data.imageUrl ? (
+        {data.imageUrl || previewUri ? (
           <View className="h-40 w-full rounded-xl bg-muted relative overflow-hidden">
             <Image
               accessible accessibilityLabel="Facility photo preview"
-              source={{ uri: data.imageUrl }}
+              source={{ uri: previewUri || getImageUrl(data.imageUrl) }}
               className="w-full h-full"
               resizeMode="cover"
             />
             <View className="absolute inset-0 bg-navy/20 items-center justify-center">
+              {uploading ? (
+                <View className="bg-navy/70 px-4 min-h-touch rounded-full flex-row items-center gap-2" accessibilityLiveRegion="polite">
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <Text className="text-white text-xs font-bold">Uploading...</Text>
+                </View>
+              ) : (
               <TouchableOpacity
                 onPress={handlePickImage}
                 activeOpacity={0.8}
@@ -214,12 +261,14 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
                 <Icon as={UploadCloud} size={14} className="text-white" />
                 <Text className="text-white text-xs font-bold">Change Photo</Text>
               </TouchableOpacity>
+              )}
             </View>
 
             <Button
               variant="destructive"
               size="icon"
-              onPress={() => updateField('imageUrl', '')}
+              onPress={() => { setPreviewUri(null); updateField('imageUrl', ''); }}
+              disabled={uploading}
               className="absolute top-2 end-2 w-9 rounded-full z-10"
               hitSlop={6}
               accessibilityRole="button"

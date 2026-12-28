@@ -12,6 +12,7 @@ import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
 import { Check, X, ShieldAlert, Camera } from 'lucide-react-native';
+import { formatAadhaarDisplay } from '@/src/utils/aadhaar';
 
 export interface WalkInVisitorDetailsModalProps {
   visible: boolean;
@@ -103,6 +104,13 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
                 iconName="Tag"
               />
               <DetailRow label="Purpose of Visit" value={item.purpose} iconName="FileText" />
+              {(item as any).idProofNumber ? (
+                <DetailRow
+                  label="Aadhaar / ID Proof"
+                  value={formatAadhaarDisplay((item as any).idProofNumber, { canViewFull: false })}
+                  iconName="ShieldCheck"
+                />
+              ) : null}
               {item.vehicleNo ? (
                 <DetailRow label="Vehicle Plate No" value={item.vehicleNo} iconName="Car" copyable />
               ) : null}

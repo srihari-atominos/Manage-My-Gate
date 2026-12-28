@@ -1,7 +1,8 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, Modal, Pressable, Image, Alert, ScrollView, KeyboardAvoidingView, Platform, ActionSheetIOS } from 'react-native';
+import { View, Modal, Pressable, Image, Alert, ScrollView, Platform, ActionSheetIOS } from 'react-native';
+import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { Camera, X, User as UserIcon, Check, Heart, ImageIcon, FileUp, Trash2 } from 'lucide-react-native';
@@ -233,8 +234,7 @@ export const EditProfileModal = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAvoidingContainer
         style={{ flex: 1, backgroundColor: colors.overlay }}
         className="flex-1 justify-end"
       >
@@ -415,7 +415,7 @@ export const EditProfileModal = ({
             </View>
           </ScrollView>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingContainer>
 
       {/* Photo Source Picker Overlay */}
       {showPhotoOptions && (

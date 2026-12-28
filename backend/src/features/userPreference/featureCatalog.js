@@ -43,7 +43,8 @@ export const SYSTEM_FEATURE_CATALOG = [
       { id: 'complaints_track_requests', name: 'Track My Tickets', permission: 'complaints:track_requests', iconName: 'Clock', colorBg: 'bg-amber-500/15', colorIcon: '#f59e0b', route: '/(resident)/complaints/my-tickets' },
       { id: 'complaints_complaint_management', name: 'Complaint Management', permission: 'complaints:complaint_management', iconName: 'Kanban', colorBg: 'bg-blue-500/15', colorIcon: '#3b82f6', route: '/(resident)/complaints/manage' },
       { id: 'complaints_staff', name: 'Staff & Vendors', permission: 'complaints:staff', iconName: 'Users2', colorBg: 'bg-emerald-500/15', colorIcon: '#10b981', route: '/(resident)/complaints/staff' },
-      { id: 'complaints_assignee', name: 'Assignee Console', permission: 'complaints:assignee', iconName: 'UserCheck', colorBg: 'bg-teal-500/15', colorIcon: '#14b8a6', route: '/(resident)/complaints/assignee' }
+      { id: 'complaints_assignee', name: 'Assignee Console', permission: 'complaints:assignee', iconName: 'UserCheck', colorBg: 'bg-teal-500/15', colorIcon: '#14b8a6', route: '/(resident)/complaints/assignee' },
+      { id: 'complaints_issue_reports', name: 'Issue Reports', permission: 'complaints:issue_reports', iconName: 'AlertCircle', colorBg: 'bg-rose-500/15', colorIcon: '#e11d48', route: '/(resident)/complaints/issue-reports' }
     ]
   },
   {

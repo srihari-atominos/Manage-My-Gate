@@ -1,6 +1,6 @@
 import { runSoon } from '@/src/utils/runSoon';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, ScrollView, RefreshControl, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/src/store/store';
@@ -190,7 +190,7 @@ export function WalletScreen() {
         paymentId,
         amount: topUpAmount,
         currency: orderData?.currency || 'INR',
-        description: `Community Maintenance Wallet Top-Up (₹${topUpAmount})`,
+        description: `Wallet Top-Up (₹${topUpAmount})`,
       });
     } catch (err: any) {
       setIsProcessingTopUp(false);
@@ -211,7 +211,7 @@ export function WalletScreen() {
       setIsProcessingTopUp(false);
       setShowTopUpSheet(false);
       dispatch(fetchWalletBalance());
-      Alert.alert('Top-Up Successful!', `₹${topUpAmount.toLocaleString('en-IN')} has been added to your Community Maintenance Wallet balance.`);
+      Alert.alert('Top-Up Successful!', `₹${topUpAmount.toLocaleString('en-IN')} has been added to your Wallet balance.`);
     } catch (err: any) {
       setIsProcessingTopUp(false);
       Alert.alert('Verification Failed', err?.message || err || 'Wallet top-up signature verification failed.');
@@ -220,7 +220,7 @@ export function WalletScreen() {
 
   return (
     <ScreenShell
-      title="Community Maintenance Wallet"
+      title="Wallet"
       subtitle="Society dues, maintenance assessments & facility reservations"
       iconName="Wallet"
       loading={isLoading && history.length === 0}
@@ -292,7 +292,7 @@ export function WalletScreen() {
           onClose={() => setShowTopUpSheet(false)}
           title="Top Up Maintenance Wallet"
         >
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="w-full">
+          <View className="w-full">
             <View className="py-2 gap-4">
               {/* Apple Review Guideline 3.1.3(e) Goods and Services Outside of the App notice */}
               <View className="bg-muted rounded-xl p-3 flex-row items-center gap-3">
@@ -393,7 +393,7 @@ export function WalletScreen() {
                 {isGatewayReady ? <Icon as={ChevronRight} size={18} className="text-primary-foreground shrink-0" /> : null}
               </Button>
             </View>
-          </KeyboardAvoidingView>
+          </View>
         </BottomSheet>
 
         {/* Refund always returns via Razorpay to the original payment account. */}
@@ -402,7 +402,7 @@ export function WalletScreen() {
           onClose={closeRefundSheet}
           title={t('refund_wallet_balance', 'Refund Wallet Balance')}
         >
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="w-full">
+          <View className="w-full">
             <View className="py-2 gap-4">
               {refundErrorMessage ? (
                 <ErrorBanner
@@ -482,7 +482,7 @@ export function WalletScreen() {
                 </Text>
               </Button>
             </View>
-          </KeyboardAvoidingView>
+          </View>
         </BottomSheet>
 
         {/* Razorpay WebView Checkout Modal for Top-Up */}

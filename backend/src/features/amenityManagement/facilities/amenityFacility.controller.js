@@ -29,6 +29,18 @@ const isAdminUser = (user) => {
 
 export class AmenityFacilityController {
   /**
+   * Stores an uploaded facility cover photo and returns its public URL.
+   */
+  async uploadImage(req, res, next) {
+    try {
+      const url = `/uploads/amenities/${req.file.filename}`;
+      return res.success({ url, imageUrl: url }, 'Facility image uploaded successfully', 201);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  /**
    * Creates a new amenity facility.
    */
   async create(req, res, next) {
@@ -77,6 +89,7 @@ export class AmenityFacilityController {
           const permissions = Array.isArray(req.tenantPermissions) ? req.tenantPermissions : req.user.permissions || [];
           const userPermissions = permissions.map(mapPermission);
           if (
+            userPermissions.includes('amenities:master') ||
             userPermissions.includes('amenities:amenities') ||
             userPermissions.includes('amenities:create') ||
             userPermissions.includes('amenities:update') ||

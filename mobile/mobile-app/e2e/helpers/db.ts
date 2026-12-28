@@ -11,7 +11,8 @@ let client: any = null;
 
 export const db = async () => {
   if (!client) {
-    client = new MongoClient(E2E.mongoUri);
+    // The driver loads `os` through a dynamic import(), which Jest's VM does not support.
+    client = new MongoClient(E2E.mongoUri, { runtimeAdapters: { os: require('os') } });
     await client.connect();
   }
   return client.db();

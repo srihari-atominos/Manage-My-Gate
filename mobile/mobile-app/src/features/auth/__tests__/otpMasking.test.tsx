@@ -45,9 +45,9 @@ describe('OtpInputField masking', () => {
     expect(screen.getByLabelText('Enter 6-digit verification code').props.value).toBe('123456');
   });
 
-  it('shows the digits when the masked prop is left off, so other screens are unaffected', async () => {
+  it('shows the digits when maskable is explicitly disabled', async () => {
     await render(
-      <OtpInputField length={4} value={digits} onValueChange={jest.fn()} />
+      <OtpInputField length={4} value={digits} onValueChange={jest.fn()} maskable={false} />
     );
 
     expect(screen.getByText('4')).toBeTruthy();

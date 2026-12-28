@@ -18,6 +18,7 @@ import { createTechnician, updateTechnician } from '../store/complaintSlice'
 import { fetchUsersAsync } from '../../userManagement/store/userSlice'
 import toast from 'react-hot-toast'
 import { STAFF_CATEGORY_OPTIONS, staffCategoryOf } from '../staffCategories'
+import { formatAadhaarInput, isValidAadhaar, normalizeAadhaar } from '../../../utils/aadhaar'
 
 const TechnicianModal = ({ visible, technician, onClose }) => {
   const dispatch = useDispatch()
@@ -32,6 +33,7 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
     communityOnly: false,
     status: 'Pending',
     whatsappEnabled: true,
+    aadhaarNumber: '',
   })
 
   useEffect(() => {
@@ -48,6 +50,7 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
           status: technician.status || 'Pending',
           whatsappEnabled:
             technician.whatsappEnabled !== undefined ? technician.whatsappEnabled : true,
+          aadhaarNumber: formatAadhaarInput(technician.aadhaarNumber || technician.authorId || ''),
         })
       } else {
         setFormData({
@@ -60,6 +63,7 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
           communityOnly: false,
           status: 'Pending',
           whatsappEnabled: true,
+          aadhaarNumber: '',
         })
       }
     }
@@ -67,9 +71,10 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
+    const nextValue = name === 'aadhaarNumber' ? formatAadhaarInput(value) : type === 'checkbox' ? checked : value
     setFormData((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: nextValue,
     }))
   }
 
@@ -79,13 +84,29 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
       toast.error('Name and Phone are required.')
       return
     }
+    const isEditing = Boolean(technician && technician._id)
+    if (!isEditing && !formData.aadhaarNumber.trim()) {
+      toast.error('Aadhaar number is required.')
+      return
+    }
+    if (formData.aadhaarNumber.trim() && !isValidAadhaar(formData.aadhaarNumber)) {
+      toast.error('Aadhaar number must contain exactly 12 digits.')
+      return
+    }
+
+    const submitPayload = {
+      ...formData,
+      aadhaarNumber: formData.aadhaarNumber.trim()
+        ? normalizeAadhaar(formData.aadhaarNumber)
+        : undefined,
+    }
 
     try {
       if (technician && technician._id) {
-        await dispatch(updateTechnician({ id: technician._id, data: formData })).unwrap()
+        await dispatch(updateTechnician({ id: technician._id, data: submitPayload })).unwrap()
         toast.success('Staff/Vendor updated successfully.')
       } else {
-        await dispatch(createTechnician(formData)).unwrap()
+        await dispatch(createTechnician(submitPayload)).unwrap()
         toast.success('Staff/Vendor added and invitation sent successfully.')
 
         // Refresh User Management list instantly
@@ -136,6 +157,21 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
               onChange={handleChange}
               required
               placeholder="+91 9876543210"
+            />
+          </div>
+          <div className="mb-3">
+            <CFormLabel>
+              Aadhaar Number {!(technician && technician._id) && <span className="text-danger">*</span>}
+            </CFormLabel>
+            <CFormInput
+              type="text"
+              inputMode="numeric"
+              name="aadhaarNumber"
+              maxLength={14}
+              value={formData.aadhaarNumber}
+              onChange={handleChange}
+              required={!(technician && technician._id)}
+              placeholder="1234 5678 9012"
             />
           </div>
           <div className="mb-3">

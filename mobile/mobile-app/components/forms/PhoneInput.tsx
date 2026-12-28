@@ -7,6 +7,7 @@ import {
   FlatList,
   TextInput as RNTextInput,
 } from 'react-native';
+import { KeyboardAvoidingContainer } from '../layout/KeyboardAvoidingContainer';
 import { ChevronDown, Check, CheckCircle2, AlertCircle, Search, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
@@ -359,7 +360,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         onRequestClose={closePicker}
         testID="country-picker-modal"
       >
-        <View
+        <KeyboardAvoidingContainer
           className="flex-1 bg-background"
           style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom }}
         >
@@ -423,7 +424,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
               );
             }}
           />
-        </View>
+        </KeyboardAvoidingContainer>
       </Modal>
     </View>
   );

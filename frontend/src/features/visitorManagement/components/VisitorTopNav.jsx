@@ -23,6 +23,7 @@ export const VisitorTopNav = ({ activeTab, onTabChange }) => {
       { name: 'Walk-in Approval', id: 'walkin', icon: ShieldCheck },
       { name: 'Visitor Logs', id: 'logs', icon: ScrollText },
       { name: 'Blacklist Settings', id: 'blacklist', icon: Settings },
+      { name: 'Walk-In Settings', id: 'settings', icon: Settings },
     ]
     const allowed = getAllowedAdminVisitorTabs(user)
     navItems = navItems.filter((item) => allowed.includes(item.id))

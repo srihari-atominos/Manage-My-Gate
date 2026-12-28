@@ -10,9 +10,11 @@ import { Clock, Phone, Car, RefreshCw, Building } from 'lucide-react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useVisitorPass } from '../../hooks/useVisitorPass';
 import { fetchWalkInBoard } from '../../store/visitorPassSlice';
-import { selectActiveOrgId } from '../../../auth/store/authSelectors';
+import { selectActiveOrgId, selectAuthUser } from '../../../auth/store/authSelectors';
 import { useVisitorSocket } from '../../hooks/useVisitorSocket';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
+import { groupWalkInsByBatch, type WalkInBatchGroup } from '../../utils/groupWalkInsByBatch';
+import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
 const mapWalkInBadge = (status: 'PENDING' | 'APPROVED' | 'REJECTED'): { label: string; variant: StatusVariant } => {
   switch (status) {
@@ -33,9 +35,16 @@ export const GuardWalkInStatusView: React.FC = () => {
   // Activate real-time socket listener
   useVisitorSocket();
 
-  const { walkIns, loadPendingWalkIns, resolveWalkIn } = useVisitorPass();
+  const { walkIns, walkInSettings, loadPendingWalkIns, loadWalkInSettings, resolveWalkIn } = useVisitorPass();
   const dispatch = useDispatch<any>();
   const activeOrgId = useSelector(selectActiveOrgId);
+  const authUser = useSelector(selectAuthUser);
+
+  // Only managers/admins can resolve walk-ins on the backend (assertWalkInResolutionAccess).
+  const canOverrideWalkIn = isFeatureAllowedForUser(
+    { id: 'visitor_admin_dashboard', permission: 'visitor:admin_console' },
+    authUser
+  );
 
   const handleCallVisitor = (phone?: string) => {
     if (!phone) return;
@@ -47,8 +56,12 @@ export const GuardWalkInStatusView: React.FC = () => {
   // Today's walk-ins in every status come from the backend, so outcomes survive an app restart.
   const loadBoard = useCallback(async () => {
     if (!activeOrgId) return;
-    await Promise.all([dispatch(fetchWalkInBoard(activeOrgId)), loadPendingWalkIns()]);
-  }, [dispatch, activeOrgId, loadPendingWalkIns]);
+    await Promise.all([
+      dispatch(fetchWalkInBoard(activeOrgId)),
+      loadPendingWalkIns(),
+      loadWalkInSettings(),
+    ]);
+  }, [dispatch, activeOrgId, loadPendingWalkIns, loadWalkInSettings]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -76,10 +89,15 @@ export const GuardWalkInStatusView: React.FC = () => {
     );
   }, [walkIns?.boardList, walkIns?.pendingList, walkIns?.resolvedList]);
 
-  const filteredItems = useMemo(() => {
-    if (filter === 'ALL') return items;
-    return items.filter((item) => item.status === filter);
-  }, [items, filter]);
+  const groupedItems: WalkInBatchGroup[] = useMemo(
+    () => groupWalkInsByBatch(items, walkInSettings.multiVillaApprovalMode),
+    [items, walkInSettings.multiVillaApprovalMode]
+  );
+
+  const filteredGroups = useMemo(() => {
+    if (filter === 'ALL') return groupedItems;
+    return groupedItems.filter((group) => group.overallStatus === filter);
+  }, [groupedItems, filter]);
 
   const renderHeader = () => (
     <View className="mb-3">
@@ -126,12 +144,12 @@ export const GuardWalkInStatusView: React.FC = () => {
   return (
     <View className="flex-1 bg-background">
       {/* Paginated Requests List */}
-      <PaginatedList<WalkInApprovalItem>
-        data={filteredItems}
+      <PaginatedList<WalkInBatchGroup>
+        data={filteredGroups}
         pagination={{
           currentPage: 1,
           totalPages: 1,
-          totalRecords: filteredItems.length,
+          totalRecords: filteredGroups.length,
           limit: 20,
         }}
         onLoadMore={handleRefresh}
@@ -143,14 +161,22 @@ export const GuardWalkInStatusView: React.FC = () => {
         emptyTitle="No Walk-In Requests Found"
         emptySubtitle="Walk-in entry requests initiated at the gate will appear here with live status updates."
         contentContainerClassName="px-4 pt-3 pb-28"
-        renderItem={(item) => {
-          if (!item) return null;
-          const badge = mapWalkInBadge(item.status);
+        renderItem={(group) => {
+          if (!group) return null;
+          const item = group.primary;
+          const isBatch = group.totalCount > 1;
+          const badge = isBatch
+            ? group.isClearedForEntry
+              ? { label: `CLEARED (${group.approvedCount}/${group.totalCount})`, variant: 'success' as StatusVariant }
+              : group.overallStatus === 'REJECTED'
+              ? { label: `DENIED (${group.rejectedCount}/${group.totalCount})`, variant: 'danger' as StatusVariant }
+              : { label: `WAITING (${group.approvedCount}/${group.totalCount})`, variant: 'warning' as StatusVariant }
+            : mapWalkInBadge(item.status);
           const subtitle = item.phone ? `Ph: ${item.phone}` : 'Unplanned Gate Visitor';
 
           return (
             <ListCard
-              key={item.id}
+              key={group.groupKey}
               title={item.visitorName}
               subtitle={subtitle}
               leftImage={item.photoUrl}
@@ -177,17 +203,64 @@ export const GuardWalkInStatusView: React.FC = () => {
               showChevron={false}
               className="mb-3"
             >
-              {/* Target Host Details & Gate */}
-              <View className="bg-muted p-3 rounded-xl gap-1 mt-1">
-                <View className="flex-row items-center gap-2">
-                  <Icon as={Building} size={14} className="text-primary" />
-                  <Text className="text-xs font-semibold text-foreground flex-1">
-                    {item.purpose || 'Target Resident Host'}
-                  </Text>
-                </View>
+              {/* Target Villas & Per-Destination Approval Status */}
+              <View className="bg-muted p-3 rounded-xl gap-2 mt-1">
+                {group.items.map((dest) => {
+                  const destBadge =
+                    dest.status === 'APPROVED'
+                      ? { label: 'APPROVED', variant: 'success' as StatusVariant }
+                      : dest.status === 'REJECTED'
+                      ? { label: 'DENIED', variant: 'danger' as StatusVariant }
+                      : { label: 'PENDING', variant: 'warning' as StatusVariant };
+                  return (
+                    <View key={dest.id} className="gap-1.5">
+                      <View className="flex-row items-center justify-between gap-2">
+                        <View className="flex-row items-center gap-2 flex-1 min-w-0">
+                          <Icon as={Building} size={14} className="text-primary shrink-0" />
+                          <Text className="text-xs font-semibold text-foreground flex-1" numberOfLines={1}>
+                            {dest.villaLabel || dest.purpose || 'Target Resident Host'}
+                          </Text>
+                        </View>
+                        {isBatch && (
+                          <StatusBadge label={destBadge.label} variant={destBadge.variant} size="sm" />
+                        )}
+                      </View>
+                      {dest.resolvedByName && dest.status !== 'PENDING' ? (
+                        <Text className="text-2xs font-medium text-muted-foreground ms-5">
+                          {dest.status === 'APPROVED' ? 'Approved' : 'Denied'} by {dest.resolvedByName}
+                        </Text>
+                      ) : null}
+                      {dest.status === 'PENDING' && canOverrideWalkIn && (
+                        <View className="flex-row gap-2 pt-1">
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onPress={() => resolveWalkIn(dest.id, 'REJECT')}
+                            className="flex-1 px-2"
+                            accessibilityLabel="Deny Walk-In Entry"
+                          >
+                            <Text className="text-xs font-bold text-destructive-foreground">Deny</Text>
+                          </Button>
+                          <Button
+                            variant="success"
+                            size="sm"
+                            onPress={() => resolveWalkIn(dest.id, 'APPROVE')}
+                            className="flex-1 px-2"
+                            accessibilityLabel="Approve Walk-In Entry"
+                          >
+                            <Text className="text-xs font-bold text-success-foreground">Approve</Text>
+                          </Button>
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
                 {Boolean(item.gateName) && (
                   <Text className="text-2xs font-medium text-muted-foreground ms-5">
                     Gate: {item.gateName}
+                    {isBatch
+                      ? ` · Rule: ${walkInSettings.multiVillaApprovalMode === 'ALL_VILLAS' ? 'All villas' : 'Any 1 villa'}`
+                      : ''}
                   </Text>
                 )}
               </View>
@@ -206,37 +279,14 @@ export const GuardWalkInStatusView: React.FC = () => {
                 <View className="flex-row items-center gap-1">
                   <Icon as={Clock} size={12} className="text-muted-foreground" />
                   <Text className="text-2xs font-medium text-muted-foreground">
-                    {item.status !== 'PENDING' && item.resolvedAt
-                      ? `${item.status === 'APPROVED' ? 'Approved' : 'Denied'} at ${new Date(item.resolvedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                    {group.overallStatus !== 'PENDING' && item.resolvedAt
+                      ? `${group.overallStatus === 'APPROVED' ? 'Approved' : 'Denied'} at ${new Date(item.resolvedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
                       : item.waitingDurationMinutes
                       ? `Waiting ${item.waitingDurationMinutes} mins`
                       : 'Just now'}
                   </Text>
                 </View>
               </View>
-
-              {/* Direct Gate Action Controls for PENDING Walk-Ins */}
-              {item.status === 'PENDING' && (
-                <View className="flex-row gap-2 pt-3 mt-3 border-t border-border">
-                  <Button
-                    variant="destructive"
-                    onPress={() => resolveWalkIn(item.id, 'REJECT')}
-                    className="flex-1 px-3"
-                    accessibilityLabel="Deny Walk-In Entry"
-                  >
-                    <Text className="text-sm font-bold text-destructive-foreground">Deny Entry</Text>
-                  </Button>
-
-                  <Button
-                    variant="success"
-                    onPress={() => resolveWalkIn(item.id, 'APPROVE')}
-                    className="flex-1 px-3"
-                    accessibilityLabel="Approve Walk-In Entry"
-                  >
-                    <Text className="text-sm font-bold text-success-foreground">Approve Entry</Text>
-                  </Button>
-                </View>
-              )}
             </ListCard>
           );
         }}

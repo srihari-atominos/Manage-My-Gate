@@ -61,4 +61,42 @@ describe('KPIDashboardStrip Component Responsiveness', () => {
     expect(getByText('Total Expenses')).toBeTruthy();
     expect(getByText('Recorded as Paid')).toBeTruthy();
   });
+
+  it('renders 3 metrics in a full-width non-scrolling compact row in auto layout on phones', async () => {
+    const threeCards = [
+      {
+        title: 'REPORTED',
+        value: '0',
+        iconName: 'AlertCircle',
+        variant: 'accent' as const,
+        trend: { direction: 'down' as const, value: 'All Clear' },
+      },
+      {
+        title: 'In Progress',
+        value: '0',
+        iconName: 'Wrench',
+        variant: 'default' as const,
+        trend: { direction: 'up' as const, value: 'None' },
+      },
+      {
+        title: 'Resolved',
+        value: '0',
+        iconName: 'CheckCircle2',
+        variant: 'success' as const,
+        trend: { direction: 'up' as const, value: 'Completed' },
+      },
+    ];
+
+    const { getByText, toJSON } = await render(<KPIDashboardStrip cards={threeCards} />);
+
+    expect(getByText('REPORTED')).toBeTruthy();
+    expect(getByText('All Clear')).toBeTruthy();
+    expect(getByText('In Progress')).toBeTruthy();
+    expect(getByText('None')).toBeTruthy();
+    expect(getByText('Resolved')).toBeTruthy();
+    expect(getByText('Completed')).toBeTruthy();
+
+    const tree = toJSON() as any;
+    expect(tree?.type).toBe('View');
+  });
 });

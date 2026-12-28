@@ -128,6 +128,12 @@ export const expandUserPermissions = (permissions) => {
     permSet.add('amenities:booking_queue');
   }
 
+  // Role Builder's "Amenity Master" is stored as `amenities:master`; the amenity routes still
+  // check its older name, `amenities:amenities`.
+  if (permSet.has('amenities:master')) {
+    permSet.add('amenities:amenities');
+  }
+
   return Array.from(permSet);
 };
 

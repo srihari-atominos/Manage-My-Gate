@@ -108,10 +108,16 @@ describe('P7d payload: collecting the price', () => {
   it('sends an advance as a percentage or a fixed amount', () => {
     expect(
       mapAmenityCreationPayloadStrategy({ ...base, paymentMode: 'ADVANCE', advanceType: 'PERCENT', advanceValue: '25' }).paymentPolicy
-    ).toEqual({ mode: 'ADVANCE', advanceType: 'PERCENT', advanceValue: 25 });
+    ).toEqual({ mode: 'ADVANCE', advanceType: 'PERCENT', advanceValue: 25, collectWhen: 'AT_BOOKING' });
     expect(
       mapAmenityCreationPayloadStrategy({ ...base, paymentMode: 'ADVANCE', advanceType: 'FIXED', advanceValue: '1000' }).paymentPolicy
-    ).toEqual({ mode: 'ADVANCE', advanceType: 'FIXED', advanceValue: 1000 });
+    ).toEqual({ mode: 'ADVANCE', advanceType: 'FIXED', advanceValue: 1000, collectWhen: 'AT_BOOKING' });
+  });
+
+  it('asks for payment after approval only when the facility needs approval', () => {
+    const after = { ...base, paymentMode: 'FULL', paymentCollectWhen: 'AFTER_APPROVAL' } as any;
+    expect(mapAmenityCreationPayloadStrategy({ ...after, requiresApproval: true }).paymentPolicy.collectWhen).toBe('AFTER_APPROVAL');
+    expect(mapAmenityCreationPayloadStrategy({ ...after, requiresApproval: false }).paymentPolicy.collectWhen).toBe('AT_BOOKING');
   });
 
   it('pays at the gate without an advance', () => {

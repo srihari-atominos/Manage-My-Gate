@@ -176,10 +176,12 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
             </Button>
           ) : null}
 
-          <Button variant="secondary" size="sm">
-            <Text className="text-xs font-semibold text-foreground">{t('inspect_trail', 'Inspect Trail')}</Text>
-            <Icon as={ChevronRight} size={15} className="text-muted-foreground" />
-          </Button>
+          {onPress ? (
+            <Button variant="secondary" size="sm" onPress={() => onPress(log)}>
+              <Text className="text-xs font-semibold text-foreground">{t('inspect_trail', 'Inspect Trail')}</Text>
+              <Icon as={ChevronRight} size={15} className="text-muted-foreground" />
+            </Button>
+          ) : null}
         </View>
       </View>
     </View>

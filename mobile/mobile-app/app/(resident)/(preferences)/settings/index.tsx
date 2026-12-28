@@ -65,7 +65,8 @@ export default function SettingsScreen() {
   useFocusEffect(
     React.useCallback(() => {
       const onBackPress = () => {
-        router.replace('/(resident)/dashboard' as any);
+        if (router.canGoBack()) router.back();
+        else router.replace('/(resident)/dashboard' as any);
         return true;
       };
 

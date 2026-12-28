@@ -367,6 +367,8 @@ export const en: Record<string, string> = {
   'feature_complaints_complaint_management_sub': 'Admin Board',
   'feature_complaints_dashboard_name': 'Complaints Stats',
   'feature_complaints_dashboard_sub': 'SLA Tracking',
+  'feature_complaints_issue_reports_name': 'Issue Reports',
+  'feature_complaints_issue_reports_sub': 'App Support Inbox',
   'feature_complaints_raise_ticket_name': 'Raise Ticket',
   'feature_complaints_raise_ticket_sub': 'Report Issue',
   'feature_complaints_staff_name': 'Staff & Vendors',

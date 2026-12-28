@@ -1,9 +1,10 @@
 import mongoose from 'mongoose';
 import { phoneVariants } from '../../utils/phone.utils.js';
+import { stripIdProofPrefix } from '../../utils/aadhaar.utils.js';
 import Blacklist from './blacklist.model.js';
 
 const normalizePhone = (value) => String(value || '').replace(/\D/g, '');
-const normalizeIdProof = (value) => String(value || '').replace(/[\s-]/g, '').toUpperCase();
+const normalizeIdProof = (value) => stripIdProofPrefix(value).replace(/[\s-]/g, '').toUpperCase();
 const normalizeName = (value) => String(value || '').trim().replace(/\s+/g, ' ');
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

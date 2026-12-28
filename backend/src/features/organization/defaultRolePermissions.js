@@ -74,12 +74,12 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze({
     'directory:read', 'directory:notes',
   ],
   'Community Staff': [
-    'workspaces:read',
     'complaints:assignee',
     'directory:read', 'directory:notes',
   ],
   'Household Staff': [
     'staff:view_own',
+    'complaints:assignee',
     'directory:read', 'directory:notes',
   ],
 });

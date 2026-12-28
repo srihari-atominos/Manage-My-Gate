@@ -29,7 +29,7 @@ const next = async (view: any) => {
     if (!n) throw new Error('no step indicator');
     return n;
   }, { timeout: 15000 });
-  await tap(view, /^(Continue|Create Hold & Proceed)$/);
+  await tap(view, /^(Continue|Review & Continue|Create Hold & Proceed)$/);
   await waitFor(() => expect(currentStep(view)).toBeGreaterThan(from), { timeout: 15000 });
 };
 
@@ -70,8 +70,6 @@ describe('P7b staff booking from the queue', () => {
     const view = await renderScreen(<AmenityBookingRoute />);
     await waitFor(() => expect(lastCall('GET', '/availability/daily-slots')?.status).toBe(200), { timeout: 15000 });
     await expectVisible(view, /^Selected:/); // the first offered time is picked
-    await next(view);
-    await next(view);
     await next(view);
     await waitFor(() => expect(lastCall('POST', '/amenity-management/holds')?.status).toBe(201), { timeout: 15000 });
     expect(lastCall('POST', '/amenity-management/holds')!.requestBody.residentId).toBe(resident.id);

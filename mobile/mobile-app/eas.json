@@ -50,7 +50,7 @@
         }
       },
       "env": {
-        "EXPO_USE_PRECOMPILED_MODULES": "1",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_API_URL": "https://nahom.e3esg.com/api/v1",
         "EXPO_PUBLIC_SOCKET_URL": "https://nahom.e3esg.com",
         "EXPO_PUBLIC_ANDROID_API_URL": "https://nahom.e3esg.com/api/v1",

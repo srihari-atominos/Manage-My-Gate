@@ -82,6 +82,14 @@ export const visitorService = {
     return await apiClient.patch(`/visitor-log/${id}/checkout`, payload);
   },
 
+  checkoutBatch: async (batchId: string, payload: { gateName?: string; reason?: string } = {}) => {
+    return await apiClient.patch(`/visitor-log/batch/${batchId}/checkout`, payload);
+  },
+
+  getWalkInSettings: async () => {
+    return await apiClient.get('/visitor-log/settings/walk-in');
+  },
+
   getActiveVisitors: async (orgId: string) => {
     return await apiClient.get(`/visitor-log/org/${orgId}/inside`);
   },

@@ -25,6 +25,8 @@ export interface ConfirmationModalProps {
   onCancel: () => void;
   loading?: boolean;
   className?: string;
+  /** Extra content under the message, e.g. a reason field. */
+  children?: React.ReactNode;
 }
 
 export const CONFIRMATION_VARIANT_CONFIG = {
@@ -93,6 +95,7 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
       onCancel,
       loading = false,
       className,
+      children,
     },
     ref
   ) => {
@@ -142,6 +145,7 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
               <Text className="text-center text-sm font-medium text-muted-foreground">
                 {translateText(message)}
               </Text>
+              {children}
             </ScrollView>
 
             {/* Action buttons */}

@@ -2,6 +2,7 @@ import { StaffDetailsData } from '../components/service/StaffDetailsStep';
 import { ServiceDateRangeData } from '../components/service/ServiceDateRangeStep';
 import { ServiceTimeWindowData } from '../components/service/ServiceTimeWindowStep';
 import { UserAuthContext } from './mapGuestFormToApiPayload';
+import { normalizeAadhaar } from '@/src/utils/aadhaar';
 
 export interface ApiServiceVisitorPassPayload {
   orgId?: string;
@@ -101,6 +102,18 @@ export const mapServiceFormToApiPayload = (
   const serviceCategoryLabel = (category || 'Staff').toUpperCase();
   const staffName = staff.staffName.trim();
   const isIdProofPass = !!staff.isIdProofPass;
+  const normalizedAadhaar = staff.aadhaarNumber ? normalizeAadhaar(staff.aadhaarNumber) : '';
+  const hasOptionIdProof = isIdProofPass && Boolean(staff.idProofNumber?.trim());
+  const idProofType = hasOptionIdProof
+    ? (staff.idProofType || 'Aadhaar Card')
+    : normalizedAadhaar
+    ? 'Aadhaar Card'
+    : undefined;
+  const idProofNumber = hasOptionIdProof
+    ? ((staff.idProofType || 'Aadhaar Card') === 'Aadhaar Card'
+        ? normalizeAadhaar(staff.idProofNumber)
+        : staff.idProofNumber!.trim())
+    : normalizedAadhaar || undefined;
   const purpose = `${serviceCategoryLabel} - ${staffName} (${allowedDays.length} Days/wk | Full Day)`;
 
   const payload: ApiServiceVisitorPassPayload = {
@@ -109,8 +122,8 @@ export const mapServiceFormToApiPayload = (
     visitorDetails: {
       name: staffName,
       phone: staff.phone && staff.phone.trim() !== '' ? staff.phone.trim() : undefined,
-      idProofType: isIdProofPass ? (staff.idProofType || 'Aadhaar Card') : undefined,
-      idProofNumber: isIdProofPass && staff.idProofNumber ? staff.idProofNumber.trim() : undefined,
+      idProofType,
+      idProofNumber,
     },
     serviceDetails: {
       category: serviceCategoryLabel,
