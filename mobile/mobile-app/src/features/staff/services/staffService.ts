@@ -79,6 +79,8 @@ export interface StaffMember {
   /** @deprecated Legacy field alias for aadhaarNumber. */
   authorId?: string;
   photoUrl?: string | null;
+  hasAadhaarPhoto?: boolean;
+  aadhaarPhotoUrl?: string | null;
   userId?: string | null;
   whatsappEnabled?: boolean;
   createdAt?: string;
@@ -87,7 +89,7 @@ export interface StaffMember {
 
 export interface CreateStaffPayload {
   name: string;
-  phone: string;
+  phone?: string;
   email?: string;
   department: StaffDepartment;
   departmentOther?: string;
@@ -417,6 +419,18 @@ export const staffService = {
 
   removeStaffPhoto: async (id: string): Promise<StaffMember> => {
     const res: any = await apiClient.delete(`${BASE_URL}/${id}/photo`);
+    return res?.data?.data || res?.data || res;
+  },
+
+  uploadStaffAadhaarPhoto: async (id: string, photo: StaffPhotoFile): Promise<StaffMember> => {
+    const res: any = await apiClient.post(`${BASE_URL}/${id}/aadhaar-photo`, await buildPhotoFormData(photo), {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res?.data?.data || res?.data || res;
+  },
+
+  removeStaffAadhaarPhoto: async (id: string): Promise<StaffMember> => {
+    const res: any = await apiClient.delete(`${BASE_URL}/${id}/aadhaar-photo`);
     return res?.data?.data || res?.data || res;
   },
 

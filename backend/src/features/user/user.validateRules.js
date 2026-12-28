@@ -3,16 +3,45 @@ import mongoose from 'mongoose';
 import { normalizePhone } from '../../utils/phone.utils.js';
 import { isValidAadhaar, normalizeAadhaar } from '../../utils/aadhaar.utils.js';
 
+const isStaffRoleName = (roleName) => /staff|technician|helper|maid|driver|vendor/i.test(String(roleName || ''));
+const isCommunityAdminRoleName = (roleName) => /community\s*admin/i.test(String(roleName || ''));
+
 /**
  * Validation rules for inviting a new user.
+ * - Community Admin: email required, phone optional
+ * - Staff / Technician / Household Staff: name + Aadhaar optional/required by staff flow, email & phone optional
+ * - Residents / Guards / Others: at least one of email or phone required
  */
 export const inviteUserRules = [
   body('email')
-    .notEmpty()
-    .withMessage('Email address is required')
+    .optional({ nullable: true, checkFalsy: true })
     .isEmail()
     .withMessage('Please provide a valid email address')
     .trim(),
+  body('phone')
+    .optional({ nullable: true, checkFalsy: true })
+    .isString()
+    .withMessage('Phone must be a string')
+    .trim()
+    .custom((value) => Boolean(normalizePhone(value)))
+    .withMessage('Please provide a valid phone number with country code'),
+  body('roleName')
+    .notEmpty()
+    .withMessage('Role is required')
+    .isString()
+    .withMessage('Role name must be a string')
+    .trim()
+    .custom((roleName, { req }) => {
+      const hasEmail = Boolean(req.body?.email && String(req.body.email).trim());
+      const hasPhone = Boolean(req.body?.phone && String(req.body.phone).trim());
+      if (isCommunityAdminRoleName(roleName) && !hasEmail) {
+        throw new Error('Email address is required for Community Admin');
+      }
+      if (!isStaffRoleName(roleName) && !hasEmail && !hasPhone) {
+        throw new Error('Either email address or phone number is required');
+      }
+      return true;
+    }),
   body('villaId')
     .optional({ nullable: true, checkFalsy: true })
     .custom((val) => {
@@ -25,25 +54,11 @@ export const inviteUserRules = [
     .isString()
     .withMessage('Resident type must be a string')
     .trim(),
-  body('roleName')
-    .notEmpty()
-    .withMessage('Role is required')
-    .isString()
-    .withMessage('Role name must be a string')
-    .trim(),
   body('name')
     .optional({ nullable: true, checkFalsy: true })
     .isString()
     .withMessage('Name must be a string')
     .trim(),
-  body('phone')
-    .notEmpty()
-    .withMessage('Phone number is required')
-    .isString()
-    .withMessage('Phone must be a string')
-    .trim()
-    .custom((value) => Boolean(normalizePhone(value)))
-    .withMessage('Please provide a valid phone number with country code'),
   body('staffData')
     .optional({ nullable: true })
     .isObject()

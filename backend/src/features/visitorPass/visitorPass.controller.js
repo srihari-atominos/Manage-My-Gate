@@ -1,3 +1,4 @@
+import path from 'path';
 import visitorPassService from './visitorPass.service.js';
 import visitorPassTokenService from '../visitorPassToken/visitorPassToken.service.js';
 import visitorPassTokenRepository from '../visitorPassToken/visitorPassToken.repository.js';
@@ -7,24 +8,65 @@ import {
   assertPassTypePermission,
   assertResidentOwnsVilla,
   assertVisitorPermission,
+  canCreateServicePass,
   getActorId,
   isVisitorManager,
   hasVisitorFeature,
+  isGateOperator,
 } from './visitorPass.policy.js';
 
 export class VisitorPassController {
+  /**
+   * Upload a pass photo (e.g. Service & Staff pass photo).
+   * Accessible to residents, gate guards, and managers.
+   */
+  async uploadPassPhoto(req, res, next) {
+    try {
+      assertVisitorPermission(['resident', 'gate', 'manager'], req.user);
+      if (!req.file) {
+        throw new HttpError(400, 'Pass photo is required (field name: photo).');
+      }
+      const filename = path.basename(req.file.path || req.file.filename);
+      const photoUrl = `/uploads/visitors/${filename}`;
+      res.success({ photoUrl, filename }, 'Pass photo uploaded successfully', 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   /**
    * Create a new VisitorPass.
    */
   async create(req, res, next) {
     try {
-      assertVisitorPermission(['resident', 'manager'], req.user);
-      assertPassTypePermission(req.user, req.body.passType || 'GUEST');
+      const requestedType = String(req.body.passType || 'GUEST').trim().toUpperCase();
+      if (requestedType === 'SERVICE') {
+        if (!canCreateServicePass(req.user)) {
+          throw new HttpError(403, 'Forbidden. You do not have permission to create a Service / Staff pass.');
+        }
+      } else {
+        assertVisitorPermission(['resident', 'manager'], req.user);
+      }
+      assertPassTypePermission(req.user, requestedType);
       if (req.body.orgId && String(req.body.orgId) !== String(req.tenant.orgId)) {
         throw new HttpError(403, 'Forbidden. Passes must be created in the active community.');
       }
-      if (!hasVisitorFeature(req.user, 'visitor:community_passes')) {
-        assertResidentOwnsVilla(req.tenantMembership, req.body.villaId);
+      const canTargetAnyVilla = hasVisitorFeature(req.user, 'visitor:community_passes') ||
+        (requestedType === 'SERVICE' && isGateOperator(req.user) && canCreateServicePass(req.user));
+      if (!canTargetAnyVilla) {
+        const requestedVillas = [
+          req.body.villaId,
+          ...(Array.isArray(req.body.targetDestinations)
+            ? req.body.targetDestinations.map((d) => d?.villaId)
+            : []),
+        ].filter(Boolean);
+        if (requestedVillas.length === 0) {
+          assertResidentOwnsVilla(req.tenantMembership, req.body.villaId);
+        } else {
+          for (const vId of [...new Set(requestedVillas.map(String))]) {
+            assertResidentOwnsVilla(req.tenantMembership, vId);
+          }
+        }
       }
       const createdById = getActorId(req.user);
       const data = await visitorPassService.createPass({
@@ -203,6 +245,9 @@ export class VisitorPassController {
       const limit = parseInt(req.query.limit, 10) || 10;
       const search = req.query.search;
       const villaId = req.query.villaId;
+      const villaIds = typeof req.query.villaIds === 'string' && req.query.villaIds.trim()
+        ? req.query.villaIds.split(',').map((id) => id.trim()).filter(Boolean)
+        : undefined;
       const scope = req.query.scope; // 'COMMUNITY' or 'ALL'
       
       let statuses = ['PENDING', 'ACTIVE', 'REVOKED', 'EXPIRED'];
@@ -218,6 +263,7 @@ export class VisitorPassController {
         statuses,
         search,
         villaId,
+        villaIds,
         scope,
         ...(!isVisitorManager(req.user) ? { createdById: getActorId(req.user) } : {}),
       });
@@ -278,13 +324,24 @@ export class VisitorPassController {
         passType: data.passType,
         status: data.status,
         purpose: data.purpose,
-        visitorDetails: { name: data.visitorDetails?.name },
-        vehicleDetails: { number: data.vehicleDetails?.number },
+        visitorDetails: {
+          name: data.visitorDetails?.name,
+          ...(data.visitorDetails?.photoUrl ? { photoUrl: data.visitorDetails.photoUrl } : {}),
+        },
+        vehicleDetails: {
+          number: data.vehicleDetails?.number,
+          ...(data.vehicleDetails?.arrivalMode ? { arrivalMode: data.vehicleDetails.arrivalMode } : {}),
+        },
+        serviceDetails: data.serviceDetails?.category ? { category: data.serviceDetails.category } : undefined,
+        targetDestinations: Array.isArray(data.targetDestinations) && data.targetDestinations.length > 0
+          ? data.targetDestinations.map((d) => ({ villaLabel: d.villaLabel }))
+          : undefined,
         validity: {
           startDate: data.validity?.startDate,
           endDate: data.validity?.endDate,
           timeWindowStart: data.validity?.timeWindowStart,
           timeWindowEnd: data.validity?.timeWindowEnd,
+          allowedDays: data.validity?.allowedDays,
         },
       }, 'Public visitor pass retrieved successfully');
     } catch (error) {

@@ -164,12 +164,30 @@ export const assertVisitorPermission = (allowed, actor) => {
   }
 };
 
+export const canCreateServicePass = (actor) => {
+  if (Boolean(actor?.isPlatform) || hasPermission(actor, '*')) return true;
+  const perms = Array.isArray(actor?.permissions)
+    ? actor.permissions.map((p) => String(p).toLowerCase().replace(/\./g, ':'))
+    : [];
+  const hasGranular = perms.some((p) => GRANULAR_PASS_PERMISSIONS.includes(p));
+  if (hasGranular) {
+    return perms.includes(PASS_TYPE_PERMISSION_MAP.SERVICE);
+  }
+  return canCreateResidentPass(actor) || isGateOperator(actor);
+};
+
 export const assertPassAccess = (pass, actor) => {
   if (!pass) throw new HttpError(404, 'Visitor pass not found.');
   if (isVisitorManager(actor) || isGateOperator(actor)) return;
-  if (String(pass.createdById?._id || pass.createdById) !== String(getActorId(actor))) {
-    throw new HttpError(403, 'Forbidden. This visitor pass belongs to another resident.');
-  }
+  const actorId = String(getActorId(actor));
+  if (String(pass.createdById?._id || pass.createdById) === actorId) return;
+  const isTargetedResident = Array.isArray(pass.targetDestinations) &&
+    pass.targetDestinations.some((dest) => {
+      const targetId = dest?.residentId?._id || dest?.residentId;
+      return targetId && String(targetId) === actorId;
+    });
+  if (isTargetedResident) return;
+  throw new HttpError(403, 'Forbidden. This visitor pass belongs to another resident.');
 };
 
 export const assertWalkInResolutionAccess = (log, actor) => {

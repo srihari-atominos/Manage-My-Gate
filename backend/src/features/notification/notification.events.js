@@ -9,7 +9,8 @@ const notificationEvents = new NotificationEventEmitter();
 
 // Hook event to Socket dispatcher & Mobile Push Notification dispatcher
 notificationEvents.on('notification_created', (notification) => {
-  const recipientIdStr = notification.recipientId ? notification.recipientId.toString() : null;
+  const rawRecipient = notification.recipientId?._id || notification.recipientId;
+  const recipientIdStr = rawRecipient ? String(rawRecipient) : null;
   if (!recipientIdStr) return;
 
   logger.info(`Notification event bus triggered: notification_created for recipient ID ${recipientIdStr}`);

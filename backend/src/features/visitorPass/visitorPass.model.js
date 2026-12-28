@@ -20,6 +20,30 @@ const visitorPassSchema = new mongoose.Schema(
       required: false,
       index: true,
     },
+    targetDestinations: [
+      {
+        villaId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'Villa',
+          required: false,
+        },
+        villaLabel: {
+          type: String,
+          trim: true,
+          maxlength: 160,
+        },
+        residentId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User',
+          required: false,
+        },
+        residentName: {
+          type: String,
+          trim: true,
+          maxlength: 160,
+        },
+      },
+    ],
     roleId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Role',
@@ -100,11 +124,19 @@ const visitorPassSchema = new mongoose.Schema(
         type: String,
         trim: true,
       },
+      photoUrl: {
+        type: String,
+        trim: true,
+      },
     },
     vehicleDetails: {
       vendor: {
         type: String,
         trim: true,
+      },
+      arrivalMode: {
+        type: String,
+        enum: ['BY_WALK', 'VEHICLE'],
       },
       number: {
         type: String,
@@ -215,6 +247,8 @@ visitorPassSchema.index(
   { orgId: 1, createdById: 1, clientReference: 1 },
   { unique: true, partialFilterExpression: { clientReference: { $type: 'string' } } }
 );
+visitorPassSchema.index({ orgId: 1, 'targetDestinations.residentId': 1 });
+visitorPassSchema.index({ orgId: 1, 'targetDestinations.villaId': 1 });
 
 export const VisitorPass = mongoose.model('VisitorPass', visitorPassSchema);
 export default VisitorPass;

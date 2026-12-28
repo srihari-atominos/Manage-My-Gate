@@ -10,7 +10,7 @@ import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCard';
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
-import { AdminVillaFilterSheet } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
+import { AdminVillaFilterSheet, type SelectedWalkInDestination } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
 import { VisitorInvitationTypeSheet } from '@/src/features/visitor/components/shared/VisitorInvitationTypeSheet';
 import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
@@ -50,8 +50,17 @@ export default function AdminCommunityPassesScreen() {
   const [adminViewScope, setAdminViewScope] = useState<'ALL' | 'COMMUNITY'>('ALL');
   const [search, setSearch] = useState('');
   const [activeStatusFilter, setActiveStatusFilter] = useState<string>('ALL');
-  const [selectedVillaId, setSelectedVillaId] = useState<string | undefined>(undefined);
-  const [selectedVillaName, setSelectedVillaName] = useState<string>('All Villas');
+  const [selectedFilterDestinations, setSelectedFilterDestinations] = useState<SelectedWalkInDestination[]>([]);
+  const selectedVillaIds = useMemo(
+    () => [...new Set(selectedFilterDestinations.map((d) => d.villaId).filter(Boolean))],
+    [selectedFilterDestinations]
+  );
+  const selectedVillaName = useMemo(() => {
+    if (adminViewScope === 'COMMUNITY') return 'Community Areas';
+    if (selectedFilterDestinations.length === 0) return 'All Villas';
+    if (selectedFilterDestinations.length === 1) return selectedFilterDestinations[0].villaName;
+    return `${selectedVillaIds.length} villa${selectedVillaIds.length > 1 ? 's' : ''} selected`;
+  }, [adminViewScope, selectedFilterDestinations, selectedVillaIds]);
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
   const [typeSheetOpen, setTypeSheetOpen] = useState(false);
   const [selectedPass, setSelectedPass] = useState<VisitorPass | null>(null);
@@ -64,12 +73,12 @@ export default function AdminCommunityPassesScreen() {
         append,
         search,
         status: activeStatusFilter === 'ALL' ? undefined : activeStatusFilter,
-        villaId: selectedVillaId,
+        villaIds: selectedVillaIds.length > 0 ? selectedVillaIds.join(',') : undefined,
         scope: adminViewScope === 'COMMUNITY' ? 'COMMUNITY' : 'ALL',
       });
       fetchActiveVisitors();
     },
-    [loadCommunityPasses, fetchActiveVisitors, search, activeStatusFilter, selectedVillaId, adminViewScope]
+    [loadCommunityPasses, fetchActiveVisitors, search, activeStatusFilter, selectedVillaIds, adminViewScope]
   );
 
   useEffect(() => {
@@ -101,8 +110,7 @@ export default function AdminCommunityPassesScreen() {
           icon={<Home size={15} color={adminViewScope === 'ALL' ? colors.onPrimary : colors.mutedForeground} />}
           onPress={() => {
             setAdminViewScope('ALL');
-            setSelectedVillaId(undefined);
-            setSelectedVillaName('All Villas');
+            setSelectedFilterDestinations([]);
           }}
         />
         <VisitorFilterChip
@@ -112,8 +120,7 @@ export default function AdminCommunityPassesScreen() {
           icon={<Building2 size={15} color={adminViewScope === 'COMMUNITY' ? colors.onPrimary : colors.mutedForeground} />}
           onPress={() => {
             setAdminViewScope('COMMUNITY');
-            setSelectedVillaId(undefined);
-            setSelectedVillaName('Community Areas');
+            setSelectedFilterDestinations([]);
           }}
         />
       </View>
@@ -262,14 +269,18 @@ export default function AdminCommunityPassesScreen() {
           }}
         />
 
-        {/* Admin Villa Filter Bottom Sheet */}
+        {/* Admin Villa Filter Bottom Sheet (Multi-Select) */}
         <AdminVillaFilterSheet
           visible={villaSheetOpen}
-          selectedVillaId={selectedVillaId}
+          mode="multi"
+          maxSelections={50}
+          allowEmptyConfirm
+          title={t('select_multiple_residents', 'Select Villas & Residents')}
+          selectedDestinations={selectedFilterDestinations}
           onClose={() => setVillaSheetOpen(false)}
-          onSelectVilla={(vId, vName) => {
-            setSelectedVillaId(vId);
-            setSelectedVillaName(vName || 'All Villas');
+          onSelectVilla={() => {}}
+          onConfirmMulti={(destinations) => {
+            setSelectedFilterDestinations(destinations);
             setVillaSheetOpen(false);
           }}
         />

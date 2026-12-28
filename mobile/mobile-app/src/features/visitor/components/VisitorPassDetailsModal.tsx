@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { VisitorGateTimeline } from './shared/VisitorGateTimeline';
-import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
+import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard, Image } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -8,11 +8,13 @@ import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { VisitorPass } from '../store/visitorPassSlice';
 import { VisitorQRCode } from './shared/VisitorQRCode';
-import { QrCode, ShieldAlert, Copy, Check, Share2, ScanFace, Trash2 } from 'lucide-react-native';
+import { QrCode, ShieldAlert, Copy, Check, Share2, ScanFace, Trash2, FileText } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 
 import { PASS_TYPE_META, encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
+import { getImageUrl } from '@/src/utils/imageUrl';
+import { formatPassDurationLabel, sharePassDocumentPdf } from '../utils/passDocumentGenerator';
 import { useVisitorPass } from '../hooks/useVisitorPass';
 import { type VisitorPhotoFile, VisitorPhotoCapture } from './guard/VisitorPhotoCapture';
 import { useVisitorFace } from '../hooks/useVisitorFace';
@@ -57,6 +59,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState<string | null>(null);
   const [sharingImage, setSharingImage] = useState(false);
+  const [sharingPdf, setSharingPdf] = useState(false);
   const [facePhoto, setFacePhoto] = useState<VisitorPhotoFile | null>(null);
   const [faceMsg, setFaceMsg] = useState<string | null>(null);
 
@@ -102,6 +105,30 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   const displayIdProofNumber = rawIdProofNumber
     ? formatAadhaarDisplay(rawIdProofNumber, { canViewFull: canViewFullAadhaar })
     : '';
+  const photoUrl = (pass as any).photoUrl || visitorDetails.photoUrl || '';
+  const targetDestinations = Array.isArray((pass as any).targetDestinations)
+    ? (pass as any).targetDestinations
+    : Array.isArray((pass as any).rawPass?.targetDestinations)
+    ? (pass as any).rawPass.targetDestinations
+    : [];
+  const multiDestinationLabel = targetDestinations.length > 0
+    ? targetDestinations
+        .map((d: any) => d?.villaLabel)
+        .filter(Boolean)
+        .filter((v: string, idx: number, arr: string[]) => arr.indexOf(v) === idx)
+        .join(', ')
+    : '';
+  const arrivalMode: 'BY_WALK' | 'VEHICLE' | undefined =
+    (pass as any).arrivalMode ||
+    (pass as any).vehicleDetails?.arrivalMode ||
+    (pass as any).rawPass?.vehicleDetails?.arrivalMode;
+  const serviceCategory =
+    (pass as any).category ||
+    (pass as any).serviceDetails?.category ||
+    (pass as any).rawPass?.serviceDetails?.category ||
+    '';
+  const durationLabel = formatPassDurationLabel(pass.validFrom, pass.validUntil);
+  const allowedWeekdays: string[] | undefined = (pass as any).allowedWeekdays;
 
   // Generate official Nahom Barcode image URL
   const passIdVal = pass._id || (pass as any).id || '';
@@ -109,10 +136,12 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   const barcodeImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=12&data=${encodeURIComponent(barcodePayload)}`;
 
   const destination =
+    multiDestinationLabel ||
     (pass as any).destinationUnit ||
     (pass as any).villaNumber ||
     (pass as any).villaName ||
     (pass as any).unit ||
+    (pass as any).villaId?.unitNumber ||
     (pass as any).villaId?.number ||
     (pass as any).villaId?.name;
 
@@ -120,6 +149,15 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
     (pass as any).vehicleNo ||
     (pass as any).vehicleNumber ||
     (pass as any).vehicleDetails?.number;
+
+  const arrivalDisplay =
+    arrivalMode === 'BY_WALK'
+      ? 'By Walk'
+      : vehicleNo
+      ? `Vehicle (${vehicleNo})`
+      : arrivalMode === 'VEHICLE'
+      ? 'Vehicle'
+      : '';
 
   const provider = (pass as any).provider || (pass as any).cabProvider;
   const guestCount = (pass as any).guestCount || (pass as any).guestList?.length;
@@ -180,6 +218,10 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           'NAHOM VISITOR PASS',
           `PASS CODE: ${passCode}`,
           `VISITOR: ${visitorName}`,
+          ...(serviceCategory ? [`CATEGORY: ${serviceCategory}`] : []),
+          ...(destination ? [`VILLA: ${destination}`] : []),
+          ...(arrivalDisplay ? [`ARRIVAL: ${arrivalDisplay}`] : []),
+          ...(durationLabel ? [`DURATION: ${durationLabel}`] : []),
           `VALID UNTIL: ${pass.validUntil ? new Date(pass.validUntil).toLocaleString() : 'TODAY'}`,
           'PRESENT CODE OR SCAN AT COMMUNITY GATE',
         ],
@@ -192,6 +234,33 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
       await handleSendWhatsAppMessage();
     } finally {
       setSharingImage(false);
+    }
+  };
+
+  const handleSharePdfDocument = async () => {
+    if (!passCode || sharingPdf) return;
+    setSharingPdf(true);
+    try {
+      await sharePassDocumentPdf({
+        passCode,
+        passTypeLabel: passTypeMeta.label,
+        visitorName,
+        barcodePayload,
+        category: serviceCategory || provider,
+        phone: phone || undefined,
+        villaLabel: destination || undefined,
+        arrivalMode,
+        vehicleNo,
+        provider,
+        validFrom: pass.validFrom,
+        validUntil: pass.validUntil,
+        allowedWeekdays,
+        notes,
+        aadhaarMasked: displayIdProofNumber || undefined,
+        photoUrl: photoUrl || undefined,
+      });
+    } finally {
+      setSharingPdf(false);
     }
   };
 
@@ -320,7 +389,27 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
               <>
                 <Share2 size={18} color={colors.onPrimary} />
                 <Text className="text-sm font-bold text-primary-foreground">
-                  Share Visitor Pass
+                  Share QR Pass (Image)
+                </Text>
+              </>
+            )}
+          </Button>
+
+          <Button
+            variant="secondary"
+            onPress={handleSharePdfDocument}
+            disabled={sharingPdf}
+            size="sm"
+            className="w-full"
+            accessibilityLabel="Share Pass Document PDF"
+          >
+            {sharingPdf ? (
+              <ActivityIndicator size="small" color={colors.primaryInk} />
+            ) : (
+              <>
+                <FileText size={16} color={colors.primaryInk} />
+                <Text className="text-xs font-bold text-primary-ink">
+                  Share Pass Document (PDF)
                 </Text>
               </>
             )}
@@ -370,9 +459,29 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           />
         )}
 
+        {/* Uploaded Pass Photo */}
+        {photoUrl ? (
+          <View className="rounded-2xl border border-border/60 bg-card p-3 gap-2 shadow-xs">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-xs font-semibold text-foreground">Pass Photo</Text>
+              <StatusBadge label={serviceCategory || passTypeMeta.label} variant="info" size="sm" />
+            </View>
+            <View className="w-full h-48 rounded-xl overflow-hidden bg-muted items-center justify-center">
+              <Image
+                accessible
+                accessibilityLabel={`${visitorName} pass photo`}
+                source={{ uri: getImageUrl(photoUrl) }}
+                className="w-full h-full"
+                resizeMode="cover"
+              />
+            </View>
+          </View>
+        ) : null}
+
         {/* Detailed Attribute Rows */}
         <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
           <DetailRow label="Invitation Type" value={passTypeMeta.label} />
+          {serviceCategory ? <DetailRow label="Service Category" value={serviceCategory} /> : null}
           <DetailRow label="Visitor Name" value={visitorName} />
           <DetailRow label="Phone Number" value={phone || 'Not provided'} />
           {displayIdProofNumber ? (
@@ -383,10 +492,15 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
             />
           ) : null}
           {destination ? <DetailRow label="Destination Unit" value={destination} /> : null}
-          {vehicleNo ? <DetailRow label="Vehicle Plate No" value={vehicleNo} /> : null}
-          {provider ? <DetailRow label="Service / Provider" value={provider} /> : null}
+          {arrivalDisplay ? <DetailRow label="Arrival / Vehicle" value={arrivalDisplay} /> : null}
+          {!arrivalDisplay && vehicleNo ? <DetailRow label="Vehicle Plate No" value={vehicleNo} /> : null}
+          {provider && provider !== serviceCategory ? <DetailRow label="Service / Provider" value={provider} /> : null}
           {guestCount ? <DetailRow label="Total Guests" value={`${guestCount} Guests`} /> : null}
           {notes ? <DetailRow label="Purpose / Instructions" value={notes} /> : null}
+          {durationLabel ? <DetailRow label="Pass Expiry Duration" value={durationLabel} /> : null}
+          {allowedWeekdays && allowedWeekdays.length > 0 ? (
+            <DetailRow label="Allowed Days" value={allowedWeekdays.join(', ')} />
+          ) : null}
           {pass.validFrom ? (
             <DetailRow
               label="Valid From"

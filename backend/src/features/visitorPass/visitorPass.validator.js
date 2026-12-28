@@ -16,6 +16,30 @@ export const createPassRules = [
     .optional()
     .isMongoId()
     .withMessage('Villa ID must be a valid Mongo ID'),
+  body('targetDestinations')
+    .optional()
+    .isArray({ max: 50 })
+    .withMessage('targetDestinations must be an array of at most 50 destinations'),
+  body('targetDestinations.*.villaId')
+    .optional({ checkFalsy: true })
+    .isMongoId()
+    .withMessage('Each destination villaId must be a valid Mongo ID'),
+  body('targetDestinations.*.residentId')
+    .optional({ checkFalsy: true })
+    .isMongoId()
+    .withMessage('Each destination residentId must be a valid Mongo ID'),
+  body('targetDestinations.*.villaLabel')
+    .optional({ checkFalsy: true })
+    .isString()
+    .trim()
+    .isLength({ max: 160 })
+    .withMessage('villaLabel must be at most 160 characters'),
+  body('targetDestinations.*.residentName')
+    .optional({ checkFalsy: true })
+    .isString()
+    .trim()
+    .isLength({ max: 160 })
+    .withMessage('residentName must be at most 160 characters'),
   body('roleId')
     .optional()
     .isMongoId()
@@ -131,11 +155,29 @@ export const createPassRules = [
       isAadhaarType(req.body?.visitorDetails?.idProofType) ? normalizeAadhaar(value) : String(value).trim()
     ),
 
+  body('visitorDetails.photoUrl')
+    .optional({ checkFalsy: true })
+    .isString()
+    .trim()
+    .custom((value) => {
+      const clean = String(value).split('?')[0];
+      if (!/^\/uploads\/visitors\/[A-Za-z0-9._-]+$/.test(clean) || clean.includes('..')) {
+        throw new Error('Visitor photo URL must be a valid uploaded visitor photo path');
+      }
+      return true;
+    })
+    .customSanitizer((value) => String(value).split('?')[0].trim()),
+
   body('vehicleDetails.vendor')
     .optional()
     .isString()
     .withMessage('Vehicle vendor must be a string')
     .trim(),
+
+  body('vehicleDetails.arrivalMode')
+    .optional({ checkFalsy: true })
+    .isIn(['BY_WALK', 'VEHICLE'])
+    .withMessage('Arrival mode must be BY_WALK or VEHICLE'),
 
   body('vehicleDetails.number')
     .optional()

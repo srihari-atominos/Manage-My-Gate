@@ -4,15 +4,29 @@ import { mapDeliveryFormToApiPayload } from './mapDeliveryFormToApiPayload';
 import { mapServiceFormToApiPayload } from './mapServiceFormToApiPayload';
 import { mapGroupFormToApiPayload } from './mapGroupFormToApiPayload';
 import { PassTypeKey } from '../mocks/visitorMocks';
+import type { SelectedWalkInDestination } from '../components/guard/WalkInDestinationChips';
 
 export interface PassPayloadContext {
   role: 'RESIDENT' | 'ADMIN' | 'GUARD';
   orgId: string;
   createdById?: string;
   villaId?: string;
+  destinations?: SelectedWalkInDestination[];
   isPrivate?: boolean;
   adminNotes?: string;
 }
+
+const mapDestinationsToPayload = (destinations?: SelectedWalkInDestination[]) => {
+  if (!Array.isArray(destinations) || destinations.length === 0) return [];
+  return destinations
+    .filter((d) => d && (d.villaId || d.residentId))
+    .map((d) => ({
+      ...(d.villaId ? { villaId: d.villaId } : {}),
+      ...(d.villaName ? { villaLabel: d.villaName } : {}),
+      ...(d.residentId ? { residentId: d.residentId } : {}),
+      ...(d.residentName ? { residentName: d.residentName } : {}),
+    }));
+};
 
 /**
  * Enterprise Pass Payload Strategy Mapper
@@ -24,10 +38,13 @@ export const mapFormToApiPayloadStrategy = (
   formData: any,
   context: PassPayloadContext
 ) => {
+  const mappedContextDestinations = mapDestinationsToPayload(context.destinations);
+  const resolvedVillaId = context.villaId || mappedContextDestinations[0]?.villaId || undefined;
   const baseContext = {
     orgId: context.orgId,
     createdById: context.createdById,
-    villaId: context.villaId || undefined,
+    villaId: resolvedVillaId,
+    ...(mappedContextDestinations.length > 0 ? { targetDestinations: mappedContextDestinations } : {}),
     isPrivate: context.isPrivate ?? false,
     role: context.role,
   };
@@ -83,11 +100,22 @@ export const mapFormToApiPayloadStrategy = (
         formData.serviceCategory,
         formData.serviceDateRange,
         formData.serviceWeekdays,
-        formData.serviceTimeWindow
+        formData.serviceTimeWindow,
+        {
+          orgId: context.orgId,
+          createdById: context.createdById,
+          villaId: resolvedVillaId,
+        }
       );
+      const mergedDestinations =
+        Array.isArray(payload.targetDestinations) && payload.targetDestinations.length > 0
+          ? payload.targetDestinations
+          : mappedContextDestinations;
       return {
         ...payload,
         ...baseContext,
+        villaId: resolvedVillaId || payload.villaId,
+        ...(mergedDestinations.length > 0 ? { targetDestinations: mergedDestinations } : {}),
         passType: 'SERVICE',
       };
     }

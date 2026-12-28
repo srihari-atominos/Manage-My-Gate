@@ -26,6 +26,12 @@ const buildStaffCategoryConditions = (query = {}) => {
   return and;
 };
 
+const canViewStaffAadhaarPhoto = (req) => {
+  if (req.user?.isPlatform === true) return true;
+  const perms = Array.isArray(req.tenantPermissions) ? req.tenantPermissions : [];
+  return perms.includes('staff:manage') || perms.includes('complaints:settings') || perms.includes('*');
+};
+
 class TechnicianController {
   async getAll(req, res, next) {
     try {
@@ -61,7 +67,10 @@ class TechnicianController {
       
       if (and.length) filter.$and = and;
       const technicians = await technicianService.getTechnicians(orgId, filter);
-      res.success(technicians, 'Technicians retrieved successfully');
+      const payload = canViewStaffAadhaarPhoto(req)
+        ? technicianService.attachAadhaarPhotoUrl(technicians)
+        : technicians;
+      res.success(payload, 'Technicians retrieved successfully');
     } catch (error) {
       next(error);
     }
@@ -208,12 +217,53 @@ class TechnicianController {
     }
   }
 
+  async uploadAadhaarPhoto(req, res, next) {
+    try {
+      const updated = await technicianService.setAadhaarPhoto(req.params.id, req.tenant.orgId, req.file);
+      res.success(updated, 'Aadhaar card photo saved');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteAadhaarPhoto(req, res, next) {
+    try {
+      const updated = await technicianService.removeAadhaarPhoto(req.params.id, req.tenant.orgId);
+      res.success(updated, 'Aadhaar card photo removed');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /** Short-lived signed-link Aadhaar card image response (no-store). */
+  async serveAadhaarPhoto(req, res, next) {
+    try {
+      const { stream, mime } = await technicianService.openSignedAadhaarPhoto(
+        req.params.id,
+        req.query.v,
+        req.query.exp,
+        req.query.sig
+      );
+      res.setHeader('Content-Type', mime);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      stream.on('error', next);
+      stream.pipe(res);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getById(req, res, next) {
     try {
       const { id } = req.params;
       const orgId = req.tenant.orgId;
       const technician = await technicianService.getTechnicianById(id, orgId);
-      res.success(technician, 'Technician retrieved successfully');
+      const payload = canViewStaffAadhaarPhoto(req)
+        ? technicianService.attachAadhaarPhotoUrl(technician)
+        : technician;
+      res.success(payload, 'Technician retrieved successfully');
     } catch (error) {
       next(error);
     }
@@ -223,7 +273,10 @@ class TechnicianController {
     try {
       const orgId = req.tenant.orgId;
       const created = await technicianService.createTechnician(orgId, req.body);
-      res.success(created, 'Technician created successfully', 201);
+      const payload = canViewStaffAadhaarPhoto(req)
+        ? technicianService.attachAadhaarPhotoUrl(created)
+        : created;
+      res.success(payload, 'Technician created successfully', 201);
     } catch (error) {
       next(error);
     }
@@ -234,7 +287,10 @@ class TechnicianController {
       const { id } = req.params;
       const orgId = req.tenant.orgId;
       const updated = await technicianService.updateTechnician(id, orgId, req.body);
-      res.success(updated, 'Technician updated successfully');
+      const payload = canViewStaffAadhaarPhoto(req)
+        ? technicianService.attachAadhaarPhotoUrl(updated)
+        : updated;
+      res.success(payload, 'Technician updated successfully');
     } catch (error) {
       next(error);
     }

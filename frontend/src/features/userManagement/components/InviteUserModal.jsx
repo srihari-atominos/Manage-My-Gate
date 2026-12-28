@@ -104,8 +104,11 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
   }, [visible])
 
   const emailValidation = validateEmail(inviteEmail)
-  // Phone is mandatory for every invitation; the server normalises the format
-  const phoneIsValid = /^\+?[0-9\s-]{8,16}$/.test(invitePhone.trim())
+  const hasEmail = Boolean(inviteEmail.trim())
+  const hasPhone = Boolean(invitePhone.trim())
+  const isCommunityAdminRole = /community\s*admin/i.test(String(selectedRoleName || ''))
+  const phoneIsValid = !hasPhone || /^\+?[0-9\s-]{8,16}$/.test(invitePhone.trim())
+  const emailIsValid = !hasEmail || emailValidation.state === 'valid'
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -114,16 +117,18 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
     setPhoneTouched(true)
     setSubmitError(null)
 
-    if (
-      emailValidation.state === 'empty' ||
-      emailValidation.state === 'incomplete' ||
-      emailValidation.state === 'invalid'
-    ) {
+    if (!selectedRoleName) return
+
+    if (isCommunityAdminRole && !hasEmail) {
+      setSubmitError('Email address is required for Community Admin.')
       return
     }
-
-    if (!phoneIsValid) return
-    if (!selectedRoleName) return
+    if (!isStaff && !hasEmail && !hasPhone) {
+      setSubmitError('Please provide at least an Email address or a Phone number.')
+      return
+    }
+    if (hasEmail && !emailIsValid) return
+    if (hasPhone && !phoneIsValid) return
 
     if (isStaff) {
       setAadhaarTouched(true)

@@ -106,7 +106,13 @@ export const resolveNotificationType = (payload) => {
  */
 export const dispatchPushNotification = async (recipientUserIds, notificationPayload, options = {}) => {
   try {
-    const userIds = Array.isArray(recipientUserIds) ? recipientUserIds : [recipientUserIds];
+    const rawIds = Array.isArray(recipientUserIds) ? recipientUserIds : [recipientUserIds];
+    const userIds = rawIds
+      .map((id) => {
+        const raw = id && typeof id === 'object' && id._id ? id._id : id;
+        return raw ? String(raw) : null;
+      })
+      .filter(Boolean);
     if (userIds.length === 0) {
       return { sent: 0, failed: 0 };
     }

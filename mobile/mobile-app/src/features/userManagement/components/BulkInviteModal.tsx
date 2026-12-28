@@ -144,31 +144,37 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
       selectedRoleObj?.roleScope === 'STAFF' ||
       selectedRoleObj?.roleScope === 'COMMUNITY_STAFF';
     
+    const hasEmail = Boolean(row.email.trim());
+    const hasPhone = Boolean(row.phone.trim());
+    const isCommunityAdmin = /community\s*admin/i.test(String(row.roleName || ''));
+
     // For staff roles (Household Staff or Community Staff), unit is optional (assigned = unit household staff; unassigned = community facility staff)
     if (isTenantRole && !isStaff && !row.villaId) {
       return { ...row, isValid: false, error: 'Select a Unit for this role' };
     }
-    if (!row.email.trim()) {
-      return { ...row, isValid: false, error: 'Email is required' };
-    }
-    const emailRes = validateEmail(row.email.trim());
-    if (!emailRes.isValid) {
-      return { ...row, isValid: false, error: emailRes.message || 'Invalid email format' };
-    }
-    const hasDuplicate = allRows.some(
-      (r) => r.id !== row.id && r.email.trim().toLowerCase() === row.email.trim().toLowerCase()
-    );
-    if (hasDuplicate) {
-      return { ...row, isValid: false, error: 'Duplicate email in this list' };
-    }
-    if (!row.phone.trim()) {
-      return { ...row, isValid: false, error: 'Phone number is required' };
-    }
-    if (row.phone.trim().replace(/\D/g, '').length < 8) {
-      return { ...row, isValid: false, error: 'Enter a valid phone number' };
-    }
     if (!row.roleName) {
       return { ...row, isValid: false, error: 'Role is required' };
+    }
+    if (isCommunityAdmin && !hasEmail) {
+      return { ...row, isValid: false, error: 'Email is required for Community Admin' };
+    }
+    if (!isStaff && !hasEmail && !hasPhone) {
+      return { ...row, isValid: false, error: 'Provide Email or Phone number' };
+    }
+    if (hasEmail) {
+      const emailRes = validateEmail(row.email.trim());
+      if (!emailRes.isValid) {
+        return { ...row, isValid: false, error: emailRes.message || 'Invalid email format' };
+      }
+      const hasDuplicate = allRows.some(
+        (r) => r.id !== row.id && r.email.trim().toLowerCase() === row.email.trim().toLowerCase()
+      );
+      if (hasDuplicate) {
+        return { ...row, isValid: false, error: 'Duplicate email in this list' };
+      }
+    }
+    if (hasPhone && row.phone.trim().replace(/\D/g, '').length < 8) {
+      return { ...row, isValid: false, error: 'Enter a valid phone number' };
     }
     if (isStaff && row.aadhaarNumber?.trim() && !isValidAadhaar(row.aadhaarNumber)) {
       return { ...row, isValid: false, error: 'Aadhaar number must contain 12 digits' };

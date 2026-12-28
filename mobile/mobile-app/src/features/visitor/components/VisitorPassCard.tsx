@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { View, Image } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
@@ -8,6 +8,7 @@ import { VisitorPass } from '../store/visitorPassSlice';
 import { QrCode } from 'lucide-react-native';
 import { useTheme, PressableScale } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import { getImageUrl } from '@/src/utils/imageUrl';
 
 interface VisitorPassCardProps {
   pass: VisitorPass;
@@ -57,14 +58,40 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   const visitorDetails = (pass as any).visitorDetails || (pass as any).rawPass?.visitorDetails || {};
   const visitorName = pass.visitorName || visitorDetails.name || t('guest_visitor', 'Guest Visitor');
   const phone = pass.phone || visitorDetails.phone || '';
+  const photoUrl = (pass as any).photoUrl || visitorDetails.photoUrl || '';
+  const targetDestinations = Array.isArray((pass as any).targetDestinations)
+    ? (pass as any).targetDestinations
+    : Array.isArray((pass as any).rawPass?.targetDestinations)
+    ? (pass as any).rawPass.targetDestinations
+    : [];
+  const arrivalMode =
+    (pass as any).arrivalMode ||
+    (pass as any).vehicleDetails?.arrivalMode ||
+    (pass as any).rawPass?.vehicleDetails?.arrivalMode;
+  const vehicleNo =
+    (pass as any).vehicleNo ||
+    (pass as any).vehicleDetails?.number ||
+    (pass as any).rawPass?.vehicleDetails?.number;
   const vObj = (pass as any).villaId;
   const unitNum = vObj?.unitNumber || vObj?.villaNumber || (pass as any).villaNumber || (pass as any).villaName || (pass as any).villaId?.name || (pass as any).villaId?.number;
   const block = vObj?.blockOrBuilding || vObj?.block ? ` (${vObj.blockOrBuilding || vObj.block})` : '';
-  const resolvedVilla = unitNum ? `${t('villa_label', 'Villa')} ${unitNum}${block}` : ((pass as any).passType === 'ADMIN_GUEST' || !vObj ? t('community_common_area', 'Community / Common Area') : '');
+  const multiVillaLabel = targetDestinations.length > 0
+    ? (() => {
+        const uniqueLabels = targetDestinations
+          .map((d: any) => d?.villaLabel)
+          .filter(Boolean)
+          .filter((v: string, idx: number, arr: string[]) => arr.indexOf(v) === idx);
+        if (uniqueLabels.length > 1) return `${uniqueLabels[0]} +${uniqueLabels.length - 1}`;
+        return uniqueLabels[0] || '';
+      })()
+    : '';
+  const resolvedVilla = multiVillaLabel || (unitNum ? `${t('villa_label', 'Villa')} ${unitNum}${block}` : ((pass as any).passType === 'ADMIN_GUEST' || !vObj ? t('community_common_area', 'Community / Common Area') : ''));
   const displayVilla = villaBadge || resolvedVilla;
 
   const subtitleParts = [];
   if (displayVilla) subtitleParts.push(displayVilla);
+  if (arrivalMode === 'BY_WALK') subtitleParts.push(t('by_walk', 'By Walk'));
+  else if (vehicleNo) subtitleParts.push(vehicleNo);
   if (phone) subtitleParts.push(`Ph: ${phone}`);
   else if (pass.purpose) subtitleParts.push(`${t('for_purpose', 'For:')} ${translateText(pass.purpose)}`);
   else subtitleParts.push(`${t('code_label', 'Code:')} ${pass.code || (typeof pass._id === 'string' ? pass._id.slice(-6) : 'PASS')}`);
@@ -89,9 +116,19 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
         accessibilityLabel={translateText(visitorName)}
         className="flex-row items-center gap-3"
       >
-        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-          <Text className="text-sm font-bold text-primary-ink">{initials}</Text>
-        </View>
+        {photoUrl ? (
+          <Image
+            accessible
+            accessibilityLabel={translateText(visitorName)}
+            source={{ uri: getImageUrl(photoUrl) }}
+            className="h-11 w-11 shrink-0 rounded-full bg-muted border border-border"
+            resizeMode="cover"
+          />
+        ) : (
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <Text className="text-sm font-bold text-primary-ink">{initials}</Text>
+          </View>
+        )}
 
         <View className="min-w-0 flex-1">
           <Text numberOfLines={1} className="text-sm font-bold text-foreground">

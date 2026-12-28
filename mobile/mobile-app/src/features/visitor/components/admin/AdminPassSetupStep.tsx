@@ -3,6 +3,7 @@ import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { AdminVillaFilterSheet } from './AdminVillaFilterSheet';
+import { WalkInDestinationChips, type SelectedWalkInDestination } from '../guard/WalkInDestinationChips';
 import { Building2, Home, CheckCircle2, ChevronRight, ShieldCheck } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -12,6 +13,7 @@ export interface AdminPassSetupData {
   villaName?: string;
   residentId?: string;
   residentName?: string;
+  destinations?: SelectedWalkInDestination[];
 }
 
 interface AdminPassSetupStepProps {
@@ -43,18 +45,19 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
     }
   };
 
-  const handleVillaSelected = (
-    villaId?: string,
-    villaName?: string,
-    residentId?: string,
-    residentName?: string
-  ) => {
+  const handleDestinationsConfirmed = (destinations: SelectedWalkInDestination[]) => {
+    if (destinations.length === 0) {
+      onChange({ scope: 'COMMUNITY', destinations: [] });
+      return;
+    }
+    const first = destinations[0];
     onChange({
       scope: 'VILLA',
-      villaId,
-      villaName,
-      residentId,
-      residentName,
+      villaId: first.villaId,
+      villaName: destinations.length === 1 ? first.villaName : `${destinations.length} villas selected`,
+      residentId: first.residentId,
+      residentName: destinations.length === 1 ? first.residentName : `${destinations.length} recipients selected`,
+      destinations,
     });
   };
 
@@ -181,16 +184,31 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
               </View>
               <ChevronRight size={18} className="ms-2 shrink-0 text-muted-foreground" />
             </Button>
+
+            {Array.isArray(data.destinations) && data.destinations.length > 0 && (
+              <WalkInDestinationChips
+                destinations={data.destinations}
+                maxDestinations={50}
+                onRemove={(key) => {
+                  const next = (data.destinations || []).filter((d) => d.key !== key);
+                  handleDestinationsConfirmed(next);
+                }}
+              />
+            )}
           </View>
         )}
       </TouchableOpacity>
 
-      {/* Villa Selection Sheet */}
+      {/* Villa & Resident Multi-Selection Sheet */}
       <AdminVillaFilterSheet
         visible={villaSheetOpen}
+        mode="multi"
+        maxSelections={50}
+        title={t('select_multiple_residents', 'Select Villas & Residents')}
+        selectedDestinations={data.destinations || []}
         onClose={() => setVillaSheetOpen(false)}
-        selectedVillaId={data.villaId}
-        onSelectVilla={handleVillaSelected}
+        onSelectVilla={() => {}}
+        onConfirmMulti={handleDestinationsConfirmed}
       />
     </View>
   );

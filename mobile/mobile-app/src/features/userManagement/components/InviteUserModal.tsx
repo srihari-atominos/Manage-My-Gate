@@ -204,6 +204,10 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
   const isCommunityStaffRole = selectedRoleObj?.roleScope === 'COMMUNITY_STAFF';
   const isStaff =
     isStaffRole(selectedRoleName) || selectedRoleObj?.roleScope === 'STAFF' || isCommunityStaffRole;
+  const isAdminRole =
+    !isStaff && (selectedRoleObj?.roleScope === 'GLOBAL' || /admin/i.test(selectedRoleName || ''));
+  const emailRequired = isAdminRole || (!isStaff && !phone.trim());
+  const phoneRequired = !isStaff && !isAdminRole && !email.trim();
 
   // Real-time email validation and debounced backend verification
   const handleEmailChange = (text: string) => {
@@ -340,8 +344,13 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
   const handleEmailBlur = () => {
     setEmailTouched(true);
     if (!email.trim()) {
-      setEmailStatus('invalid');
-      setEmailMessage('Email address is required.');
+      if (isAdminRole) {
+        setEmailStatus('invalid');
+        setEmailMessage('Email address is required for Community Admin.');
+      } else {
+        setEmailStatus('idle');
+        setEmailMessage(undefined);
+      }
     } else {
       const formatRes = validateEmail(email);
       if (!formatRes.isValid) {
@@ -365,25 +374,53 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
     setEmailTouched(true);
     setSubmitError(null);
 
-    // Validate email
-    const emailRes = validateEmail(email);
-    if (!emailRes.isValid) {
-      setEmailStatus(emailRes.status);
-      setEmailMessage(emailRes.message);
-      return;
-    }
-
-    // Validate phone (mandatory for every invitation)
-    if (!phone.trim() || !validatePhone(phone).isValid) {
-      setPhoneMessage('Please enter a valid phone number.');
-      setPhoneStatus('invalid');
-      return;
-    }
-
-    // Validate role
+    // Validate role first so contact rules reflect the selected role
     if (!selectedRoleName) {
       setRoleError('Please select a user role.');
       return;
+    }
+
+    const trimmedEmail = email.trim();
+    const trimmedPhone = phone.trim();
+
+    // Validate email format if provided
+    if (trimmedEmail) {
+      const emailRes = validateEmail(trimmedEmail);
+      if (!emailRes.isValid) {
+        setEmailStatus(emailRes.status);
+        setEmailMessage(emailRes.message);
+        return;
+      }
+    }
+
+    // Validate phone format if provided
+    if (trimmedPhone) {
+      const phoneRes = validatePhone(trimmedPhone);
+      if (!phoneRes.isValid || phoneStatus === 'invalid' || isPhoneChecking) {
+        setPhoneStatus('invalid');
+        setPhoneMessage(phoneStatus === 'invalid' ? phoneMessage : phoneRes.message);
+        return;
+      }
+    }
+
+    // Role-aware contact requirements:
+    // - Community Admin: Email required, Phone optional
+    // - Resident / Guard: Email OR Phone (at least one required)
+    // - Staff: Name + 12-digit Aadhaar required; Email & Phone optional
+    if (isAdminRole) {
+      if (!trimmedEmail) {
+        setEmailStatus('invalid');
+        setEmailMessage('Email address is required for Community Admin.');
+        return;
+      }
+    } else if (!isStaff) {
+      if (!trimmedEmail && !trimmedPhone) {
+        const msg = t('email_or_phone_required', 'Please provide at least an email address or a phone number.');
+        setSubmitError(msg);
+        setEmailStatus('invalid');
+        setEmailMessage('Email or phone is required.');
+        return;
+      }
     }
 
     // "Others" needs the trade typed in, otherwise nobody can tell what this staff member does
@@ -392,8 +429,12 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
       return;
     }
 
-    // Aadhaar Number is required for Global Staff & Unit Staff single invitations
+    // Name and 12-digit Aadhaar Number are required for Staff invitations
     if (isStaff) {
+      if (!name.trim()) {
+        setSubmitError(t('name_required_for_staff', 'Full name is required for staff members.'));
+        return;
+      }
       if (!aadhaarNumber.trim()) {
         setAadhaarError(t('aadhaar_required', 'Aadhaar number is required'));
         return;
@@ -407,13 +448,6 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
     // Validate villa (mandatory for tenant resident roles, optional for staff)
     if (isTenantRole && !isStaff && !selectedVillaId) {
       setVillaError(t('select_villa_error', 'Please choose a villa or unit'));
-      return;
-    }
-
-    const phoneRes = validatePhone(phone);
-    if (!phoneRes.isValid || phoneStatus === 'invalid' || isPhoneChecking) {
-      setPhoneStatus('invalid');
-      setPhoneMessage(phoneStatus === 'invalid' ? phoneMessage : phoneRes.message);
       return;
     }
 
@@ -433,8 +467,8 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
 
       const invitePayload: any = {
         name: name.trim() || undefined,
-        email: email.trim(),
-        phone: phone.trim(),
+        email: trimmedEmail || undefined,
+        phone: trimmedPhone || undefined,
         roleName: selectedRoleName || null,
         villaId: (!isCommunityStaffRole && selectedVillaId) || null,
         residentType,
@@ -470,7 +504,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
 
       // Show persistent success confirmation inside modal
       setSuccessResults({
-        email: email.trim(),
+        email: trimmedEmail || trimmedPhone || name.trim(),
         roleName: selectedRoleName,
         inviteLink: res?.inviteLink || res?.data?.inviteLink,
       });
@@ -630,12 +664,16 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                     </View>
                   ) : null}
 
-                  {/* Full Name Field (Optional) */}
+                  {/* Full Name Field */}
                   <View>
                     <TextInput
                       label={t('full_name', 'Full Name')}
-                      required
-                      placeholder={t('full_name_placeholder', 'Enter full name (optional)')}
+                      required={isStaff}
+                      placeholder={
+                        isStaff
+                          ? t('full_name_staff_placeholder', 'Enter full name')
+                          : t('full_name_placeholder', 'Enter full name (optional)')
+                      }
                       value={name}
                       onChangeText={(val) => {
                         setName(val);
@@ -652,7 +690,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                   <View>
                     <TextInput
                       label={t('email_address', 'Email Address')}
-                      required
+                      required={emailRequired}
                       placeholder="resident@community.com"
                       value={email}
                       onChangeText={handleEmailChange}
@@ -680,7 +718,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                   <View>
                     <PhoneInput
                       label={t('phone_number', 'Phone Number')}
-                      required
+                      required={phoneRequired}
                       value={phone}
                       onChangeText={handlePhoneChange}
                       placeholder={t('phone_number_placeholder', 'Enter your phone number')}
@@ -776,7 +814,12 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                       variant="default"
                       onPress={handleSubmit}
                       loading={submitting}
-                      disabled={submitting || isEmailChecking || isPhoneChecking || phoneStatus === 'invalid'}
+                      disabled={
+                        submitting ||
+                        isEmailChecking ||
+                        isPhoneChecking ||
+                        (Boolean(phone.trim()) && phoneStatus === 'invalid')
+                      }
                     >
                       {t('send_invitation', 'Send Invitation')}
                     </Button>

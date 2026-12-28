@@ -1328,12 +1328,6 @@ export class UserService {
       const mode = (itemMode || onboardingMode || 'INVITATION').toUpperCase();
 
       try {
-        if (!trimmedEmail) {
-          throw new HttpError(400, 'Email address is required.');
-        }
-        if (!trimmedPhone) {
-          throw new HttpError(400, 'Phone number is required.');
-        }
         if (!roleName) {
           throw new HttpError(400, 'Role is required.');
         }
@@ -1347,6 +1341,14 @@ export class UserService {
           this.isStaffRole(roleName) ||
           (roleObj && (roleObj.roleScope === 'STAFF' || roleObj.roleScope === 'COMMUNITY_STAFF')) ||
           Boolean(invite.isStaff || invite.department || invite.designation);
+        const isCommunityAdmin = /community\s*admin/i.test(String(roleName || ''));
+
+        if (isCommunityAdmin && !trimmedEmail) {
+          throw new HttpError(400, 'Email address is required for Community Admin.');
+        }
+        if (!isStaff && !trimmedEmail && !trimmedPhone) {
+          throw new HttpError(400, 'Either email address or phone number is required.');
+        }
         const isGlobalRole = roleObj
           ? roleObj.roleScope === 'GLOBAL' || roleObj.roleScope === 'COMMUNITY_STAFF' || (!roleObj.isTenantRole && roleObj.roleScope !== 'STAFF')
           : ['community admin', 'security guard', 'community staff'].includes((roleName || '').toLowerCase().trim());
@@ -1404,22 +1406,42 @@ export class UserService {
             }
           : {};
 
-        // Call the single inviteUser logic with full identity, staff & onboarding parameters
-        await this.inviteUser(
-          trimmedEmail,
-          orgId,
-          villaId,
-          residentType,
-          roleName,
-          trimmedPhone,
-          name,
-          source,
-          inviterId,
-          mode,
-          staffData,
-          true, // isBulk
-          rawPassword
-        );
+        // Staff rows with neither email nor phone cannot create a login account via inviteUser;
+        // create the staff profile directly via technicianService.createTechnician instead.
+        if (isStaff && !trimmedEmail && !trimmedPhone) {
+          if (!roleObj?._id) {
+            throw new Error(`Staff role "${roleName || 'unknown'}" not found in this community.`);
+          }
+          const { default: technicianService } = await import('../technician/technician.service.js');
+          await technicianService.createTechnician(orgId, {
+            name: name || '',
+            email: '',
+            phone: '',
+            roleId: roleObj._id,
+            department: invite.department || 'Others',
+            type: invite.staffType || invite.type || 'In-House Staff',
+            designation: invite.designation || roleObj.name || roleName,
+            staffCode: invite.staffCode || undefined,
+            aadhaarNumber: normalizedAadhaar,
+          });
+        } else {
+          // Call the single inviteUser logic with full identity, staff & onboarding parameters
+          await this.inviteUser(
+            trimmedEmail,
+            orgId,
+            villaId,
+            residentType,
+            roleName,
+            trimmedPhone,
+            name,
+            source,
+            inviterId,
+            mode,
+            staffData,
+            true, // isBulk
+            rawPassword
+          );
+        }
 
         successes.push({
           email: trimmedEmail || undefined,

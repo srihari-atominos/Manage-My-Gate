@@ -10,8 +10,8 @@ const hasAadhaarOrLegacy = (req) => {
 
 export const validateTechnicianCreate = validate([
   body('name').notEmpty().withMessage('Name is required').trim(),
-  body('email').notEmpty().withMessage('Email is required').bail().isEmail().withMessage('Invalid email format').trim(),
-  body('phone').matches(/^\+[1-9]\d{6,14}$/).withMessage('Enter a valid phone number with country code, e.g. +919876543210'),
+  body('email').optional({ values: 'falsy' }).isEmail().withMessage('Invalid email format').trim(),
+  body('phone').optional({ values: 'falsy' }).matches(/^\+[1-9]\d{6,14}$/).withMessage('Enter a valid phone number with country code, e.g. +919876543210'),
   body('department').notEmpty().withMessage('Department is required').isIn(['Electrical', 'Plumbing', 'Housekeeping', 'Security', 'Carpentry', 'Others']).withMessage('Invalid department'),
   body('type').optional().isIn(['In-House Staff', 'External Vendor', 'Community Staff']).withMessage('Invalid type'),
   body('roleId').notEmpty().withMessage('A staff role is required').isMongoId().withMessage('Invalid role ID'),
@@ -55,7 +55,7 @@ export const validateTechnicianCreate = validate([
 export const validateTechnicianUpdate = validate([
   body('name').optional().notEmpty().withMessage('Name cannot be empty').trim(),
   body('email').optional({ values: 'falsy' }).isEmail().withMessage('Invalid email format').trim(),
-  body('phone').optional().matches(/^\+[1-9]\d{6,14}$/).withMessage('Enter a valid phone number with country code, e.g. +919876543210'),
+  body('phone').optional({ values: 'falsy' }).matches(/^\+[1-9]\d{6,14}$/).withMessage('Enter a valid phone number with country code, e.g. +919876543210'),
   body('department').optional().isIn(['Electrical', 'Plumbing', 'Housekeeping', 'Security', 'Carpentry', 'Others']).withMessage('Invalid department'),
   body('type').optional().isIn(['In-House Staff', 'External Vendor', 'Community Staff']).withMessage('Invalid type'),
   body('roleId').optional().isMongoId().withMessage('Invalid role ID'),

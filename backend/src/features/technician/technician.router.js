@@ -5,12 +5,16 @@ import isAuthenticated from '../../middlewares/auth.middleware.js';
 import tenantContext from '../../middlewares/tenant.middleware.js';
 import { authorizePermission, authorizeAnyPermission } from '../../middlewares/rbac.middleware.js';
 import staffPhotoUpload from './technician.photoUpload.middleware.js';
+import staffAadhaarPhotoUpload from './technician.aadhaarUpload.middleware.js';
 
 const router = Router();
 
 // Signed-link photo image: must stay BEFORE the auth middleware so a plain <Image> can load it.
 // Access is the unguessable HMAC signature bound to the staff id and current photo version.
 router.get('/:id/photo', technicianController.servePhoto);
+
+// Short-lived (15 min TTL) signed-link Aadhaar card image; URLs are issued only to staff managers/admins.
+router.get('/:id/aadhaar-photo', technicianController.serveAadhaarPhoto);
 
 // All other technician routes require authentication and tenant context
 router.use(isAuthenticated, tenantContext);
@@ -70,6 +74,20 @@ router.delete(
   '/:id/photo',
   authorizeAnyPermission(['staff:manage']),
   technicianController.deletePhoto
+);
+
+// Staff Aadhaar card photo upload / removal (restricted to staff managers & admins)
+router.post(
+  '/:id/aadhaar-photo',
+  authorizeAnyPermission(['staff:manage', 'complaints:settings']),
+  staffAadhaarPhotoUpload,
+  technicianController.uploadAadhaarPhoto
+);
+
+router.delete(
+  '/:id/aadhaar-photo',
+  authorizeAnyPermission(['staff:manage', 'complaints:settings']),
+  technicianController.deleteAadhaarPhoto
 );
 
 // Read specific technician QR pass: requires staff:manage
