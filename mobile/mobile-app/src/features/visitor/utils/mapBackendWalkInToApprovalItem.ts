@@ -56,8 +56,23 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
     : null;
   const resolvedAt = status === 'PENDING' ? undefined : decision?.occurredAt || log.updatedAt || undefined;
 
+  const villaObj = log.villaId && typeof log.villaId === 'object' ? log.villaId : null;
+  const villaUnit = villaObj?.unitNumber || villaObj?.villaNumber || '';
+  const villaBlock = villaObj?.blockOrBuilding || villaObj?.block || '';
+  const villaLabel = villaUnit
+    ? `Villa ${villaUnit}${villaBlock ? ` (${villaBlock})` : ''}`
+    : log.villaLabel || undefined;
+  const resolvedByName =
+    log.resolvedById && typeof log.resolvedById === 'object'
+      ? log.resolvedById.name || log.resolvedById.username
+      : undefined;
+
   return {
     id,
+    batchId: log.batchId || undefined,
+    villaId: villaObj ? String(villaObj._id || villaObj.id || '') : log.villaId ? String(log.villaId) : undefined,
+    villaLabel,
+    resolvedByName,
     visitorName,
     phone,
     purpose,

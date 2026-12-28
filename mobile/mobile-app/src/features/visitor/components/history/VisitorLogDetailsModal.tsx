@@ -17,6 +17,10 @@ import { X, ShieldAlert, Share2, QrCode, MessageCircle, Copy, Check } from 'luci
 import { encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
 
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { checkIsAdmin } from '@/src/utils/rbac';
+import { formatAadhaarDisplay } from '@/src/utils/aadhaar';
+
 export interface VisitorLogDetailsModalProps {
   visible: boolean;
   pass: ExtendedVisitorPass | null;
@@ -37,6 +41,8 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
   const [sharingImage, setSharingImage] = useState(false);
   const [copied, setCopied] = useState(false);
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const canViewFullAadhaar = checkIsAdmin(user);
 
   const { revokePass, actionStatus } = useVisitorPass();
 
@@ -336,9 +342,9 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
               {rawPass.visitorDetails?.idProofNumber ? (
                 <DetailRow
                   label="ID Proof Number"
-                  value={rawPass.visitorDetails.idProofNumber}
+                  value={formatAadhaarDisplay(rawPass.visitorDetails.idProofNumber, { canViewFull: canViewFullAadhaar })}
                   iconName="FileText"
-                  copyable
+                  copyable={canViewFullAadhaar}
                   isLast={!pass.vehicleNo && !pass.provider}
                 />
               ) : null}

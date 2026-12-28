@@ -28,9 +28,12 @@ export function KPIDashboardStrip({
   const effectiveLayout = React.useMemo(() => {
     if (layout !== 'auto') return layout;
     if (cards.length === 4) return 'grid2x2';
-    if (cards.length === 2 || (isTablet && cards.length <= 6)) return 'row';
+    if (cards.length === 2 || cards.length === 3 || (isTablet && cards.length <= 6)) return 'row';
     return 'carousel';
   }, [layout, cards.length, isTablet]);
+
+  // Compact density when fitting 3 KPI cards side-by-side on a phone screen (Android & iOS).
+  const isCompactThreeUp = effectiveLayout === 'row' && !isTablet && cards.length === 3;
 
   const count = skeletonCount || (effectiveLayout === 'grid2x2' ? 4 : effectiveLayout === 'row' ? 2 : Math.max(cards.length, 3));
 
@@ -62,10 +65,16 @@ export function KPIDashboardStrip({
 
     if (effectiveLayout === 'row') {
       return (
-        <View className={cn('flex-row gap-3', className)}>
+        <View className={cn('flex-row', isCompactThreeUp ? 'gap-2' : 'gap-3', className)}>
           {Array.from({ length: count }).map((_, idx) => (
             <View key={idx} className="min-w-0 flex-1">
-              <Skeleton variant="kpi" className="h-[7.75rem] w-full rounded-2xl" />
+              <Skeleton
+                variant="kpi"
+                className={cn(
+                  'w-full rounded-2xl',
+                  isCompactThreeUp ? 'h-[7.25rem]' : 'h-[7.75rem]'
+                )}
+              />
             </View>
           ))}
         </View>
@@ -107,13 +116,17 @@ export function KPIDashboardStrip({
     );
   }
 
-  // 2. 2-Column Balanced Row Layout (for 2 metrics)
+  // 2. Balanced Row Layout (for 2 or 3 metrics on phones, up to 6 on tablets)
   if (effectiveLayout === 'row') {
     return (
-      <View className={cn('flex-row gap-3', className)}>
+      <View className={cn('flex-row', isCompactThreeUp ? 'gap-2' : 'gap-3', className)}>
         {cards.map((card, idx) => (
           <View key={card.title || idx} className="min-w-0 flex-1">
-            <KPICard {...card} className={cn('w-full min-w-0', card.className)} />
+            <KPICard
+              {...card}
+              compact={card.compact ?? isCompactThreeUp}
+              className={cn('w-full min-w-0', card.className)}
+            />
           </View>
         ))}
       </View>

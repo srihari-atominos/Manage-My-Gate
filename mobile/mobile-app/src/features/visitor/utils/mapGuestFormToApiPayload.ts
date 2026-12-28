@@ -1,6 +1,7 @@
 import { GuestDetailsData } from '../components/guest/GuestDetailsStep';
 import { GuestScheduleData } from '../components/guest/GuestScheduleStep';
 import { GuestPassOptionsData } from '../components/guest/GuestPassOptionsStep';
+import { normalizeAadhaar } from '@/src/utils/aadhaar';
 
 export interface UserAuthContext {
   orgId?: string;
@@ -71,6 +72,18 @@ export const mapGuestFormToApiPayload = (
   }
   const purpose = purposeParts.length > 0 ? purposeParts.join(' | ') : undefined;
   const isIdProofPass = !!options.isIdProofPass;
+  const normalizedAadhaar = details.aadhaarNumber ? normalizeAadhaar(details.aadhaarNumber) : '';
+  const hasOptionIdProof = isIdProofPass && Boolean(options.idProofNumber?.trim());
+  const idProofType = hasOptionIdProof
+    ? (options.idProofType || 'Aadhaar Card')
+    : normalizedAadhaar
+    ? 'Aadhaar Card'
+    : undefined;
+  const idProofNumber = hasOptionIdProof
+    ? ((options.idProofType || 'Aadhaar Card') === 'Aadhaar Card'
+        ? normalizeAadhaar(options.idProofNumber)
+        : options.idProofNumber!.trim())
+    : normalizedAadhaar || undefined;
 
   const payload: ApiVisitorPassPayload = {
     passType: 'GUEST',
@@ -78,8 +91,8 @@ export const mapGuestFormToApiPayload = (
     visitorDetails: {
       name: details.visitorName.trim(),
       phone: details.phone ? details.phone.trim() : undefined,
-      idProofType: isIdProofPass ? (options.idProofType || 'Aadhaar Card') : undefined,
-      idProofNumber: isIdProofPass && options.idProofNumber ? options.idProofNumber.trim() : undefined,
+      idProofType,
+      idProofNumber,
     },
     purpose,
     validity: {

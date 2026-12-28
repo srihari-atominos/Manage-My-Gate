@@ -12,6 +12,7 @@ import { ALL_AVAILABLE_FEATURES } from '../dashboardCatalog';
 import { useWorkspace } from '../../workspace/hooks/useWorkspace';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { isFeatureAllowedForUser, getDefaultQuickActionsForUser } from '../../../utils/rbac';
+import { sortFeatureCatalogByPriority } from '../utils/featurePriority';
 
 // Helper to construct built-in feature catalog from local definitions
 const buildFallbackCatalog = (features: any[]): FeatureCategory[] => {
@@ -241,11 +242,18 @@ export const useQuickActions = () => {
       }).filter(category => category.items.length > 0);
     }
     
-    // Authoritative RBAC & Catalog validity permission filtering per user role
-    return baseCatalog.map(category => ({
-      ...category,
-      items: category.items.filter(item => validFeatureIds.has(item.id) && isFeatureAllowedForUser(item, user))
-    })).filter(category => category.items.length > 0);
+    // Authoritative RBAC & Catalog validity permission filtering per user role,
+    // followed by deterministic sub-feature priority ordering.
+    const allowedCatalog = baseCatalog
+      .map((category) => ({
+        ...category,
+        items: category.items.filter(
+          (item) => validFeatureIds.has(item.id) && isFeatureAllowedForUser(item, user)
+        ),
+      }))
+      .filter((category) => category.items.length > 0);
+
+    return sortFeatureCatalogByPriority(allowedCatalog);
   }, [rawCatalog, modules, allModules, user]);
 
   // Flattened array of all available items across categories for easy lookup

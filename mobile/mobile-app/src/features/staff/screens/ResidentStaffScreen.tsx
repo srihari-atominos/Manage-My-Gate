@@ -258,6 +258,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
           visible={isAssociateModalOpen}
           myUnits={myUnits}
           eligibleStaff={eligibleStaff}
+          existingAssociations={associations}
           isSubmitting={isSubmitting}
           onClose={() => setIsAssociateModalOpen(false)}
           onSubmit={handleCreateAssociation}

@@ -9,14 +9,31 @@
 const MAX_TRAIL = 60;
 const trail: string[] = [];
 let currentPath = '';
+let repairTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingExpected: string | null = null;
 
 const clean = (p: string) => (p || '').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+
+// Redirect-only gateway routes that immediately `replace` to a real screen. Recording them in
+// the trail causes Back to bounce into the gateway and redirect right back to the same page.
+const REDIRECT_ONLY_PATHS = new Set(['/billing']);
+
+function clearRepairTimer() {
+  if (repairTimer) {
+    clearTimeout(repairTimer);
+    repairTimer = null;
+  }
+  pendingExpected = null;
+}
 
 /** Called from the root layout whenever the pathname changes. */
 export function recordPath(raw: string) {
   const p = clean(raw);
-  if (!p || p === currentPath) return;
+  if (!p || p === currentPath || REDIRECT_ONLY_PATHS.has(p)) return;
   currentPath = p;
+  if (pendingExpected && p === pendingExpected) {
+    clearRepairTimer();
+  }
   if (trail.length >= 2 && trail[trail.length - 2] === p) {
     trail.pop(); // the user went back
   } else if (trail[trail.length - 1] !== p) {
@@ -43,8 +60,16 @@ type RouterLike = {
 export function goBackToPrevious(router: RouterLike): boolean {
   const expected = getPreviousPath();
   const from = currentPath;
-  if (!expected || AUTH_OR_ROOT.test(expected) || expected === from) return false;
+  if (
+    !expected ||
+    AUTH_OR_ROOT.test(expected) ||
+    REDIRECT_ONLY_PATHS.has(expected) ||
+    expected === from
+  ) {
+    return false;
+  }
 
+  clearRepairTimer();
   if (router.canGoBack()) router.back();
   else {
     router.replace(expected as any);
@@ -52,11 +77,15 @@ export function goBackToPrevious(router: RouterLike): boolean {
   }
 
   // Repair: if the stack sent us somewhere other than where the user came from, go there.
-  setTimeout(() => {
-    if (currentPath !== expected && currentPath !== from) router.replace(expected as any);
+  pendingExpected = expected;
+  repairTimer = setTimeout(() => {
+    const target = pendingExpected;
+    clearRepairTimer();
+    if (!target) return;
+    if (currentPath !== target && currentPath !== from) router.replace(target as any);
     else if (currentPath === from) {
-      // Back did nothing (nested stack had no earlier entry).
-      router.replace(expected as any);
+      // Back did nothing (nested stack had no earlier entry) or bounced off a gateway route.
+      router.replace(target as any);
     }
   }, 450);
   return true;

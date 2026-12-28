@@ -434,7 +434,17 @@ export const staffSlice = createSlice({
       })
       .addCase(createAssociationThunk.fulfilled, (state, action) => {
         state.isAssociationSubmitting = false;
-        state.associations.unshift(action.payload);
+        const payload = action.payload as any;
+        const createdList = Array.isArray(payload?.associations)
+          ? payload.associations
+          : payload
+          ? [payload]
+          : [];
+        for (const item of createdList) {
+          if (item && item._id && !state.associations.some((a) => a._id === item._id)) {
+            state.associations.unshift(item);
+          }
+        }
       })
       .addCase(createAssociationThunk.rejected, (state, action) => {
         state.isAssociationSubmitting = false;

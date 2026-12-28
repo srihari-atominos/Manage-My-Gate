@@ -33,6 +33,26 @@ export class VisitorPassService {
       throw new HttpError(403, 'This visitor cannot receive a pass because they are on the visitor blacklist.');
     }
 
+    if (Array.isArray(passData.groupGuests) && passData.groupGuests.length > 0) {
+      for (const guest of passData.groupGuests) {
+        if (!guest?.idProofNumber && !guest?.phone) continue;
+        const blacklistedGuest = await blacklistService.checkMatch(passData.orgId, {
+          name: guest.name,
+          phone: guest.phone,
+          idProofNumber: guest.idProofNumber,
+        });
+        if (blacklistedGuest) {
+          blacklistService.notifyBlockedAttempt(passData.orgId, {
+            entry: blacklistedGuest,
+            visitorName: guest.name || passData.visitorDetails?.name,
+            hostId: passData.createdById,
+            source: 'group pass creation',
+          });
+          throw new HttpError(403, `Guest ${guest.name || ''} cannot receive a pass because they are on the visitor blacklist.`);
+        }
+      }
+    }
+
     if (passData && passData.validity) {
       if (passData.validity.startDate) {
         const start = new Date(passData.validity.startDate);

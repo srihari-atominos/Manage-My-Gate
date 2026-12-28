@@ -13,6 +13,8 @@ import { StaffMember, CreateStaffPayload, UpdateStaffPayload, StaffDepartment, S
 import { DEPARTMENTS, STAFF_STATUSES } from '../hooks/useStaffManagement';
 import { fetchRoles, RoleData } from '../../roleBuilder/services/roleService';
 import { StaffPhotoPicker } from './StaffPhotoPicker';
+import { useFormErrorFocus } from '@/src/hooks/useFormErrorFocus';
+import { formatAadhaarInput, isValidAadhaar, normalizeAadhaar } from '@/src/utils/aadhaar';
 
 interface StaffFormModalProps {
   visible: boolean;
@@ -44,11 +46,12 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
   const [status, setStatus] = useState<StaffStatus>('Active');
   const [designation, setDesignation] = useState('');
   const [staffCode, setStaffCode] = useState('');
-  const [authorId, setAuthorId] = useState('');
+  const [aadhaarNumber, setAadhaarNumber] = useState('');
 
   // Form error state
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const { setFieldRef, setInputRef, focusFirstError } = useFormErrorFocus();
 
   useEffect(() => {
     if (visible) {
@@ -63,7 +66,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
         setStatus(member.status || 'Active');
         setDesignation(member.designation || '');
         setStaffCode(member.staffCode || '');
-        setAuthorId(member.authorId || '');
+        setAadhaarNumber(formatAadhaarInput(member.aadhaarNumber || member.authorId || ''));
       } else {
         setName('');
         setPhone('');
@@ -75,7 +78,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
         setStatus('Active');
         setDesignation('');
         setStaffCode('');
-        setAuthorId('');
+        setAadhaarNumber('');
       }
       setErrors({});
       setServerError(null);
@@ -115,15 +118,27 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
     if (department === 'Others' && !customDepartment.trim()) {
       newErrors.customDepartment = 'Please specify the department name';
     }
-    if (!isEditing && !authorId.trim()) {
-      newErrors.authorId = 'Author ID is required';
-    } else if (authorId.trim() && authorId.replace(/\D/g, '').length !== 12) {
-      newErrors.authorId = 'Author ID must contain exactly 12 digits';
+    if (!isEditing && !aadhaarNumber.trim()) {
+      newErrors.aadhaarNumber = 'Aadhaar number is required';
+    } else if (aadhaarNumber.trim() && !isValidAadhaar(aadhaarNumber)) {
+      newErrors.aadhaarNumber = 'Aadhaar number must contain exactly 12 digits';
     }
     if (!roleId && !isEditing) newErrors.roleId = 'Please select a staff role';
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const hasErrors = Object.keys(newErrors).length > 0;
+    if (hasErrors) {
+      focusFirstError(newErrors, [
+        'name',
+        'phone',
+        'email',
+        'aadhaarNumber',
+        'department',
+        'customDepartment',
+        'roleId',
+      ]);
+    }
+    return !hasErrors;
   };
 
   const handleSave = async () => {
@@ -142,7 +157,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
         status,
         designation: designation.trim() || undefined,
         staffCode: staffCode.trim() || undefined,
-        authorId: authorId.trim() ? authorId.replace(/\D/g, '') : undefined,
+        aadhaarNumber: aadhaarNumber.trim() ? normalizeAadhaar(aadhaarNumber) : undefined,
       };
 
       const saved = await onSubmit(payload);
@@ -182,64 +197,75 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
             onChange={setPhoto}
             disabled={isSubmitting}
           />
-          <TextInput
-            label="Full Name"
-            placeholder="e.g. Ahmed Al-Mansoor"
-            value={name}
-            onChangeText={(text) => {
-              setName(text);
-              if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
-            }}
-            error={errors.name}
-            required
-            editable={!isSubmitting}
-          />
+          <View ref={setFieldRef('name')} collapsable={false}>
+            <TextInput
+              ref={setInputRef('name')}
+              label="Full Name"
+              placeholder="e.g. Ahmed Al-Mansoor"
+              value={name}
+              onChangeText={(text) => {
+                setName(text);
+                if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
+              }}
+              error={errors.name}
+              required
+              editable={!isSubmitting}
+            />
+          </View>
 
-          <PhoneInput
-            label="Phone Number"
-            defaultCountry="IN"
-            placeholder="Enter your phone number"
-            value={phone}
-            onChangeText={(text) => {
-              setPhone(text);
-              if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
-            }}
-            error={errors.phone}
-            required
-            showCount={false}
-            editable={!isSubmitting}
-          />
+          <View ref={setFieldRef('phone')} collapsable={false}>
+            <PhoneInput
+              label="Phone Number"
+              defaultCountry="IN"
+              placeholder="Enter your phone number"
+              value={phone}
+              onChangeText={(text) => {
+                setPhone(text);
+                if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+              }}
+              error={errors.phone}
+              required
+              showCount={false}
+              editable={!isSubmitting}
+            />
+          </View>
 
-          <TextInput
-            label="Email Address"
-            placeholder="e.g. staff@community.com"
-            value={email}
-            onChangeText={(text) => {
-              setEmail(text);
-              if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
-            }}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            error={errors.email}
-            required
-            editable={!isSubmitting}
-          />
+          <View ref={setFieldRef('email')} collapsable={false}>
+            <TextInput
+              ref={setInputRef('email')}
+              label="Email Address"
+              placeholder="e.g. staff@community.com"
+              value={email}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+              }}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              error={errors.email}
+              required
+              editable={!isSubmitting}
+            />
+          </View>
 
-          <TextInput
-            label="Author ID"
-            placeholder="1234 5678 9012"
-            value={authorId}
-            onChangeText={(text) => {
-              const digits = text.replace(/\D/g, '').slice(0, 12);
-              setAuthorId(digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim());
-              if (errors.authorId) setErrors((prev) => ({ ...prev, authorId: '' }));
-            }}
-            keyboardType="number-pad"
-            maxLength={14}
-            error={errors.authorId}
-            required
-            editable={!isSubmitting}
-          />
+          <View ref={setFieldRef('aadhaarNumber')} collapsable={false}>
+            <TextInput
+              ref={setInputRef('aadhaarNumber')}
+              label="Aadhaar Number"
+              placeholder="1234 5678 9012"
+              value={aadhaarNumber}
+              onChangeText={(text) => {
+                setAadhaarNumber(formatAadhaarInput(text));
+                if (errors.aadhaarNumber) setErrors((prev) => ({ ...prev, aadhaarNumber: '' }));
+              }}
+              keyboardType="number-pad"
+              maxLength={14}
+              error={errors.aadhaarNumber}
+              required={!isEditing}
+              editable={!isSubmitting}
+              inputClassName="font-mono text-sm"
+            />
+          </View>
           <View className="flex-row gap-3">
             <View className="flex-1">
               <TextInput
@@ -261,49 +287,56 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
             </View>
           </View>
 
-          <DropdownSelect
-            label="Department"
-            required
-            options={deptOptions}
-            value={department}
-            onValueChange={(val) => {
-              setDepartment(val as StaffDepartment);
-              if (val !== 'Others') {
-                setCustomDepartment('');
-                if (errors.customDepartment) {
-                  setErrors((prev) => ({ ...prev, customDepartment: '' }));
+          <View ref={setFieldRef('department')} collapsable={false}>
+            <DropdownSelect
+              label="Department"
+              required
+              options={deptOptions}
+              value={department}
+              onValueChange={(val) => {
+                setDepartment(val as StaffDepartment);
+                if (val !== 'Others') {
+                  setCustomDepartment('');
+                  if (errors.customDepartment) {
+                    setErrors((prev) => ({ ...prev, customDepartment: '' }));
+                  }
                 }
-              }
-            }}
-          />
+              }}
+            />
+          </View>
 
           {department === 'Others' ? (
-            <TextInput
-              label="Specify Department Name"
-              placeholder="e.g. Landscape / Pool Maintenance / HVAC"
-              value={customDepartment}
-              onChangeText={(text) => {
-                setCustomDepartment(text);
-                if (errors.customDepartment) setErrors((prev) => ({ ...prev, customDepartment: '' }));
-              }}
-              error={errors.customDepartment}
-              required
-              editable={!isSubmitting}
-            />
+            <View ref={setFieldRef('customDepartment')} collapsable={false}>
+              <TextInput
+                ref={setInputRef('customDepartment')}
+                label="Specify Department Name"
+                placeholder="e.g. Landscape / Pool Maintenance / HVAC"
+                value={customDepartment}
+                onChangeText={(text) => {
+                  setCustomDepartment(text);
+                  if (errors.customDepartment) setErrors((prev) => ({ ...prev, customDepartment: '' }));
+                }}
+                error={errors.customDepartment}
+                required
+                editable={!isSubmitting}
+              />
+            </View>
           ) : null}
 
-          <DropdownSelect
-            label="Role"
-            required
-            options={roleOptions}
-            value={roleId}
-            placeholder="Choose a role from Role Builder"
-            error={errors.roleId}
-            onValueChange={(value) => {
-              setRoleId(value);
-              if (errors.roleId) setErrors((prev) => ({ ...prev, roleId: '' }));
-            }}
-          />
+          <View ref={setFieldRef('roleId')} collapsable={false}>
+            <DropdownSelect
+              label="Role"
+              required
+              options={roleOptions}
+              value={roleId}
+              placeholder="Choose a role from Role Builder"
+              error={errors.roleId}
+              onValueChange={(value) => {
+                setRoleId(value);
+                if (errors.roleId) setErrors((prev) => ({ ...prev, roleId: '' }));
+              }}
+            />
+          </View>
           {isEditing ? (
             <DropdownSelect
               label="Account Status"

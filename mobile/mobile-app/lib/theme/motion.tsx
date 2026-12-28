@@ -125,6 +125,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 // size/background there). Map it to `style` explicitly; native already works, so leave it alone.
 if (Platform.OS === 'web') {
   cssInterop(AnimatedPressable, { className: 'style' });
+  cssInterop(Animated.View, { className: 'style' });
 }
 
 export interface PressableScaleProps extends PressableProps {

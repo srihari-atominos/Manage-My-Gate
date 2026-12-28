@@ -6,6 +6,7 @@ const TAB_PERMISSION = {
   walkin: 'visitor:admin_console',
   logs: 'visitor:security_logs',
   blacklist: 'visitor:blocklist',
+  settings: 'visitor:admin_console',
 }
 
 const SWITCHES = [...Object.values(TAB_PERMISSION), 'visitor:gate_console']

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nahom",
     "slug": "atominos",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": [
@@ -19,13 +19,13 @@
       "enabled": true,
       "url": "https://u.expo.dev/94a573d9-5e93-4827-8fbd-605e0ef3a50a"
     },
-    "runtimeVersion": "1.0.14",
+    "runtimeVersion": "1.0.15",
     "ios": {
       "deploymentTarget": "16.4",
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "bundleIdentifier": "com.atominosconsulting.nahom",
-      "buildNumber": "33",
+      "buildNumber": "34",
       "associatedDomains": [
         "applinks:nahom.e3esg.com"
       ],
@@ -196,7 +196,7 @@
       "softwareKeyboardLayoutMode": "resize",
       "package": "com.atominosconsulting.nahom",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 38,
+      "versionCode": 39,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#0D1015"

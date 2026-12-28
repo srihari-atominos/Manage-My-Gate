@@ -24,7 +24,7 @@ import { Text } from '@/components/ui/text';
 import { useSelector } from 'react-redux';
 import { useFocusEffect } from 'expo-router';
 import { useTranslation } from '../../src/utils/i18n';
-import { isFeatureAllowedForUser } from '../../src/utils/rbac';
+import { isFeatureAllowedForUser, type UserLike } from '../../src/utils/rbac';
 import { Icon } from '../ui/icon';
 import { useResponsive } from '../../lib/theme/responsive';
 import {
@@ -95,14 +95,39 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     icon: ShieldCheck,
     roleRoutes: [
       {
+        id: 'visitor_admin_dashboard',
+        permission: 'visitor:admin_console',
+        categoryKey: 'visitor_management',
+        route: '/(resident)/visitor/admin',
+      },
+      {
         id: 'visitor_gate_console',
         permission: 'visitor:gate_console',
+        categoryKey: 'visitor_management',
         route: '/(resident)/visitor/gate-console',
       },
-      { id: 'visitor_admin_dashboard', permission: 'visitor:admin', route: '/(resident)/visitor' },
+      {
+        id: 'visitor_community_passes',
+        permission: 'visitor:community_passes',
+        categoryKey: 'visitor_management',
+        route: '/(resident)/visitor/admin/community-passes',
+      },
+      {
+        id: 'visitor_blacklist',
+        permission: 'visitor:blocklist',
+        categoryKey: 'visitor_management',
+        route: '/(resident)/visitor/admin/blacklist',
+      },
+      {
+        id: 'visitor_admin_logs',
+        permission: 'visitor:security_logs',
+        categoryKey: 'visitor_management',
+        route: '/(resident)/visitor/admin-logs',
+      },
       {
         id: 'visitor_resident_passes',
         permission: 'visitor:resident',
+        categoryKey: 'visitor_management',
         route: '/(resident)/visitor',
       },
     ],
@@ -117,19 +142,70 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     icon: Sparkles,
     roleRoutes: [
       {
+        id: 'amenities_dashboard',
+        permission: 'amenities:dashboard',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/dashboard',
+      },
+      {
+        id: 'amenities_master',
+        permission: 'amenities:master',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/admin-master',
+      },
+      {
+        id: 'amenities_admin_bookings',
+        permission: 'amenities:booking_queue',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/admin-bookings',
+      },
+      {
+        id: 'amenities_admin_calendar',
+        permission: 'amenities:admin_calendar',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/admin-calendar',
+      },
+      {
+        id: 'amenities_ledgers',
+        permission: 'amenities:ledgers',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/ledgers',
+      },
+      {
+        id: 'amenities_maintenance',
+        permission: 'amenities:maintenance',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/maintenance',
+      },
+      {
+        id: 'amenities_settings',
+        permission: 'amenities:settings',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/settings',
+      },
+      {
         id: 'amenities_scanner',
-        permission: 'amenity:verify_pass',
+        permission: 'amenities:scanner',
+        categoryKey: 'amenities_facilities',
         route: '/(resident)/amenities/scanner',
       },
       {
-        id: 'amenities_dashboard',
-        permission: 'amenities:dashboard',
-        route: '/(resident)/amenities/dashboard',
+        id: 'amenities_security_logs',
+        permission: 'amenities:security_logs',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/security-logs',
       },
       {
         id: 'amenities_discover',
         permission: 'amenities:discover',
+        categoryKey: 'amenities_facilities',
         route: '/(resident)/amenities/discover',
+      },
+      {
+        id: 'amenities_my_booking',
+        permission: 'amenities:my_booking',
+        categoryKey: 'amenities_facilities',
+        route: '/(resident)/amenities/my-bookings',
       },
     ],
   },
@@ -145,19 +221,57 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
       {
         id: 'billing_dashboard',
         permission: 'billing:billing_hub',
+        categoryKey: 'financial_billing',
         route: '/(resident)/admin/billing',
       },
       {
-        id: 'billing_my_dues',
-        permission: 'billing:my_dues',
-        route: '/(resident)/billing/my-dues',
+        id: 'community_finance',
+        permission: 'billing:dashboard',
+        categoryKey: 'financial_billing',
+        route: '/(resident)/admin/billing/community-finance',
+      },
+      {
+        id: 'billing_action_center',
+        permission: 'billing:ledger',
+        categoryKey: 'financial_billing',
+        route: '/(resident)/admin/billing/ledger',
+      },
+      {
+        id: 'billing_assessment_manager',
+        permission: 'billing:assessments',
+        categoryKey: 'financial_billing',
+        route: '/(resident)/admin/billing/assessments',
+      },
+      {
+        id: 'billing_expenses',
+        permission: 'billing:view_expense',
+        categoryKey: 'financial_billing',
+        route: '/(resident)/admin/billing/expenses',
       },
       {
         id: 'billing_my_invoices',
         permission: 'billing:my_invoices',
+        categoryKey: 'financial_billing',
         route: '/(resident)/billing/my-dues',
       },
-      { id: 'billing_wallet', permission: 'billing:action_center', route: '/(resident)/wallet' },
+      {
+        id: 'billing_my_dues',
+        permission: 'billing:my_dues',
+        categoryKey: 'financial_billing',
+        route: '/(resident)/billing/my-dues',
+      },
+      {
+        id: 'billing_wallet',
+        permission: 'billing:action_center',
+        categoryKey: 'digital_wallet',
+        route: '/(resident)/billing/wallet',
+      },
+      {
+        id: 'financial_history',
+        permission: 'billing:action_center',
+        categoryKey: 'digital_wallet',
+        route: '/(resident)/billing/history',
+      },
     ],
   },
   {
@@ -170,24 +284,40 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     icon: Wrench,
     roleRoutes: [
       {
-        id: 'complaints_assignee',
-        permission: 'complaints:assignee',
-        route: '/(resident)/complaints/assignee',
-      },
-      {
         id: 'complaints_dashboard',
         permission: 'complaints:dashboard',
+        categoryKey: 'complaints_helpdesk',
         route: '/(resident)/complaints/dashboard',
+      },
+      {
+        id: 'complaints_complaint_management',
+        permission: 'complaints:complaint_management',
+        categoryKey: 'complaints_helpdesk',
+        route: '/(resident)/complaints/manage',
+      },
+      {
+        id: 'complaints_staff',
+        permission: 'complaints:staff',
+        categoryKey: 'complaints_helpdesk',
+        route: '/(resident)/complaints/staff',
+      },
+      {
+        id: 'complaints_assignee',
+        permission: 'complaints:assignee',
+        categoryKey: 'complaints_helpdesk',
+        route: '/(resident)/complaints/assignee',
       },
       {
         id: 'complaints_track_requests',
         permission: 'complaints:track_requests',
+        categoryKey: 'complaints_helpdesk',
         route: '/(resident)/complaints/my-tickets',
       },
       {
         id: 'complaints_raise_ticket',
         permission: 'complaints:raise_ticket',
-        route: '/(resident)/complaints/my-tickets',
+        categoryKey: 'complaints_helpdesk',
+        route: '/(resident)/complaints/raise-ticket',
       },
     ],
   },
@@ -201,19 +331,22 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     icon: Megaphone,
     roleRoutes: [
       {
-        id: 'community_engagement_manage',
-        permission: 'notices:admin',
-        route: '/(resident)/community-engagement/ledger',
-      },
-      {
         id: 'community_engagement',
-        permission: 'notices:read',
+        permission: 'notices:polls',
+        categoryKey: 'notice_board_polls',
         route: '/(resident)/community-engagement',
       },
       {
         id: 'notices_active_board',
         permission: 'notices:active_board',
-        route: '/(resident)/community-engagement',
+        categoryKey: 'notice_board_polls',
+        route: '/(resident)/notices/active-board',
+      },
+      {
+        id: 'community_engagement_manage',
+        permission: 'notices:manage_notices',
+        categoryKey: 'notice_board_polls',
+        route: '/(resident)/community-engagement/ledger',
       },
     ],
   },
@@ -269,7 +402,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
       },
       {
         id: 'community_notes',
-        permission: 'notes:read',
+        permission: 'directory:notes',
         categoryKey: 'community_directory',
         route: '/(resident)/notes',
       },
@@ -278,6 +411,45 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
 ];
 
 export const BANNERS = CANDIDATE_BANNERS;
+
+const normalizePerm = (perm: string): string =>
+  String(perm || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\./g, ':');
+
+/**
+ * Resolves the highest-priority permitted destination route for a feature banner.
+ * Prefers routes matching the user's explicit Role Builder permission before falling
+ * back to synonym/persona matching (preserving legacy grants like visitor:admin).
+ * Returns null if the user lacks permission for all routes configured on the banner.
+ */
+export const resolveBannerRoute = (
+  banner: BannerItem,
+  user: UserLike | null | undefined
+): BannerRoleRoute | null => {
+  if (!banner || !Array.isArray(banner.roleRoutes)) return null;
+
+  const userPerms = Array.isArray(user?.permissions) ? user.permissions : [];
+  const hasWildcard =
+    user?.isPlatform === true ||
+    userPerms.includes('*') ||
+    userPerms.includes('all') ||
+    userPerms.includes('platform:super_admin');
+
+  if (userPerms.length > 0 && !hasWildcard) {
+    const normalizedUserPerms = new Set(userPerms.map(normalizePerm));
+    const exactMatch = banner.roleRoutes.find(
+      (r) =>
+        Boolean(r.permission) &&
+        normalizedUserPerms.has(normalizePerm(r.permission!)) &&
+        isFeatureAllowedForUser(r, user)
+    );
+    if (exactMatch) return exactMatch;
+  }
+
+  return banner.roleRoutes.find((r) => isFeatureAllowedForUser(r, user)) ?? null;
+};
 
 interface HeroBannerProps {
   onBannerPress?: (banner: BannerItem & { resolvedRoute?: string }) => void;
@@ -496,7 +668,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
 
   const visibleBanners = useMemo(() => {
     const base = CANDIDATE_BANNERS.map((banner) => {
-      const matched = banner.roleRoutes.find((r) => isFeatureAllowedForUser(r, user));
+      const matched = resolveBannerRoute(banner, user);
       if (!matched) return null;
       return {
         ...banner,

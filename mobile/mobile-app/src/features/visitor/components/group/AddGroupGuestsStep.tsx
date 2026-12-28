@@ -16,6 +16,7 @@ export interface GroupGuestItem {
   id: string;
   name: string;
   phone: string;
+  aadhaarNumber?: string;
 }
 
 export interface AddGroupGuestsStepProps {

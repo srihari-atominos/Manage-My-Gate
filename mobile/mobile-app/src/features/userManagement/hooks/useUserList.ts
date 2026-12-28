@@ -144,11 +144,8 @@ export const useUserList = () => {
     }
   };
 
-  const editUser = async (userId: string, data: { name: string; phone: string }) => {
-    // Simulate API call for now since backend endpoint might not be ready
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    // In a real implementation: await dispatch(updateUserAsync({ userId, ...data })).unwrap();
-    refreshUsers();
+  const editUser = async (_userId: string, _data: { name: string; phone: string }) => {
+    throw new Error('Editing user profiles is not available yet.');
   };
 
   // Modal Control States

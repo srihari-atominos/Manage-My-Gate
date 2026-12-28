@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { isValidAadhaar, normalizeAadhaar } from '../../../utils/aadhaar'
 import { getPasses, createPass, updatePassStatus } from '../store/visitorPassSlice.js'
 import { resolveWalkIn, fetchPendingApprovals, fetchHistoryLogs } from '../store/visitorLogSlice.js'
 import useAuth from '../../auth/hooks/useAuth.js'
@@ -383,13 +384,17 @@ export const useResidentVisitorManagement = () => {
         name: visitorName,
         idProofType:
           (inviteMethod === 'guest' && guestPassType === 'id_proof') ||
-          (inviteMethod === 'service' && servicePassType === 'id_proof')
+          (inviteMethod === 'service' && servicePassType === 'id_proof') ||
+          ((inviteMethod === 'group' || inviteMethod === 'cab_delivery') && idProofInput)
             ? idProofTypeInput
             : 'None',
         idProofNumber:
           (inviteMethod === 'guest' && guestPassType === 'id_proof') ||
-          (inviteMethod === 'service' && servicePassType === 'id_proof')
-            ? idProofInput
+          (inviteMethod === 'service' && servicePassType === 'id_proof') ||
+          ((inviteMethod === 'group' || inviteMethod === 'cab_delivery') && idProofInput)
+            ? (idProofTypeInput === 'Aadhaar Card' && isValidAadhaar(idProofInput)
+                ? normalizeAadhaar(idProofInput)
+                : idProofInput)
             : '',
       },
       vehicleDetails: {

@@ -83,7 +83,13 @@ const technicianSchema = new mongoose.Schema({
     trim: true,
     sparse: true
   },
-  // Required for staff created from Staff Directory. Legacy/user-management records may be blank.
+  // Canonical 12-digit Aadhaar number (normalized digits only, no spaces).
+  aadhaarNumber: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  // Legacy misspelled field retained for backward compatibility with older records/clients.
   authorId: {
     type: String,
     trim: true,
@@ -124,6 +130,11 @@ const technicianSchema = new mongoose.Schema({
     transform: (doc, ret) => {
       ret.photoUrl = buildStaffPhotoUrl(ret);
       delete ret.photoKey;
+      const canonical = ret.aadhaarNumber || ret.authorId || '';
+      if (canonical) {
+        ret.aadhaarNumber = canonical;
+        ret.aadhaarLast4 = String(canonical).replace(/\D/g, '').slice(-4);
+      }
       return ret;
     }
   },
@@ -131,6 +142,11 @@ const technicianSchema = new mongoose.Schema({
     transform: (doc, ret) => {
       ret.photoUrl = buildStaffPhotoUrl(ret);
       delete ret.photoKey;
+      const canonical = ret.aadhaarNumber || ret.authorId || '';
+      if (canonical) {
+        ret.aadhaarNumber = canonical;
+        ret.aadhaarLast4 = String(canonical).replace(/\D/g, '').slice(-4);
+      }
       return ret;
     }
   }
@@ -141,5 +157,6 @@ technicianSchema.index({ orgId: 1, isDeleted: 1 });
 technicianSchema.index({ orgId: 1, staffCode: 1 }, { sparse: true });
 technicianSchema.index({ orgId: 1, userId: 1 });
 technicianSchema.index({ orgId: 1, staffCategory: 1, status: 1 });
+technicianSchema.index({ orgId: 1, aadhaarNumber: 1 }, { sparse: true });
 
 export default mongoose.model('Technician', technicianSchema);

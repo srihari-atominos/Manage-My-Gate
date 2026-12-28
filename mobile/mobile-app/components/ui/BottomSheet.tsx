@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import {
   View,
   Modal,
+  ScrollView,
   TouchableOpacity,
   Pressable,
   useWindowDimensions,
@@ -10,6 +11,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
 } from 'react-native';
+import { BottomSheetScrollContext } from './BottomSheetScrollContext';
 import { Text } from './text';
 import { X } from 'lucide-react-native';
 import { cva } from 'class-variance-authority';
@@ -62,6 +64,7 @@ function BottomSheet({
   const { colors } = useTheme();
   const { sheetMaxWidth } = useResponsive();
   const [containerHeight, setContainerHeight] = useState<number | null>(null);
+  const sheetScrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   if (!visible) return null;
 
   const activeHeight = Platform.OS === 'android' && containerHeight ? containerHeight : windowHeight;
@@ -214,6 +217,7 @@ function BottomSheet({
           {/* Body Content */}
           {scrollable ? (
             <KeyboardAwareScrollView
+              ref={sheetScrollRef}
               style={hasFixedSnap ? { flex: 1 } : { flexGrow: 0, flexShrink: 1 }}
               extraScrollHeight={48}
               contentContainerStyle={[
@@ -230,7 +234,9 @@ function BottomSheet({
               // inset here would reserve the same space twice.
               automaticallyAdjustKeyboardInsets={false}
             >
-              {children}
+              <BottomSheetScrollContext.Provider value={sheetScrollRef}>
+                {children}
+              </BottomSheetScrollContext.Provider>
             </KeyboardAwareScrollView>
           ) : (
             <View

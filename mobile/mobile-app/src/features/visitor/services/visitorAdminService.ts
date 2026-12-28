@@ -68,6 +68,18 @@ export const visitorAdminService = {
   forceCheckoutVisitor: async (logId: string, reason?: string) => {
     return await apiClient.patch(`/visitor-log/${logId}/checkout`, { reason });
   },
+
+  // 9. Community Walk-In Settings (max destinations, notification mode, multi-villa approval mode)
+  getWalkInSettings: async () => {
+    return await apiClient.get('/visitor-log/settings/walk-in');
+  },
+
+  updateWalkInSettings: async (payload: {
+    maxDestinations?: number;
+    multiVillaApprovalMode?: 'ANY_ONE_VILLA' | 'ALL_VILLAS';
+  }) => {
+    return await apiClient.put('/visitor-log/settings/walk-in', payload);
+  },
 };
 
 export default visitorAdminService;

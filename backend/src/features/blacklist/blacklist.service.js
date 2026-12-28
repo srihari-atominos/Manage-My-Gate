@@ -12,6 +12,7 @@ import { encryptEmbedding, decryptEmbedding } from '../staffFaceProfile/staffFac
 import { readSimilaritySetting } from '../../utils/faceThreshold.utils.js';
 import logger from '../../utils/logger.utils.js';
 import { normalizePhone as toE164 } from '../../utils/phone.utils.js';
+import { stripIdProofPrefix } from '../../utils/aadhaar.utils.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -20,7 +21,7 @@ const uploadedVisitorPhotoPath = (photoUrl) => path.join(projectRoot, 'uploads',
 
 const normalizeName = (value) => String(value || '').trim().replace(/\s+/g, ' ');
 const normalizePhone = (value) => String(value || '').replace(/\D/g, '');
-const normalizeIdProof = (value) => String(value || '').replace(/[\s-]/g, '').toUpperCase();
+const normalizeIdProof = (value) => stripIdProofPrefix(value).replace(/[\s-]/g, '').toUpperCase();
 
 export class BlacklistService {
   /**

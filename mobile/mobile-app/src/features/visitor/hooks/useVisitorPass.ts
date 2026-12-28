@@ -21,8 +21,10 @@ import {
   fetchActiveVisitorsThunk,
   processPreApprovedThunk,
   checkoutVisitorThunk,
+  checkoutBatchThunk,
   VisitorPass,
 } from '../store/visitorPassSlice';
+import { fetchWalkInSettings, DEFAULT_WALK_IN_SETTINGS } from '../store/adminVisitorThunks';
 
 export const useVisitorPass = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -38,6 +40,7 @@ export const useVisitorPass = () => {
     activeVisitorsStatus,
     dashboard,
     walkIns,
+    admin,
     pagination,
     status,
     actionStatus,
@@ -147,15 +150,26 @@ export const useVisitorPass = () => {
     [dispatch]
   );
 
+  const loadWalkInSettings = useCallback(() => {
+    return dispatch(fetchWalkInSettings());
+  }, [dispatch]);
+
   const submitWalkIn = useCallback(
     async (payload: any) => {
       const orgId = payload?.orgId || activeOrgId;
       const res = await visitorService.initiateWalkIn({ ...payload, orgId });
       const body = res && (res as any).success !== undefined ? res : (res as any)?.data;
-      const createdLog = body?.data || body;
-      if (createdLog && (createdLog._id || createdLog.id)) {
-        const mappedItem = mapBackendWalkInToApprovalItem(createdLog);
-        dispatch(walkInPendingReceived({ mappedItem, rawLog: createdLog }));
+      const created = body?.data || body;
+      const logsList = Array.isArray(created?.logs)
+        ? created.logs
+        : created && (created._id || created.id)
+        ? [created]
+        : [];
+      for (const createdLog of logsList) {
+        if (createdLog && (createdLog._id || createdLog.id)) {
+          const mappedItem = mapBackendWalkInToApprovalItem(createdLog);
+          dispatch(walkInPendingReceived({ mappedItem, rawLog: createdLog }));
+        }
       }
       return res;
     },
@@ -198,6 +212,17 @@ export const useVisitorPass = () => {
     [dispatch]
   );
 
+  const checkoutBatch = useCallback(
+    async (batchId: string, payload?: { gateName?: string; reason?: string }) => {
+      const res = await dispatch(checkoutBatchThunk({ batchId, ...payload }));
+      if (checkoutBatchThunk.rejected.match(res)) {
+        throw new Error(String(res.payload || 'Failed to check out batch'));
+      }
+      return res.payload;
+    },
+    [dispatch]
+  );
+
   return {
     // State properties
     passes,
@@ -206,6 +231,7 @@ export const useVisitorPass = () => {
     activeVisitorsStatus,
     dashboard,
     walkIns,
+    walkInSettings: admin?.walkInSettings || DEFAULT_WALK_IN_SETTINGS,
     pagination,
     status,
     actionStatus,
@@ -223,9 +249,11 @@ export const useVisitorPass = () => {
     selectPass,
     setActivePass: selectPass,
     submitWalkIn,
+    loadWalkInSettings,
     fetchActiveVisitors,
     processPreApproved,
     checkoutVisitor,
+    checkoutBatch,
   };
 };
 

@@ -13,6 +13,7 @@ export interface GuestDetailsData {
   visitorName: string;
   phone: string;
   purpose: string;
+  aadhaarNumber?: string;
 }
 
 export interface GuestDetailsStepProps {

@@ -74,6 +74,9 @@ export interface StaffMember {
   status: StaffStatus;
   designation?: string;
   staffCode?: string;
+  aadhaarNumber?: string;
+  aadhaarLast4?: string;
+  /** @deprecated Legacy field alias for aadhaarNumber. */
   authorId?: string;
   photoUrl?: string | null;
   userId?: string | null;
@@ -96,7 +99,9 @@ export interface CreateStaffPayload {
   status?: StaffStatus;
   designation?: string;
   staffCode?: string;
-  authorId: string;
+  aadhaarNumber: string;
+  /** @deprecated Legacy field alias for aadhaarNumber. */
+  authorId?: string;
   qrValidFrom?: string;
   qrValidUntil?: string;
   shiftWindow?: {
@@ -119,6 +124,8 @@ export interface UpdateStaffPayload {
   status?: StaffStatus;
   designation?: string;
   staffCode?: string;
+  aadhaarNumber?: string;
+  /** @deprecated Legacy field alias for aadhaarNumber. */
   authorId?: string;
   qrValidFrom?: string;
   qrValidUntil?: string;
@@ -184,7 +191,8 @@ export interface StaffUnitAssociation {
 }
 
 export interface CreateStaffAssociationPayload {
-  villaId: string;
+  villaId?: string;
+  villaIds?: string[];
   technicianId: string;
   roleOrTrade?: string;
   notes?: string;
@@ -195,6 +203,11 @@ export interface CreateStaffAssociationPayload {
     validUntil?: string;
     notes?: string;
   };
+}
+
+export interface CreateStaffAssociationResult {
+  count: number;
+  associations: StaffUnitAssociation[];
 }
 
 export interface StaffQrData {
@@ -339,7 +352,9 @@ export const staffService = {
     return Array.isArray(data) ? data : [];
   },
 
-  createAssociation: async (payload: CreateStaffAssociationPayload): Promise<StaffUnitAssociation> => {
+  createAssociation: async (
+    payload: CreateStaffAssociationPayload
+  ): Promise<StaffUnitAssociation | CreateStaffAssociationResult> => {
     const res: any = await apiClient.post(ASSOC_BASE_URL, payload);
     return res?.data?.data || res?.data || res;
   },
@@ -369,6 +384,7 @@ export const staffService = {
     technicianId: string;
     accessSchedule: any;
     excludeVillaId?: string;
+    excludeVillaIds?: string[];
   }): Promise<{ hasConflict: boolean; conflictMessage?: string }> => {
     const res: any = await apiClient.post(`${ASSOC_BASE_URL}/check-conflict`, payload);
     return res?.data?.data || res?.data || { hasConflict: false };

@@ -73,6 +73,14 @@ const visitorPassSchema = new mongoose.Schema(
           type: String,
           trim: true,
         },
+        idProofType: {
+          type: String,
+          trim: true,
+        },
+        idProofNumber: {
+          type: String,
+          trim: true,
+        },
       },
     ],
     visitorDetails: {

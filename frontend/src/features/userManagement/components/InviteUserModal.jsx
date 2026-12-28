@@ -16,6 +16,7 @@ import {
 import apiClient from '../../../services/apiClient'
 import { validateEmail, parseBackendError } from '../../../utils/validation'
 import { getRoleScopeOption } from '../../roleBuilder/roleScopes'
+import { formatAadhaarInput, isValidAadhaar, normalizeAadhaar } from '../../../utils/aadhaar'
 
 /**
  * InviteUserModal Component
@@ -41,6 +42,8 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
   const [staffType, setStaffType] = useState('In-House Staff')
   const [designation, setDesignation] = useState('')
   const [staffCode, setStaffCode] = useState('')
+  const [aadhaarNumber, setAadhaarNumber] = useState('')
+  const [aadhaarTouched, setAadhaarTouched] = useState(false)
 
   const isStaffRole = (roleName) => {
     if (!roleName) return false
@@ -122,6 +125,18 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
     if (!phoneIsValid) return
     if (!selectedRoleName) return
 
+    if (isStaff) {
+      setAadhaarTouched(true)
+      if (!aadhaarNumber.trim()) {
+        setSubmitError('Aadhaar number is required for staff invitations.')
+        return
+      }
+      if (!isValidAadhaar(aadhaarNumber)) {
+        setSubmitError('Aadhaar number must contain exactly 12 digits.')
+        return
+      }
+    }
+
     // Villa is mandatory for tenant residents, but optional for staff
     if (isTenantRole && !isStaff && !selectedVillaId) return
 
@@ -156,6 +171,7 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
           staffType,
           designation: designation.trim() || selectedRoleName,
           staffCode: staffCode.trim() || undefined,
+          aadhaarNumber: normalizeAadhaar(aadhaarNumber),
         }
       }
 
@@ -183,6 +199,8 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
     setStaffType('In-House Staff')
     setDesignation('')
     setStaffCode('')
+    setAadhaarNumber('')
+    setAadhaarTouched(false)
     setSubmitError(null)
     onClose()
   }
@@ -383,6 +401,31 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
                     placeholder="e.g. Senior Electrician, Private Maid"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
+                    disabled={submitting}
+                  />
+                </div>
+                <div className="col-12 mt-2">
+                  <CFormLabel
+                    htmlFor="staff-aadhaar-input"
+                    style={{ fontSize: '0.8rem', fontWeight: 600 }}
+                  >
+                    Aadhaar Number <span className="text-danger">*</span>
+                  </CFormLabel>
+                  <CFormInput
+                    id="staff-aadhaar-input"
+                    size="sm"
+                    inputMode="numeric"
+                    maxLength={14}
+                    placeholder="1234 5678 9012"
+                    value={aadhaarNumber}
+                    onChange={(e) => {
+                      setAadhaarNumber(formatAadhaarInput(e.target.value))
+                      if (submitError) setSubmitError(null)
+                    }}
+                    onBlur={() => setAadhaarTouched(true)}
+                    invalid={aadhaarTouched && !isValidAadhaar(aadhaarNumber)}
+                    feedbackInvalid="Aadhaar number must contain exactly 12 digits"
+                    required
                     disabled={submitting}
                   />
                 </div>

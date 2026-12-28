@@ -23,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { TimePicker } from '@/components/common/TimePicker';
+import { AadhaarNumberInput } from '../shared/AadhaarNumberInput';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GuestDetailsTimingStepProps {
@@ -115,6 +116,14 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
               }}
             />
           }
+        />
+
+        {/* Guest Aadhaar Number (Optional) */}
+        <AadhaarNumberInput
+          label={t('aadhaar_number_optional', 'Aadhaar Number (Optional)')}
+          value={details.aadhaarNumber || ''}
+          onChangeText={(aadhaarNumber) => onDetailsChange({ ...details, aadhaarNumber })}
+          helperText={t('aadhaar_optional_helper', 'Optional 12-digit ID for gate verification & blacklist check')}
         />
       </View>
 

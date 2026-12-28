@@ -6,6 +6,10 @@ import { TextInput } from '@/components/forms/TextInput';
 import { UserPlus, Building, CircleCheck, ShieldAlert } from 'lucide-react-native';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { validatePhone } from '@/src/utils/validation';
+import {
+  WalkInDestinationChips,
+  type SelectedWalkInDestination,
+} from '../guard/WalkInDestinationChips';
 
 export interface AdminWalkInRegistrationCardProps {
   onSubmit: (data: {
@@ -13,17 +17,13 @@ export interface AdminWalkInRegistrationCardProps {
     phone: string;
     idProofNumber?: string;
     vehicleNumber?: string;
-    villaId?: string;
-    villaName?: string;
-    residentId?: string;
-    residentName?: string;
+    destinations: SelectedWalkInDestination[];
   }) => Promise<void>;
   loading?: boolean;
   onOpenVillaPicker: () => void;
-  selectedVillaId?: string;
-  selectedVillaName?: string;
-  selectedResidentId?: string;
-  selectedResidentName?: string;
+  selectedDestinations: SelectedWalkInDestination[];
+  onRemoveDestination: (key: string) => void;
+  maxDestinations?: number;
   formSuccess?: string | null;
   formError?: string | null;
   className?: string;
@@ -33,10 +33,9 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
   onSubmit,
   loading = false,
   onOpenVillaPicker,
-  selectedVillaId,
-  selectedVillaName = 'Select Target Villa & Resident *',
-  selectedResidentId,
-  selectedResidentName,
+  selectedDestinations,
+  onRemoveDestination,
+  maxDestinations = 10,
   formSuccess,
   formError,
   className = '',
@@ -60,8 +59,8 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
       setLocalError('Enter a valid phone number for the selected country.');
       return;
     }
-    if (!selectedVillaId && !selectedResidentId) {
-      setLocalError('Please select target villa and resident host');
+    if (selectedDestinations.length === 0) {
+      setLocalError('Please select at least one target villa');
       return;
     }
 
@@ -72,10 +71,7 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
         phone: phone.trim(),
         idProofNumber: idProofNumber.trim(),
         vehicleNumber: vehicleNumber.trim(),
-        villaId: selectedVillaId,
-        villaName: selectedVillaName,
-        residentId: selectedResidentId,
-        residentName: selectedResidentName,
+        destinations: selectedDestinations,
       });
 
       // Clear local fields upon successful submission
@@ -116,16 +112,16 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
         </View>
       )}
 
-      {/* Target Villa / Resident Host Picker */}
+      {/* Target Villa / Resident Host Picker (Multi-Select) */}
       <View className="gap-2">
         <Text className="text-xs font-semibold text-foreground">
-          Target Resident Host & Unit *
+          Target Villas & Resident Hosts *
         </Text>
         <Button
           variant="outline"
           onPress={onOpenVillaPicker}
           className="h-auto min-h-[3.5rem] flex-row items-center justify-between px-4 py-3"
-          accessibilityLabel="Select Target Villa and Resident"
+          accessibilityLabel="Select Target Villas and Residents"
         >
           <View className="me-2 flex-1 min-w-0 flex-row items-center gap-3">
             <Building size={18} className="shrink-0 text-primary" />
@@ -133,20 +129,33 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
               <Text
                 numberOfLines={2}
                 className={`text-sm font-semibold ${
-                  selectedVillaId ? 'text-foreground' : 'text-muted-foreground'
+                  selectedDestinations.length > 0 ? 'text-foreground' : 'text-muted-foreground'
                 }`}
               >
-                {selectedResidentName ? selectedResidentName : selectedVillaName}
+                {selectedDestinations.length === 0
+                  ? `Select up to ${maxDestinations} villas *`
+                  : selectedDestinations.length === 1
+                  ? selectedDestinations[0].residentName
+                    ? `${selectedDestinations[0].residentName} (${selectedDestinations[0].villaName})`
+                    : selectedDestinations[0].villaName
+                  : `${selectedDestinations.length} villas selected`}
               </Text>
-              {selectedResidentName && (
-                <Text className="text-2xs font-medium text-primary-ink" numberOfLines={1}>
-                  Host selected for push notification
-                </Text>
-              )}
+              <Text className="text-2xs font-medium text-primary-ink" numberOfLines={1}>
+                Notifies primary resident per villa
+              </Text>
             </View>
           </View>
-          <Text className="shrink-0 text-xs font-bold text-primary-ink">Select Unit</Text>
+          <Text className="shrink-0 text-xs font-bold text-primary-ink">
+            {selectedDestinations.length > 0 ? 'Edit' : 'Select'}
+          </Text>
         </Button>
+
+        <WalkInDestinationChips
+          destinations={selectedDestinations}
+          maxDestinations={maxDestinations}
+          disabled={loading}
+          onRemove={onRemoveDestination}
+        />
       </View>
 
       {/* Visitor Full Name */}

@@ -33,12 +33,12 @@ export const DEFAULT_APP_STORE_URL =
 export const fetchAppUpdatePolicy = async (): Promise<AppReleasePolicy> => {
   const platform = Platform.OS === 'ios' ? 'ios' : 'android';
   const applicationId = Application.applicationId || 'com.atominosconsulting.nahom';
-  const version = Application.nativeApplicationVersion || Constants.expoConfig?.version || '1.0.10';
+  const version = Application.nativeApplicationVersion || Constants.expoConfig?.version || '1.0.15';
   const nativeBuild = Application.nativeBuildVersion;
   const versionCode =
     Platform.OS === 'ios'
-      ? Number(nativeBuild || Constants.expoConfig?.ios?.buildNumber || 27)
-      : Number(nativeBuild || Constants.expoConfig?.android?.versionCode || 33);
+      ? Number(nativeBuild || Constants.expoConfig?.ios?.buildNumber || 34)
+      : Number(nativeBuild || Constants.expoConfig?.android?.versionCode || 39);
 
   const response = await apiClient.get('/app-updates/policy', {
     params: {

@@ -2,6 +2,7 @@ import { GroupVisitDetailsData } from '../components/group/GroupVisitDetailsStep
 import { GroupGuestItem } from '../components/group/AddGroupGuestsStep';
 import { UserAuthContext } from './mapGuestFormToApiPayload';
 import { convert12To24Time } from './mapServiceFormToApiPayload';
+import { normalizeAadhaar } from '@/src/utils/aadhaar';
 
 export interface ApiGroupVisitorPassPayload {
   orgId?: string;
@@ -12,11 +13,15 @@ export interface ApiGroupVisitorPassPayload {
   isGroupPass: true;
   visitorDetails: {
     name: string;
+    idProofType?: string;
+    idProofNumber?: string;
   };
   purpose?: string;
   groupGuests: Array<{
     name: string;
     phone?: string;
+    idProofType?: string;
+    idProofNumber?: string;
   }>;
   validity: {
     startDate: string;
@@ -48,10 +53,14 @@ export const mapGroupFormToApiPayload = (
   const startDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 0, 0, 0, 0);
   const endDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 23, 59, 59, 999);
 
-  const formattedGuests = guests.map((g) => ({
-    name: g.name.trim(),
-    phone: g.phone && g.phone.trim() !== '' ? g.phone.trim() : undefined,
-  }));
+  const formattedGuests = guests.map((g) => {
+    const guestAadhaar = g.aadhaarNumber ? normalizeAadhaar(g.aadhaarNumber) : '';
+    return {
+      name: g.name.trim(),
+      phone: g.phone && g.phone.trim() !== '' ? g.phone.trim() : undefined,
+      ...(guestAadhaar ? { idProofType: 'Aadhaar Card', idProofNumber: guestAadhaar } : {}),
+    };
+  });
 
   const passCount = parseInt(details.numberOfPasses || '', 10);
   const maxUses = !isNaN(passCount) && passCount > 0 ? passCount : Math.max(guests.length, 10);
@@ -66,11 +75,13 @@ export const mapGroupFormToApiPayload = (
     endDate: endDate.toISOString(),
   };
 
+  const primaryAadhaar = details.aadhaarNumber ? normalizeAadhaar(details.aadhaarNumber) : '';
   const payload: ApiGroupVisitorPassPayload = {
     passType: 'GUEST',
     isGroupPass: true,
     visitorDetails: {
       name: details.eventTitle.trim(),
+      ...(primaryAadhaar ? { idProofType: 'Aadhaar Card', idProofNumber: primaryAadhaar } : {}),
     },
     purpose: purposeNote,
     groupGuests: formattedGuests,

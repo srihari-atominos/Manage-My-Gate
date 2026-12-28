@@ -94,7 +94,7 @@ export interface ScreenShellProps {
 
 /** Route folders (under /(resident)) that have their own index screen, used as the back-navigation parent. */
 const SECTION_HOME_ROUTES = new Set([
-  'account', 'billing', 'community-engagement', 'complaints', 'directory', 'events', 'expense-manager',
+  'account', 'community-engagement', 'complaints', 'directory', 'events', 'expense-manager',
   'notes', 'notices', 'polls', 'profile', 'settings', 'sos', 'visitor', 'admin/billing', 'visitor/admin',
 ]);
 

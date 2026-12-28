@@ -88,10 +88,12 @@ export class UserController {
         { header: 'Email', key: 'email', width: 30 },
         { header: 'Phone Number', key: 'phone', width: 20 },
         { header: 'Role', key: 'role', width: 25 },
-        { header: 'Unit Number (Optional for Global Roles)', key: 'unit', width: 38 }
+        { header: 'Unit Number (Optional for Global Roles)', key: 'unit', width: 38 },
+        { header: 'Aadhaar Number (Optional, 12 digits for Staff)', key: 'aadhaarNumber', width: 34 }
       ];
 
       sheet.getCell('E1').note = 'Unit Number is required for resident roles (Owner, Tenant, Family) and Household Staff. Select "None" or leave blank for Global Roles (Community Admin, Security Guard, Community Staff).';
+      sheet.getCell('F1').note = 'Optional for bulk invite. For Community Staff / Household Staff, enter a 12-digit Aadhaar number (spaces allowed).';
 
       sheet.addRow({
         name: 'John Doe',
@@ -127,6 +129,7 @@ export class UserController {
         phone: '+919876543215',
         role: 'Community Staff',
         unit: 'None',
+        aadhaarNumber: '1234 5678 9012',
       });
       sheet.addRow({
         name: 'Private Driver',
@@ -134,6 +137,7 @@ export class UserController {
         phone: '+919876543216',
         role: 'Household Staff',
         unit: unitNames[0] || '101',
+        aadhaarNumber: '2345 6789 0123',
       });
 
       const unitEndRow = Math.max(unitDropdownOptions.length, 1);
@@ -229,7 +233,8 @@ export class UserController {
         department,
         staffType,
         designation,
-        staffCode
+        staffCode,
+        aadhaarNumber
       } = req.body;
       const orgId = req.tenant.orgId;
 
@@ -242,13 +247,16 @@ export class UserController {
 
       await assertRolesAssignable(req, orgId, roleName);
 
-      const effectiveStaffData = staffData || (department || staffType || designation || staffCode ? {
-        department,
-        staffType,
-        designation,
-        staffCode,
-        isStaff: true
-      } : {});
+      const effectiveStaffData = staffData
+        ? (aadhaarNumber && !staffData.aadhaarNumber ? { ...staffData, aadhaarNumber } : staffData)
+        : (department || staffType || designation || staffCode || aadhaarNumber ? {
+            department,
+            staffType,
+            designation,
+            staffCode,
+            aadhaarNumber,
+            isStaff: true
+          } : {});
 
       const { user, invitationToken, membership } = await userService.inviteUser(
         email,

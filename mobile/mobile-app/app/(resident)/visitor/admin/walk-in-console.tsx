@@ -11,6 +11,7 @@ import { WalkInApprovalsView } from '@/src/features/visitor/components/walkin/Wa
 import { InsideVisitorsView } from '@/src/features/visitor/components/guard/InsideVisitorsView';
 import { AdminVillaFilterSheet } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
 import { AdminWalkInRegistrationCard } from '@/src/features/visitor/components/admin/AdminWalkInRegistrationCard';
+import type { SelectedWalkInDestination } from '@/src/features/visitor/components/guard/WalkInDestinationChips';
 import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
 import { useSelector } from 'react-redux';
 import { selectActiveOrgId, selectAuthUser } from '@/src/features/auth/store/authSelectors';
@@ -29,7 +30,9 @@ export default function AdminWalkInConsoleScreen() {
   const authUser = useSelector(selectAuthUser);
   const {
     walkIns,
+    walkInSettings,
     loadPendingWalkIns,
+    loadWalkInSettings,
     submitWalkIn,
     fetchActiveVisitors,
   } = useVisitorPass();
@@ -38,11 +41,8 @@ export default function AdminWalkInConsoleScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [insideCount, setInsideCount] = useState<number>(0);
 
-  // Target Villa / Resident selection state
-  const [villaId, setVillaId] = useState<string | undefined>(undefined);
-  const [villaName, setVillaName] = useState<string>('Select Target Villa & Resident *');
-  const [residentId, setResidentId] = useState<string | undefined>(undefined);
-  const [residentName, setResidentName] = useState<string | undefined>(undefined);
+  // Target Villa / Resident multi-selection state
+  const [destinations, setDestinations] = useState<SelectedWalkInDestination[]>([]);
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
   const [registerLoading, setRegisterLoading] = useState(false);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
@@ -59,9 +59,9 @@ export default function AdminWalkInConsoleScreen() {
 
   const loadData = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([loadPendingWalkIns(), fetchMetrics()]);
+    await Promise.all([loadPendingWalkIns(), fetchMetrics(), loadWalkInSettings()]);
     setRefreshing(false);
-  }, [loadPendingWalkIns, fetchMetrics]);
+  }, [loadPendingWalkIns, fetchMetrics, loadWalkInSettings]);
 
   useEffect(() => {
     loadData();
@@ -72,20 +72,21 @@ export default function AdminWalkInConsoleScreen() {
     phone: string;
     idProofNumber?: string;
     vehicleNumber?: string;
-    villaId?: string;
-    villaName?: string;
-    residentId?: string;
-    residentName?: string;
+    destinations: SelectedWalkInDestination[];
   }) => {
     setFormSuccess(null);
     setRegisterLoading(true);
 
     try {
-      const targetResidentUser = data.residentId || data.villaId;
+      const apiDestinations = data.destinations.map((d) => ({
+        villaId: d.villaId,
+        ...(d.residentId ? { residentId: d.residentId } : {}),
+      }));
+
       await submitWalkIn({
         orgId: activeOrgId,
         guardId: authUser?.id || authUser?._id,
-        residentId: targetResidentUser,
+        destinations: apiDestinations,
         entryType: 'WALK_IN',
         snapshot: {
           visitorName: data.visitorName,
@@ -95,11 +96,12 @@ export default function AdminWalkInConsoleScreen() {
         },
       });
 
-      setFormSuccess(`Walk-in gate notification sent to ${data.residentName || data.villaName}`);
-      setVillaId(undefined);
-      setVillaName('Select Target Villa & Resident *');
-      setResidentId(undefined);
-      setResidentName(undefined);
+      const summary =
+        data.destinations.length === 1
+          ? data.destinations[0].residentName || data.destinations[0].villaName
+          : `${data.destinations.length} villas`;
+      setFormSuccess(`Walk-in gate notification sent to ${summary}`);
+      setDestinations([]);
 
       // Switch to pending approvals queue
       setActiveTab('PENDING');
@@ -179,28 +181,26 @@ export default function AdminWalkInConsoleScreen() {
               onSubmit={handleRegisterWalkIn}
               loading={registerLoading}
               onOpenVillaPicker={() => setVillaSheetOpen(true)}
-              selectedVillaId={villaId}
-              selectedVillaName={villaName}
-              selectedResidentId={residentId}
-              selectedResidentName={residentName}
+              selectedDestinations={destinations}
+              onRemoveDestination={(key) =>
+                setDestinations((prev) => prev.filter((item) => item.key !== key))
+              }
+              maxDestinations={walkInSettings.maxDestinations}
               formSuccess={formSuccess}
             />
           </ScrollView>
         )}
       </View>
 
-      {/* Target Villa Selection Modal */}
+      {/* Target Villa Selection Modal (Multi-Select) */}
       <AdminVillaFilterSheet
         visible={villaSheetOpen}
-        selectedVillaId={villaId}
-        selectedResidentId={residentId}
+        mode="multi"
+        maxSelections={walkInSettings.maxDestinations}
+        selectedDestinations={destinations}
         onClose={() => setVillaSheetOpen(false)}
-        onSelectVilla={(vId, vName, rId, rName) => {
-          setVillaId(vId);
-          setVillaName(vName || 'Select Target Villa *');
-          setResidentId(rId);
-          setResidentName(rName);
-        }}
+        onSelectVilla={() => {}}
+        onConfirmMulti={(selected) => setDestinations(selected)}
       />
     </ScreenShell>
   );

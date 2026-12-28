@@ -14,6 +14,7 @@ export interface StaffDetailsData {
   staffName: string;
   phone: string;
   notes?: string;
+  aadhaarNumber?: string;
   isIdProofPass?: boolean;
   idProofType?: string;
   idProofNumber?: string;

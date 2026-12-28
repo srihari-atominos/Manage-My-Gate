@@ -23,6 +23,7 @@ import {
 } from '../../../components/common/coreIcons'
 import { bulkValidateUsers, downloadBulkInviteTemplate } from '../services/userApi'
 import * as XLSX from 'xlsx'
+import { isValidAadhaar, maskAadhaar, normalizeAadhaar } from '../../../utils/aadhaar'
 export const isGlobalRoleName = (roleName) => {
   if (!roleName) return false
   const lower = roleName.trim().toLowerCase()
@@ -107,6 +108,18 @@ const parseCSV = (text) => {
       else if (header === 'department' || header === 'trade') key = 'department'
       else if (header === 'staff type' || header === 'employment type') key = 'staffType'
       else if (header === 'designation' || header === 'title') key = 'designation'
+      else if (
+        header === 'aadhaar' ||
+        header === 'aadhar' ||
+        header === 'aadhaar number' ||
+        header === 'aadhar number' ||
+        header === 'aadhaarnumber' ||
+        header === 'authorid' ||
+        header === 'author id' ||
+        header.startsWith('aadhaar') ||
+        header.startsWith('aadhar')
+      )
+        key = 'aadhaarNumber'
       else if (
         header === 'unit number' ||
         header === 'unit no' ||
@@ -262,6 +275,21 @@ export const BulkInviteModal = ({
           )
             key = 'name'
           else if (header === 'role') key = 'roleName'
+          else if (header === 'department' || header === 'trade') key = 'department'
+          else if (header === 'staff type' || header === 'employment type') key = 'staffType'
+          else if (header === 'designation' || header === 'title') key = 'designation'
+          else if (
+            header === 'aadhaar' ||
+            header === 'aadhar' ||
+            header === 'aadhaar number' ||
+            header === 'aadhar number' ||
+            header === 'aadhaarnumber' ||
+            header === 'authorid' ||
+            header === 'author id' ||
+            header.startsWith('aadhaar') ||
+            header.startsWith('aadhar')
+          )
+            key = 'aadhaarNumber'
           else if (
             header === 'unit number' ||
             header === 'unit no' ||
@@ -345,10 +373,30 @@ export const BulkInviteModal = ({
         let residentType = 'None'
         if (r.roleName) {
           const lowerName = r.roleName.toLowerCase()
-          if (lowerName.includes('owner')) residentType = 'Owner'
+          const isStaffRow =
+            lowerName.includes('staff') ||
+            lowerName.includes('vendor') ||
+            lowerName.includes('technician') ||
+            lowerName.includes('maintenance') ||
+            lowerName.includes('maid') ||
+            lowerName.includes('driver') ||
+            lowerName.includes('cook') ||
+            lowerName.includes('gardener') ||
+            lowerName.includes('electrician') ||
+            lowerName.includes('plumber') ||
+            lowerName.includes('carpenter') ||
+            lowerName.includes('cleaner') ||
+            lowerName.includes('housekeeping')
+          const hasUnit = Boolean(
+            r.villaNumber && r.villaNumber.trim().toLowerCase() !== 'none'
+          )
+          if (isStaffRow) {
+            residentType = hasUnit && !isGlobalRoleName(r.roleName) ? 'Household Staff' : 'Community Staff'
+          } else if (lowerName.includes('owner')) residentType = 'Owner'
           else if (lowerName.includes('tenant')) residentType = 'Tenant'
           else if (lowerName.includes('family')) residentType = 'Family'
-          else residentType = 'Guest'
+          else if (isGlobalRoleName(r.roleName)) residentType = 'None'
+          else residentType = 'None'
         }
         return {
           email: r.email || undefined,
@@ -356,6 +404,13 @@ export const BulkInviteModal = ({
           name: r.name || undefined,
           roleName: r.roleName,
           password: r.password || undefined,
+          department: r.department || undefined,
+          staffType: r.staffType || undefined,
+          designation: r.designation || undefined,
+          aadhaarNumber:
+            r.aadhaarNumber && isValidAadhaar(r.aadhaarNumber)
+              ? normalizeAadhaar(r.aadhaarNumber)
+              : undefined,
           villaNumber:
             r.villaNumber && r.villaNumber.trim().toLowerCase() !== 'none'
               ? r.villaNumber.trim()
@@ -496,6 +551,7 @@ export const BulkInviteModal = ({
                     <th scope="col">Contact (Email / Phone)</th>
                     <th scope="col">Role</th>
                     <th scope="col">Unit Number (Optional for Global Roles)</th>
+                    <th scope="col">Aadhaar</th>
                     <th scope="col" className="pe-3 text-center">
                       Status
                     </th>
@@ -530,6 +586,17 @@ export const BulkInviteModal = ({
                           <span className="badge bg-light text-muted border small px-2 py-1">
                             None
                           </span>
+                        )}
+                      </td>
+                      <td className="font-monospace small text-nowrap">
+                        {row.aadhaarNumber ? (
+                          isValidAadhaar(row.aadhaarNumber) ? (
+                            maskAadhaar(row.aadhaarNumber)
+                          ) : (
+                            <span className="text-danger">Invalid (12 digits)</span>
+                          )
+                        ) : (
+                          <span className="text-muted">-</span>
                         )}
                       </td>
                       <td className="pe-3 text-center">

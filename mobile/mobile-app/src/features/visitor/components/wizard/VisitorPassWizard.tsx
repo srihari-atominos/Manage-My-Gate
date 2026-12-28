@@ -48,6 +48,7 @@ import { ServiceTimeWindowData } from '../service/ServiceTimeWindowStep';
 
 import { toLocalDateKey } from '../../utils/localDate';
 import { validatePhone } from '@/src/utils/validation';
+import { isValidAadhaar } from '@/src/utils/aadhaar';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
@@ -208,6 +209,20 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           setSubmitError(INVALID_PHONE_MESSAGE);
           return;
         }
+        if (guestDetails.aadhaarNumber?.trim() && !isValidAadhaar(guestDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
+          return;
+        }
+      } else if (selectedPassType === 'CAB') {
+        if (cabVehicle.aadhaarNumber?.trim() && !isValidAadhaar(cabVehicle.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
+          return;
+        }
+      } else if (selectedPassType === 'DELIVERY') {
+        if (deliveryDetails.aadhaarNumber?.trim() && !isValidAadhaar(deliveryDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
+          return;
+        }
       } else if (selectedPassType === 'GROUP') {
         if (!groupDetails.eventTitle.trim()) {
           setSubmitError('Please enter the event / gathering title.');
@@ -217,6 +232,10 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           setSubmitError('Please add at least one guest to the group list.');
           return;
         }
+        if (groupDetails.aadhaarNumber?.trim() && !isValidAadhaar(groupDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
+          return;
+        }
       } else if (selectedPassType === 'SERVICE') {
         if (!staffDetails.staffName.trim()) {
           setSubmitError('Please enter the service staff / contractor name.');
@@ -224,6 +243,10 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         }
         if (!isValidOptionalPhone(staffDetails.phone)) {
           setSubmitError(INVALID_PHONE_MESSAGE);
+          return;
+        }
+        if (staffDetails.aadhaarNumber?.trim() && !isValidAadhaar(staffDetails.aadhaarNumber)) {
+          setSubmitError('Aadhaar number must contain exactly 12 digits.');
           return;
         }
       }

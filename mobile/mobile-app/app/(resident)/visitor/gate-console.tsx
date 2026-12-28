@@ -76,7 +76,9 @@ function GateConsoleScreenContent() {
     activeVisitors,
     fetchPassDetails,
     walkIns,
+    walkInSettings,
     loadPendingWalkIns,
+    loadWalkInSettings,
     submitWalkIn,
     fetchActiveVisitors,
     processPreApproved,
@@ -161,9 +163,10 @@ function GateConsoleScreenContent() {
     await Promise.all([
       loadPendingWalkIns(activeOrgId),
       fetchActiveVisitors(activeOrgId),
+      loadWalkInSettings(),
     ]);
     setRefreshing(false);
-  }, [loadPendingWalkIns, fetchActiveVisitors, activeOrgId]);
+  }, [loadPendingWalkIns, fetchActiveVisitors, loadWalkInSettings, activeOrgId]);
 
   useEffect(() => {
     if (activeOrgId) {
@@ -698,6 +701,7 @@ function GateConsoleScreenContent() {
   const handleWalkInSubmit = async (data: {
     visitorName: string;
     phone: string;
+    destinations: Array<{ villaId: string; villaName: string; residentId?: string; residentName?: string }>;
     villaId?: string;
     villaName?: string;
     residentId?: string;
@@ -718,10 +722,14 @@ function GateConsoleScreenContent() {
         }
       }
 
-      const targetResidentUser = data.residentId;
+      const apiDestinations = data.destinations.map((d) => ({
+        villaId: d.villaId,
+        ...(d.residentId ? { residentId: d.residentId } : {}),
+      }));
+
       await submitWalkIn({
         orgId: activeOrgId,
-        residentId: targetResidentUser,
+        destinations: apiDestinations,
         entryType: 'WALK_IN',
         gateName: t('default_gate_name', 'Main gate'),
         snapshot: {
@@ -732,7 +740,11 @@ function GateConsoleScreenContent() {
           photoUrl,
         },
       });
-      setStatusMessage(`Walk-in gate approval request sent to ${data.residentName || data.villaName || 'Resident'}`);
+      const summaryLabel =
+        data.destinations.length === 1
+          ? data.destinations[0].residentName || data.destinations[0].villaName
+          : `${data.destinations.length} villas (${data.destinations.map((d) => d.villaName).join(', ')})`;
+      setStatusMessage(`Walk-in gate approval request sent to ${summaryLabel}`);
       setActiveTab('WALK_INS');
       loadData();
     } catch (err: any) {
@@ -948,6 +960,7 @@ function GateConsoleScreenContent() {
       <GuardInitiateWalkInModal
         visible={walkInModalOpen}
         loading={walkInLoading}
+        maxDestinations={walkInSettings.maxDestinations}
         onClose={() => setWalkInModalOpen(false)}
         onSubmit={handleWalkInSubmit}
       />

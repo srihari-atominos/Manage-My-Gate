@@ -115,18 +115,15 @@ test('DEFAULT_ROLE_PERMISSIONS contains exact permissions for Community Staff', 
   const perms = DEFAULT_ROLE_PERMISSIONS['Community Staff'];
   assert.ok(perms, 'Community Staff must be defined');
 
-  assert.ok(perms.includes('complaints:assignee'), 'Community Staff must have complaints:assignee');
-  assert.ok(perms.includes('directory:read'), 'Community Staff must have directory:read');
-  assert.ok(perms.includes('directory:notes'), 'Community Staff must have directory:notes');
+  assert.deepEqual(perms, ['complaints:assignee', 'directory:read', 'directory:notes']);
+  assert.ok(!perms.includes('workspaces:read'), 'Community Staff must NOT have workspaces:read by default');
 });
 
 test('DEFAULT_ROLE_PERMISSIONS contains exact permissions for Household Staff', () => {
   const perms = DEFAULT_ROLE_PERMISSIONS['Household Staff'];
   assert.ok(perms, 'Household Staff must be defined');
 
-  assert.ok(perms.includes('staff:view_own'), 'Household Staff must have staff:view_own (Staff Portal & Pass)');
-  assert.ok(perms.includes('directory:read'), 'Household Staff must have directory:read');
-  assert.ok(perms.includes('directory:notes'), 'Household Staff must have directory:notes');
+  assert.deepEqual(perms, ['staff:view_own', 'complaints:assignee', 'directory:read', 'directory:notes']);
 });
 
 test('TENANT_FORBIDDEN_PERMISSIONS prevents tenant roles from holding admin amenity permissions', () => {

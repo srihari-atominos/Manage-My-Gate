@@ -23,6 +23,7 @@ import {
   UserCheck,
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { AadhaarNumberInput } from '../shared/AadhaarNumberInput';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ServiceStaffCategoryStepProps {
@@ -128,6 +129,14 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
           onChangeText={(text) => onStaffChange({ ...staffData, notes: text })}
           placeholder="e.g. Urban Company, Daily Morning Cook"
           leftIcon={<Briefcase size={16} className="text-muted-foreground" />}
+        />
+
+        {/* Aadhaar Number (Optional) */}
+        <AadhaarNumberInput
+          label={t('aadhaar_number_optional', 'Aadhaar Number (Optional)')}
+          value={staffData.aadhaarNumber || ''}
+          onChangeText={(aadhaarNumber) => onStaffChange({ ...staffData, aadhaarNumber })}
+          helperText={t('aadhaar_optional_helper', 'Optional 12-digit ID for gate verification & blacklist check')}
         />
       </View>
 

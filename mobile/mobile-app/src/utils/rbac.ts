@@ -357,6 +357,18 @@ export const isFeatureAllowedForUser = (
     return effectiveUser.isPlatform === true || Boolean(effectiveUser.permissions && (effectiveUser.permissions.includes('platform:super_admin') || effectiveUser.permissions.includes('*')));
   }
 
+  // Community Issue Reports API (/support/reports/community) allows Admin, Community Admin, Facility Manager, and Platform Super Admin roles.
+  if (item.id === 'complaints_issue_reports') {
+    const roleLower = getUserRoleName(effectiveUser).toLowerCase();
+    return (
+      checkIsAdmin(effectiveUser) ||
+      roleLower.includes('facility manager') ||
+      roleLower.includes('facilitymanager') ||
+      roleLower.includes('super admin') ||
+      roleLower.includes('platform admin')
+    );
+  }
+
   const permissions = Array.isArray(effectiveUser.permissions) ? effectiveUser.permissions : [];
 
   // Personal finances (expense manager) are disabled for Resident Owner, Resident Tenant, staff, guard, admin, and platform users.

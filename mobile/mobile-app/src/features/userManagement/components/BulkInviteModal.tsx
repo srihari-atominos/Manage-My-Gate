@@ -30,6 +30,7 @@ import { useTheme } from '@/lib/theme';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { downloadCSVFile, downloadExcelFile } from '@/src/utils/downloadHelper';
 import { validateEmail, validatePhone, parseBackendError } from '@/src/utils/validation';
+import { isValidAadhaar, normalizeAadhaar, formatAadhaarInput } from '@/src/utils/aadhaar';
 import apiClient from '../../../services/apiClient';
 import { InviteUserData, downloadBulkInviteTemplate } from '../services/userService';
 
@@ -53,6 +54,7 @@ interface InviteRowItem {
   staffType?: string;
   designation?: string;
   staffCode?: string;
+  aadhaarNumber?: string;
 
   isValid: boolean;
   error?: string;
@@ -137,7 +139,10 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
   const validateRow = (row: InviteRowItem, currentRoles = roles, allRows: InviteRowItem[] = rows, currentVillas = villas): InviteRowItem => {
     const selectedRoleObj = currentRoles.find((r) => r.name === row.roleName);
     const isTenantRole = selectedRoleObj ? !!selectedRoleObj.isTenantRole : false;
-    const isStaff = isStaffRole(row.roleName) || selectedRoleObj?.roleScope === 'STAFF';
+    const isStaff =
+      isStaffRole(row.roleName) ||
+      selectedRoleObj?.roleScope === 'STAFF' ||
+      selectedRoleObj?.roleScope === 'COMMUNITY_STAFF';
     
     // For staff roles (Household Staff or Community Staff), unit is optional (assigned = unit household staff; unassigned = community facility staff)
     if (isTenantRole && !isStaff && !row.villaId) {
@@ -165,6 +170,9 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
     if (!row.roleName) {
       return { ...row, isValid: false, error: 'Role is required' };
     }
+    if (isStaff && row.aadhaarNumber?.trim() && !isValidAadhaar(row.aadhaarNumber)) {
+      return { ...row, isValid: false, error: 'Aadhaar number must contain 12 digits' };
+    }
 
     return { ...row, isValid: true, error: undefined };
   };
@@ -175,11 +183,36 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
     const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     if (lines.length === 0) return;
 
+    // RFC-4180 quote-aware CSV splitter so headers like "Aadhaar Number (Optional, 12 digits for Staff)" stay intact.
+    const splitCSVLine = (rawLine: string): string[] => {
+      const cells: string[] = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < rawLine.length; i++) {
+        const ch = rawLine[i];
+        if (ch === '"') {
+          if (inQuotes && rawLine[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          cells.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      cells.push(current.trim());
+      return cells;
+    };
+
     // Columns are read by header so older files (without Phone) still parse; their rows show as invalid
     const firstLine = lines[0].toLowerCase();
     const hasHeader = firstLine.includes('email') || firstLine.includes('role');
     const header = hasHeader
-      ? lines[0].split(',').map((h) => h.trim().toLowerCase().replace(/\s+/g, ''))
+      ? splitCSVLine(lines[0]).map((h) => h.trim().toLowerCase().replace(/\s+/g, ''))
       : ['email', 'phone', 'role', 'villanumber'];
     const col = (parts: string[], ...names: string[]) => {
       const idx = header.findIndex((h) => names.some((n) => h === n || h.startsWith(n)));
@@ -190,7 +223,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
     lines.forEach((line, index) => {
       if (index === 0 && hasHeader) return;
 
-      const parts = line.split(',').map((p) => p.trim());
+      const parts = splitCSVLine(line);
       const name = col(parts, 'name', 'fullname', 'full name');
       const email = col(parts, 'email');
       const phone = col(parts, 'phone', 'phonenumber');
@@ -200,13 +233,25 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
       const staffType = col(parts, 'stafftype', 'type');
       const designation = col(parts, 'designation', 'title');
       const staffCode = col(parts, 'staffcode', 'code');
-      
+      const aadhaarRaw = col(parts, 'aadhaarnumber', 'aadhaar', 'aadhar', 'aadharnumber', 'authorid');
+      const aadhaarNumber = aadhaarRaw ? normalizeAadhaar(aadhaarRaw) : '';
+
       let matchedVillaId = undefined;
       const isNone = rawVillaName.trim().toLowerCase() === 'none' || !rawVillaName.trim();
       if (rawVillaName && !isNone) {
+        const rawNorm = rawVillaName.trim().toLowerCase().replace(/^unit\s+/i, '');
         const found = villas.find((v: any) => {
-          const formattedName = `Unit ${v.villaNumber || ''} (${v.blockOrBuilding || ''})`.trim().toLowerCase();
-          return formattedName === rawVillaName.toLowerCase() || v.villaNumber?.toLowerCase() === rawVillaName.toLowerCase();
+          const unitNum = String(v.unitNumber || v.villaNumber || '').trim();
+          const block = String(v.blockOrBuilding || '').trim();
+          const candidates = [
+            unitNum,
+            block ? `${unitNum} (${block})` : '',
+            block ? `Unit ${unitNum} (${block})` : '',
+            `Unit ${unitNum}`,
+          ]
+            .filter(Boolean)
+            .map((c) => c.toLowerCase());
+          return candidates.includes(rawVillaName.trim().toLowerCase()) || candidates.includes(rawNorm);
         });
         if (found) matchedVillaId = found._id || found.id;
       }
@@ -223,6 +268,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
         staffType: staffType || undefined,
         designation: designation || undefined,
         staffCode: staffCode || undefined,
+        aadhaarNumber: aadhaarNumber || undefined,
         isValid: false,
       };
 
@@ -357,14 +403,43 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
 
     try {
       const payload: InviteUserData[] = validRows.map((r) => {
-        const isStaff = isStaffRole(r.roleName);
+        const roleObj = roles.find((role) => role.name === r.roleName);
+        const isCommunityStaff = roleObj?.roleScope === 'COMMUNITY_STAFF';
+        const isStaff =
+          isStaffRole(r.roleName) ||
+          roleObj?.roleScope === 'STAFF' ||
+          isCommunityStaff;
+        const lowerRole = String(r.roleName || '').toLowerCase();
+        const isGlobal =
+          roleObj?.roleScope === 'GLOBAL' ||
+          isCommunityStaff ||
+          (!roleObj?.isTenantRole && roleObj?.roleScope !== 'STAFF' && !isStaff);
+        const normalizedVillaName =
+          r.villaName && r.villaName.trim().toLowerCase() !== 'none'
+            ? r.villaName.trim()
+            : undefined;
+        let residentType = r.residentType || 'None';
+        if (!r.residentType) {
+          if (isStaff) {
+            residentType = r.villaId && !isCommunityStaff ? 'Household Staff' : 'Community Staff';
+          } else if (lowerRole.includes('owner')) {
+            residentType = 'Owner';
+          } else if (lowerRole.includes('tenant')) {
+            residentType = 'Tenant';
+          } else if (lowerRole.includes('family')) {
+            residentType = 'Family';
+          } else if (isGlobal) {
+            residentType = 'None';
+          }
+        }
         return {
           email: r.email.trim(),
           name: r.name ? r.name.trim() : undefined,
           phone: r.phone.trim(),
           roleName: r.roleName || null,
-          villaId: r.villaId || null,
-          residentType: r.residentType || (r.roleName?.toLowerCase().includes('tenant') ? 'Tenant' : 'Primary'),
+          villaId: isCommunityStaff ? null : (r.villaId || null),
+          ...(normalizedVillaName && !isCommunityStaff ? { villaNumber: normalizedVillaName } : {}),
+          residentType,
           staffData: isStaff
             ? {
                 isStaff: true,
@@ -372,9 +447,12 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                 staffType: r.staffType || 'In-House Staff',
                 designation: r.designation || r.roleName,
                 staffCode: r.staffCode || undefined,
+                aadhaarNumber: r.aadhaarNumber && isValidAadhaar(r.aadhaarNumber)
+                  ? normalizeAadhaar(r.aadhaarNumber)
+                  : undefined,
               }
             : undefined,
-        };
+        } as InviteUserData;
       });
 
       const res = await onBulkInvite(payload);
@@ -559,7 +637,10 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                     {rows.map((row, index) => {
                       const selectedRoleObj = roles.find((r) => r.name === row.roleName);
                       const isTenantRole = selectedRoleObj ? !!selectedRoleObj.isTenantRole : false;
-                      const isStaff = isStaffRole(row.roleName);
+                      const isStaff =
+                        isStaffRole(row.roleName) ||
+                        selectedRoleObj?.roleScope === 'STAFF' ||
+                        selectedRoleObj?.roleScope === 'COMMUNITY_STAFF';
 
                       return (
                         <View
@@ -669,6 +750,31 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                               </Text>
                             </View>
                           )}
+
+                          {isStaff ? (
+                            <View className="mb-1 mt-1">
+                              <Text className="mb-2 text-start text-xs font-semibold text-foreground">
+                                Aadhaar Number (Optional)
+                              </Text>
+                              <TextInput
+                                accessibilityLabel="Aadhaar Number"
+                                placeholder="1234 5678 9012"
+                                value={formatAadhaarInput(row.aadhaarNumber || '')}
+                                onChangeText={(val) =>
+                                  handleRowChange(row.id, 'aadhaarNumber', formatAadhaarInput(val))
+                                }
+                                keyboardType="number-pad"
+                                maxLength={14}
+                                inputClassName="font-mono text-sm"
+                                error={
+                                  row.aadhaarNumber?.trim() && !isValidAadhaar(row.aadhaarNumber)
+                                    ? 'Aadhaar number must contain exactly 12 digits'
+                                    : undefined
+                                }
+                                helperText="Optional 12-digit ID for staff verification"
+                              />
+                            </View>
+                          ) : null}
 
                           </View>
                       );

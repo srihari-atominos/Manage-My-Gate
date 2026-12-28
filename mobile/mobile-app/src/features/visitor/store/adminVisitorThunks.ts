@@ -176,6 +176,63 @@ export const forceRevokeAdminPass = createAsyncThunk(
   }
 );
 
+export interface WalkInSettings {
+  maxDestinations: number;
+  multiVillaApprovalMode: 'ANY_ONE_VILLA' | 'ALL_VILLAS';
+}
+
+export const DEFAULT_WALK_IN_SETTINGS: WalkInSettings = {
+  maxDestinations: 10,
+  multiVillaApprovalMode: 'ANY_ONE_VILLA',
+};
+
+export const fetchWalkInSettings = createAsyncThunk(
+  'visitorPass/fetchWalkInSettings',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await visitorAdminService.getWalkInSettings();
+      const body = response && (response as any).success !== undefined ? response : (response as any)?.data;
+      const data = body?.data || body;
+      return {
+        maxDestinations:
+          typeof data?.maxDestinations === 'number'
+            ? data.maxDestinations
+            : DEFAULT_WALK_IN_SETTINGS.maxDestinations,
+        multiVillaApprovalMode:
+          data?.multiVillaApprovalMode === 'ALL_VILLAS'
+            ? 'ALL_VILLAS'
+            : 'ANY_ONE_VILLA',
+      } as WalkInSettings;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data?.message || error?.message || 'Failed to load walk-in settings');
+    }
+  }
+);
+
+export const saveWalkInSettings = createAsyncThunk(
+  'visitorPass/saveWalkInSettings',
+  async (payload: Partial<WalkInSettings>, { rejectWithValue }) => {
+    try {
+      const response = await visitorAdminService.updateWalkInSettings(payload);
+      const body = response && (response as any).success !== undefined ? response : (response as any)?.data;
+      const data = body?.data || body;
+      return {
+        maxDestinations:
+          typeof data?.maxDestinations === 'number'
+            ? data.maxDestinations
+            : DEFAULT_WALK_IN_SETTINGS.maxDestinations,
+        multiVillaApprovalMode:
+          data?.multiVillaApprovalMode === 'ALL_VILLAS'
+            ? 'ALL_VILLAS'
+            : 'ANY_ONE_VILLA',
+      } as WalkInSettings;
+    } catch (error: any) {
+      const data = error?.response?.data;
+      return rejectWithValue(data?.details?.[0]?.message || data?.message || error?.message || 'Failed to save walk-in settings');
+    }
+  }
+);
+
 export const forceCheckoutAdminVisitor = createAsyncThunk(
   'visitorPass/forceCheckoutAdminVisitor',
   async ({ logId, reason }: { logId: string; reason?: string }, { rejectWithValue }) => {

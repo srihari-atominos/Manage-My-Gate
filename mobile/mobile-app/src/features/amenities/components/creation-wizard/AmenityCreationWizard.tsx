@@ -65,6 +65,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [errorFocusTrigger, setErrorFocusTrigger] = useState(0);
 
   // Unified Form State
   const [form, setForm] = useState<AmenityCreationFormState>({
@@ -306,8 +307,11 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
     const errors = stepErrorsFor(currentStep.key, form);
     setStepErrors(errors);
     const first = Object.values(errors)[0];
-    if (first && ['schedule', 'pricing'].includes(currentStep.key)) {
-      showCrossPlatformAlert('Validation Error', first);
+    if (first) {
+      setErrorFocusTrigger((n) => n + 1);
+      if (['schedule', 'pricing'].includes(currentStep.key)) {
+        showCrossPlatformAlert('Validation Error', first);
+      }
     }
     return !first;
   };
@@ -342,6 +346,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
         setPublishError(wholeFormCheck.message);
         setCurrentStepIndex(wholeFormCheck.errorStepIndex);
         setStepErrors(wholeFormCheck.errors);
+        setErrorFocusTrigger((n) => n + 1);
         showCrossPlatformAlert('Required Field Missing', wholeFormCheck.message);
         return;
       }
@@ -439,6 +444,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
               }}
               onChange={(updated) => setForm((prev) => ({ ...prev, ...updated }))}
               errors={stepErrors as any}
+              errorFocusTrigger={errorFocusTrigger}
             />
           )}
 

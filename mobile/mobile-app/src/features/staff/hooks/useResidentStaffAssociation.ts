@@ -123,8 +123,13 @@ export function useResidentStaffAssociation() {
         setIsAssociateModalOpen(false);
         const invitedStaffName =
           eligibleStaff.find((s) => s._id === payload.technicianId)?.name || 'the staff member';
+        const selectedCount = Array.isArray(payload.villaIds) && payload.villaIds.length > 0
+          ? payload.villaIds.length
+          : 1;
         setSuccessModalMessage(
-          `Staff association request has been sent for ${invitedStaffName}. They will receive a notification and can accept or decline this allocation on their staff portal.`
+          selectedCount > 1
+            ? `Staff association requests have been sent for ${invitedStaffName} across ${selectedCount} units. They will receive notifications to accept or decline on their staff portal.`
+            : `Staff association request has been sent for ${invitedStaffName}. They will receive a notification and can accept or decline this allocation on their staff portal.`
         );
         setIsSuccessModalOpen(true);
         // Refresh associations list to ensure all details and relations are fully populated

@@ -119,6 +119,32 @@ export class OrganizationRepository {
     );
   }
 
+  async findWalkInSettings(orgId, session = null) {
+    const org = await Organization.findById(orgId)
+      .select('visitorSettings.walkIn')
+      .session(session || null)
+      .lean();
+    return org?.visitorSettings?.walkIn || null;
+  }
+
+  async updateWalkInSettings(orgId, changes, session = null) {
+    const set = {};
+    for (const [key, value] of Object.entries(changes || {})) {
+      set[`visitorSettings.walkIn.${key}`] = value;
+    }
+    if (Object.keys(set).length === 0) {
+      return this.findWalkInSettings(orgId, session);
+    }
+    const updated = await Organization.findByIdAndUpdate(
+      orgId,
+      { $set: set },
+      { returnDocument: 'after', runValidators: true, ...(session ? { session } : {}) }
+    )
+      .select('visitorSettings.walkIn')
+      .lean();
+    return updated?.visitorSettings?.walkIn || null;
+  }
+
   async findDetailsAndSummary(orgId) {
     const objectId = new mongoose.Types.ObjectId(orgId);
     const org = await Organization.findById(objectId).lean();

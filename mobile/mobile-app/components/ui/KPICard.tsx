@@ -21,6 +21,8 @@ export interface KPICardProps {
   subtitle?: string;
   onPress?: () => void;
   className?: string;
+  /** Compact density for 3-column phone rows so icon, trend pill, value, and label fit without clipping. */
+  compact?: boolean;
 }
 
 type KPIVariant = NonNullable<KPICardProps['variant']>;
@@ -93,6 +95,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
       subtitle,
       onPress,
       className,
+      compact = false,
     },
     ref
   ) => {
@@ -116,19 +119,33 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
         disabled={!onPress}
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${translatedTitle}: ${value}`}
-        className={cn(kpiCardVariants(), className)}
+        className={cn(
+          kpiCardVariants(),
+          compact && 'min-h-[7.25rem] w-full min-w-0 rounded-2xl px-2.5 py-3',
+          className
+        )}
         style={[elevation.raised, { backgroundColor: colors.card }]}
       >
         {/* Top Section: Icon tile & Trend Indicator */}
-        <View className="mb-2 flex-row items-center justify-between">
+        <View
+          className={cn(
+            'mb-2',
+            compact ? 'flex-col items-start gap-1.5' : 'flex-row items-center justify-between'
+          )}
+        >
           {IconComponent ? (
             <View
               className={cn(
-                'h-11 w-11 items-center justify-center rounded-2xl',
+                'items-center justify-center',
+                compact ? 'h-8 w-8 rounded-xl' : 'h-11 w-11 rounded-2xl',
                 iconTileClass[activeVariant]
               )}
             >
-              <IconComponent size={20} color={effectiveIconColor} strokeWidth={2.25} />
+              <IconComponent
+                size={compact ? 16 : 20}
+                color={effectiveIconColor}
+                strokeWidth={2.25}
+              />
             </View>
           ) : (
             <View />
@@ -137,21 +154,23 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
           {trend ? (
             <View
               className={cn(
-                'flex-row items-center gap-1 rounded-full px-2 py-0.5',
+                'max-w-full flex-row items-center rounded-full',
+                compact ? 'gap-0.5 px-1.5 py-0.5' : 'gap-1 px-2 py-0.5',
                 trend.direction === 'up' ? 'bg-success-soft' : 'bg-danger-soft'
               )}
             >
               {trend.direction === 'up' ? (
-                <TrendingUp size={12} color={colors.success} />
+                <TrendingUp size={compact ? 10 : 12} color={colors.success} />
               ) : (
-                <TrendingDown size={12} color={colors.danger} />
+                <TrendingDown size={compact ? 10 : 12} color={colors.danger} />
               )}
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                minimumFontScale={0.72}
+                minimumFontScale={0.68}
                 className={cn(
-                  'text-2xs font-semibold',
+                  'shrink font-semibold',
+                  compact ? 'text-micro' : 'text-2xs',
                   trend.direction === 'up' ? 'text-success' : 'text-danger'
                 )}
               >
@@ -162,9 +181,12 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
         </View>
 
         {/* Middle & Bottom Info Container */}
-        <View className="min-h-[3.625rem] justify-end">
+        <View className={cn('justify-end', compact ? 'min-h-[2.75rem]' : 'min-h-[3.625rem]')}>
           <Text
-            className="text-2xl font-extrabold tracking-tight text-foreground"
+            className={cn(
+              'font-extrabold tracking-tight text-foreground',
+              compact ? 'text-xl' : 'text-2xl'
+            )}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -173,10 +195,13 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
           </Text>
 
           <Text
-            className="mt-0.5 text-xs font-medium text-muted-foreground"
+            className={cn(
+              'mt-0.5 font-medium text-muted-foreground',
+              compact ? 'text-2xs' : 'text-xs'
+            )}
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.82}
+            minimumFontScale={0.75}
             style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}
           >
             {translatedTitle}
@@ -192,7 +217,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
             >
               {translateText(subtitle)}
             </Text>
-          ) : (
+          ) : compact ? null : (
             <View className="h-3" />
           )}
         </View>

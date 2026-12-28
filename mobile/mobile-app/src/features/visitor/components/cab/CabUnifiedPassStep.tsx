@@ -17,6 +17,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { resolveProviderOptions } from '../../utils/configuredProviders';
 import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
+import { AadhaarNumberInput } from '../shared/AadhaarNumberInput';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface CabUnifiedPassStepProps {
@@ -232,6 +233,14 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
               }}
             />
           }
+        />
+
+        {/* Driver Aadhaar Number (Optional) */}
+        <AadhaarNumberInput
+          label={t('driver_aadhaar_optional', 'Driver Aadhaar Number (Optional)')}
+          value={vehicleData.aadhaarNumber || ''}
+          onChangeText={(aadhaarNumber) => onVehicleChange({ ...vehicleData, aadhaarNumber })}
+          helperText={t('aadhaar_optional_helper', 'Optional 12-digit ID for gate verification & blacklist check')}
         />
       </View>
 

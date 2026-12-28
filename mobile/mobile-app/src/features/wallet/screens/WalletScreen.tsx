@@ -190,7 +190,7 @@ export function WalletScreen() {
         paymentId,
         amount: topUpAmount,
         currency: orderData?.currency || 'INR',
-        description: `Community Maintenance Wallet Top-Up (₹${topUpAmount})`,
+        description: `Wallet Top-Up (₹${topUpAmount})`,
       });
     } catch (err: any) {
       setIsProcessingTopUp(false);
@@ -211,7 +211,7 @@ export function WalletScreen() {
       setIsProcessingTopUp(false);
       setShowTopUpSheet(false);
       dispatch(fetchWalletBalance());
-      Alert.alert('Top-Up Successful!', `₹${topUpAmount.toLocaleString('en-IN')} has been added to your Community Maintenance Wallet balance.`);
+      Alert.alert('Top-Up Successful!', `₹${topUpAmount.toLocaleString('en-IN')} has been added to your Wallet balance.`);
     } catch (err: any) {
       setIsProcessingTopUp(false);
       Alert.alert('Verification Failed', err?.message || err || 'Wallet top-up signature verification failed.');
@@ -220,7 +220,7 @@ export function WalletScreen() {
 
   return (
     <ScreenShell
-      title="Community Maintenance Wallet"
+      title="Wallet"
       subtitle="Society dues, maintenance assessments & facility reservations"
       iconName="Wallet"
       loading={isLoading && history.length === 0}

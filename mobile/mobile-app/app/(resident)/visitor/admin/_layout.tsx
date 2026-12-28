@@ -36,6 +36,7 @@ export default function VisitorAdminLayout() {
       <Stack.Screen name="community-passes" />
       <Stack.Screen name="create-pass" />
       <Stack.Screen name="walk-in-console" />
+      <Stack.Screen name="walk-in-settings" />
     </Stack>
   );
 }

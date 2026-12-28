@@ -121,7 +121,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
       titleKey: 'nav_billing_invoices',
       defaultTitle: 'BILLING & INVOICES',
       items: [
-        { id: 'b-main', labelKey: 'feature_billing_dashboard_name', defaultLabel: 'Billing Center', route: '/(resident)/billing', icon: Receipt, permission: 'billing:billing_hub' },
+        { id: 'b-main', labelKey: 'feature_billing_dashboard_name', defaultLabel: 'Billing Center', route: '/(resident)/admin/billing', icon: Receipt, permission: 'billing:billing_hub' },
         { id: 'b-dues', labelKey: 'feature_billing_my_dues_name', defaultLabel: 'My Outstanding Dues', route: '/(resident)/billing/my-dues', icon: Receipt },
         { id: 'community_finance', labelKey: 'community_finance', defaultLabel: 'Community Finance', route: '/(resident)/admin/billing/community-finance', icon: LineChart, permission: 'billing:dashboard' },
       ],

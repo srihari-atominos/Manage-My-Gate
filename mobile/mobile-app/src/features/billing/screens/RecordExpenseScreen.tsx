@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useFormErrorFocus } from '@/src/hooks/useFormErrorFocus';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { pickReceipt } from '@/src/utils/receiptPicker';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -67,6 +68,7 @@ const funding = (m: string) =>
 export default function RecordExpenseScreen() {
   const router = useRouter();
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const { setFieldRef, setInputRef, focusFirstError } = useFormErrorFocus({ scrollViewRef });
   const [currentSlide, setCurrentSlide] = useState<0 | 1>(0);
   const [saving, setSaving] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -335,8 +337,7 @@ export default function RecordExpenseScreen() {
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
-      Alert.alert('Incomplete form', Object.values(errors)[0]);
+      focusFirstError(errors, ['amount', 'name', 'category']);
       return;
     }
 
@@ -772,26 +773,29 @@ export default function RecordExpenseScreen() {
                 {reviewFields.date && <Text className="text-2xs font-medium text-warning">OCR date detected — please verify.</Text>}
               </View>
               {/* Total Amount (Required) */}
-              <TextInput
-                label="Total Amount (₹)"
-                required
-                keyboardType="decimal-pad"
-                value={f.amount}
-                error={fieldErrors.amount}
-                status={reviewFields.amount ? 'incomplete' : 'idle'}
-                placeholder="0.00"
-                helperText={
-                  reviewFields.amount
-                    ? 'OCR detected this total. Please verify it.'
-                    : f.amount
-                    ? `Recorded as ₹${Number(f.amount || 0).toFixed(2)}`
-                    : undefined
-                }
-                onChangeText={(v) => {
-                  set('amount', v);
-                  if (fieldErrors.amount) setFieldErrors((e) => ({ ...e, amount: undefined }));
-                }}
-              />
+              <View ref={setFieldRef('amount')} collapsable={false}>
+                <TextInput
+                  ref={setInputRef('amount')}
+                  label="Total Amount (₹)"
+                  required
+                  keyboardType="decimal-pad"
+                  value={f.amount}
+                  error={fieldErrors.amount}
+                  status={reviewFields.amount ? 'incomplete' : 'idle'}
+                  placeholder="0.00"
+                  helperText={
+                    reviewFields.amount
+                      ? 'OCR detected this total. Please verify it.'
+                      : f.amount
+                      ? `Recorded as ₹${Number(f.amount || 0).toFixed(2)}`
+                      : undefined
+                  }
+                  onChangeText={(v) => {
+                    set('amount', v);
+                    if (fieldErrors.amount) setFieldErrors((e) => ({ ...e, amount: undefined }));
+                  }}
+                />
+              </View>
             </View>
 
             {/* SECTION 2: CLASSIFICATION & PURPOSE */}
@@ -826,17 +830,20 @@ export default function RecordExpenseScreen() {
 
               {/* Custom Category if OTHER */}
               {f.type === 'OTHER' ? (
-                <TextInput
-                  label="Custom Category"
-                  required
-                  value={f.category}
-                  error={fieldErrors.category}
-                  placeholder="Enter custom category"
-                  onChangeText={(v) => {
-                    set('category', v);
-                    if (fieldErrors.category) setFieldErrors((e) => ({ ...e, category: undefined }));
-                  }}
-                />
+                <View ref={setFieldRef('category')} collapsable={false}>
+                  <TextInput
+                    ref={setInputRef('category')}
+                    label="Custom Category"
+                    required
+                    value={f.category}
+                    error={fieldErrors.category}
+                    placeholder="Enter custom category"
+                    onChangeText={(v) => {
+                      set('category', v);
+                      if (fieldErrors.category) setFieldErrors((e) => ({ ...e, category: undefined }));
+                    }}
+                  />
+                </View>
               ) : null}
             </View>
 

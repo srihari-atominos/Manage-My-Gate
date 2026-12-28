@@ -16,6 +16,8 @@ import { GroupGuestItem } from './AddGroupGuestsStep';
 import { Users, Calendar, Sparkles, UserPlus, Trash2, User } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { validatePhone } from '@/src/utils/validation';
+import { isValidAadhaar, maskAadhaar, normalizeAadhaar } from '@/src/utils/aadhaar';
+import { AadhaarNumberInput } from '../shared/AadhaarNumberInput';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GroupEventScheduleStepProps {
@@ -40,6 +42,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [newGuestName, setNewGuestName] = useState('');
   const [newGuestPhone, setNewGuestPhone] = useState('');
+  const [newGuestAadhaar, setNewGuestAadhaar] = useState('');
   const [guestError, setGuestError] = useState('');
   const timePreset = data.timePreset || 'FULL_DAY';
 
@@ -52,14 +55,20 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       setGuestError('Enter a valid phone number');
       return;
     }
+    if (newGuestAadhaar.trim() && !isValidAadhaar(newGuestAadhaar)) {
+      setGuestError('Aadhaar number must contain exactly 12 digits');
+      return;
+    }
     setGuestError('');
     onAddGuest?.({
       id: `guest-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
       name: newGuestName.trim(),
       phone: newGuestPhone.trim(),
+      aadhaarNumber: newGuestAadhaar.trim() ? normalizeAadhaar(newGuestAadhaar) : undefined,
     });
     setNewGuestName('');
     setNewGuestPhone('');
+    setNewGuestAadhaar('');
   };
 
   return (
@@ -118,6 +127,14 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           inputClassName="font-mono"
           helperText={t('passes_note', 'Determines the total entry barcode limit for this gathering.')}
           leftIcon={<Users size={16} className="text-muted-foreground" />}
+        />
+
+        {/* Event Host / Coordinator Aadhaar Number (Optional) */}
+        <AadhaarNumberInput
+          label={t('event_aadhaar_optional', 'Organizer Aadhaar Number (Optional)')}
+          value={data.aadhaarNumber || ''}
+          onChangeText={(aadhaarNumber) => onChange({ ...data, aadhaarNumber })}
+          helperText={t('aadhaar_optional_helper', 'Optional 12-digit ID for gate verification')}
         />
       </View>
 
@@ -260,6 +277,12 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           }
         />
 
+        <AadhaarNumberInput
+          label="Guest Aadhaar Number (Optional)"
+          value={newGuestAadhaar}
+          onChangeText={setNewGuestAadhaar}
+        />
+
         <Button
           variant="outline"
           onPress={handleAddGuest}
@@ -282,6 +305,11 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                   <Text className="text-xs font-semibold text-foreground">{g.name}</Text>
                   {g.phone ? (
                     <Text variant="muted" className="text-2xs">({g.phone})</Text>
+                  ) : null}
+                  {g.aadhaarNumber ? (
+                    <Text variant="muted" className="text-2xs font-mono">
+                      · {maskAadhaar(g.aadhaarNumber)}
+                    </Text>
                   ) : null}
                 </View>
                 {onRemoveGuest ? (

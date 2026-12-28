@@ -29,6 +29,23 @@ const visitorLogSchema = new mongoose.Schema(
       ref: 'User',
       index: true,
     },
+    batchId: {
+      type: String,
+      trim: true,
+      maxlength: 64,
+      index: true,
+    },
+    villaId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Villa',
+      default: null,
+      index: true,
+    },
+    resolvedById: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
     entryType: {
       type: String,
       enum: ['PRE_APPROVED', 'WALK_IN'],
@@ -46,6 +63,10 @@ const visitorLogSchema = new mongoose.Schema(
         trim: true,
       },
       phone: {
+        type: String,
+        trim: true,
+      },
+      idProofType: {
         type: String,
         trim: true,
       },

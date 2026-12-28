@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 import visitorLogRepository from './visitorLog.repository.js';
 import VisitorLog from './visitorLog.model.js';
@@ -8,6 +9,8 @@ import HttpError from '../../utils/httpError.utils.js';
 import blacklistService from '../blacklist/blacklist.service.js';
 import visitorPassTokenService from '../visitorPassToken/visitorPassToken.service.js';
 import orgMembershipService from '../orgMembership/orgMembership.services.js';
+import villaService from '../villa/villa.services.js';
+import { getWalkInSettings } from './visitorLog.walkInSettings.js';
 import { verifyVisitorFaceToken } from '../../utils/visitorFaceToken.utils.js';
 import { withSingleUseFaceNonce } from '../../utils/faceNonce.utils.js';
 import { purgeOlderFilesInDir } from '../../utils/uploadCleanup.utils.js';
@@ -84,6 +87,7 @@ export class VisitorLogService {
           logStatus: 'INSIDE',
           snapshot: {
             visitorName: pass.visitorDetails?.name,
+            idProofType: pass.visitorDetails?.idProofType,
             idProofNumber: pass.visitorDetails?.idProofNumber,
             vehicleNumber: pass.vehicleDetails?.number,
           },
@@ -124,6 +128,7 @@ export class VisitorLogService {
       logStatus: 'INSIDE',
       snapshot: {
         visitorName: pass.visitorDetails?.name,
+        idProofType: pass.visitorDetails?.idProofType,
         idProofNumber: pass.visitorDetails?.idProofNumber,
         vehicleNumber: pass.vehicleDetails?.number
       },
@@ -148,26 +153,146 @@ export class VisitorLogService {
   }
 
   /**
-   * Initiates a walk-in entry request at the gate, waiting for resident approval.
+   * Resolves and deduplicates walk-in destinations against community settings.
+   * For each villa without an explicit residentId, picks the primary resident
+   * (falling back to the first active occupant).
+   */
+  async _resolveWalkInDestinations(walkInData, settings, session = null) {
+    const rawList =
+      Array.isArray(walkInData.destinations) && walkInData.destinations.length > 0
+        ? walkInData.destinations
+        : walkInData.residentId || walkInData.villaId
+        ? [{ villaId: walkInData.villaId, residentId: walkInData.residentId }]
+        : [];
+
+    if (rawList.length === 0) {
+      throw new HttpError(400, 'At least one destination villa or resident host must be selected.');
+    }
+
+    // Deduplicate before enforcing cap so accidental double taps don't waste quota or spam users.
+    const seen = new Set();
+    const uniqueRaw = [];
+    for (const item of rawList) {
+      const vId = item?.villaId ? String(item.villaId) : '';
+      const rId = item?.residentId ? String(item.residentId) : '';
+      if (!vId && !rId) continue;
+      const key = vId ? (rId ? `${vId}:${rId}` : vId) : `res:${rId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      uniqueRaw.push({ villaId: vId || null, residentId: rId || null });
+    }
+
+    if (uniqueRaw.length === 0) {
+      throw new HttpError(400, 'At least one destination villa or resident host must be selected.');
+    }
+
+    if (uniqueRaw.length > settings.maxDestinations) {
+      throw new HttpError(
+        400,
+        `Maximum ${settings.maxDestinations} villa destination${settings.maxDestinations === 1 ? '' : 's'} allowed per walk-in request.`
+      );
+    }
+
+    const resolved = [];
+    for (const dest of uniqueRaw) {
+      let villaLabel = '';
+      let villaObj = null;
+
+      if (dest.villaId) {
+        const { villa, residents } = await villaService.getVillaDetailsWithResidents(
+          dest.villaId,
+          walkInData.orgId,
+          session
+        );
+        villaObj = villa;
+        const unit = villa.unitNumber ? `Villa ${villa.unitNumber}` : 'Villa';
+        const block = villa.blockOrBuilding ? ` (${villa.blockOrBuilding})` : '';
+        villaLabel = `${unit}${block}`;
+
+        if (dest.residentId) {
+          const membership = await orgMembershipService.getMembership(
+            dest.residentId,
+            walkInData.orgId,
+            session
+          );
+          if (!membership || membership.status !== 'Active') {
+            throw new HttpError(400, `The selected resident for ${villaLabel} is not active in this community.`);
+          }
+          resolved.push({
+            villaId: villa._id,
+            residentId: dest.residentId,
+            villaLabel,
+          });
+          continue;
+        }
+
+        // No specific resident selected: notify the primary resident (or first active occupant).
+        const candidateIds = [];
+        const primaryId = villa.primaryResidentId ? String(villa.primaryResidentId) : null;
+        if (primaryId) candidateIds.push(primaryId);
+        for (const r of residents || []) {
+          if (r?.id && !candidateIds.includes(String(r.id))) {
+            candidateIds.push(String(r.id));
+          }
+        }
+
+        let resolvedResidentId = null;
+        for (const candidateId of candidateIds) {
+          const membership = await orgMembershipService.getMembership(
+            candidateId,
+            walkInData.orgId,
+            session
+          );
+          if (membership && membership.status === 'Active') {
+            resolvedResidentId = candidateId;
+            break;
+          }
+        }
+
+        if (!resolvedResidentId) {
+          throw new HttpError(400, `${villaLabel} has no active resident host to notify.`);
+        }
+
+        resolved.push({
+          villaId: villa._id,
+          residentId: resolvedResidentId,
+          villaLabel,
+        });
+      } else {
+        const membership = await orgMembershipService.getMembership(
+          dest.residentId,
+          walkInData.orgId,
+          session
+        );
+        if (!membership || membership.status !== 'Active') {
+          throw new HttpError(400, 'The selected resident is not active in this community.');
+        }
+        resolved.push({
+          villaId: membership.villaId || villaObj?._id || null,
+          residentId: dest.residentId,
+          villaLabel: '',
+        });
+      }
+    }
+
+    return resolved;
+  }
+
+  /**
+   * Initiates a walk-in entry request at the gate (single or multi-villa batch),
+   * waiting for resident approval per destination.
    * @param {Object} walkInData - Details of the walk-in visitor.
+   * @param {Object} actor - The guard/admin initiating the request.
    * @param {import('mongoose').ClientSession} [session] - Optional Mongoose session.
-   * @returns {Promise<Object>} The pending visitor log.
+   * @returns {Promise<Object>} Single log for 1 destination, or { batchId, count, logs } for multi-villa.
    */
   async initiateWalkInRequest(walkInData, actor, session = null) {
     assertVisitorPermission(['gate', 'manager'], actor);
     const guardId = getActorId(actor);
-    if (!walkInData.residentId) {
-      throw new HttpError(400, 'A resident host must be selected before a walk-in request can be sent.');
-    }
-    const residentMembership = await orgMembershipService.getMembership(
-      walkInData.residentId,
-      walkInData.orgId,
-      session
-    );
-    if (!residentMembership || residentMembership.status !== 'Active') {
-      throw new HttpError(400, 'The selected resident is not active in this community.');
-    }
-    // Check Blacklist before initiating walk-in
+    const settings = await getWalkInSettings(walkInData.orgId, session);
+    const destinations = await this._resolveWalkInDestinations(walkInData, settings, session);
+
+    // Single blacklist check before creating any logs or sending any notifications
     await blacklistService.assertPhoneProvidedIfNameListed(walkInData.orgId, {
       name: walkInData.snapshot?.visitorName,
       phone: walkInData.snapshot?.phone,
@@ -182,7 +307,7 @@ export class VisitorLogService {
       blacklistService.notifyBlockedAttempt(walkInData.orgId, {
         entry: isBanned,
         visitorName: walkInData.snapshot?.visitorName,
-        hostId: walkInData.residentId,
+        hostId: destinations[0]?.residentId,
         source: 'walk-in',
       });
       // The stored photo lets the guard confirm who matched before refusing entry.
@@ -192,37 +317,75 @@ export class VisitorLogService {
       });
     }
 
-    const logData = {
-      orgId: walkInData.orgId,
-      guardId,
-      residentId: walkInData.residentId,
-      entryType: 'WALK_IN',
-      logStatus: 'PENDING',
-      snapshot: {
-        visitorName: walkInData.snapshot?.visitorName,
-        phone: walkInData.snapshot?.phone,
-        idProofNumber: walkInData.snapshot?.idProofNumber,
-        vehicleNumber: walkInData.snapshot?.vehicleNumber,
-        photoUrl: walkInData.snapshot?.photoUrl || walkInData.photoUrl || undefined
-      }
-    };
-    if (walkInData.gateName) logData.gateName = walkInData.gateName;
-    logData.actionHistory = [{
-      action: 'REQUESTED',
-      actorId: guardId,
-      ...(walkInData.gateName ? { gateName: walkInData.gateName } : {}),
-      occurredAt: new Date(),
-    }];
+    const batchId = destinations.length > 1 ? crypto.randomUUID() : undefined;
+    const ownsSession = !session;
+    const txSession = session || (await mongoose.startSession());
+    const createdLogs = [];
 
-    const log = await visitorLogRepository.create(logData, session);
-    visitorLogEvents.emit('walk_in_pending', log);
-    return log;
+    try {
+      if (ownsSession) txSession.startTransaction();
+
+      for (const dest of destinations) {
+        const logData = {
+          orgId: walkInData.orgId,
+          guardId,
+          residentId: dest.residentId,
+          villaId: dest.villaId || null,
+          ...(batchId ? { batchId } : {}),
+          entryType: 'WALK_IN',
+          logStatus: 'PENDING',
+          snapshot: {
+            visitorName: walkInData.snapshot?.visitorName,
+            phone: walkInData.snapshot?.phone,
+            idProofType: walkInData.snapshot?.idProofType,
+            idProofNumber: walkInData.snapshot?.idProofNumber,
+            vehicleNumber: walkInData.snapshot?.vehicleNumber,
+            photoUrl: walkInData.snapshot?.photoUrl || walkInData.photoUrl || undefined
+          },
+          actionHistory: [{
+            action: 'REQUESTED',
+            actorId: guardId,
+            ...(walkInData.gateName ? { gateName: walkInData.gateName } : {}),
+            occurredAt: new Date(),
+          }],
+        };
+        if (walkInData.gateName) logData.gateName = walkInData.gateName;
+        const created = await visitorLogRepository.create(logData, txSession);
+        createdLogs.push({ log: created, villaLabel: dest.villaLabel });
+      }
+
+      if (ownsSession) await txSession.commitTransaction();
+    } catch (error) {
+      if (ownsSession && txSession.inTransaction()) {
+        await txSession.abortTransaction();
+      }
+      throw error;
+    } finally {
+      if (ownsSession) await txSession.endSession();
+    }
+
+    // Emit events strictly after commit so notifications never fire for rolled-back writes.
+    for (const { log, villaLabel } of createdLogs) {
+      const payload = log.toObject ? log.toObject() : { ...log };
+      if (villaLabel) payload.villaLabel = villaLabel;
+      visitorLogEvents.emit('walk_in_pending', payload);
+    }
+
+    if (createdLogs.length === 1) {
+      return createdLogs[0].log;
+    }
+    return {
+      batchId,
+      count: createdLogs.length,
+      logs: createdLogs.map((entry) => entry.log),
+    };
   }
 
   /**
-   * Resident resolves a pending walk-in check-in request (APPROVE or REJECT).
+   * Resident or manager resolves a pending walk-in check-in request atomically (first-click wins).
    * @param {string} logId - The visitor log ID.
-   * @param {'APPROVE'|'REJECT'} action - The resident action.
+   * @param {'APPROVE'|'REJECT'|'LEAVE_AT_GATE'} action - The resolution action.
+   * @param {Object} actor - The resolving user.
    * @param {import('mongoose').ClientSession} [session] - Optional Mongoose session.
    * @returns {Promise<Object>} The resolved visitor log.
    */
@@ -240,42 +403,110 @@ export class VisitorLogService {
     }
     assertWalkInResolutionAccess(log, actor);
 
+    const actorId = getActorId(actor);
+    const now = new Date();
     let updateData = {};
     let recordedAction = 'REJECTED';
 
     if (action === 'APPROVE') {
       updateData = {
         logStatus: 'INSIDE',
-        checkInTime: new Date()
+        checkInTime: now,
+        resolvedById: actorId,
       };
       recordedAction = 'APPROVED';
     } else if (action === 'REJECT') {
       updateData = {
-        logStatus: 'REJECTED'
+        logStatus: 'REJECTED',
+        resolvedById: actorId,
       };
       recordedAction = 'REJECTED';
     } else if (action === 'LEAVE_AT_GATE') {
       updateData = {
         logStatus: 'LEFT_AT_GATE',
-        checkInTime: new Date()
+        checkInTime: now,
+        resolvedById: actorId,
       };
       recordedAction = 'LEFT_AT_GATE';
     } else {
       throw new HttpError(400, `Invalid action "${action}". Must be "APPROVE", "REJECT", or "LEAVE_AT_GATE".`);
     }
 
-    const updatedLog = await visitorLogRepository.update(logId, {
-      $set: updateData,
-      $push: {
-        actionHistory: {
-          action: recordedAction,
-          actorId: getActorId(actor),
-          occurredAt: new Date(),
-        },
+    const updatedLog = await visitorLogRepository.resolvePendingAtomic(
+      logId,
+      log.orgId,
+      updateData,
+      {
+        action: recordedAction,
+        actorId,
+        occurredAt: now,
       },
-    }, session);
+      session
+    );
+    if (!updatedLog) {
+      throw new HttpError(400, `Visitor log with ID ${logId} is already resolved or not pending.`);
+    }
     visitorLogEvents.emit('walk_in_resolved', updatedLog);
     return updatedLog;
+  }
+
+  /**
+   * Check out all INSIDE logs belonging to a multi-villa walk-in batch in one transaction.
+   */
+  async checkoutBatch(batchId, actor, context = {}, session = null) {
+    assertVisitorPermission(['gate', 'manager'], actor);
+    if (!batchId || typeof batchId !== 'string') {
+      throw new HttpError(400, 'Batch ID is required.');
+    }
+
+    const ownsSession = !session;
+    const txSession = session || (await mongoose.startSession());
+    const updatedLogs = [];
+
+    try {
+      if (ownsSession) txSession.startTransaction();
+
+      const activeLogs = await visitorLogRepository.findActiveLogsByBatchId(
+        context.orgId,
+        batchId,
+        txSession
+      );
+      if (activeLogs.length === 0) {
+        throw new HttpError(404, 'No active visitors found inside for this batch.');
+      }
+
+      const now = new Date();
+      const actorId = getActorId(actor);
+      for (const log of activeLogs) {
+        const updated = await visitorLogRepository.updateLogForCheckout(
+          log._id,
+          now,
+          actorId,
+          { gateName: context.gateName, reason: context.reason },
+          txSession
+        );
+        if (updated) updatedLogs.push(updated);
+      }
+
+      if (ownsSession) await txSession.commitTransaction();
+    } catch (error) {
+      if (ownsSession && txSession.inTransaction()) {
+        await txSession.abortTransaction();
+      }
+      throw error;
+    } finally {
+      if (ownsSession) await txSession.endSession();
+    }
+
+    for (const updatedLog of updatedLogs) {
+      visitorLogEvents.emit('log_checked_out', updatedLog);
+    }
+
+    return {
+      batchId,
+      checkedOutCount: updatedLogs.length,
+      logs: updatedLogs,
+    };
   }
 
   /**

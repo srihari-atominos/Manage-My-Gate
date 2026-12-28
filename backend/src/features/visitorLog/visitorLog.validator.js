@@ -1,5 +1,10 @@
 import { body } from 'express-validator';
 import { isNormalizablePhone, toE164OrSelf } from '../../utils/phone.utils.js';
+import { isAadhaarType, isValidAadhaar, normalizeAadhaar } from '../../utils/aadhaar.utils.js';
+import {
+  MAX_WALK_IN_DESTINATIONS_CEILING,
+  MULTI_VILLA_APPROVAL_MODES,
+} from './visitorLog.walkInSettings.js';
 
 export const preApprovedEntryRules = [
   body('passId')
@@ -42,10 +47,38 @@ export const walkInRequestRules = [
     .withMessage('Guard ID must be a valid Mongo ID'),
 
   body('residentId')
-    .notEmpty()
-    .withMessage('Resident ID is required')
+    .optional()
     .isMongoId()
     .withMessage('Resident ID must be a valid Mongo ID'),
+
+  body('villaId')
+    .optional()
+    .isMongoId()
+    .withMessage('Villa ID must be a valid Mongo ID'),
+
+  body('destinations')
+    .optional()
+    .isArray({ min: 1, max: MAX_WALK_IN_DESTINATIONS_CEILING })
+    .withMessage(`Destinations must contain between 1 and ${MAX_WALK_IN_DESTINATIONS_CEILING} entries`),
+
+  body('destinations.*.villaId')
+    .optional()
+    .isMongoId()
+    .withMessage('Each destination villaId must be a valid Mongo ID'),
+
+  body('destinations.*.residentId')
+    .optional()
+    .isMongoId()
+    .withMessage('Each destination residentId must be a valid Mongo ID'),
+
+  body('destinations').custom((_, { req }) => {
+    const hasSingle = Boolean(req.body?.residentId || req.body?.villaId);
+    const hasMulti = Array.isArray(req.body?.destinations) && req.body.destinations.length > 0;
+    if (!hasSingle && !hasMulti) {
+      throw new Error('At least one destination villa or resident host is required');
+    }
+    return true;
+  }),
 
   body('gateName')
     .optional()
@@ -70,11 +103,31 @@ export const walkInRequestRules = [
     .withMessage('Visitor phone must be a valid phone number')
     .customSanitizer(toE164OrSelf),
 
+  body('snapshot.idProofType')
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage('ID proof type must be a string')
+    .trim(),
+
   body('snapshot.idProofNumber')
-    .optional()
+    .optional({ checkFalsy: true })
     .isString()
     .withMessage('ID proof number must be a string')
-    .trim(),
+    .trim()
+    .custom((value, { req }) => {
+      const idType = req.body?.snapshot?.idProofType;
+      const shouldValidateAsAadhaar = isAadhaarType(idType) && (Boolean(idType) || /^[\d\s-]+$/.test(String(value).trim()));
+      if (shouldValidateAsAadhaar && !isValidAadhaar(value)) {
+        throw new Error('Aadhaar number must contain exactly 12 digits');
+      }
+      return true;
+    })
+    .customSanitizer((value, { req }) => {
+      const idType = req.body?.snapshot?.idProofType;
+      return isAadhaarType(idType) && isValidAadhaar(value)
+        ? normalizeAadhaar(value)
+        : String(value).trim();
+    }),
 
   body('snapshot.vehicleNumber')
     .optional()
@@ -120,3 +173,17 @@ export const overstaySettingsRules = ['DELIVERY', 'CAB', 'GUEST', 'ADMIN_GUEST',
     .isInt({ min: 1, max: 1440 })
     .withMessage(`${key} must be a whole number of minutes between 1 and 1440`)
 );
+
+export const walkInSettingsRules = [
+  body('maxDestinations')
+    .optional()
+    .isInt({ min: 1, max: MAX_WALK_IN_DESTINATIONS_CEILING })
+    .withMessage(`maxDestinations must be a whole number between 1 and ${MAX_WALK_IN_DESTINATIONS_CEILING}`),
+
+  body('multiVillaApprovalMode')
+    .optional()
+    .isIn(MULTI_VILLA_APPROVAL_MODES)
+    .withMessage(`multiVillaApprovalMode must be one of: ${MULTI_VILLA_APPROVAL_MODES.join(', ')}`),
+];
+
+export const batchCheckoutRules = checkoutRules;

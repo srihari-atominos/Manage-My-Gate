@@ -17,7 +17,7 @@ const FEATURE_GROUPS = Object.freeze({
   notices: ['notices', 'polls'],
 });
 /** Always granted to the community admin role, whatever features are selected. */
-const CORE_ADMIN_FEATURES = Object.freeze(['users', 'roles', 'villas', 'workspaces']);
+const CORE_ADMIN_FEATURES = Object.freeze(['users', 'roles', 'villas', 'workspaces', 'directory']);
 
 export const expandFeatureKeys = (keys = []) =>
   new Set([...CORE_ADMIN_FEATURES, ...keys.flatMap((k) => FEATURE_GROUPS[k] || [k])]);
@@ -457,6 +457,20 @@ export class OrganizationService {
       throw new HttpError(409, 'Organization name already exists.');
     }
     return await organizationRepository.updateName(id, trimmedName, session);
+  }
+
+  async getWalkInSettings(orgId, session = null) {
+    if (!orgId) {
+      throw new HttpError(400, 'Organization ID is required.');
+    }
+    return await organizationRepository.findWalkInSettings(orgId, session);
+  }
+
+  async updateWalkInSettings(orgId, changes, session = null) {
+    if (!orgId) {
+      throw new HttpError(400, 'Organization ID is required.');
+    }
+    return await organizationRepository.updateWalkInSettings(orgId, changes, session);
   }
 
   async getOrganizationDetails(orgId) {

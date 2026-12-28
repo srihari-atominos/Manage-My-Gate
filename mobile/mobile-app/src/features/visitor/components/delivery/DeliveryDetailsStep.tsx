@@ -13,6 +13,7 @@ export interface DeliveryDetailsData {
   packageCount: string;
   deliveryAction: 'DOORSTEP' | 'LEAVE_AT_GATE';
   instructions: string;
+  aadhaarNumber?: string;
 }
 
 export interface DeliveryDetailsStepProps {

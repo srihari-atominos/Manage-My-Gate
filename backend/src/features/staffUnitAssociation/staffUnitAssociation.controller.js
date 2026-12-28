@@ -55,7 +55,12 @@ class StaffUnitAssociationController {
         req.body,
         isAdmin
       );
-      res.success(association, 'Staff member associated with unit successfully', 201);
+      const count = Array.isArray(association?.associations) ? association.associations.length : 1;
+      const message =
+        count > 1
+          ? `Staff member associated with ${count} units successfully`
+          : 'Staff member associated with unit successfully';
+      res.success(association, message, 201);
     } catch (error) {
       next(error);
     }
@@ -139,13 +144,16 @@ class StaffUnitAssociationController {
   async checkConflict(req, res, next) {
     try {
       const orgId = req.tenant.orgId;
-      const { technicianId, accessSchedule, excludeVillaId } = req.body;
+      const { technicianId, accessSchedule, excludeVillaId, excludeVillaIds } = req.body;
+      const excludeList = Array.isArray(excludeVillaIds) && excludeVillaIds.length > 0
+        ? excludeVillaIds
+        : excludeVillaId || null;
 
       const result = await staffUnitAssociationService.checkScheduleConflict(
         technicianId,
         orgId,
         accessSchedule,
-        excludeVillaId
+        excludeList
       );
       res.success(result, 'Schedule conflict check performed successfully');
     } catch (error) {

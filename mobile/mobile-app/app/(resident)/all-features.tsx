@@ -1,5 +1,5 @@
 import { goBackToPrevious } from '@/src/utils/navTrail';
-import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, Pressable, useWindowDimensions, Platform } from 'react-native';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { useTabletLayout, getTileGrid } from '@/src/hooks/useTabletLayout';
@@ -52,6 +52,7 @@ const CATEGORY_META: Record<string, { icon: string; subKey: string; subtitle: st
   financial_billing: { icon: 'CreditCard', subKey: 'cat_billing_sub', subtitle: 'Dues, Invoices & Accounts', color: '#0D9488', bgColor: 'bg-teal-50', darkBgColor: 'bg-teal-950/40' },
   staff_management: { icon: 'Users', subKey: 'cat_staff_sub', subtitle: 'Registry, Duty & Household Passes', color: '#2563EB', bgColor: 'bg-blue-50', darkBgColor: 'bg-blue-950/40' },
   administration_security: { icon: 'UserRoundCog', subKey: 'cat_admin_sub', subtitle: 'Staff, RBAC & Settings', color: '#D97706', bgColor: 'bg-amber-50', darkBgColor: 'bg-amber-950/40' },
+  community_directory: { icon: 'ContactRound', subKey: 'cat_directory_sub', subtitle: 'Neighbors & Community Notes', color: '#2563EB', bgColor: 'bg-blue-50', darkBgColor: 'bg-blue-950/40' },
 };
 
 const DEFAULT_CATEGORY_META = {
@@ -163,7 +164,6 @@ export default function AllFeaturesScreen() {
   }, [accessibleCategories, selectedCategoryKey]);
 
   // Standard Back Button Handler: Navigates back to previous page
-  const closedOnPressInRef = useRef(false);
   const handleBackPress = useCallback(() => {
     if (goBackToPrevious(router as any)) return true;
     if (router.canGoBack()) {
@@ -192,7 +192,7 @@ export default function AllFeaturesScreen() {
       return;
     }
     if (tileId === 'billing_dashboard') {
-      router.navigate('/(resident)/billing' as any);
+      router.navigate('/(resident)/admin/billing' as any);
       return;
     }
     if (tileId === 'billing_action_center') {
@@ -264,18 +264,7 @@ export default function AllFeaturesScreen() {
         style={{ paddingTop: Math.max(insets.top, 12) + 4 }}>
       <View pointerEvents="box-none" className="flex-row items-center gap-3">
         <PressableScale
-          // Goes back on touch-down, like the bottom bar, so it feels instant.
-          onPressIn={() => {
-            closedOnPressInRef.current = true;
-            handleBackPress();
-          }}
-          onPress={() => {
-            if (closedOnPressInRef.current) {
-              closedOnPressInRef.current = false;
-              return;
-            }
-            handleBackPress();
-          }}
+          onPress={handleBackPress}
           scaleTo={0.88}
           hitSlop={6}
           accessibilityRole="button"

@@ -15,6 +15,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { resolveProviderOptions, getAllowedDeliveryDropOffs } from '../../utils/configuredProviders';
 import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
+import { AadhaarNumberInput } from '../shared/AadhaarNumberInput';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface DeliveryUnifiedPassStepProps {
@@ -238,6 +239,16 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
           }
           placeholder="e.g. Leave package with guard or ring doorbell"
           leftIcon={<DoorOpen size={16} className="text-muted-foreground" />}
+        />
+
+        {/* Delivery Agent Aadhaar Number (Optional) */}
+        <AadhaarNumberInput
+          label={t('delivery_aadhaar_optional', 'Agent Aadhaar Number (Optional)')}
+          value={detailsData.aadhaarNumber || ''}
+          onChangeText={(aadhaarNumber) =>
+            onDetailsChange({ ...detailsData, aadhaarNumber })
+          }
+          helperText={t('aadhaar_optional_helper', 'Optional 12-digit ID for gate verification & blacklist check')}
         />
       </View>
 

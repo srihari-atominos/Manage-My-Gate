@@ -14,6 +14,7 @@ export interface CabVehicleData {
   vehicleNo: string;
   vehicleType: 'CAB' | 'AUTO' | 'BIKE';
   driverPhone?: string;
+  aadhaarNumber?: string;
 }
 
 export interface CabVehicleStepProps {

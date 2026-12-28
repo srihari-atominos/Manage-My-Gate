@@ -16,6 +16,9 @@ import { shareQrImage } from '@/src/utils/qrPngGenerator';
 import { useVisitorPass } from '../hooks/useVisitorPass';
 import { type VisitorPhotoFile, VisitorPhotoCapture } from './guard/VisitorPhotoCapture';
 import { useVisitorFace } from '../hooks/useVisitorFace';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { checkIsAdmin } from '@/src/utils/rbac';
+import { formatAadhaarDisplay } from '@/src/utils/aadhaar';
 
 export interface VisitorPassDetailsModalProps {
   visible: boolean;
@@ -59,6 +62,8 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
 
   const { revokePass } = useVisitorPass();
   const { colors } = useTheme();
+  const { user } = useAuth();
+  const canViewFullAadhaar = checkIsAdmin(user);
   const {
     status: faceStatus,
     loadingStatus: loadingFaceStatus,
@@ -92,6 +97,11 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   const visitorDetails = (pass as any).visitorDetails || (pass as any).rawPass?.visitorDetails || {};
   const visitorName = pass.visitorName || visitorDetails.name || 'Guest';
   const phone = pass.phone || visitorDetails.phone || '';
+  const idProofType = visitorDetails.idProofType || (pass as any).idProofType || '';
+  const rawIdProofNumber = visitorDetails.idProofNumber || (pass as any).idProofNumber || '';
+  const displayIdProofNumber = rawIdProofNumber
+    ? formatAadhaarDisplay(rawIdProofNumber, { canViewFull: canViewFullAadhaar })
+    : '';
 
   // Generate official Nahom Barcode image URL
   const passIdVal = pass._id || (pass as any).id || '';
@@ -365,6 +375,13 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           <DetailRow label="Invitation Type" value={passTypeMeta.label} />
           <DetailRow label="Visitor Name" value={visitorName} />
           <DetailRow label="Phone Number" value={phone || 'Not provided'} />
+          {displayIdProofNumber ? (
+            <DetailRow
+              label={idProofType || 'Aadhaar Number'}
+              value={displayIdProofNumber}
+              copyable={canViewFullAadhaar}
+            />
+          ) : null}
           {destination ? <DetailRow label="Destination Unit" value={destination} /> : null}
           {vehicleNo ? <DetailRow label="Vehicle Plate No" value={vehicleNo} /> : null}
           {provider ? <DetailRow label="Service / Provider" value={provider} /> : null}

@@ -10,6 +10,7 @@ import ActiveInvitesTable from '../components/ActiveInvitesTable.jsx'
 import WalkInApprovalList from '../components/WalkInApprovalList.jsx'
 import VisitorLogsTable from '../components/VisitorLogsTable.jsx'
 import BlacklistSettings from '../components/BlacklistSettings.jsx'
+import WalkInSettingsPanel from '../components/WalkInSettingsPanel.jsx'
 import InvitationSuccessModal from '../components/InvitationSuccessModal.jsx'
 
 import Button from '../../../components/common/Button'
@@ -102,6 +103,11 @@ export const AdminVisitorManagementViews = () => {
     activeOrgId,
     generatedPass,
     setGeneratedPass,
+    walkInSettings,
+    walkInSettingsStatus,
+    walkInSettingsSaving,
+    walkInSettingsError,
+    handleSaveWalkInSettings,
   } = useAdminVisitorManagement()
 
   const currentUser = useSelector((state) => state.auth?.user)
@@ -496,6 +502,23 @@ export const AdminVisitorManagementViews = () => {
               transition={{ duration: 0.3 }}
             >
               <BlacklistSettings blacklist={blacklist} setBlacklist={setBlacklist} />
+            </motion.div>
+          )}
+
+          {/* ── WALK-IN SETTINGS TAB ─────────────────────────────────── */}
+          {shownTab === 'settings' && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <WalkInSettingsPanel
+                settings={walkInSettings}
+                loading={walkInSettingsStatus === 'loading'}
+                saving={walkInSettingsSaving}
+                error={walkInSettingsError}
+                onSave={handleSaveWalkInSettings}
+              />
             </motion.div>
           )}
         </div>

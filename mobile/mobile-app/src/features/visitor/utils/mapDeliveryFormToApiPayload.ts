@@ -2,6 +2,7 @@ import { DeliveryDetailsData } from '../components/delivery/DeliveryDetailsStep'
 import { DeliveryValidityData } from '../components/delivery/DeliveryValidityStep';
 import { UserAuthContext } from './mapGuestFormToApiPayload';
 import { toLocalDateKey } from './localDate';
+import { normalizeAadhaar } from '@/src/utils/aadhaar';
 
 export interface ApiDeliveryVisitorPassPayload {
   orgId?: string;
@@ -12,6 +13,8 @@ export interface ApiDeliveryVisitorPassPayload {
   isPrivate: boolean;
   visitorDetails: {
     name: string;
+    idProofType?: string;
+    idProofNumber?: string;
   };
   deliveryDetails: {
     partner: string;
@@ -113,11 +116,13 @@ export const mapDeliveryFormToApiPayload = (
     ? `Recurring Delivery Pre-Approval via ${partnerName} (${(allowedDays || []).length} Days/wk)`
     : `${orderRef} (${packageCount} Pkg) | ${actionLabel}`;
 
+  const normalizedAadhaar = details.aadhaarNumber ? normalizeAadhaar(details.aadhaarNumber) : '';
   const payload: ApiDeliveryVisitorPassPayload = {
     passType: 'DELIVERY',
     isPrivate: isLeaveAtGate,
     visitorDetails: {
       name: visitorName,
+      ...(normalizedAadhaar ? { idProofType: 'Aadhaar Card', idProofNumber: normalizedAadhaar } : {}),
     },
     deliveryDetails: {
       partner: partnerName,

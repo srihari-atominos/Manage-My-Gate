@@ -1,5 +1,6 @@
 import { body } from 'express-validator';
 import { isNormalizablePhone, toE164OrSelf } from '../../utils/phone.utils.js';
+import { isAadhaarType, isValidAadhaar, normalizeAadhaar } from '../../utils/aadhaar.utils.js';
 
 export const createPassRules = [
   body('orgId')
@@ -59,6 +60,33 @@ export const createPassRules = [
     .withMessage('Guest phone must be a valid phone number')
     .customSanitizer(toE164OrSelf),
 
+  body('groupGuests.*.idProofType')
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage('Guest ID proof type must be a string')
+    .trim(),
+
+  body('groupGuests.*.idProofNumber')
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage('Guest ID proof number must be a string')
+    .trim()
+    .custom((value, { req, path }) => {
+      const match = path.match(/^groupGuests\[(\d+)\]/);
+      const idx = match ? Number(match[1]) : -1;
+      const guestType = idx >= 0 ? req.body?.groupGuests?.[idx]?.idProofType : undefined;
+      if (isAadhaarType(guestType) && !isValidAadhaar(value)) {
+        throw new Error('Aadhaar number must contain exactly 12 digits');
+      }
+      return true;
+    })
+    .customSanitizer((value, { req, path }) => {
+      const match = path.match(/^groupGuests\[(\d+)\]/);
+      const idx = match ? Number(match[1]) : -1;
+      const guestType = idx >= 0 ? req.body?.groupGuests?.[idx]?.idProofType : undefined;
+      return isAadhaarType(guestType) ? normalizeAadhaar(value) : String(value).trim();
+    }),
+
   body('visitorDetails.name')
     .optional()
     .isString()
@@ -83,16 +111,25 @@ export const createPassRules = [
     .customSanitizer(toE164OrSelf),
 
   body('visitorDetails.idProofType')
-    .optional()
+    .optional({ checkFalsy: true })
     .isString()
     .withMessage('ID proof type must be a string')
     .trim(),
 
   body('visitorDetails.idProofNumber')
-    .optional()
+    .optional({ checkFalsy: true })
     .isString()
     .withMessage('ID proof number must be a string')
-    .trim(),
+    .trim()
+    .custom((value, { req }) => {
+      if (isAadhaarType(req.body?.visitorDetails?.idProofType) && !isValidAadhaar(value)) {
+        throw new Error('Aadhaar number must contain exactly 12 digits');
+      }
+      return true;
+    })
+    .customSanitizer((value, { req }) =>
+      isAadhaarType(req.body?.visitorDetails?.idProofType) ? normalizeAadhaar(value) : String(value).trim()
+    ),
 
   body('vehicleDetails.vendor')
     .optional()

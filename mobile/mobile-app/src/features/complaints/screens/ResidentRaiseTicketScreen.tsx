@@ -39,6 +39,7 @@ import { isRetryableSendError, queueComplaint } from '../services/complaintOffli
 import { getNetworkStatus } from '@/src/services/networkStatus';
 import * as Crypto from 'expo-crypto';
 import { useTranslation } from '@/src/utils/i18n';
+import { useFormErrorFocus } from '@/src/hooks/useFormErrorFocus';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface PhotoAttachment {
@@ -163,6 +164,8 @@ export function ResidentRaiseTicketScreen() {
 
   const [customCategory, setCustomCategory] = useState('');
   const [title, setTitle] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ title?: string; customCategory?: string }>({});
+  const { scrollViewRef, setFieldRef, setInputRef, focusFirstError } = useFormErrorFocus();
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'Low' | 'Medium' | 'High' | 'Critical'>('Medium');
   const [preferredVisitDate, setPreferredVisitDate] = useState<Date | null>(null);
@@ -359,14 +362,19 @@ export function ResidentRaiseTicketScreen() {
 
   const handleNextStep = () => {
     if (step === 1) {
-      if (!title.trim()) {
-        Alert.alert('Required Field', 'Please enter an Issue Title / Subject.');
-        return;
-      }
+      const nextErrors: { title?: string; customCategory?: string } = {};
       if (category === 'Others' && !customCategory.trim()) {
-        Alert.alert('Required Field', 'Please specify your custom category.');
+        nextErrors.customCategory = 'Please specify your custom category.';
+      }
+      if (!title.trim()) {
+        nextErrors.title = 'Please enter an Issue Title / Subject.';
+      }
+      if (Object.keys(nextErrors).length > 0) {
+        setFieldErrors(nextErrors);
+        focusFirstError(nextErrors, ['customCategory', 'title']);
         return;
       }
+      setFieldErrors({});
     }
 
     if (step < 3) {
@@ -653,6 +661,7 @@ export function ResidentRaiseTicketScreen() {
 
         {/* MAIN FORM SCROLL AREA */}
         <KeyboardAwareScrollView {...screenScrollProps}
+          ref={scrollViewRef}
           extraScrollHeight={56}
           className="flex-1 px-4 tablet:px-6 py-2"
           keyboardShouldPersistTaps="handled"
@@ -684,21 +693,37 @@ export function ResidentRaiseTicketScreen() {
 
               {/* Custom Category Input if 'Others' */}
               {category === 'Others' && (
-                <TextInput
-                  label="Specify Custom Category *"
-                  placeholder="e.g. Pest Control, Roofing, Intercom"
-                  value={customCategory}
-                  onChangeText={setCustomCategory}
-                />
+                <View ref={setFieldRef('customCategory')} collapsable={false}>
+                  <TextInput
+                    ref={setInputRef('customCategory')}
+                    label="Specify Custom Category *"
+                    placeholder="e.g. Pest Control, Roofing, Intercom"
+                    value={customCategory}
+                    onChangeText={(text) => {
+                      setCustomCategory(text);
+                      if (fieldErrors.customCategory) {
+                        setFieldErrors((prev) => ({ ...prev, customCategory: undefined }));
+                      }
+                    }}
+                    error={fieldErrors.customCategory}
+                  />
+                </View>
               )}
 
               {/* 2. Issue Title / Subject */}
-              <View>
+              <View ref={setFieldRef('title')} collapsable={false}>
                 <TextInput
+                  ref={setInputRef('title')}
                   label="Issue Title / Subject *"
                   placeholder="e.g. Water leak under kitchen sink"
                   value={title}
-                  onChangeText={setTitle}
+                  onChangeText={(text) => {
+                    setTitle(text);
+                    if (fieldErrors.title) {
+                      setFieldErrors((prev) => ({ ...prev, title: undefined }));
+                    }
+                  }}
+                  error={fieldErrors.title}
                 />
 
                 {/* SUGGESTED ISSUE CHIPS BELOW INPUT */}

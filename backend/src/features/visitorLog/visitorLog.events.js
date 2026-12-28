@@ -11,22 +11,29 @@ const visitorLogEvents = new VisitorLogEvents();
 visitorLogEvents.on('walk_in_pending', (log) => {
   logger.info(`Visitor log event bus triggered: walk_in_pending for log ID ${log._id}`);
   dispatchWalkInPending(log);
-  
-  // Create a DB notification for the resident to alert them via UI headers/inbox
+
   if (log.residentId) {
+    const recipientId = String(log.residentId?._id || log.residentId);
     const logIdStr = log._id ? log._id.toString() : '';
+    const villaLabel = log.villaLabel || (log.villaId?.unitNumber ? `Villa ${log.villaId.unitNumber}` : '');
+    const forVilla = villaLabel ? ` for ${villaLabel}` : '';
+
     notificationService.createNotification({
-      recipientId: log.residentId,
+      recipientId,
       orgId: log.orgId || null,
       senderId: log.guardId,
       title: 'Gate Approval Required',
-      body: `Visitor "${log.snapshot?.visitorName || 'Walk-in'}" is waiting at the gate.`,
+      body: `Visitor "${log.snapshot?.visitorName || 'Walk-in'}" is waiting at the gate${forVilla}.`,
       actionUrl: '#/visitor-management?tab=walkin',
       type: 'WARNING',
+      dedupKey: `walk-in-pending:${logIdStr}:${recipientId}`,
       metadata: {
         logId: logIdStr,
         visitorLogId: logIdStr,
         entityId: logIdStr,
+        batchId: log.batchId || null,
+        villaId: log.villaId ? String(log.villaId?._id || log.villaId) : null,
+        villaLabel: villaLabel || null,
         type: 'VISITOR_REQUEST',
         visitorName: log.snapshot?.visitorName || 'Walk-in',
         phone: log.snapshot?.phone || '',
@@ -42,7 +49,7 @@ visitorLogEvents.on('walk_in_pending', (log) => {
         priority: 'high',
       },
     }).catch((err) => {
-      logger.error(`Failed to create VMS notification for resident ${log.residentId}:`, err);
+      logger.error(`Failed to create VMS notification for resident ${recipientId}:`, err);
     });
   }
 });
@@ -56,21 +63,24 @@ visitorLogEvents.on('walk_in_resolved', (log) => {
     const isApproved = log.logStatus === 'INSIDE';
     const isLeftAtGate = log.logStatus === 'LEFT_AT_GATE';
     const logIdStr = log._id ? log._id.toString() : '';
+    const resolvedById = log.resolvedById?._id || log.resolvedById || log.residentId?._id || log.residentId;
+    const resolvedByName = log.resolvedById?.name || log.resolvedById?.username || 'host';
+    const villaLabel = log.villaId?.unitNumber ? ` (${`Villa ${log.villaId.unitNumber}`})` : '';
 
     let notifTitle = isApproved ? 'Walk-in Entry Approved' : 'Walk-in Entry Denied';
-    let notifBody = `Walk-in request for visitor "${log.snapshot?.visitorName || 'Walk-in'}" has been ${isApproved ? 'approved' : 'denied'} by host.`;
+    let notifBody = `Walk-in request for visitor "${log.snapshot?.visitorName || 'Walk-in'}"${villaLabel} has been ${isApproved ? 'approved' : 'denied'} by ${resolvedByName}.`;
     let notifType = isApproved ? 'SUCCESS' : 'ERROR';
 
     if (isLeftAtGate) {
       notifTitle = 'Parcel Deposit Approved: Leave at Gate';
-      notifBody = `Host authorized visitor "${log.snapshot?.visitorName || 'Delivery'}" to leave package in parcel drop box.`;
+      notifBody = `${resolvedByName} authorized visitor "${log.snapshot?.visitorName || 'Delivery'}"${villaLabel} to leave package in parcel drop box.`;
       notifType = 'INFO';
     }
 
     notificationService.createNotification({
       recipientId: log.guardId,
       orgId: log.orgId || null,
-      senderId: log.residentId,
+      senderId: resolvedById,
       title: notifTitle,
       body: notifBody,
       actionUrl: '#/visitor-management?tab=live',
@@ -79,6 +89,8 @@ visitorLogEvents.on('walk_in_resolved', (log) => {
         logId: logIdStr,
         visitorLogId: logIdStr,
         entityId: logIdStr,
+        batchId: log.batchId || null,
+        resolvedByName,
         type: 'VISITOR_RESOLVED',
         visitorName: log.snapshot?.visitorName || 'Walk-in',
         status: log.logStatus,

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import FeatureTabs from '../../../components/common/FeatureTabs'
 import Glyph from '../../../components/common/Glyph'
+import { formatAadhaarInput } from '../../../utils/aadhaar'
 
 export const InvitationForm = ({
   inviteMethod,
@@ -211,6 +212,22 @@ export const InvitationForm = ({
                 className="form-control"
                 value={formData.eventDate || ''}
                 onChange={(e) => handleInputChange('eventDate', e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Organizer Aadhaar Number (Optional)</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={14}
+                className="form-control"
+                placeholder="1234 5678 9012"
+                value={formatAadhaarInput(formData.idProof || '')}
+                onChange={(e) => {
+                  handleInputChange('idProofType', 'Aadhaar Card')
+                  handleInputChange('idProof', formatAadhaarInput(e.target.value))
+                }}
               />
             </div>
 
@@ -660,6 +677,26 @@ export const InvitationForm = ({
                 </div>
               </>
             )}
+
+            <div className="form-group">
+              <label className="form-label">
+                {formData.cabCategory === 'cab'
+                  ? 'Driver Aadhaar Number (Optional)'
+                  : 'Agent Aadhaar Number (Optional)'}
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={14}
+                className="form-control"
+                placeholder="1234 5678 9012"
+                value={formatAadhaarInput(formData.idProof || '')}
+                onChange={(e) => {
+                  handleInputChange('idProofType', 'Aadhaar Card')
+                  handleInputChange('idProof', formatAadhaarInput(e.target.value))
+                }}
+              />
+            </div>
           </>
         )}
 

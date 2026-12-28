@@ -16,6 +16,7 @@ import { prepareImageForUpload } from '@/src/utils/imageUpload';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
+import { useFormErrorFocus } from '@/src/hooks/useFormErrorFocus';
 export interface BasicFacilityInfoData {
   name: string;
   code: string;
@@ -30,13 +31,22 @@ export interface BasicFacilityInfoStepProps {
   data: BasicFacilityInfoData;
   onChange: (data: BasicFacilityInfoData) => void;
   errors?: Partial<Record<keyof BasicFacilityInfoData, string>>;
+  errorFocusTrigger?: number;
 }
 
 export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
   data,
   onChange,
   errors = {},
+  errorFocusTrigger = 0,
 }) => {
+  const { scrollViewRef, setFieldRef, setInputRef, focusFirstError } = useFormErrorFocus();
+
+  React.useEffect(() => {
+    if (errorFocusTrigger > 0) {
+      focusFirstError(errors as Record<string, unknown>, ['name', 'category', 'location']);
+    }
+  }, [errorFocusTrigger]);
   // A photo is uploaded as soon as it is picked; only the returned server URL is stored in the form.
   // Saving the picker's own uri (file://, content://, blob:) would show the photo on this device only.
   const [previewUri, setPreviewUri] = React.useState<string | null>(null);
@@ -148,6 +158,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
 
   return (
     <KeyboardAwareScrollView {...screenScrollProps}
+      ref={scrollViewRef}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -168,8 +179,9 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           General Specifications
         </Text>
 
-        <View className="gap-1">
+        <View ref={setFieldRef('name')} collapsable={false} className="gap-1">
           <TextInput
+            ref={setInputRef('name')}
             label="Amenity Facility Name *"
             placeholder="e.g. Olympic Swimming Pool, Tennis Court #1"
             value={data.name}
@@ -179,7 +191,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
         </View>
 
         <View className="flex-row gap-3">
-          <View className="flex-1">
+          <View ref={setFieldRef('category')} collapsable={false} className="flex-1">
             <DropdownSelect
               label="Category Tag"
               options={SECONDARY_CATEGORIES}
@@ -197,13 +209,16 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           </View>
         </View>
 
-        <TextInput
-          label="Location / Zone *"
-          placeholder="e.g. Clubhouse West Wing, Block B"
-          value={data.location}
-          onChangeText={(val) => updateField('location', val)}
-          error={errors.location}
-        />
+        <View ref={setFieldRef('location')} collapsable={false}>
+          <TextInput
+            ref={setInputRef('location')}
+            label="Location / Zone *"
+            placeholder="e.g. Clubhouse West Wing, Block B"
+            value={data.location}
+            onChangeText={(val) => updateField('location', val)}
+            error={errors.location}
+          />
+        </View>
 
         <TextInput
           label="Description & House Rules (Optional)"

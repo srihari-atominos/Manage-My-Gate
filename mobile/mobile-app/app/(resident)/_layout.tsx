@@ -25,7 +25,6 @@ export default function ResidentLayout() {
     <Stack screenOptions={{ headerShown: false, freezeOnBlur: true, ...premiumScreenTransition }}>
       <Stack.Screen name="index" options={{ ...instantTransition }} />
       <Stack.Screen name="dashboard" options={{ ...instantTransition }} />
-      <Stack.Screen name="showcase" />
       <Stack.Screen name="all-features" options={{ ...instantTransition }} />
       <Stack.Screen name="admin" />
       <Stack.Screen name="staff" />

@@ -235,38 +235,40 @@ export const StaffDirectoryScreen: React.FC = () => {
       </View>
 
       {/* Metrics Row: Total Staff, On-Site, Active, Vendors */}
-      <EnterView index={1} className="flex-row items-stretch gap-2 px-4 py-2">
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
-            {metrics.total}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_total', 'Total Staff')}
-          </Text>
-        </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
-            {onSiteCount}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_on_site', 'On-Site')}
-          </Text>
-        </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-info" numberOfLines={1}>
-            {metrics.active}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_active', 'Active')}
-          </Text>
-        </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
-          <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
-            {metrics.vendor}
-          </Text>
-          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-            {t('staff_dir_vendors', 'Vendors')}
-          </Text>
+      <EnterView index={1}>
+        <View className="flex-row items-stretch gap-2 px-4 py-2">
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
+            <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
+              {metrics.total}
+            </Text>
+            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              {t('staff_dir_total', 'Total Staff')}
+            </Text>
+          </View>
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
+            <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
+              {onSiteCount}
+            </Text>
+            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              {t('staff_dir_on_site', 'On-Site')}
+            </Text>
+          </View>
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
+            <Text className="text-xl font-extrabold tracking-tight text-info" numberOfLines={1}>
+              {metrics.active}
+            </Text>
+            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              {t('staff_dir_active', 'Active')}
+            </Text>
+          </View>
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
+            <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
+              {metrics.vendor}
+            </Text>
+            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              {t('staff_dir_vendors', 'Vendors')}
+            </Text>
+          </View>
         </View>
       </EnterView>
 
@@ -279,8 +281,7 @@ export const StaffDirectoryScreen: React.FC = () => {
         columnWrapperStyle={listColumns > 1 ? { gap: 12 } : undefined}
         data={staffList}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="px-4 pt-2 pb-32"
-        contentContainerStyle={{ paddingBottom: 128 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 128 }}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={10}
         maxToRenderPerBatch={10}

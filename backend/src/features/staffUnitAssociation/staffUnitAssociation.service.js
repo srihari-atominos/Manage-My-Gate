@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import staffUnitAssociationRepository from './staffUnitAssociation.repository.js';
 import staffUnitAssociationEvents from './staffUnitAssociation.events.js';
 import villaService from '../villa/villa.services.js';
@@ -163,23 +164,39 @@ class StaffUnitAssociationService {
   }
 
   /**
-   * Associates an existing active staff member with an authorized unit.
+   * Associates an existing active staff member with one or more authorized units.
+   * Accepts legacy `villaId` (returns 1 doc) or `villaIds[]` (returns `{ count, associations }` when > 1).
    */
   async createAssociation(userId, orgId, data, isAdmin = false, session = null) {
-    const targetVillaId = String(data.villaId);
+    const rawVillaIds =
+      Array.isArray(data.villaIds) && data.villaIds.length > 0
+        ? data.villaIds
+        : data.villaId
+        ? [data.villaId]
+        : [];
+    const targetVillaIds = [...new Set(rawVillaIds.filter(Boolean).map(String))];
 
-    // 1. Authorize unit access
+    if (targetVillaIds.length === 0) {
+      throw new HttpError(400, 'At least one Villa / Unit ID is required.');
+    }
+
+    // 1. Authorize access for every selected unit upfront
     if (!isAdmin) {
       const { unitIds } = await this.resolveUserAuthorizedUnitIds(userId, orgId, isAdmin);
-      if (!unitIds.includes(targetVillaId)) {
+      const unauthorized = targetVillaIds.find((id) => !unitIds.includes(id));
+      if (unauthorized) {
         throw new HttpError(403, 'Forbidden. You are not authorized to associate staff with this unit.');
       }
     }
 
-    // 2. Validate unit exists in this organization and is active
-    const villa = await villaService.getUnitById(targetVillaId, orgId, session);
-    if (!villa || String(villa.orgId) !== String(orgId) || villa.status === 'Inactive') {
-      throw new HttpError(404, 'Unit not found in this community.');
+    // 2. Validate every unit exists in this organization and is active
+    const villasById = new Map();
+    for (const targetVillaId of targetVillaIds) {
+      const villa = await villaService.getUnitById(targetVillaId, orgId, session);
+      if (!villa || String(villa.orgId) !== String(orgId) || villa.status === 'Inactive') {
+        throw new HttpError(404, 'Unit not found in this community.');
+      }
+      villasById.set(targetVillaId, villa);
     }
 
     // 3. Validate staff exists in this organization and is active
@@ -199,34 +216,37 @@ class StaffUnitAssociationService {
       throw new HttpError(400, 'This staff member is assigned to community work only and cannot be allocated to a unit.');
     }
 
-    // 4. Ensure no duplicate active or pending association exists for this unit + technician
-    const existingActive = await staffUnitAssociationRepository.findActive(
-      orgId,
-      targetVillaId,
-      technician._id,
-      session
-    );
-    if (existingActive) {
-      throw new HttpError(409, 'Staff member is already actively associated with this unit.');
+    // 4. Ensure no duplicate active or pending association exists for any selected unit + technician
+    for (const targetVillaId of targetVillaIds) {
+      const unitLabel = villasById.get(targetVillaId)?.unitNumber || 'this unit';
+      const existingActive = await staffUnitAssociationRepository.findActive(
+        orgId,
+        targetVillaId,
+        technician._id,
+        session
+      );
+      if (existingActive) {
+        throw new HttpError(409, `Staff member is already actively associated with ${unitLabel}.`);
+      }
+
+      const existingPending = await staffUnitAssociationRepository.findPending(
+        orgId,
+        targetVillaId,
+        technician._id,
+        session
+      );
+      if (existingPending) {
+        throw new HttpError(409, `An association request for ${unitLabel} is already awaiting approval from this staff member.`);
+      }
     }
 
-    const existingPending = await staffUnitAssociationRepository.findPending(
-      orgId,
-      targetVillaId,
-      technician._id,
-      session
-    );
-    if (existingPending) {
-      throw new HttpError(409, 'An association request for this unit is already awaiting approval from this staff member.');
-    }
-
-    // 4b. Perform Schedule Conflict Detection across other allocated units
+    // 4b. Perform Schedule Conflict Detection against units OUTSIDE this batch
     if (data.accessSchedule && data.accessSchedule.timeWindow) {
       const conflict = await this.checkScheduleConflict(
         technician._id,
         orgId,
         data.accessSchedule,
-        targetVillaId
+        targetVillaIds
       );
       if (conflict && conflict.hasConflict) {
         throw new HttpError(
@@ -240,34 +260,65 @@ class StaffUnitAssociationService {
     // but staff without a linked login have nobody who could ever accept it, so it would stay Pending forever.
     const initialStatus = isAdmin || !technician.userId ? 'Active' : 'Pending';
 
-    // 5. Create association document
-    const association = await staffUnitAssociationRepository.create(
-      {
+    // 5. Create association documents (transactionally when creating multiple)
+    const ownsSession = !session && targetVillaIds.length > 1;
+    const txSession = ownsSession ? await mongoose.startSession() : session;
+    const createdAssociations = [];
+
+    try {
+      if (ownsSession) txSession.startTransaction();
+
+      for (const targetVillaId of targetVillaIds) {
+        const association = await staffUnitAssociationRepository.create(
+          {
+            orgId,
+            villaId: targetVillaId,
+            technicianId: technician._id,
+            userId: technician.userId || null,
+            associatedBy: userId,
+            status: initialStatus,
+            roleOrTrade: data.roleOrTrade || technician.designation || technician.department || '',
+            accessSchedule: data.accessSchedule || {},
+            notes: data.notes || '',
+          },
+          txSession
+        );
+        createdAssociations.push({ association, targetVillaId });
+      }
+
+      if (ownsSession) await txSession.commitTransaction();
+    } catch (error) {
+      if (ownsSession && txSession.inTransaction()) {
+        await txSession.abortTransaction();
+      }
+      throw error;
+    } finally {
+      if (ownsSession) await txSession.endSession();
+    }
+
+    // 6. Emit domain events strictly post-commit and return populated records
+    const populatedList = [];
+    for (const { association, targetVillaId } of createdAssociations) {
+      staffUnitAssociationEvents.emit('staff_associated_to_unit', {
+        associationId: association._id,
         orgId,
         villaId: targetVillaId,
         technicianId: technician._id,
-        userId: technician.userId || null,
+        technicianUserId: technician.userId || null,
         associatedBy: userId,
         status: initialStatus,
-        roleOrTrade: data.roleOrTrade || technician.designation || technician.department || '',
-        accessSchedule: data.accessSchedule || {},
-        notes: data.notes || '',
-      },
-      session
-    );
+      });
+      const populated = await staffUnitAssociationRepository.findById(association._id, orgId, session);
+      populatedList.push(populated || association);
+    }
 
-    // 6. Emit domain event
-    staffUnitAssociationEvents.emit('staff_associated_to_unit', {
-      associationId: association._id,
-      orgId,
-      villaId: targetVillaId,
-      technicianId: technician._id,
-      technicianUserId: technician.userId || null,
-      associatedBy: userId,
-      status: initialStatus,
-    });
-
-    return await staffUnitAssociationRepository.findById(association._id, orgId, session);
+    if (populatedList.length === 1) {
+      return populatedList[0];
+    }
+    return {
+      count: populatedList.length,
+      associations: populatedList,
+    };
   }
 
   /**
@@ -430,10 +481,16 @@ class StaffUnitAssociationService {
   /**
    * Evaluates if a proposed time window clashes with existing active unit allocations for this staff member.
    */
-  async checkScheduleConflict(technicianId, orgId, proposedSchedule, excludeVillaId = null) {
+  async checkScheduleConflict(technicianId, orgId, proposedSchedule, excludeVillaIds = null) {
     if (!proposedSchedule || !proposedSchedule.timeWindow) {
       return { hasConflict: false };
     }
+
+    const excludedSet = new Set(
+      (Array.isArray(excludeVillaIds) ? excludeVillaIds : excludeVillaIds ? [excludeVillaIds] : [])
+        .filter(Boolean)
+        .map(String)
+    );
 
     const { start: propStart, end: propEnd } = proposedSchedule.timeWindow;
     if (!propStart || !propEnd) {
@@ -465,7 +522,7 @@ class StaffUnitAssociationService {
 
     for (const assoc of activeAssocs) {
       const vId = assoc.villaId?._id ? String(assoc.villaId._id) : String(assoc.villaId);
-      if (excludeVillaId && String(excludeVillaId) === vId) {
+      if (excludedSet.has(vId)) {
         continue;
       }
 
