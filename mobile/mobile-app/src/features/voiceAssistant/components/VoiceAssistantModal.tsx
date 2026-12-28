@@ -33,10 +33,11 @@ import { speechRecognitionService } from '../services/speechRecognitionService';
 import { AiDataConsentModal } from './AiDataConsentModal';
 import { grantAiConsent, hasAiConsent, peekAiConsent } from '../utils/aiConsent';
 import * as Haptics from 'expo-haptics';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { AssistantReveal } from '@/components/ai/AssistantReveal';
 import { BackButton } from '@/components/ui/BackButton';
 
 const VoiceAssistantModalContent: React.FC = () => {
+  const [windowShown, setWindowShown] = useState(false);
   const user = useSelector((state: RootState) => state.auth?.user);
   const isAdmin = checkIsAdmin(user);
   const {
@@ -217,6 +218,7 @@ const VoiceAssistantModalContent: React.FC = () => {
 
   // The assistant stays mounted between opens, so stop any dictation when it is closed.
   useEffect(() => {
+    if (!isModalOpen) setWindowShown(false);
     if (!isModalOpen && dictationActiveRef.current) finishDictation(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isModalOpen]);
@@ -306,15 +308,18 @@ const VoiceAssistantModalContent: React.FC = () => {
       supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={isModalOpen}
       onRequestClose={handleClose}
-      // No native animation: a quick Reanimated fade below shows Nexa almost instantly.
+      // No native animation: AssistantReveal grows Nexa out of the button that opened it.
       animationType="none"
       transparent
       presentationStyle="overFullScreen"
       statusBarTranslucent
       testID="voice-assistant-modal"
-      onShow={checkConsent}
+      onShow={() => {
+        setWindowShown(true);
+        checkConsent();
+      }}
     >
-      <Animated.View entering={FadeIn.duration(140)} style={{ flex: 1, backgroundColor: colors.background }}>
+      <AssistantReveal shown={windowShown} backgroundColor={colors.background}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, backgroundColor: colors.background }}
@@ -609,7 +614,7 @@ const VoiceAssistantModalContent: React.FC = () => {
           </View>
         </View>
       </KeyboardAvoidingView>
-      </Animated.View>
+      </AssistantReveal>
 
       {/* Inside the full-screen modal so it opens on top of the chat, not behind it. */}
       <VoicePersonalitySelectorSheet

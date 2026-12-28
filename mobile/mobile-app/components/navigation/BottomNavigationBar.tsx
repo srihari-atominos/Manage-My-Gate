@@ -49,12 +49,12 @@ const normalizeRoute = (path: string): string => {
 
 type TabItem = MainTab;
 
-/** Dock geometry: every tab is 68 wide x 44 high; the pill is 52 high (44 + 4 padding each side). */
+/** Dock geometry: every tab is 62 wide x 40 high; the pill is 46 high (40 + 3 padding each side). */
 // iPad gets a wider, taller dock (bigger touch targets); uiScale is 1 elsewhere.
 const isPadDock = uiScale > 1;
-const TAB_W = isPadDock ? 104 : 68;
-const TAB_H = isPadDock ? 60 : 44;
-const PILL_PAD = 4;
+const TAB_W = isPadDock ? 96 : 62;
+const TAB_H = isPadDock ? 54 : 40;
+const PILL_PAD = 3;
 const PILL_H = TAB_H + PILL_PAD * 2;
 const DOCK_ICON = isPadDock ? 26 : 20;
 const DOCK_LABEL = isPadDock ? 13 : 10;
@@ -211,6 +211,8 @@ const TabButton = React.memo(function TabButton({
     <Pressable className="active:opacity-70"
       onPress={onPress}
       onPressIn={onPressIn}
+      // Touch area fills the pill's full height, so the shorter tab stays easy to hit.
+      hitSlop={{ top: PILL_PAD, bottom: PILL_PAD }}
       style={{ width: TAB_W, height: TAB_H, alignItems: 'center', justifyContent: 'center', zIndex: 10 }}
       accessibilityRole="tab"
       accessibilityState={{ selected: isActive }}

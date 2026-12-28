@@ -6,14 +6,20 @@
  * instead: a small circle the resident can drag anywhere, which settles
  * against the nearer edge when released and remembers where it was put for
  * the rest of the session. A tap opens the assistant; a drag never does.
+ *
+ * Touching it presses the orb in and lights a glow; letting go pops it and
+ * sends out a ring while the assistant grows from the same spot.
  */
 import React from 'react';
-import { Image, Pressable, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
+  Easing,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
   withSpring,
+  withTiming,
   useReducedMotion,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -22,6 +28,7 @@ import { useSelector } from 'react-redux';
 import { useTheme } from '../../lib/theme/useTheme';
 import { elevation, motion } from '../../lib/theme/tokens';
 import { haptics } from '../../lib/theme/haptics';
+import { setLaunchOrigin } from './launchOrigin';
 import { useAiAssistantLauncher, canUseAiAssistant } from './useAiAssistantLauncher';
 
 /** The assistant's own mark: a glowing orb, supplied as artwork. */
@@ -57,6 +64,11 @@ export const FloatingAiButton: React.FC = () => {
   const x = useSharedValue(lastPosition.x ?? maxX);
   const y = useSharedValue(lastPosition.y ?? maxY);
   const scale = useSharedValue(1);
+  /** 0 at rest, 1 while a finger is down. */
+  const press = useSharedValue(0);
+  const pop = useSharedValue(1);
+  /** 0 to 1 as the ring travels outwards; invisible at both ends. */
+  const ring = useSharedValue(0);
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
   const dragged = useSharedValue(false);
@@ -74,14 +86,31 @@ export const FloatingAiButton: React.FC = () => {
     draggedRef.current = true;
   }, []);
 
+  const pressIn = React.useCallback(() => {
+    draggedRef.current = false;
+    press.value = withSpring(1, motion.spring.snappy);
+  }, [press]);
+  const pressOut = React.useCallback(() => {
+    press.value = withTiming(0, { duration: motion.duration.base });
+  }, [press]);
+
   const open = React.useCallback(() => {
     if (draggedRef.current) {
       draggedRef.current = false;
       return;
     }
     haptics.tap();
+    if (!reduceMotion) {
+      pop.value = withSequence(
+        withTiming(1.18, { duration: motion.duration.fast }),
+        withSpring(1, motion.spring.snappy)
+      );
+      ring.value = 0;
+      ring.value = withTiming(1, { duration: 450, easing: Easing.out(Easing.cubic) });
+    }
+    setLaunchOrigin({ x: x.value + SIZE / 2, y: y.value + SIZE / 2 });
     launch();
-  }, [launch]);
+  }, [launch, pop, reduceMotion, ring, x, y]);
 
   const clamp = (v: number, lo: number, hi: number) => {
     'worklet';
@@ -116,7 +145,21 @@ export const FloatingAiButton: React.FC = () => {
     });
 
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.value }, { translateY: y.value }, { scale: scale.value }],
+    transform: [
+      { translateX: x.value },
+      { translateY: y.value },
+      { scale: scale.value * pop.value * (1 - 0.12 * press.value) },
+    ],
+  }));
+
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: 0.3 * press.value,
+    transform: [{ scale: 1 + 0.45 * press.value }],
+  }));
+
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: ring.value === 0 ? 0 : 0.7 * (1 - ring.value),
+    transform: [{ scale: 1 + 1.1 * ring.value }],
   }));
 
   if (!canUseAiAssistant(user)) return null;
@@ -150,8 +193,26 @@ export const FloatingAiButton: React.FC = () => {
             style,
           ]}
         >
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { borderRadius: SIZE / 2, backgroundColor: colors.primary },
+              glowStyle,
+            ]}
+          />
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { borderRadius: SIZE / 2, borderWidth: 2, borderColor: colors.primary },
+              ringStyle,
+            ]}
+          />
           <Pressable
             onPress={open}
+            onPressIn={pressIn}
+            onPressOut={pressOut}
             accessibilityRole="button"
             accessibilityLabel="Open the AI assistant"
             accessibilityHint="Double tap to open. Drag to move the button."

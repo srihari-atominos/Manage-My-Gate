@@ -15,6 +15,7 @@ jest.mock('react-redux', () => ({
 }));
 
 import { FloatingAiButton } from '../FloatingAiButton';
+import { takeLaunchOrigin } from '../launchOrigin';
 
 /** Pressable renders as a host View, so match on the label rather than the type. */
 const findButton = (renderer: any) =>
@@ -47,6 +48,17 @@ describe('FloatingAiButton', () => {
       button.props.onPress();
     });
     expect(mockLaunch).toHaveBeenCalledTimes(1);
+  });
+
+  it('hands over where it was pressed, once, so the assistant can grow from there', () => {
+    const [button] = findButton(renderButton());
+    act(() => {
+      button.props.onPressIn();
+      button.props.onPress();
+      button.props.onPressOut();
+    });
+    expect(takeLaunchOrigin()).toEqual({ x: expect.any(Number), y: expect.any(Number) });
+    expect(takeLaunchOrigin()).toBeNull();
   });
 
   it('renders nothing for a role that cannot use the assistant', () => {
