@@ -16,6 +16,8 @@ export interface GuestScheduleData {
   customTimeWindow?: string;
   customStartTime?: string;
   customEndTime?: string;
+  /** How many days the pass works, the visit date included. One when missing. */
+  days?: number;
 }
 
 export interface GuestScheduleStepProps {

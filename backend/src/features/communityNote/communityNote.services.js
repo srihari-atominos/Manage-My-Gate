@@ -2,6 +2,10 @@ import communityNoteRepository from './communityNote.repository.js';
 import communityNoteEvents from './communityNote.events.js';
 import HttpError from '../../utils/httpError.utils.js';
 
+/** The same note with the author's phone number left out. */
+export const withoutPhone = (note) =>
+  note?.memberData ? { ...note, phone: '', memberData: { ...note.memberData, phone: '' } } : note;
+
 export const communityNoteService = {
   async createNote({ userId, orgId, text, category = 'GENERAL', emoji = 'message-square' }) {
     if (!text || typeof text !== 'string') {
@@ -39,7 +43,8 @@ export const communityNoteService = {
     const populatedNote = await communityNoteRepository.findActiveByUserId(userId, orgId);
     const finalNote = populatedNote || createdNote;
 
-    communityNoteEvents.emit('note:created', finalNote);
+    // This goes to every open app in the community, residents included.
+    communityNoteEvents.emit('note:created', withoutPhone(finalNote));
     return finalNote;
   },
 
@@ -47,8 +52,11 @@ export const communityNoteService = {
     return communityNoteRepository.findActiveByUserId(userId, orgId);
   },
 
-  async getActiveNotes(orgId) {
-    return communityNoteRepository.findActiveByOrgId(orgId);
+  /** Phone numbers stay private: only security and community admins get other people's. */
+  async getActiveNotes(orgId, { viewerId = null, seesEveryone = false } = {}) {
+    const notes = await communityNoteRepository.findActiveByOrgId(orgId);
+    if (seesEveryone) return notes;
+    return notes.map((note) => (viewerId && note.userId === String(viewerId) ? note : withoutPhone(note)));
   },
 
   async deleteNote(noteId, userId, orgId = null) {

@@ -7,6 +7,10 @@ describe('getUiPersona', () => {
   it.each([
     ['a security guard', { role: 'Security Guard', permissions: GUARD_PERMISSIONS }, 'guard'],
     ['a custom guard role', { role: 'Night Gatekeeper', permissions: ['visitor:guard'] }, 'guard'],
+    ['a new security role under any name', { role: 'Watchman', permissions: ['visitor:guard', 'visitor:gate_console', 'visitor:security_logs'] }, 'guard'],
+    ['a manager with gate access', { role: 'Estate Manager', permissions: GUARD_PERMISSIONS }, 'default'],
+    ['a resident who also has gate access', { role: 'Resident Volunteer', permissions: ['visitor:guard', 'visitor:resident'] }, 'default'],
+    ['a role that runs visitor admin', { role: 'Front Desk', permissions: ['visitor:guard', 'visitor:admin_console'] }, 'default'],
     ['the active role of someone with several', { role: 'Security Guard', roles: ['Resident Owner', 'Security Guard'], permissions: GUARD_PERMISSIONS }, 'guard'],
     ['a guard whose role has no gate access', { role: 'Security Guard', permissions: ['visitor:security_logs', 'directory:read'] }, 'default'],
     ['a manager holding visitor:admin', { role: 'Facility Manager', permissions: ['visitor:admin', 'visitor:gate_console'] }, 'default'],
@@ -32,6 +36,19 @@ describe('resolvePersonaHref', () => {
       pathname: '/(resident)/more-directory',
       params: { a: '1' },
     });
+  });
+
+  it.each([
+    ['/(resident)/visitor/gate-console', 'REQUESTS'],
+    ['/(resident)/visitor/gate-console?tab=inside', 'INSIDE'],
+    ['/(resident)/visitor/walk-ins', 'REQUESTS'],
+    [{ pathname: '/(resident)/visitor/gate-console', params: { tab: 'INSIDE' } }, 'INSIDE'],
+  ])('sends old gate link %j to the Walk-ins tab', (href, tab) => {
+    expect(resolvePersonaHref<any>(href, 'guard')).toEqual({
+      pathname: '/(resident)/gate-walk-ins',
+      params: { tab, at: expect.any(String) },
+    });
+    expect(resolvePersonaHref<any>(href, 'default')).toEqual(href);
   });
 
   it('changes nothing for everyone else', () => {

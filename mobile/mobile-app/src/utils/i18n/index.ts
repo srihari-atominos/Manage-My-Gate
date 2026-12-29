@@ -412,7 +412,8 @@ export const i18n = {
     } else {
       // Compound key-value pairs (e.g. "Status: CONFIRMED", "Payment: PAID", "Search: text")
       const colonMatch = trimmed.match(/^([^:]+):\s*(.+)$/);
-      if (colonMatch) {
+      // The colon in "11:46 AM" is part of the time, not a label.
+      if (colonMatch && !/^[^:]*\d:\d/.test(trimmed)) {
         const prefix = colonMatch[1].trim();
         const value = colonMatch[2].trim();
         if (currentLanguageCode === 'en') {

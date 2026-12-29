@@ -1,4 +1,10 @@
 import directoryService from './directory.services.js';
+import { isVerifiedCommunityAdmin } from '../../middlewares/rbac.middleware.js';
+import { getActorId, isGateOperator } from '../visitorPass/visitorPass.policy.js';
+
+/** Security at the gate and those who run the community. */
+export const seesEveryone = (req) =>
+  isVerifiedCommunityAdmin(req, req.tenant?.orgId) || isGateOperator(req.tenant);
 
 export const directoryController = {
   async getDirectory(req, res, next) {
@@ -12,6 +18,8 @@ export const directoryController = {
         search,
         page,
         limit,
+        viewerId: getActorId(req.user),
+        seesEveryone: seesEveryone(req),
       });
 
       return res.status(200).json({

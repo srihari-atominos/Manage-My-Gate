@@ -36,7 +36,8 @@ export function useRouter() {
       (kind: 'push' | 'navigate' | 'replace') =>
       (target: any, ...rest: any[]) => {
         const href = resolvePersonaHref(target);
-        const key = keyFor(kind, href);
+        // Keyed on what was asked for: a rewritten link can carry a timestamp.
+        const key = keyFor(kind, target);
         const now = Date.now();
         if (key === lastKey && now - lastAt < GUARD_MS) return undefined;
         lastKey = key;

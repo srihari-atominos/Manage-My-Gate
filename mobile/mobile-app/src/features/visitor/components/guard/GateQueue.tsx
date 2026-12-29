@@ -1,15 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, Pressable, View } from 'react-native';
-import { CircleCheck, CircleX, Clock, DoorClosed, Phone, type LucideIcon } from 'lucide-react-native';
+import { Image, Pressable, View } from 'react-native';
+import { CircleCheck, CircleX, Clock, DoorClosed, type LucideIcon } from 'lucide-react-native';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import type { VillaOption } from '@/src/features/villa/hooks/useVillaResidentOptions';
 import type { WalkInApprovalItem } from '@/src/features/visitor/mocks/visitorMocks';
 import { phoneForRequest } from '@/src/features/visitor/hooks/useGateFlats';
 import {
-  CALL_AFTER_MS,
   buildGateQueue,
   flatsOf,
   type GateDecision,
@@ -17,7 +17,9 @@ import {
 } from '@/src/features/visitor/utils/gateQueue';
 import { signalDecision } from '@/src/features/visitor/utils/gateSignals';
 import type { MultiVillaApprovalMode } from '@/src/features/visitor/utils/groupWalkInsByBatch';
+import { askedAtText, waitingTime } from '@/src/features/visitor/utils/waitingTime';
 import { useTranslation } from '@/src/utils/i18n';
+import { WaitingTrack } from './WaitingTime';
 
 const SHOWN = 4;
 
@@ -34,10 +36,6 @@ const LOOK: Record<GateDecision, { icon: LucideIcon; panel: string; ink: string 
 const clock = (iso?: string) =>
   iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 
-const elapsed = (ms: number) => {
-  const seconds = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-};
 
 interface GateQueueProps {
   lists: (WalkInApprovalItem[] | undefined)[];
@@ -72,6 +70,8 @@ export function GateQueue({ lists, mode, flats, onOpen, onDecision }: GateQueueP
     for (const entry of entries) {
       if (entry.decision === 'WAITING') {
         waiting.current.add(entry.key);
+        // Asked again after a cleared answer: the next answer has to show.
+        cleared.delete(entry.key);
         continue;
       }
       if (!waiting.current.delete(entry.key)) continue;
@@ -146,15 +146,13 @@ function QueueRow({
   onOpen: () => void;
   onClear: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { decision, group, decidedBy, decidedAt } = entry;
   const { icon, panel, ink } = LOOK[decision];
   const person = group.primary;
-  const waited = now - new Date(person.requestTimestamp).getTime();
-  const overdue = decision === 'WAITING' && waited >= CALL_AFTER_MS;
 
   const verdict = {
-    WAITING: `${t('gate_waiting', 'Waiting')} ${elapsed(waited)}`,
+    WAITING: `${t('gate_waiting', 'Waiting')} ${waitingTime(now - new Date(person.requestTimestamp).getTime(), t)}`,
     LET_IN: t('gate_approved', 'Approved'),
     KEEP_AT_GATE: t('gate_keep_at_gate', 'Keep at the gate'),
     DENIED: t('gate_do_not_allow', 'Do not allow'),
@@ -163,7 +161,7 @@ function QueueRow({
   const time = clock(decidedAt);
   const record =
     decision === 'WAITING'
-      ? t('gate_asked_at', 'Asked at {time}', { time: clock(person.requestTimestamp) })
+      ? askedAtText(person.requestTimestamp, now, language, t)
       : decidedBy
         ? t('gate_decided_by', 'By {name}, {time}', { name: decidedBy, time })
         : t('gate_decided_flat', 'By the flat, {time}', { time });
@@ -184,9 +182,11 @@ function QueueRow({
           <Text skipTranslate numberOfLines={1} className="text-base leading-7 font-bold text-foreground">
             {person.visitorName}
           </Text>
-          <Text skipTranslate numberOfLines={1} className="text-sm leading-6 font-semibold text-foreground">
-            {flatsOf(group)}
-          </Text>
+          {flatsOf(group) ? (
+            <Text skipTranslate numberOfLines={1} className="text-sm leading-6 font-semibold text-foreground">
+              {flatsOf(group)}
+            </Text>
+          ) : null}
           <Text
             skipTranslate
             numberOfLines={1}
@@ -195,6 +195,7 @@ function QueueRow({
           >
             {verdict}
           </Text>
+          {decision === 'WAITING' ? <WaitingTrack /> : null}
           <Text skipTranslate numberOfLines={2} className="text-xs leading-5 font-medium text-foreground">
             {record}
           </Text>
@@ -202,22 +203,7 @@ function QueueRow({
       </Pressable>
 
       {decision === 'WAITING' ? (
-        phone ? (
-          <Button
-            variant={overdue ? 'default' : 'outline'}
-            onPress={() => Linking.openURL(`tel:${phone.replace(/[^\d+]/g, '')}`).catch(() => {})}
-            className="h-16 min-w-[5.5rem] px-4"
-            accessibilityLabel={`${t('gate_call', 'Call')} ${flatsOf(group)}`}
-          >
-            <Icon as={Phone} size={20} className={overdue ? 'text-primary-foreground' : 'text-foreground'} />
-            <Text
-              skipTranslate
-              className={cn('text-sm leading-6 font-bold', overdue ? 'text-primary-foreground' : 'text-foreground')}
-            >
-              {t('gate_call', 'Call')}
-            </Text>
-          </Button>
-        ) : null
+        <CallButton phone={phone} size="xl" label={`${t('gate_call', 'Call')} ${flatsOf(group)}`} />
       ) : (
         <Button
           variant={decision === 'LET_IN' ? 'success' : 'outline'}

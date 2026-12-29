@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
+import { LightStrip } from './LightStrip';
 
 export type FaceGuidance = 'idle' | 'hint' | 'scanning' | 'error';
 
@@ -127,6 +128,8 @@ export function FaceScanFrame({ guidance, message, probing = false, centerRatio 
           </Animated.View>
         ) : null}
       </View>
+
+      <LightStrip left={x} top={y} width={w} height={h} radius={r} />
 
       {/* Guidance chip */}
       <View style={{ position: 'absolute', left: 0, right: 0, top: y + h + 28 }} className="items-center px-8">

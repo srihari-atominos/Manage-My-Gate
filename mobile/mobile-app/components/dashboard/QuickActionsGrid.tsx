@@ -6,6 +6,8 @@ import { SlidersHorizontal } from 'lucide-react-native';
 import { AdaptiveGrid } from '../ds/AdaptiveGrid';
 import type { ColumnSpec } from '../../lib/theme/responsive';
 import QuickActionCard from './QuickActionCard';
+import { ResidentFeatureCard } from '../ui/ResidentFeatureCard';
+import { useResidentLook } from '../../src/features/persona/residentLook';
 import { FeatureItem } from '../../src/features/dashboard/dashboardService';
 import { ALL_AVAILABLE_FEATURES } from '../../src/features/dashboard/dashboardCatalog';
 import { isFeatureAllowedForUser, getDefaultQuickActionsForUser } from '../../src/utils/rbac';
@@ -28,8 +30,10 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   equippedFeatures: propEquippedFeatures,
   onOpenCustomise,
   onTilePress,
-  columns = DEFAULT_COLUMNS,
+  columns: columnsProp,
 }) => {
+  const residentLook = useResidentLook();
+  const columns = columnsProp ?? DEFAULT_COLUMNS;
   const user = useSelector((state: any) => state.auth?.user ?? null);
   const { t, tFeatureName, tFeatureSubtitle, translateText, language } = useTranslation();
 
@@ -96,6 +100,18 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
         <AdaptiveGrid columns={columns} gap={8}>
           {displayFeatures.map((tile, index) => {
             const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === tile.id);
+            if (residentLook) {
+              return (
+                <ResidentFeatureCard
+                  plain
+                  key={tile.id}
+                  id={tile.id}
+                  iconName={meta?.iconName || tile.iconName}
+                  label={translateText(tFeatureName(tile.id, meta?.name || tile.name))}
+                  onPress={() => onTilePress?.(tile.id)}
+                />
+              );
+            }
             return (
               <QuickActionCard
                 key={tile.id}

@@ -22,6 +22,7 @@ import { ReportNoteModal } from '../components/ReportNoteModal';
 import { getBlockedResidentIds, blockResident, unblockResident } from '../utils/blockStorage';
 import { submitContentReport } from '../services/contentReportService';
 
+import { useTranslation } from '@/src/utils/i18n';
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface DirectoryConversationScreenProps {
   conversationId: string;
@@ -29,6 +30,7 @@ export interface DirectoryConversationScreenProps {
 
 export function DirectoryConversationScreen({ conversationId }: DirectoryConversationScreenProps) {
   useDirectorySocket();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const currentUserId = user?.id || (user as any)?._id;
   const { colors } = useTheme();
@@ -86,7 +88,11 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
     if (!participantId) return;
     Alert.alert(
       'Block this resident?',
-      `${participant?.name || 'This resident'} will no longer be able to appear in your chats, and their messages will be hidden.`,
+      t(
+        'chat_block_body',
+        '{name} will no longer be able to appear in your chats, and their messages will be hidden.',
+        { name: participant?.name || t('this_resident', 'This resident') }
+      ),
       [
         { text: 'Cancel', style: 'cancel' },
         {

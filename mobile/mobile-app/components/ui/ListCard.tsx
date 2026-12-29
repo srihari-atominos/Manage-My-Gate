@@ -12,6 +12,8 @@ import { useTranslation, i18n } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
 import { PressableScale } from '../../lib/theme/motion';
 import { elevation } from '../../lib/theme/tokens';
+import { useResidentLook } from '../../src/features/persona/residentLook';
+import { RESIDENT_CARD, residentCardShadow } from './residentCard';
 
 /**
  * A row, not a card. The app groups content with hairlines on a plain canvas
@@ -42,6 +44,7 @@ export interface ListCardProps extends Omit<React.ComponentPropsWithoutRef<typeo
   secondaryBadge?: { label: string; variant: StatusVariant };
   timestamp?: string | Date;       // shows relative time (e.g., '2h ago')
   rightContent?: React.ReactNode;  // custom right slot (amount, chevron)
+  titleAction?: React.ReactNode;   // control at the end of the title row; needs `rightContent` (null is fine)
   titleLines?: number;             // maximum lines for title (default: 1)
   subtitleLines?: number;          // maximum lines for subtitle (default: 1)
   onPress?: () => void;
@@ -121,6 +124,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       timestamp,
       disableRelativeTime = false,
       rightContent,
+      titleAction,
       titleLines = 1,
       subtitleLines = 2,
       children,
@@ -134,9 +138,17 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
   ) => {
     const { translateText, t } = useTranslation();
     const { colors } = useTheme();
+    // Residents see every row as a raised card of its own.
+    const card = useResidentLook() && !backgroundImage;
+    const surface = backgroundImage
+      ? IMAGE_SURFACE
+      : card
+        ? cn(RESIDENT_CARD, 'mb-3 p-4')
+        : cn(ROW_SURFACE, !isLastItem && 'border-b border-border');
+    const surfaceStyle = backgroundImage ? (elevation.raised as any) : card ? residentCardShadow : null;
     const DynamicIcon = getLucideIcon(leftIcon);
     // Callers may pass a domain colour; otherwise the icon uses the brand tint.
-    const iconColor = leftIconColor ?? colors.primary;
+    const iconColor = leftIconColor ?? (card ? colors.info : colors.primary);
     const hasBadges = Boolean(status || secondaryBadge);
     const hasSplitFooter = hasBadges && rightContent !== undefined;
     const showDefaultChevron = showChevron && (rightContent === undefined || hasSplitFooter);
@@ -173,7 +185,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           /* Circle, matching the icon treatment on the dashboard, the feature
              grid and the stat cards — one glyph system across the app. */
           <View
-            className={cn('me-3 h-12 w-12 shrink-0 items-center justify-center rounded-full', !leftIconBgColor && 'bg-primary/10')}
+            className={cn('me-3 h-12 w-12 shrink-0 items-center justify-center rounded-full', !leftIconBgColor && (card ? 'bg-info-soft' : 'bg-primary/10'))}
             style={leftIconBgColor ? { backgroundColor: leftIconBgColor } : undefined}
           >
             <Icon as={DynamicIcon} size={22} color={iconColor} />
@@ -223,7 +235,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         {renderHeaderMainContent()}
         {showDefaultChevron ? (
           <View className="items-end justify-center ms-2 shrink-0">
-            <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : 'text-primary-ink'} /></View>
+            <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : card ? 'bg-muted' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : card ? 'text-muted-foreground' : 'text-primary-ink'} /></View>
           </View>
         ) : null}
       </View>
@@ -233,31 +245,34 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       if (hasSplitFooter) {
         return (
           <View className="w-full">
-            {onPress ? (
-              <Pressable
-                onPress={onPress}
-                onLongPress={onLongPress}
-                className="flex-row items-center w-full active:opacity-75"
-                accessibilityRole="button"
-                accessibilityLabel={props.accessibilityLabel || title}
-              >
-                {renderHeaderMainContent(false)}
-                {showDefaultChevron ? (
-                  <View className="items-end justify-center ms-2 shrink-0">
-                    <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-primary-ink"} /></View>
-                  </View>
-                ) : null}
-              </Pressable>
-            ) : (
-              <View className="flex-row items-center w-full">
-                {renderHeaderMainContent(false)}
-                {showDefaultChevron ? (
-                  <View className="items-end justify-center ms-2 shrink-0">
-                    <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-primary-ink"} /></View>
-                  </View>
-                ) : null}
-              </View>
-            )}
+            <View className="w-full flex-row items-center">
+              {onPress ? (
+                <Pressable
+                  onPress={onPress}
+                  onLongPress={onLongPress}
+                  className="min-w-0 flex-1 flex-row items-center active:opacity-75"
+                  accessibilityRole="button"
+                  accessibilityLabel={props.accessibilityLabel || title}
+                >
+                  {renderHeaderMainContent(false)}
+                  {showDefaultChevron ? (
+                    <View className="items-end justify-center ms-2 shrink-0">
+                      <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : card ? 'bg-muted' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : card ? 'text-muted-foreground' : 'text-primary-ink'} /></View>
+                    </View>
+                  ) : null}
+                </Pressable>
+              ) : (
+                <View className="min-w-0 flex-1 flex-row items-center">
+                  {renderHeaderMainContent(false)}
+                  {showDefaultChevron ? (
+                    <View className="items-end justify-center ms-2 shrink-0">
+                      <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : card ? 'bg-muted' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : card ? 'text-muted-foreground' : 'text-primary-ink'} /></View>
+                    </View>
+                  ) : null}
+                </View>
+              )}
+              {titleAction ? <View className="ms-3 shrink-0">{titleAction}</View> : null}
+            </View>
             <View className="mt-2.5 pt-2.5 border-t border-border flex-row items-center justify-between gap-2">
               <View className="flex-row items-center flex-wrap gap-1.5 flex-1 min-w-0">
                 {status ? (
@@ -310,7 +325,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
             {renderHeaderMainContent()}
             {showDefaultChevron ? (
               <View className="items-end justify-center ms-2 shrink-0">
-                <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : 'text-primary-ink'} /></View>
+                <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : card ? 'bg-muted' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : card ? 'text-muted-foreground' : 'text-primary-ink'} /></View>
               </View>
             ) : null}
           </Pressable>
@@ -322,7 +337,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           {renderHeaderMainContent()}
           {showDefaultChevron ? (
             <View className="items-end justify-center ms-2 shrink-0">
-              <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : 'text-primary-ink'} /></View>
+              <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : card ? 'bg-muted' : 'bg-primary/10')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : card ? 'text-muted-foreground' : 'text-primary-ink'} /></View>
             </View>
           ) : null}
         </View>
@@ -334,12 +349,11 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         <View
           ref={ref}
           className={cn(
-            backgroundImage ? IMAGE_SURFACE : ROW_SURFACE,
-            !backgroundImage && !isLastItem && 'border-b border-border',
+            surface,
             backgroundImage && 'overflow-hidden',
             className
           )}
-          style={[backgroundImage ? (elevation.raised as any) : null, { touchAction: 'pan-y' } as any, style as any]}
+          style={[surfaceStyle, { touchAction: 'pan-y' } as any, style as any]}
           testID={(props as any).testID}
           accessibilityLabel={(props as any).accessibilityLabel}
           accessibilityHint={(props as any).accessibilityHint}
@@ -371,13 +385,12 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         onLongPress={onLongPress}
         {...(onPress ? { unstable_pressDelay: 40, delayLongPress: 300 } : {})}
         className={cn(
-          backgroundImage ? IMAGE_SURFACE : ROW_SURFACE,
-          !backgroundImage && !isLastItem && 'border-b border-border',
+          surface,
           children ? 'flex-col items-stretch' : 'flex-row items-center',
           backgroundImage && 'overflow-hidden',
           className
         )}
-        style={[backgroundImage ? (elevation.raised as any) : null, { touchAction: 'pan-y' } as any, style as any]}
+        style={[surfaceStyle, { touchAction: 'pan-y' } as any, style as any]}
         accessibilityRole={onPress ? 'button' : undefined}
         {...props}
       >

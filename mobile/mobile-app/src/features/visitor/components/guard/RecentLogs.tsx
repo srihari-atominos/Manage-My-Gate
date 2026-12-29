@@ -22,6 +22,30 @@ interface Props {
   onViewMore: () => void;
 }
 
+/** One person at the gate: who, which villa, what happened, and when. */
+export function LogRow({ log, when }: { log: EntryLog; when: string }) {
+  const { t } = useTranslation();
+  const look = LOOK[log.logStatus || ''] ?? LOOK.PENDING;
+  return (
+    <View className="min-h-16 flex-row items-center gap-3 py-3">
+      <View className={cn('size-11 items-center justify-center rounded-full', look.tile)}>
+        <Icon as={look.icon} size={20} className={look.ink} />
+      </View>
+      <View className="min-w-0 flex-1">
+        <Text skipTranslate numberOfLines={1} className="text-base leading-7 font-semibold text-foreground">
+          {log.snapshot?.visitorName || t('gate_visitor', 'Visitor')}
+        </Text>
+        <Text skipTranslate numberOfLines={1} className="text-sm leading-6 font-medium text-muted-foreground">
+          {[unitOf(log), t(look.key, look.label)].filter(Boolean).join(' · ')}
+        </Text>
+      </View>
+      {when ? (
+        <Text skipTranslate className="shrink-0 text-right text-sm leading-6 font-semibold text-foreground">{when}</Text>
+      ) : null}
+    </View>
+  );
+}
+
 /** The last few people at the gate. */
 export function RecentLogs({ logs, onViewMore }: Props) {
   const { t, language } = useTranslation();
@@ -57,32 +81,15 @@ export function RecentLogs({ logs, onViewMore }: Props) {
 
       {logs?.length ? (
         logs.map((log, index) => {
-          const look = LOOK[log.logStatus || ''] ?? LOOK.PENDING;
           const time = logTime(log);
           return (
             <Pressable
               key={log._id || index}
               onPress={onViewMore}
               accessibilityRole="button"
-              className={cn(
-                'min-h-16 flex-row items-center gap-3 py-3 active:opacity-70',
-                index < logs.length - 1 && 'border-b border-border'
-              )}
+              className={cn('active:opacity-70', index < logs.length - 1 && 'border-b border-border')}
             >
-              <View className={cn('size-11 items-center justify-center rounded-full', look.tile)}>
-                <Icon as={look.icon} size={20} className={look.ink} />
-              </View>
-              <View className="min-w-0 flex-1">
-                <Text skipTranslate numberOfLines={1} className="text-base leading-7 font-semibold text-foreground">
-                  {log.snapshot?.visitorName || t('visitor', 'Visitor')}
-                </Text>
-                <Text skipTranslate numberOfLines={1} className="text-sm leading-6 font-medium text-muted-foreground">
-                  {[unitOf(log), t(look.key, look.label)].filter(Boolean).join(' · ')}
-                </Text>
-              </View>
-              {time ? (
-                <Text skipTranslate className="shrink-0 text-sm leading-6 font-semibold text-foreground">{when(time)}</Text>
-              ) : null}
+              <LogRow log={log} when={time ? when(time) : ''} />
             </Pressable>
           );
         })

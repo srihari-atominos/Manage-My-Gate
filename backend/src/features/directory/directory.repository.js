@@ -4,7 +4,12 @@ import mongoose from 'mongoose';
 import { escapeRegex } from '../../utils/regex.utils.js';
 
 export const directoryRepository = {
-  async getPaginatedDirectory({ orgId, role, search, page = 1, limit = 50 }) {
+  /**
+   * Residents are private until they agree to be seen: without `seesEveryone`, only those who agreed,
+   * and the viewer's own entry, are returned. Filtering happens before search and counting, so neither
+   * gives a hidden resident away.
+   */
+  async getPaginatedDirectory({ orgId, role, search, page = 1, limit = 50, viewerId = null, seesEveryone = false }) {
     const cleanOrgId = new mongoose.Types.ObjectId(orgId);
     const skip = (page - 1) * limit;
 
@@ -170,22 +175,40 @@ export const directoryRepository = {
           },
           designation: { $ifNull: ['$role.name', '$residentType'] },
           unitNumber: { $ifNull: ['$villa.unitNumber', '$villa.name', '$user.unitNumber', ''] },
-          phone: {
-            $cond: [
-              { $eq: [{ $ifNull: ['$user.showPhoneInDirectory', true] }, false] },
-              null,
-              '$user.phone',
-            ],
-          },
+          // Security and community admins need the number whatever the resident chose.
+          phone: seesEveryone
+            ? '$user.phone'
+            : {
+                $cond: [
+                  { $eq: [{ $ifNull: ['$user.showPhoneInDirectory', true] }, false] },
+                  null,
+                  '$user.phone',
+                ],
+              },
           intercomNumber: { $ifNull: ['$villa.unitNumber', '$villa.name', '$user.unitNumber', ''] },
           allowDirectoryMessages: { $ifNull: ['$user.allowDirectoryMessages', true] },
-          showPhoneInDirectory: { $ifNull: ['$user.showPhoneInDirectory', true] },
+          showPhoneInDirectory: seesEveryone ? { $literal: true } : { $ifNull: ['$user.showPhoneInDirectory', true] },
+          shareProfileInDirectory: { $eq: ['$user.shareProfileInDirectory', true] },
           allowIntercomCalls: { $ifNull: ['$user.allowIntercomCalls', true] },
           interests: { $ifNull: ['$user.interests', []] },
           isOnline: true,
         },
       },
     ];
+
+    if (!seesEveryone) {
+      pipeline.push({
+        $match: {
+          $or: [
+            { shareProfileInDirectory: true },
+            ...(viewerId && mongoose.isValidObjectId(viewerId) ? [{ _id: new mongoose.Types.ObjectId(String(viewerId)) }] : []),
+            { role: { $in: ['guard', 'admin'] } },
+            // Community staff are contacts. Someone with a home here is a neighbour, whatever their role is called.
+            { role: 'staff', unitNumber: { $in: ['', null] } },
+          ],
+        },
+      });
+    }
 
     // Optional Role Filter
     if (role && role !== 'all') {

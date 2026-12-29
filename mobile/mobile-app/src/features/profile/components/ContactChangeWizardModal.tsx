@@ -73,7 +73,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
 
   const handleVerifyCurrentOtp = async () => {
     if (currentOtp.length !== currentOtpLength) {
-      setErrorMsg(`Please enter a valid ${currentOtpLength}-digit OTP.`);
+      setErrorMsg(t('contact_otp_length', 'Please enter a valid {digits}-digit OTP.', { digits: currentOtpLength }));
       return;
     }
     setLoading(true);
@@ -91,7 +91,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
 
   const handleRequestNewOtp = async () => {
     if (!newContact.trim()) {
-      setErrorMsg(`Please enter your new ${type}.`);
+      setErrorMsg(type === 'email' ? t('contact_new_email_needed', 'Please enter your new email.') : t('contact_new_phone_needed', 'Please enter your new phone.'));
       return;
     }
     setLoading(true);
@@ -112,7 +112,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
 
   const handleFinalSubmit = async () => {
     if (newOtp.length !== newOtpLength) {
-      setErrorMsg(`Please enter a valid ${newOtpLength}-digit OTP.`);
+      setErrorMsg(t('contact_otp_length', 'Please enter a valid {digits}-digit OTP.', { digits: newOtpLength }));
       return;
     }
     if (!updateAuthToken) return;
@@ -181,7 +181,9 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
             {step === 2 && (
               <View className="mt-4 gap-6">
                 <Text className="text-center text-sm font-medium text-muted-foreground">
-                  Enter the OTP sent to your current {isEmail ? 'email address' : 'phone number'}.
+                  {isEmail
+                    ? t('contact_otp_current_email', 'Enter the OTP sent to your current email address.')
+                    : t('contact_otp_current_phone', 'Enter the OTP sent to your current phone number.')}
                 </Text>
                 <OtpInputField value={currentOtp} onValueChange={setCurrentOtp} length={currentOtpLength} />
                 <Button variant="default" onPress={handleVerifyCurrentOtp} disabled={loading}>
@@ -193,7 +195,9 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
             {step === 3 && (
               <View className="mt-4 gap-4">
                 <Text className="text-sm font-medium text-muted-foreground">
-                  Enter your new {isEmail ? 'email address' : 'phone number'}.
+                  {isEmail
+                    ? t('contact_enter_new_email', 'Enter your new email address.')
+                    : t('contact_enter_new_phone', 'Enter your new phone number.')}
                 </Text>
                 <TextInput
                   accessibilityLabel={"New contact"}
@@ -213,7 +217,9 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
             {step === 4 && (
               <View className="mt-4 gap-6">
                 <Text className="text-center text-sm font-medium text-muted-foreground">
-                  Enter the verification OTP sent to your NEW {isEmail ? 'email' : 'phone'}.
+                  {isEmail
+                    ? t('contact_otp_new_email', 'Enter the verification OTP sent to your NEW email.')
+                    : t('contact_otp_new_phone', 'Enter the verification OTP sent to your NEW phone.')}
                 </Text>
                 <OtpInputField value={newOtp} onValueChange={setNewOtp} length={newOtpLength} />
                 <Button variant="default" onPress={handleFinalSubmit} disabled={loading}>

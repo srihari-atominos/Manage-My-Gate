@@ -16,6 +16,9 @@ import {
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { cn } from '@/lib/utils';
+import { useResidentLook } from '@/src/features/persona/residentLook';
+import { ResidentFeatureCard } from '@/components/ui/ResidentFeatureCard';
 import { useUiPersona } from '@/src/features/persona/useUiPersona';
 import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -110,7 +113,7 @@ const LargeFeatureCard = React.memo(function LargeFeatureCard({
 }) {
   return (
     <PressableScale onPress={onPress} scaleTo={0.96} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1 }}>
-      <View className="min-h-36 grow justify-between gap-3 rounded-3xl bg-sunken p-4">
+      <View className="min-h-36 grow justify-between gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm">
         <PremiumIconTile iconName={iconName} variant="navy" size={60} />
         <Text skipTranslate numberOfLines={3} className="text-base leading-7 font-bold text-foreground">
           {label}
@@ -150,6 +153,7 @@ export default function AllFeaturesScreen() {
   
   const { user } = useAuth();
   const isGuard = useUiPersona() === 'guard';
+  const residentLook = useResidentLook();
   const { featureCatalog, allFeaturesList } = useQuickActions();
 
   // Authoritative filtering: only categories with allowed items for this user are accessible
@@ -262,12 +266,13 @@ export default function AllFeaturesScreen() {
   const isIPad = Platform.OS === 'ios' && Platform.isPad;
   const categoryColumns = isTablet && !isIPad && !selectedCategoryKey ? 2 : 1;
   // Side-by-side cards are narrow: keep each tile wide enough that labels do not break mid-word.
-  const flatColumns = isGuard ? (isTablet && categoryColumns === 1 ? 4 : 2) : !isTablet ? 4 : categoryColumns === 1 ? (windowWidth >= 900 ? 8 : 6) : windowWidth >= 1200 ? 6 : windowWidth >= 1000 ? (isPad ? 4 : 5) : windowWidth >= 800 ? 4 : 3;
+  const flatColumns = residentLook && !isTablet ? 3 : isGuard ? (isTablet && categoryColumns === 1 ? 4 : 2) : !isTablet ? 4 : categoryColumns === 1 ? (windowWidth >= 900 ? 8 : 6) : windowWidth >= 1200 ? 6 : windowWidth >= 1000 ? (isPad ? 4 : 5) : windowWidth >= 800 ? 4 : 3;
   const flatTileWidth = `${100 / flatColumns}%` as const;
   const activeCategory = accessibleCategories?.find(cat => cat.categoryKey === selectedCategoryKey);
 
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const moreInk = residentLook ? colors.foreground : isDark ? '#FFC593' : '#A8500F';
 
   return (
     <ScreenShell
@@ -343,7 +348,7 @@ export default function AllFeaturesScreen() {
                 onPress={() => setSelectedCategoryKey(null)}
                 className={`px-4 py-2 min-h-touch items-center justify-center rounded-full mr-3 ${!selectedCategoryKey ? 'bg-chip shadow-md border border-transparent' : 'bg-card border border-border'}`}
               >
-                <Text className={`text-xs phone-md:text-[0.8125rem] font-bold tracking-tight ${!selectedCategoryKey ? 'text-chip-foreground' : 'text-muted-foreground'}`}>
+                <Text className={`text-xs phone-md:text-[0.8125rem] font-bold tracking-tight ${isGuard ? 'py-1 leading-5' : ''} ${!selectedCategoryKey ? 'text-chip-foreground' : 'text-muted-foreground'}`}>
                   {t('all', 'All')}
                 </Text>
               </TouchableOpacity>
@@ -362,7 +367,7 @@ export default function AllFeaturesScreen() {
                     onPress={() => setSelectedCategoryKey(cat.categoryKey)}
                     className={`px-4 py-2 min-h-touch items-center justify-center rounded-full mr-3 ${isSelected ? 'bg-chip shadow-md border border-transparent' : 'bg-card border border-border'}`}
                   >
-                    <Text className={`text-xs phone-md:text-[0.8125rem] font-bold tracking-tight ${isSelected ? 'text-chip-foreground' : 'text-muted-foreground'}`}>
+                    <Text className={`text-xs phone-md:text-[0.8125rem] font-bold tracking-tight ${isGuard ? 'py-1 leading-5' : ''} ${isSelected ? 'text-chip-foreground' : 'text-muted-foreground'}`}>
                       {shortName}
                     </Text>
                   </TouchableOpacity>
@@ -403,10 +408,10 @@ export default function AllFeaturesScreen() {
                         <Text
                           accessibilityRole="header"
                           numberOfLines={1}
-                          className="text-base font-bold tracking-tight text-foreground">
+                          className={cn('text-base font-bold tracking-tight text-foreground', isGuard && 'leading-8')}>
                           {tCategoryName(category.categoryKey, category.categoryName)}
                         </Text>
-                        <Text numberOfLines={2} className="text-2xs font-medium text-muted-foreground">
+                        <Text numberOfLines={2} className={cn('text-2xs font-medium text-muted-foreground', isGuard && 'leading-5')}>
                           {currentMeta.subKey ? t(currentMeta.subKey, currentMeta.subtitle) : translateText(currentMeta.subtitle)}
                           {' · '}
                           {filteredItems.length}
@@ -427,16 +432,16 @@ export default function AllFeaturesScreen() {
                             paddingLeft: 11,
                             paddingRight: 4,
                             borderRadius: isPad ? 22 : 14,
-                            backgroundColor: isDark ? 'rgba(255,138,36,0.12)' : 'rgba(255,138,36,0.10)',
+                            backgroundColor: residentLook ? colors.muted : isDark ? 'rgba(255,138,36,0.12)' : 'rgba(255,138,36,0.10)',
                             borderWidth: 1,
-                            borderColor: 'rgba(255,138,36,0.28)',
+                            borderColor: residentLook ? colors.border : 'rgba(255,138,36,0.28)',
                           }}
                           className="active:opacity-80">
                           <Text
                             noTranslate
                             numberOfLines={1}
                             style={{
-                              color: isDark ? '#FFC593' : '#A8500F',
+                              color: moreInk,
                               fontSize: 11.5 * uiScale,
                               lineHeight: 15 * uiScale,
                               fontWeight: '600',
@@ -448,14 +453,14 @@ export default function AllFeaturesScreen() {
                               width: 20,
                               height: 20,
                               borderRadius: 10,
-                              backgroundColor: 'rgba(255,138,36,0.22)',
+                              backgroundColor: residentLook ? colors.border : 'rgba(255,138,36,0.22)',
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}>
                             {isExpanded ? (
-                              <ChevronUp size={13} color={isDark ? '#FFC593' : '#A8500F'} strokeWidth={2.5} />
+                              <ChevronUp size={13} color={moreInk} strokeWidth={2.5} />
                             ) : (
-                              <ChevronDown size={13} color={isDark ? '#FFC593' : '#A8500F'} strokeWidth={2.5} />
+                              <ChevronDown size={13} color={moreInk} strokeWidth={2.5} />
                             )}
                           </View>
                         </Pressable>
@@ -466,7 +471,7 @@ export default function AllFeaturesScreen() {
                         full-width rectangle around a category that often holds
                         one or two features, so most of the page was empty card. */}
                     <View
-                      className={isGuard ? '-mx-1.5 flex-row flex-wrap' : 'flex-row flex-wrap px-0.5 pb-1 pt-0.5'}
+                      className={isGuard || residentLook ? '-mx-1.5 flex-row flex-wrap' : 'flex-row flex-wrap px-0.5 pb-1 pt-0.5'}
                       style={{ rowGap: 12 }}>
                       {displayedItems.map((item, itemIndex) => {
                         const meta = FEATURES_BY_ID.get(item.id);
@@ -476,8 +481,10 @@ export default function AllFeaturesScreen() {
                           <Animated.View
                             key={item.id}
                             entering={enter.pop(Math.min(itemIndex, 10))}
-                            style={{ width: flatTileWidth, paddingHorizontal: isGuard ? 6 : 0 }}>
-                            {isGuard ? (
+                            style={{ width: flatTileWidth, paddingHorizontal: isGuard || residentLook ? 6 : 0 }}>
+                            {residentLook ? (
+                              <ResidentFeatureCard id={item.id} iconName={iconName} label={label} onPress={() => handleTileClick(item.id)} />
+                            ) : isGuard ? (
                               <LargeFeatureCard iconName={iconName} label={label} onPress={() => handleTileClick(item.id)} />
                             ) : (
                               <CompactFeatureTile

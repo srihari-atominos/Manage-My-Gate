@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import storage from '../utils/storage';
 import { getNetworkStatus, getSafeApiErrorMessage, isNetworkFailure, isTimeoutFailure, reportApiFailure, reportApiSuccess, reportMaintenance } from './networkStatus';
-import { isMaintenanceResponse, isOfflineCacheable, isTransientFailure, retryDelayMs, shouldRetryRequest } from './requestResilience';
+import { isFeatureUnavailable, isMaintenanceResponse, isOfflineCacheable, isTransientFailure, retryDelayMs, shouldRetryRequest } from './requestResilience';
 import { offlineCacheKey, readOffline, saveOffline } from './offlineCache';
 
 // A pure JavaScript UUID v4 generator to prevent Expo native crypto errors
@@ -649,7 +649,8 @@ apiClient.interceptors.response.use(
 
     if (isMaintenanceResponse(error)) {
       reportMaintenance(error.response?.data?.message, error.response?.data?.data?.until);
-    } else if (isTimeoutFailure(error)) reportApiFailure('timeout');
+    } else if (isFeatureUnavailable(error)) reportApiSuccess(originalRequest?.url);
+    else if (isTimeoutFailure(error)) reportApiFailure('timeout');
     else if (isNetworkFailure(error) || isTransientFailure(error)) reportApiFailure('backend_unavailable');
 
     // Reads that failed for a passing reason (no answer, timeout, gateway restart) are tried again

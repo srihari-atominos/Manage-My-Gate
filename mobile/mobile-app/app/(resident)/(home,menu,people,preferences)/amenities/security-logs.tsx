@@ -1,7 +1,14 @@
 import Animated from 'react-native-reanimated';
 import { EnterView, enter } from '@/lib/theme';
 import React, { useState, useMemo } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
+import { Download } from 'lucide-react-native';
+import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
+import { fetchAllSecurityLogs, securityLogsCsv } from '@/src/features/amenities/utils/securityLogsCsv';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+import { csvTime } from '@/src/utils/csv';
+import { downloadCSVFile } from '@/src/utils/downloadHelper';
+import { useTranslation } from '@/src/utils/i18n';
 import { Redirect } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SkeletonSearchCards } from '@/components/ui/Skeleton';
@@ -53,6 +60,25 @@ function AmenitySecurityLogsScreenContent() {
     handleClearFilters,
     handleDeleteLog,
   } = useSecurityLogs();
+
+  const { t } = useTranslation();
+  const isGuard = useUiPersona() === 'guard';
+  const [exporting, setExporting] = useState(false);
+  const exportLogs = async () => {
+    setExporting(true);
+    try {
+      const all = await fetchAllSecurityLogs(filters);
+      if (all.length === 0) {
+        Alert.alert(t('export_csv', 'Export CSV'), t('gate_no_logs_export', 'No logs to export.'));
+        return;
+      }
+      await downloadCSVFile(securityLogsCsv(all), `amenity-security-logs-${csvTime(new Date().toISOString()).slice(0, 10)}.csv`);
+    } catch {
+      Alert.alert(t('error', 'Error'), t('gate_export_failed', 'Could not export the logs. Try again.'));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const [selectedLog, setSelectedLog] = useState<SecurityLog | null>(null);
 
@@ -135,6 +161,17 @@ function AmenitySecurityLogsScreenContent() {
       title="Amenity Security Logs"
       subtitle="Gate scanner verification audit logs & real-time entry history"
       iconName="ClipboardList"
+      headerRight={
+        isGuard ? (
+          <HeaderActionButton
+            icon={Download}
+            onPress={exportLogs}
+            loading={exporting}
+            accessibilityLabel={t('export_csv', 'Export CSV')}
+            className="size-11"
+          />
+        ) : undefined
+      }
       loading={loading && logs.length === 0}
       skeleton={<SkeletonSearchCards count={4} kpiCount={4} />}
       error={error}

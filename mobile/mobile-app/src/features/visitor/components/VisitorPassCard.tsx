@@ -10,6 +10,8 @@ import { QrCode } from 'lucide-react-native';
 import { useTheme, PressableScale } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { getImageUrl } from '@/src/utils/imageUrl';
+import { useResidentLook } from '@/src/features/persona/residentLook';
+import { ResidentPassTicket } from './ResidentPassTicket';
 
 interface VisitorPassCardProps {
   pass: VisitorPass;
@@ -59,6 +61,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   const { t, translateText } = useTranslation();
   const word = usePassWording();
   const { colors } = useTheme();
+  const residentLook = useResidentLook();
   const visitorDetails = (pass as any).visitorDetails || (pass as any).rawPass?.visitorDetails || {};
   const visitorName = pass.visitorName || visitorDetails.name || t('guest_visitor', 'Guest Visitor');
   const phone = pass.phone || visitorDetails.phone || '';
@@ -105,6 +108,23 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   const badgeLabel = isInside ? 'INSIDE' : word(pass.status);
   const badgeVariant = mapPassStatusVariant(pass.status, isInside);
   const initials = getInitials(visitorName);
+
+  if (residentLook) {
+    return (
+      <ResidentPassTicket
+        pass={pass}
+        name={translateText(visitorName)}
+        photoUrl={photoUrl ? getImageUrl(photoUrl) : undefined}
+        initials={initials}
+        detail={translateText(subtitle)}
+        badge={{ label: badgeLabel, variant: badgeVariant }}
+        live={Boolean(isInside) || pass.status === 'ACTIVE' || pass.status === 'PENDING'}
+        onPress={() => onPress(pass)}
+        onShowCode={() => onShowQR(pass)}
+        className={className}
+      />
+    );
+  }
 
   return (
     <View

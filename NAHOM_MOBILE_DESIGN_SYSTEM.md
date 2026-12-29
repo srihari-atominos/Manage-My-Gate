@@ -169,6 +169,30 @@ how the app drifts back into a crayon box of pastels.
     name must fit a fixed chip, `adjustsFontSizeToFit` with a
     `minimumFontScale` floor beats an ellipsis.
 
+### 2b. The resident look (residents only)
+
+`useResidentLook()` (`src/features/persona/residentLook.tsx`) is true only for someone
+who just lives in the community. Admin, staff and security never see any of this, and a
+shared component must keep its old look when it is false.
+
+- **Orange is the header action and the one main button of a page.** Every other filled
+  button takes `purpose="pay | code | view | explore | book | vote | accept | review |
+  message | like | switch | remind"` on `<Button>`, which sets its colour, icon and a
+  short icon movement (once when it appears, once per press). Table: `components/ui/buttonPurpose.tsx`.
+- **`CallButton` has no purpose.** It is green everywhere and is not restyled.
+- **Things to open are raised cards** (`RESIDENT_CARD` + `residentCardShadow`,
+  `ResidentFeatureCard`). This is the exception to "there are no cards".
+  Quick actions are the opposite: `plain`, an icon with its name under it and no box.
+- **A chosen chip, tab or amount is ink; a switch that is on is green; a settings icon is blue.**
+- **A pass is a ticket** (`ResidentPassTicket`): navy while it opens the gate, grey once it is over.
+- **An invite is one page** (`wizard/InviteForm.tsx`): the pass type dropdown decides the
+  questions. Other roles keep the step wizard.
+
+### The scanner strip light (security)
+
+`components/hardware/LightStrip.tsx` runs two orange lights round a scan frame while it is
+looking for a code or a face. It stands still when Reduce Motion is on.
+
 ---
 
 ## 3. Typography
@@ -328,14 +352,37 @@ Text in the guard's own components sets a looser line height (`leading-7` with
 one cuts the lower marks off Telugu and Tamil. Guard wording that the main
 dictionaries lack is in `src/utils/i18n/guardPhrases.ts`, keyed by its English text.
 
+A guard reads waiting time in words, its two largest parts (`waitingTime`): "12 min 5 sec", "6 days
+1 hr", never total minutes. A time from another day carries its date.
+
+Calling somebody is always `CallButton` (`components/ui/CallButton.tsx`), for every role: a solid
+`success` circle with a ringing phone, never a word on it. When it is not obvious who is called,
+their name goes beside the button; screen readers get the label.
+
 The guard's Home, top to bottom: the SOS bar (only while an SOS is open), `GuardHero`
-(name, live time and date), the two scan cards (QR on ink, face on white with real navy
-`#1B3160`), Walk in, four figures (active, today's entries, last entry, pending), the gate
-queue, code entry and the three newest logs. Walk in is real navy with a hard-edged orange
-curve behind its icon, never a navy-to-orange blend. The face card is four brackets, two eyes and
-a smile. Hold-for-SOS is in Settings, for guards only. In More, guards get two large cards a row
-and no Gate Console. Their fields are 64pt tall with `text-base`; while the keyboard is up
-the Walk in page swaps Send for a slim Done. Guards read "delete" where others read
+(one short band: name left, live time and date right), one row of three short boxes (`GateTile`, 112 high: QR on ink, face
+on white, Walk in on real navy `#1B3160`), code entry, four figures
+(active, today's entries, last entry, pending), the gate queue and the three newest logs. The two
+scanners are pictures only; Walk in carries a label. Walk in has a hard-edged orange corner,
+never a navy-to-orange blend. Every box moves (`ScanMotion.tsx`): scan lines sweep and the face
+blinks, a person walks in and gets a plus. The loops
+stop off-page and with Reduce Motion. Blacklist is not on Home: like every feature it shows in More once
+its Role Builder checkbox is ticked. Hold-for-SOS is in Settings, for guards only. The Walk in page is one
+form whose questions follow the pass type (`utils/walkInTypes.ts` holds every list, rule and
+payload); every list ends in "Other", which opens a text field. Service staff get a
+duration instead of a visit date (`PassDurationField`); approval makes a real pass, and its card (`StaffIdCardView`, one SVG,
+54 x 86 mm, no community name) is shared as a picture from Walk-ins. The Walk-ins
+header holds the date filter and CSV export. A request that is unanswered or denied shows Retry (locked for 30
+seconds after each ask, `utils/askAgain.ts`) and the list
+reloads every 30 seconds. Each card has one call button, at the end of the name (`WalkInCallButton`): the resident
+while the answer is missing or no, otherwise the visitor. With no resident number it says so and offers the
+Directory; it never dials the visitor for an approval. Retry is soft orange, not solid: one sits on every card. In More, guards get two large raised cards
+(`bg-card`, border, `shadow-sm`) a row and no Gate Console. Their amenity scanner is the camera alone
+(`AmenityPassScanner`), and Amenity Security Logs has a CSV export button in the header. Their fields are 64pt tall with `text-base`; while the keyboard is up
+the Walk in page swaps Send for a slim Done. With no connection every role gets a full
+white page (`src/features/network/ConnectionNotice.tsx`): Retry, which shows Home in shimmering grey
+boxes while it checks, and Continue offline (after which roles other than guards see the pill at the top). When only face matching
+is down, the scanner shows `FaceScanUnavailable` and the app stays online. Guards read "delete" where others read
 "revoke" (`usePassWording`): wording only, the status stays `REVOKED`.
 
 - **iPhone on iOS 26+:** the system tab bar, through expo-router `NativeTabs`

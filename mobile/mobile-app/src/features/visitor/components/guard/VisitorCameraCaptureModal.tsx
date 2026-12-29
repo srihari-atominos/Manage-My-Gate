@@ -14,9 +14,12 @@ interface VisitorCameraCaptureModalProps {
   visible: boolean;
   onClose: () => void;
   onCaptured: (photo: VisitorPhotoFile) => void;
+  /** An ID card gets a wide frame and enough pixels to read the small print. */
+  subject?: 'person' | 'card';
 }
 
 const OUTPUT_SIZE = 720;
+const CARD_SIZE = 1280;
 const OUTPUT_QUALITY = 0.75;
 
 /**
@@ -28,7 +31,10 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
   visible,
   onClose,
   onCaptured,
+  subject = 'person',
 }) => {
+  const isCard = subject === 'card';
+  const outputSize = isCard ? CARD_SIZE : OUTPUT_SIZE;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const cameraRef = useRef<any>(null);
@@ -75,7 +81,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
     setError(null);
     try {
       const { uri, width, height } = preview;
-      const side = Math.min(width || OUTPUT_SIZE, height || OUTPUT_SIZE);
+      const side = Math.min(width || outputSize, height || outputSize);
       const actions: ImageManipulator.Action[] = [];
       if (width && height) {
         actions.push({
@@ -87,7 +93,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
           },
         });
       }
-      actions.push({ resize: { width: Math.min(OUTPUT_SIZE, side) } });
+      actions.push({ resize: { width: Math.min(outputSize, side) } });
       const result = await ImageManipulator.manipulateAsync(uri, actions, {
         compress: OUTPUT_QUALITY,
         format: ImageManipulator.SaveFormat.JPEG,
@@ -159,8 +165,8 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
         <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
           <View
             style={{
-              width: '74%',
-              aspectRatio: 0.85,
+              width: isCard ? '90%' : '74%',
+              aspectRatio: isCard ? 1.58 : 0.85,
               borderRadius: 24,
               borderWidth: 2.5,
               borderColor: 'rgba(255,255,255,0.85)',
@@ -168,7 +174,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
             }}
           />
           <Text className="text-white/90 text-xs font-semibold mt-4 px-6 text-center drop-shadow-md">
-            {t('frame_visitor_hint', 'Frame visitor within the guide')}
+            {isCard ? t('gate_frame_card', 'Fit the card inside the frame') : t('frame_visitor_hint', 'Frame visitor within the guide')}
           </Text>
         </View>
       </View>

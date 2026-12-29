@@ -65,7 +65,7 @@ export function WaitlistSection({ fullSlots, joined, busyStartUtc, message, onJo
                   </View>
                 </Button>
               ) : (
-                <Button size="sm" onPress={() => onJoin(slot)} loading={busy} disabled={busy}>
+                <Button size="sm" purpose="book" purposeLabel={t('amenity_waitlist_join', 'Join waitlist')} onPress={() => onJoin(slot)} loading={busy} disabled={busy}>
                   <Text className="text-xs font-semibold text-primary-foreground">
                     {t('amenity_waitlist_join', 'Join waitlist')}
                   </Text>

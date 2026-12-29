@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Alert, Linking } from 'react-native';
 import storage from '../utils/storage';
+import { i18n } from '../utils/i18n';
 import apiClient from './apiClient';
 
 const STORAGE_KEY = 'support_contact_email';
@@ -81,13 +82,13 @@ export const openSupportMail = async (subject: string, body: string): Promise<bo
     const url = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     const canOpen = await Linking.canOpenURL(url);
     if (!canOpen) {
-      Alert.alert('Support Email', `Please contact support at ${to}`);
+      Alert.alert('Support Email', i18n.t('support_contact_at', 'Please contact support at {address}', { address: to }));
       return false;
     }
     await Linking.openURL(url);
     return true;
   } catch {
-    Alert.alert('Support Email', `Please contact support at ${to}`);
+    Alert.alert('Support Email', i18n.t('support_contact_at', 'Please contact support at {address}', { address: to }));
     return false;
   }
 };

@@ -25,7 +25,9 @@ import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { brand } from '@/lib/theme/tokens';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
 import { GlassIconButton } from './GlassIconButton';
+import { LightStrip } from './LightStrip';
 
 export type ScannerCodeType =
   | 'qr'
@@ -84,6 +86,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   const insets = useSafeAreaInsets();
   const { width: sw, height: sh } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
+  const isGuard = useUiPersona() === 'guard';
   const [permission, requestPermission] = useCameraPermissions();
   // scanning → (verifying) → success | error. Only `scanning` reads codes.
   const [phase, setPhase] = useState<'scanning' | 'verifying' | 'success' | 'error'>('scanning');
@@ -343,6 +346,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
           style={[{ position: 'absolute', left: frameX, top: frameY, width: frameW, height: frameH }, cornersStyle]}
         >
           {(['tl', 'tr', 'bl', 'br'] as const).map(corner)}
+          {isGuard && phase === 'scanning' ? <LightStrip width={frameW} height={frameH} radius={22} /> : null}
 
           {phase === 'scanning' ? (
             <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden', borderRadius: 22 }}>

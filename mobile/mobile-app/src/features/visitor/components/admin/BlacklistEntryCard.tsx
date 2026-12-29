@@ -78,7 +78,7 @@ export function BlacklistEntryCard({
             e?.stopPropagation?.();
             onRemovePress(entry._id);
           }}
-          accessibilityLabel={`Remove ${entry.visitorName} from blacklist`}
+          accessibilityLabel={t('blacklist_remove_named', 'Remove {name} from blacklist', { name: entry.visitorName })}
         />
       </View>
     </View>

@@ -157,6 +157,19 @@ describe('Notification Deep-Linking & Route Resolution', () => {
       ).toBe('/(resident)/visitor/walk-ins');
     });
 
+    it('opens the list of people inside for an overstay alert only', () => {
+      const url = '#/visitor-management?tab=live';
+      expect(mapActionUrlToMobileRoute(url, 'WARNING', { metadata: { type: 'VISITOR_OVERSTAY' } })).toBe(
+        '/(resident)/visitor/gate-console?tab=inside'
+      );
+      expect(resolveNotificationRoute({ actionUrl: url, type: 'VISITOR_OVERSTAY' })).toBe(
+        '/(resident)/visitor/gate-console?tab=inside'
+      );
+      expect(mapActionUrlToMobileRoute(url, 'SUCCESS', { metadata: { type: 'VISITOR_RESOLVED' } })).toBe(
+        '/(resident)/visitor/gate-console'
+      );
+    });
+
     it('extracts conversation ID from directory URL', () => {
       expect(
         mapActionUrlToMobileRoute('/directory/conversation/conv-8899?focus=true')

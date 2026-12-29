@@ -3,6 +3,24 @@ import { dispatchWalkInPending, dispatchWalkInResolved, dispatchVisitorLogChange
 import notificationService from '../notification/notification.service.js';
 import logger from '../../utils/logger.utils.js';
 
+/** What the resident decides on. The Aadhaar card images are left out on purpose. */
+const walkInMetadata = (walkIn) =>
+  walkIn?.passType
+    ? {
+        walkIn: {
+          passType: walkIn.passType,
+          visitDate: walkIn.visitDate,
+          peopleCount: walkIn.peopleCount,
+          provider: walkIn.provider,
+          dropOff: walkIn.dropOff,
+          orderNumber: walkIn.orderNumber,
+          serviceCategory: walkIn.serviceCategory,
+          agencyName: walkIn.agencyName,
+          validUntil: walkIn.validUntil,
+        },
+      }
+    : {};
+
 class VisitorLogEvents extends EventEmitter {}
 
 const visitorLogEvents = new VisitorLogEvents();
@@ -23,10 +41,11 @@ visitorLogEvents.on('walk_in_pending', (log) => {
       orgId: log.orgId || null,
       senderId: log.guardId,
       title: 'Gate Approval Required',
-      body: `Visitor "${log.snapshot?.visitorName || 'Walk-in'}" is waiting at the gate${forVilla}.`,
+      body: `Visitor "${log.snapshot?.visitorName || 'Walk-in'}" is ${log.lastAskedAt ? 'still ' : ''}waiting at the gate${forVilla}.`,
       actionUrl: '#/visitor-management?tab=walkin',
       type: 'WARNING',
-      dedupKey: `walk-in-pending:${logIdStr}:${recipientId}`,
+      // Asking again has to alert again, so each time counts as its own notification.
+      dedupKey: `walk-in-pending:${logIdStr}:${recipientId}${log.lastAskedAt ? `:${new Date(log.lastAskedAt).getTime()}` : ''}`,
       metadata: {
         logId: logIdStr,
         visitorLogId: logIdStr,
@@ -42,6 +61,7 @@ visitorLogEvents.on('walk_in_pending', (log) => {
         purpose: log.snapshot?.purpose || '',
         idProofNumber: log.snapshot?.idProofNumber || '',
         photoUrl: log.snapshot?.photoUrl || '',
+        ...walkInMetadata(log.walkIn),
         gateName: log.gateName || 'Main gate',
         entryType: 'WALK_IN',
         waitingSince: log.createdAt || new Date().toISOString(),

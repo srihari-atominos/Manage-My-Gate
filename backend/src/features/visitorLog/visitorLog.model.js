@@ -91,6 +91,27 @@ const visitorLogSchema = new mongoose.Schema(
         trim: true,
       },
     },
+    // What a walk-in's pass type adds to the snapshot. Missing on walk-ins from older apps.
+    walkIn: {
+      passType: { type: String, enum: ['GUEST', 'GROUP', 'CAB', 'DELIVERY', 'SERVICE'] },
+      visitDate: { type: String, trim: true, maxlength: 10 },
+      peopleCount: { type: Number, min: 2 },
+      provider: { type: String, trim: true, maxlength: 60 },
+      dropOff: { type: String, enum: ['DOORSTEP', 'LEAVE_AT_GATE'] },
+      orderNumber: { type: String, trim: true, maxlength: 60 },
+      serviceCategory: { type: String, trim: true, maxlength: 60 },
+      agencyName: { type: String, trim: true, maxlength: 100 },
+      // Service staff, and guests with an entry mode: approval creates a pass that works until then.
+      validUntil: { type: Date },
+      entryMode: { type: String, enum: ['SINGLE', 'MULTIPLE'] },
+      agencyPhone: { type: String, trim: true, maxlength: 20 },
+      aadhaarFrontId: { type: mongoose.Schema.Types.ObjectId, ref: 'WalkInIdCard' },
+      aadhaarBackId: { type: mongoose.Schema.Types.ObjectId, ref: 'WalkInIdCard' },
+    },
+    // When the guard last asked the host again. Missing when they were asked once.
+    lastAskedAt: {
+      type: Date,
+    },
     checkInTime: {
       type: Date,
     },
@@ -122,7 +143,7 @@ const visitorLogSchema = new mongoose.Schema(
     },
     actionHistory: [
       {
-        action: { type: String, enum: ['REQUESTED', 'APPROVED', 'REJECTED', 'CHECKED_IN', 'CHECKED_OUT', 'LEFT_AT_GATE'], required: true },
+        action: { type: String, enum: ['REQUESTED', 'APPROVED', 'REJECTED', 'CHECKED_IN', 'CHECKED_OUT', 'LEFT_AT_GATE', 'ASKED_AGAIN'], required: true },
         actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
         gateName: { type: String, trim: true, maxlength: 120 },
         reason: { type: String, trim: true, maxlength: 500 },

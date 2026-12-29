@@ -27,7 +27,7 @@ export const directoryMessageRepository = {
       participants: userId,
     })
       .sort({ lastMessageAt: -1 })
-      .populate('participants', 'name avatar role phone showPhoneInDirectory allowDirectoryMessages')
+      .populate('participants', 'name avatar role allowDirectoryMessages')
       .lean();
   },
 

@@ -37,7 +37,7 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
   // Derived UI fallbacks used ONLY when backend does not provide explicit values
   const gateName = log.gateName || 'Main gate';
   const purpose = log.purpose || log.snapshot?.purpose || 'Gate Walk-In Approval Request';
-  const passType: PassTypeKey = (log.passType as PassTypeKey) || 'GUEST';
+  const passType: PassTypeKey = (log.walkIn?.passType as PassTypeKey) || (log.passType as PassTypeKey) || 'GUEST';
 
   const createdAtMs = log.createdAt ? new Date(log.createdAt).getTime() : Date.now();
   const waitingDurationMinutes = Math.max(1, Math.floor((Date.now() - createdAtMs) / 60000));
@@ -56,7 +56,8 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
     : null;
   const resolvedAt = status === 'PENDING' ? undefined : decision?.occurredAt || log.updatedAt || undefined;
 
-  const villaObj = log.villaId && typeof log.villaId === 'object' ? log.villaId : null;
+  // The history list sends the villa as `villa`; every other list fills in `villaId`.
+  const villaObj = [log.villaId, log.villa].find((v) => v && typeof v === 'object') ?? null;
   const villaUnit = villaObj?.unitNumber || villaObj?.villaNumber || '';
   const villaBlock = villaObj?.blockOrBuilding || villaObj?.block || '';
   const villaLabel = villaUnit
@@ -80,8 +81,10 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
     gateName,
     waitingDurationMinutes,
     requestTimestamp: log.createdAt || new Date().toISOString(),
+    askedAt: log.lastAskedAt || log.createdAt || undefined,
     vehicleNo,
     vehicleType: log.snapshot?.vehicleType || undefined,
+    walkIn: log.walkIn?.passType ? log.walkIn : undefined,
     notes,
     photoUrl: resolveVisitorPhotoUrl(log.snapshot?.photoUrl || log.photoUrl || undefined),
     status,

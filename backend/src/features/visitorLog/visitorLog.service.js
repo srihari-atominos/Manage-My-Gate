@@ -1,3 +1,4 @@
+import { buildWalkInDetails, earnsPass, passFrom } from './visitorLog.walkInDetails.js';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
 import visitorLogRepository from './visitorLog.repository.js';
@@ -22,6 +23,10 @@ import {
   isGateOperator,
   isVisitorManager,
 } from '../visitorPass/visitorPass.policy.js';
+
+/** The host gets this long to answer before the guard may ask again. The guard app counts down the same time. */
+const ASK_AGAIN_AFTER_MS = 30 * 1000;
+const ASK_AGAIN_WITHIN_MS = 24 * 60 * 60 * 1000;
 
 export class VisitorLogService {
   /**
@@ -278,6 +283,33 @@ export class VisitorLogService {
     return resolved;
   }
 
+  /** Stops a walk-in when the visitor is on the community's blacklist, and tells the managers. */
+  async _refuseBlacklisted(orgId, snapshot, hostId) {
+    await blacklistService.assertPhoneProvidedIfNameListed(orgId, {
+      name: snapshot?.visitorName,
+      phone: snapshot?.phone,
+    });
+    const isBanned = await blacklistService.checkMatch(orgId, {
+      name: snapshot?.visitorName,
+      phone: snapshot?.phone,
+      idProofNumber: snapshot?.idProofNumber,
+      plate: snapshot?.vehicleNumber
+    });
+    if (isBanned) {
+      blacklistService.notifyBlockedAttempt(orgId, {
+        entry: isBanned,
+        visitorName: snapshot?.visitorName,
+        hostId: hostId,
+        source: 'walk-in',
+      });
+      // The stored photo lets the guard confirm who matched before refusing entry.
+      throw new HttpError(403, `Visitor is blacklisted: ${isBanned.reason}`, {
+        code: 'VISITOR_BLACKLISTED',
+        photoUrl: isBanned.photoUrl || null,
+      });
+    }
+  }
+
   /**
    * Initiates a walk-in entry request at the gate (single or multi-villa batch),
    * waiting for resident approval per destination.
@@ -291,31 +323,10 @@ export class VisitorLogService {
     const guardId = getActorId(actor);
     const settings = await getWalkInSettings(walkInData.orgId, session);
     const destinations = await this._resolveWalkInDestinations(walkInData, settings, session);
+    const walkIn = await buildWalkInDetails(walkInData.walkIn, { orgId: walkInData.orgId, guardId });
 
     // Single blacklist check before creating any logs or sending any notifications
-    await blacklistService.assertPhoneProvidedIfNameListed(walkInData.orgId, {
-      name: walkInData.snapshot?.visitorName,
-      phone: walkInData.snapshot?.phone,
-    });
-    const isBanned = await blacklistService.checkMatch(walkInData.orgId, {
-      name: walkInData.snapshot?.visitorName,
-      phone: walkInData.snapshot?.phone,
-      idProofNumber: walkInData.snapshot?.idProofNumber,
-      plate: walkInData.snapshot?.vehicleNumber
-    });
-    if (isBanned) {
-      blacklistService.notifyBlockedAttempt(walkInData.orgId, {
-        entry: isBanned,
-        visitorName: walkInData.snapshot?.visitorName,
-        hostId: destinations[0]?.residentId,
-        source: 'walk-in',
-      });
-      // The stored photo lets the guard confirm who matched before refusing entry.
-      throw new HttpError(403, `Visitor is blacklisted: ${isBanned.reason}`, {
-        code: 'VISITOR_BLACKLISTED',
-        photoUrl: isBanned.photoUrl || null,
-      });
-    }
+    await this._refuseBlacklisted(walkInData.orgId, walkInData.snapshot, destinations[0]?.residentId);
 
     const batchId = destinations.length > 1 ? crypto.randomUUID() : undefined;
     const ownsSession = !session;
@@ -344,6 +355,7 @@ export class VisitorLogService {
             purpose: walkInData.snapshot?.purpose,
             photoUrl: walkInData.snapshot?.photoUrl || walkInData.photoUrl || undefined
           },
+          ...(walkIn ? { walkIn } : {}),
           actionHistory: [{
             action: 'REQUESTED',
             actorId: guardId,
@@ -384,6 +396,40 @@ export class VisitorLogService {
   }
 
   /**
+   * Asks the host again about a walk-in they have not answered, or have denied.
+   * @param {string} logId - The visitor log ID.
+   * @param {Object} actor - The guard asking.
+   * @returns {Promise<Object>} The log, waiting for an answer again.
+   */
+  async askAgain(logId, actor) {
+    assertVisitorPermission(['gate', 'manager'], actor);
+    const log = mongoose.isValidObjectId(logId) ? await visitorLogRepository.findById(logId) : null;
+    if (!log || String(log.orgId) !== String(actor?.orgId) || log.entryType !== 'WALK_IN') {
+      throw new HttpError(404, 'Walk-in request not found.');
+    }
+    if (!['PENDING', 'REJECTED'].includes(log.logStatus)) {
+      throw new HttpError(409, 'This request was already approved.');
+    }
+    const now = Date.now();
+    if (now - new Date(log.createdAt).getTime() > ASK_AGAIN_WITHIN_MS) {
+      throw new HttpError(400, 'This request is too old. Send a new one.');
+    }
+    const wait = new Date(log.lastAskedAt || log.createdAt).getTime() + ASK_AGAIN_AFTER_MS - now;
+    if (wait > 0) {
+      throw new HttpError(429, `Wait ${Math.ceil(wait / 1000)} seconds before asking again.`);
+    }
+    await this._refuseBlacklisted(log.orgId, log.snapshot, log.residentId);
+
+    const asked = await visitorLogRepository.askAgainAtomic(logId, log.orgId, {
+      askedBefore: new Date(now - ASK_AGAIN_AFTER_MS),
+      actionEntry: { action: 'ASKED_AGAIN', actorId: getActorId(actor), occurredAt: new Date(now) },
+    });
+    if (!asked) throw new HttpError(409, 'This request has just changed. Refresh and try again.');
+    visitorLogEvents.emit('walk_in_pending', asked.toObject ? asked.toObject() : asked);
+    return asked;
+  }
+
+  /**
    * Resident or manager resolves a pending walk-in check-in request atomically (first-click wins).
    * @param {string} logId - The visitor log ID.
    * @param {'APPROVE'|'REJECT'|'LEAVE_AT_GATE'} action - The resolution action.
@@ -409,12 +455,14 @@ export class VisitorLogService {
     const now = new Date();
     let updateData = {};
     let recordedAction = 'REJECTED';
+    const newPassId = action === 'APPROVE' && earnsPass(log, now) ? new mongoose.Types.ObjectId() : null;
 
     if (action === 'APPROVE') {
       updateData = {
         logStatus: 'INSIDE',
         checkInTime: now,
         resolvedById: actorId,
+        ...(newPassId ? { passId: newPassId } : {}),
       };
       recordedAction = 'APPROVED';
     } else if (action === 'REJECT') {
@@ -434,19 +482,42 @@ export class VisitorLogService {
       throw new HttpError(400, `Invalid action "${action}". Must be "APPROVE", "REJECT", or "LEAVE_AT_GATE".`);
     }
 
-    const updatedLog = await visitorLogRepository.resolvePendingAtomic(
-      logId,
-      log.orgId,
-      updateData,
-      {
-        action: recordedAction,
-        actorId,
-        occurredAt: now,
-      },
-      session
-    );
-    if (!updatedLog) {
-      throw new HttpError(400, `Visitor log with ID ${logId} is already resolved or not pending.`);
+    const resolve = async (activeSession) => {
+      const resolved = await visitorLogRepository.resolvePendingAtomic(
+        logId,
+        log.orgId,
+        updateData,
+        {
+          action: recordedAction,
+          actorId,
+          occurredAt: now,
+        },
+        activeSession
+      );
+      if (!resolved) {
+        throw new HttpError(400, `Visitor log with ID ${logId} is already resolved or not pending.`);
+      }
+      if (newPassId) {
+        await visitorPassService.createPass(passFrom(log, resolved.villaId, newPassId, now), activeSession);
+        // This approval is already the first entry.
+        await visitorPassService.usePass({ _id: newPassId, orgId: log.orgId }, log.orgId, activeSession);
+      }
+      return resolved;
+    };
+
+    let updatedLog;
+    if (newPassId && !session) {
+      // Together or not at all: nobody is let in on a pass that was never made.
+      const ownSession = await mongoose.startSession();
+      try {
+        await ownSession.withTransaction(async () => {
+          updatedLog = await resolve(ownSession);
+        });
+      } finally {
+        await ownSession.endSession();
+      }
+    } else {
+      updatedLog = await resolve(session);
     }
     visitorLogEvents.emit('walk_in_resolved', updatedLog);
     return updatedLog;

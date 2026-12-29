@@ -1,4 +1,5 @@
 import { runSoon } from '@/src/utils/runSoon';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -25,6 +26,10 @@ import { useTranslation } from '@/src/utils/i18n';
 import { EnterView } from '@/lib/theme';
 
 export function WalletScreen() {
+  // Orange is the page's main button in a resident's look, so a chosen amount is ink there.
+  const picked = useResidentLook()
+    ? { box: 'bg-chip border-chip active:opacity-90', text: 'text-chip-foreground', note: 'text-chip-foreground/75' }
+    : { box: 'bg-primary border-primary active:bg-primary-strong', text: 'text-primary-foreground', note: 'text-background/75' };
   const router = useRouter();
   const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
@@ -322,10 +327,10 @@ export function WalletScreen() {
                       key={preset}
                       variant="outline"
                       onPress={() => setSelectedPreset(preset)}
-                      className={`flex-1 px-1 ${isSelected ? 'bg-primary border-primary active:bg-primary-strong' : ''}`}
+                      className={`flex-1 px-1 ${isSelected ? picked.box : ''}`}
                       accessibilityState={{ selected: isSelected }}
                     >
-                      <Text className={`font-bold text-sm ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`} numberOfLines={1}>
+                      <Text className={`font-bold text-sm ${isSelected ? picked.text : 'text-foreground'}`} numberOfLines={1}>
                         + ₹{preset.toLocaleString('en-IN')}
                       </Text>
                     </Button>
@@ -338,10 +343,10 @@ export function WalletScreen() {
                 <Button
                   variant="outline"
                   onPress={() => setSelectedPreset('CUSTOM')}
-                  className={`w-full ${selectedPreset === 'CUSTOM' ? 'bg-primary border-primary active:bg-primary-strong' : ''}`}
+                  className={`w-full ${selectedPreset === 'CUSTOM' ? picked.box : ''}`}
                   accessibilityState={{ selected: selectedPreset === 'CUSTOM' }}
                 >
-                  <Text className={`font-bold text-sm ${selectedPreset === 'CUSTOM' ? 'text-primary-foreground' : 'text-foreground'}`}>
+                  <Text className={`font-bold text-sm ${selectedPreset === 'CUSTOM' ? picked.text : 'text-foreground'}`}>
                     Enter Custom Top-Up Amount
                   </Text>
                 </Button>
@@ -440,15 +445,15 @@ export function WalletScreen() {
                       variant="outline"
                       size="default"
                       onPress={() => setSelectedRefundPaymentId(source.paymentId)}
-                      className={`w-full h-auto min-h-14 px-4 ${isSelected ? 'bg-primary border-primary active:bg-primary-strong' : ''}`}
+                      className={`w-full h-auto min-h-14 px-4 ${isSelected ? picked.box : ''}`}
                       accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={`Select wallet top-up of ₹${source.availableAmount.toLocaleString('en-IN')}`}
                     >
                       <View className="flex-1 items-start">
-                        <Text className={`font-semibold text-sm ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`} numberOfLines={1}>
+                        <Text className={`font-semibold text-sm ${isSelected ? picked.text : 'text-foreground'}`} numberOfLines={1}>
                           {t('wallet_top_up', 'Wallet top-up')} • ₹{source.availableAmount.toLocaleString('en-IN')}
                         </Text>
-                        <Text className={`text-xs font-medium mt-0.5 ${isSelected ? 'text-background/75' : 'text-muted-foreground'}`} numberOfLines={2}>
+                        <Text className={`text-xs font-medium mt-0.5 ${isSelected ? picked.note : 'text-muted-foreground'}`} numberOfLines={2}>
                           {paidDate} • {t('original_payment_account', 'Original payment account')}
                         </Text>
                       </View>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 import { View, Alert, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -29,7 +30,6 @@ import {
   Megaphone,
   BarChart3,
   Layers,
-  RotateCcw,
 } from 'lucide-react-native';
 
 import { usePolls } from '@/src/features/poll/hooks/usePolls.js';
@@ -41,6 +41,8 @@ export default function ActiveBoardScreen() {
   const { selectCurrentPoll, castVote } = usePolls();
   const [votingPollId, setVotingPollId] = useState(null);
   const { isTablet, gutter } = useResponsive();
+  const residentLook = useResidentLook();
+  const tabInk = residentLook ? 'text-chip-foreground' : 'text-primary-foreground';
 
   // Real-time socket sync
   useNoticeSocket();
@@ -503,7 +505,7 @@ export default function ActiveBoardScreen() {
                 scaleTo={0.95}
                 onPress={() => setPerspectiveMode(item.id)}
                 className={`min-h-touch flex-row items-center justify-center gap-2 rounded-full px-2 ${
-                  isSelected ? 'bg-primary' : 'bg-card shadow-xs'
+                  isSelected ? (residentLook ? 'bg-chip' : 'bg-primary') : 'bg-card shadow-xs'
                 }`}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
@@ -512,24 +514,24 @@ export default function ActiveBoardScreen() {
                 <UIIcon
                   as={item.icon}
                   size={14}
-                  className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}
+                  className={isSelected ? tabInk : 'text-muted-foreground'}
                 />
                 <Text
                   numberOfLines={1}
                   className={`shrink text-2xs leading-tight ${
-                    isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                    isSelected ? `font-bold ${tabInk}` : 'font-semibold text-muted-foreground'
                   }`}
                 >
                   {item.label}
                 </Text>
                 <View
                   className={`min-w-[1.25rem] items-center justify-center rounded-full px-2 py-0.5 ${
-                    isSelected ? 'bg-primary-foreground/10' : 'bg-muted'
+                    isSelected ? (residentLook ? 'bg-chip-foreground/15' : 'bg-primary-foreground/10') : 'bg-muted'
                   }`}
                 >
                   <Text
                     className={`text-2xs font-bold ${
-                      isSelected ? 'text-primary-foreground' : 'text-foreground'
+                      isSelected ? tabInk : 'text-foreground'
                     }`}
                   >
                     {item.count}
@@ -581,18 +583,6 @@ export default function ActiveBoardScreen() {
         iconName="Megaphone"
         loading={false}
         scrollable={false}
-        headerRight={
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={handleRefresh}
-            className="h-touch w-touch items-center justify-center rounded-full p-0"
-            accessibilityRole="button"
-            accessibilityLabel="Refresh notices"
-          >
-            <UIIcon as={RotateCcw} size={18} className="text-foreground" />
-          </Button>
-        }
       >
         <View className="flex-1 bg-background">
           {isLoadingInitial ? (

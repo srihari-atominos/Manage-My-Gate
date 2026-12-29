@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Image, TouchableOpacity, Modal, Alert, Linking } from 'react-native';
+import { View, ScrollView, Image, TouchableOpacity, Modal, Alert } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Rating } from '@/components/common/Rating';
-import { CheckCircle, Image as ImageIcon, X, MapPin, Clock, ShieldAlert, Sparkles, Phone, UserPlus, Play, Pause, CheckSquare, Send, XCircle } from 'lucide-react-native';
+import { CheckCircle, Image as ImageIcon, X, MapPin, Clock, ShieldAlert, Sparkles, UserPlus, Play, Pause, CheckSquare, Send, XCircle } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '@/lib/utils';
 import { AssignTechnicianSheet } from './AssignTechnicianSheet';
@@ -18,6 +19,7 @@ import { useComplaints } from '../hooks/useComplaints';
 import { Complaint } from '../types';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { getImageUrl } from '@/src/utils/imageUrl';
+import { useTranslation } from '@/src/utils/i18n';
 import { getStatusDisplay, errorText } from '../utils/complaintStatus';
 
 interface ComplaintDetailSheetProps {
@@ -61,6 +63,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
   isResident = true,
   viewMode,
 }) => {
+  const { t } = useTranslation();
   const effectiveViewMode = viewMode || (isResident ? 'resident' : 'manager');
   const { assignTechnician, updateStatus: hookUpdateStatus, acceptAssignment, startWork, resumeWork } = useComplaints();
 
@@ -207,13 +210,6 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
     } finally {
       setIsSubmittingManagerUpdate(false);
     }
-  };
-
-  const handleCallResident = (mobile?: string) => {
-    if (!mobile) return;
-    const cleanMobile = mobile.replace(/[^0-9+]/g, '');
-    if (!cleanMobile) return;
-    Linking.openURL(`tel:${cleanMobile}`).catch(() => {});
   };
 
   const isPendingResidentConfirmation =
@@ -364,7 +360,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
       <BottomSheet
         visible={visible}
         onClose={onClose}
-        title={`Ticket #${complaint.complaintNumber}`}
+        title={t('ticket_number_title', 'Ticket #{number}', { number: complaint.complaintNumber })}
         footer={assigneeFooter}
       >
         <View className="gap-5 pb-8 pt-1">
@@ -416,17 +412,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
               ) : null}
             </View>
 
-            {complaint.residentMobile ? (
-              <Button
-                variant="default"
-                size="sm"
-                leftIcon={Phone}
-                onPress={() => handleCallResident(complaint.residentMobile)}
-                className="shrink-0"
-              >
-                Call
-              </Button>
-            ) : null}
+            <CallButton phone={complaint.residentMobile} label={`Call ${complaint.residentName || 'resident'}`} />
           </View>
 
           {/* Metadata */}
@@ -669,8 +655,9 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                     Work finished. Is it fixed?
                   </Text>
                   <Text className="mt-0.5 text-xs font-medium text-muted-foreground text-start">
-                    {(complaint.assignedTechnicianName || 'The assigned employee')} marked this complete.
-                    Please check and confirm.
+                    {t('ticket_marked_complete', '{name} marked this complete. Please check and confirm.', {
+                      name: complaint.assignedTechnicianName || t('ticket_assigned_employee', 'The assigned employee'),
+                    })}
                   </Text>
                 </View>
               </View>
@@ -895,6 +882,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
               />
               <Button
                 variant="default"
+                purpose="message"
                 size="sm"
                 loading={isSubmittingComment}
                 onPress={handleSendComment}

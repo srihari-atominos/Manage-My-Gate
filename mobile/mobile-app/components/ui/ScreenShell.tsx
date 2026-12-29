@@ -66,6 +66,7 @@ const GlobalNavModal = lazyComponent(
 
 export interface ScreenShellProps {
   title: string;
+  titleClassName?: string;       // e.g. a taller line for scripts with marks above and below
   subtitle?: string;
   iconName?: string;             // Lucide icon name for header
   domainName?: string;
@@ -111,6 +112,7 @@ const SECTION_HOME_ROUTES = new Set([
 
 export function ScreenShell({
   title,
+  titleClassName,
   lightHeader = true,
   subtitle,
   iconName,
@@ -410,7 +412,7 @@ export function ScreenShell({
                     <Text
                       numberOfLines={2}
                       maxFontSizeMultiplier={1.1}
-                      className={cn(ink, 'text-lg leading-[21px] tablet:text-2xl tablet:leading-7 font-extrabold tracking-tight')}
+                      className={cn(ink, 'text-lg leading-[21px] tablet:text-2xl tablet:leading-7 font-extrabold tracking-tight', titleClassName)}
                     >
                       {translateText(title)}
                     </Text>

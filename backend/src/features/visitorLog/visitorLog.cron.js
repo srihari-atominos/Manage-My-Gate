@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import visitorLogService from './visitorLog.service.js';
 import logger from '../../utils/logger.utils.js';
 import { runOverstayCheck } from './visitorLog.overstay.js';
+import { purgeWalkInIdCards } from './visitorLog.walkInDetails.js';
 
 const RETENTION_DAYS = 30;
 
@@ -28,6 +29,8 @@ class VisitorLogCron {
       try {
         logger.info(`[VisitorLogCron] Executing daily purge for visitor logs older than ${RETENTION_DAYS} days...`);
         const cutoffDate = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000);
+        const idCards = await purgeWalkInIdCards(cutoffDate);
+        if (idCards) logger.info(`[VisitorLogCron] Deleted ${idCards} expired walk-in Aadhaar card image(s).`);
         const result = await visitorLogService.purgeExpiredLogs(cutoffDate);
         logger.info(
           `[VisitorLogCron] Purged ${result?.deletedCount || 0} expired visitor logs and ${result?.filesDeleted || 0} expired photo file(s).`

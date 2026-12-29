@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 
 export interface SettingsRowProps {
   icon?: any;
@@ -36,6 +37,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
   disabled = false,
   className,
 }) => {
+  const residentLook = useResidentLook();
   return (
     <>
       <Pressable
@@ -55,14 +57,14 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
             style={iconBgColor ? { backgroundColor: iconBgColor } : undefined}
             className={cn(
               'me-3 h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-              !iconBgColor && (isDestructive ? 'bg-danger-soft' : 'bg-primary/10')
+              !iconBgColor && (isDestructive ? 'bg-danger-soft' : residentLook ? 'bg-info-soft' : 'bg-primary/10')
             )}
           >
             <Icon
               as={icon}
               size={17}
               color={iconColor}
-              className={cn(!iconColor && (isDestructive ? 'text-danger' : 'text-primary'))}
+              className={cn(!iconColor && (isDestructive ? 'text-danger' : residentLook ? 'text-info' : 'text-primary'))}
             />
           </View>
         ) : null}

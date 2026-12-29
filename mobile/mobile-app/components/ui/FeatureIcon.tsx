@@ -58,6 +58,7 @@ import {
   UserPlus,
   ShieldX,
   ShieldBan,
+  IdCardLanyard,
   Filter,
   Ticket,
   TicketCheck,
@@ -128,6 +129,8 @@ export const FeatureIcon: React.FC<FeatureIconProps> = ({
       return <MonitorCog size={size} color={effectiveColor} strokeWidth={strokeWidth} fill={fill} />;
     case 'ContactRound':
       return <ContactRound size={size} color={effectiveColor} strokeWidth={strokeWidth} fill={fill} />;
+    case 'IdCardLanyard':
+      return <IdCardLanyard size={size} color={effectiveColor} strokeWidth={strokeWidth} fill={fill} />;
     case 'TicketCheck':
       return <TicketCheck size={size} color={effectiveColor} strokeWidth={strokeWidth} fill={fill} />;
     case 'ShieldBan':

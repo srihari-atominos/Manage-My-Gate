@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/icon';
 import { type LucideIcon } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 import { brand, useTheme } from '@/lib/theme';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 
 export interface SettingToggleRowProps {
   label: string;
@@ -32,6 +33,7 @@ export const SettingToggleRow = ({
   className,
 }: SettingToggleRowProps) => {
   const { colors } = useTheme();
+  const residentLook = useResidentLook();
 
   return (
     <View
@@ -47,14 +49,14 @@ export const SettingToggleRow = ({
           <View
             className={cn(
               'me-3 h-9 w-9 items-center justify-center rounded-xl shrink-0',
-              iconBgColor || 'bg-primary/10'
+              iconBgColor || (residentLook ? 'bg-info-soft' : 'bg-primary/10')
             )}
           >
             <Icon
               as={LeftIcon}
               size={17}
               color={iconColor}
-              className={!iconColor ? 'text-primary' : undefined}
+              className={iconColor ? undefined : residentLook ? 'text-info' : 'text-primary'}
             />
           </View>
         )}
@@ -64,7 +66,7 @@ export const SettingToggleRow = ({
             {label}
           </Text>
           {description ? (
-            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={2}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={residentLook ? 4 : 2}>
               {description}
             </Text>
           ) : null}
@@ -75,7 +77,7 @@ export const SettingToggleRow = ({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ false: colors.input, true: colors.primary }}
+        trackColor={{ false: colors.input, true: residentLook ? colors.success : colors.primary }}
         thumbColor={brand.white}
         accessibilityLabel={label}
       />

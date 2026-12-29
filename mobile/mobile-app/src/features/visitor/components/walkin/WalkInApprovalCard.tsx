@@ -9,6 +9,7 @@ import { WalkInApprovalItem } from '../../mocks/visitorMocks';
 import { ShieldAlert, Clock, Check, X, Car, User, PackageCheck, Camera } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { useTheme, brand } from '@/lib/theme';
+import { DROP_OFF_LABELS, PASS_TYPE_LABELS } from '../../utils/walkInTypes';
 
 export interface WalkInApprovalCardProps {
   item: WalkInApprovalItem;
@@ -27,6 +28,16 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
 }) => {
   const { t, translateText } = useTranslation();
   const { colors } = useTheme();
+  const { walkIn } = item;
+  const details = [
+    walkIn?.provider,
+    walkIn?.dropOff && DROP_OFF_LABELS[walkIn.dropOff],
+    walkIn?.agencyName,
+    walkIn?.peopleCount && t('gate_n_people', '{count} people', { count: walkIn.peopleCount }),
+  ]
+    .filter(Boolean)
+    .map((text) => translateText(String(text)))
+    .join(' • ');
   return (
     <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
       {/* Clickable Header Banner & Visitor Info */}
@@ -87,8 +98,11 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
               {item.visitorName}
             </Text>
             <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
-              {item.phone} • {translateText(item.purpose)}
+              {[item.phone, translateText(item.purpose)].filter(Boolean).join(' • ')}
             </Text>
+            {details ? (
+              <Text numberOfLines={2} className="text-xs font-semibold text-foreground">{details}</Text>
+            ) : null}
             {item.vehicleNo ? (
               <View className="flex-row items-center gap-1 mt-0.5">
                 <Icon as={Car} size={14} className="text-muted-foreground" />
@@ -99,7 +113,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
             ) : null}
           </View>
 
-          <StatusBadge label={item.passType} variant="info" />
+          <StatusBadge label={item.walkIn ? PASS_TYPE_LABELS[item.passType] : item.passType} variant="info" />
         </View>
       </TouchableOpacity>
 

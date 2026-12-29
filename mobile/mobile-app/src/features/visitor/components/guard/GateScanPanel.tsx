@@ -23,8 +23,8 @@ export function GateScanPanel({ gate }: { gate: GateConsole }) {
   );
 }
 
-/** The last result and the two scanners, each opening full screen. */
-export function GateScanners({ gate }: { gate: GateConsole }) {
+/** The last result and the two scanners, each opening full screen. For guards, `children` join the scanners' row. */
+export function GateScanners({ gate, children }: { gate: GateConsole; children?: React.ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const isGuard = useUiPersona() === 'guard';
@@ -40,7 +40,9 @@ export function GateScanners({ gate }: { gate: GateConsole }) {
       )}
       {isGuard ? (
         <EnterView index={0}>
-          <GateScanCards onQr={openQrScanner} onFace={() => setFaceScannerOpen(true)} />
+          <GateScanCards onQr={openQrScanner} onFace={() => setFaceScannerOpen(true)}>
+            {children}
+          </GateScanCards>
         </EnterView>
       ) : (
         <EnterView index={1} className="flex-row gap-3">
@@ -86,10 +88,12 @@ export function GateCodeEntry({ gate }: { gate: GateConsole }) {
   const isGuard = useUiPersona() === 'guard';
   const { handleVerifyPass, passCode, setPassCode, loading } = gate;
   return (
-    <EnterView index={2} className="gap-3 rounded-3xl bg-card border border-border p-4 shadow-sm">
-      <Text className={cn('text-sm font-bold text-foreground', isGuard && 'leading-6')}>{t('enter_code_manually', 'Enter code manually')}</Text>
-      <View className={isGuard ? 'gap-3' : 'flex-row items-center gap-2'}>
-        <View className={isGuard ? undefined : 'flex-1'}>
+    <EnterView index={2} className={cn('rounded-3xl bg-card border border-border shadow-sm', isGuard ? 'gap-1 px-4 pb-4 pt-3' : 'gap-3 p-4')}>
+      <Text className={cn('text-sm font-bold text-foreground', isGuard && 'leading-6')}>
+        {isGuard ? t('gate_enter_code', 'Enter code') : t('enter_code_manually', 'Enter code manually')}
+      </Text>
+      <View className="flex-row items-center gap-2">
+        <View className="min-w-0 flex-1">
           <TextInput
             accessibilityLabel={t('enter_6_digit_pin_plate_or_name', 'Enter 6-digit PIN, Plate, or Name...')}
             value={passCode}
@@ -101,7 +105,7 @@ export function GateCodeEntry({ gate }: { gate: GateConsole }) {
             }
             keyboardType="default"
             leftIcon={Search}
-            className={isGuard ? 'min-h-16' : undefined}
+            className={isGuard ? 'min-h-14' : undefined}
             inputClassName={isGuard ? 'text-base' : 'font-mono text-sm tracking-wider'}
             autoCorrect={isGuard ? false : undefined}
             returnKeyType={isGuard ? 'search' : undefined}
@@ -112,10 +116,10 @@ export function GateCodeEntry({ gate }: { gate: GateConsole }) {
           variant="default"
           onPress={() => handleVerifyPass()}
           disabled={loading || !passCode.trim()}
-          className={cn('px-5', isGuard ? 'h-16' : 'h-[3.25rem]')}
+          className={cn(isGuard ? 'h-14 max-w-[7.5rem] px-4' : 'h-[3.25rem] px-5')}
           accessibilityLabel={t('search_pass_code', 'Verify pass code')}
         >
-          {t('verify', 'Verify')}
+          {isGuard ? t('gate_short_verify', 'Verify') : t('verify', 'Verify')}
         </Button>
       </View>
     </EnterView>

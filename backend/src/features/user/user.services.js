@@ -1093,6 +1093,7 @@ export class UserService {
     hometown,
     allowIntercomCalls,
     showPhoneInDirectory,
+    shareProfileInDirectory,
     interests,
     notificationPreferences,
     avatarFilename,
@@ -1129,6 +1130,7 @@ export class UserService {
       if (hometown !== undefined) payload.$set.hometown = String(hometown).trim();
       if (allowIntercomCalls !== undefined) payload.$set.allowIntercomCalls = Boolean(allowIntercomCalls);
       if (showPhoneInDirectory !== undefined) payload.$set.showPhoneInDirectory = Boolean(showPhoneInDirectory);
+      if (shareProfileInDirectory !== undefined) payload.$set.shareProfileInDirectory = Boolean(shareProfileInDirectory);
       if (interests !== undefined) {
         payload.$set.interests = interests
           .map((interest) => String(interest).trim())

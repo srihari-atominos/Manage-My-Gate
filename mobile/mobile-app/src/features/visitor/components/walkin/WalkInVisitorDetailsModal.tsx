@@ -1,4 +1,5 @@
 import { useTranslation } from '@/src/utils/i18n';
+import { localeFor } from '@/src/utils/i18n/locale';
 import React, { useState } from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, ScrollView, Image } from 'react-native';
@@ -14,6 +15,7 @@ import { ActionBar } from '@/components/ui/ActionBar';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
 import { Check, X, ShieldAlert, Camera } from 'lucide-react-native';
 import { formatAadhaarDisplay } from '@/src/utils/aadhaar';
+import { PASS_TYPE_LABELS, walkInRows } from '../../utils/walkInTypes';
 
 export interface WalkInVisitorDetailsModalProps {
   visible: boolean;
@@ -30,7 +32,7 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
   onApprove,
   onReject,
 }) => {
-  const { translateText } = useTranslation();
+  const { translateText, language } = useTranslation();
   const [rejectConfirmOpen, setRejectConfirmOpen] = useState(false);
 
   if (!item) return null;
@@ -99,13 +101,16 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
             {/* Canonical Visitor Details Section */}
             <DetailSection title="Visitor Information" iconName="User">
               <DetailRow label="Visitor Full Name" value={item.visitorName} iconName="User" />
-              <DetailRow label="Phone Number" value={item.phone} iconName="Phone" copyable />
+              {item.phone ? <DetailRow label="Phone Number" value={item.phone} iconName="Phone" copyable /> : null}
               <DetailRow
                 label="Pass Category"
-                value={<StatusBadge label={item.passType} variant="info" size="sm" />}
+                value={<StatusBadge label={item.walkIn ? PASS_TYPE_LABELS[item.passType] : item.passType} variant="info" size="sm" />}
                 iconName="Tag"
               />
               <DetailRow label="Purpose of Visit" value={translateText(item.purpose)} iconName="FileText" />
+              {walkInRows(item.walkIn, localeFor(language)).map((row) => (
+                <DetailRow key={row.label} label={row.label} value={translateText(row.value)} iconName={row.iconName} />
+              ))}
               {(item as any).idProofNumber ? (
                 <DetailRow
                   label="Aadhaar / ID Proof"

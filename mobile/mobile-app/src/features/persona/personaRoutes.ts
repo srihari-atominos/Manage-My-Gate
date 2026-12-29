@@ -13,6 +13,18 @@ const GUARD_COPY = {
 
 const SHARED_PAGE = /^(?:\/\(resident\))?\/(settings|directory)(?:\/index)?\/?(?=$|[?#])/;
 
+/**
+ * Guards have a Walk-ins tab in place of the old Gate Security Console and of the resident's
+ * approval page. Notifications and other saved links still point at those, so send them to the tab.
+ */
+const OLD_GATE_PAGE = /^(?:\/\(resident\))?\/visitor\/(?:gate-console|walk-ins)\/?(?=$|[?#])/;
+
+const guardWalkIns = (tab: unknown) => ({
+  pathname: '/(resident)/gate-walk-ins',
+  // `at` lets the same link reopen its list when the guard is already on this tab.
+  params: { tab: String(tab ?? '').toUpperCase() === 'INSIDE' ? 'INSIDE' : 'REQUESTS', at: String(Date.now()) },
+});
+
 let activePersona: UiPersona = 'default';
 
 /** Set by MainTabs, which owns the tabs these pages live in. */
@@ -24,7 +36,11 @@ export function resolvePersonaHref<T>(href: T, persona: UiPersona = activePerson
   if (persona !== 'guard') return href;
   const rewrite = (path: string) =>
     path.replace(SHARED_PAGE, (_match, page: 'settings' | 'directory') => GUARD_COPY[page]);
-  if (typeof href === 'string') return rewrite(href) as T;
-  const pathname = (href as { pathname?: unknown } | null)?.pathname;
+  if (typeof href === 'string') {
+    if (OLD_GATE_PAGE.test(href)) return guardWalkIns(/[?&]tab=([^&#]+)/.exec(href)?.[1]) as T;
+    return rewrite(href) as T;
+  }
+  const { pathname, params } = (href ?? {}) as { pathname?: unknown; params?: { tab?: unknown } };
+  if (typeof pathname === 'string' && OLD_GATE_PAGE.test(pathname)) return guardWalkIns(params?.tab) as T;
   return typeof pathname === 'string' ? { ...href, pathname: rewrite(pathname) } : href;
 }

@@ -6,6 +6,9 @@ import { getLucideIcon } from '../ui/iconRegistry';
 import { Skeleton } from '../ui/Skeleton';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
+import { useResidentLook } from '../../src/features/persona/residentLook';
+import { NAVY } from '../../lib/theme/navy';
+import { residentCardShadow } from '../ui/residentCard';
 
 export interface TodayTile {
   id: 'dues' | 'tickets' | 'visitors';
@@ -49,6 +52,7 @@ export function TodayBento({ tiles, loading = false }: { tiles: TodayTile[]; loa
 
 function Tile({ tile, large = false, loading }: { tile: TodayTile; large?: boolean; loading: boolean }) {
   const { colors } = useTheme();
+  const residentLook = useResidentLook();
   const TileIcon = getLucideIcon(tile.iconName);
   const iconColor =
     tile.variant === 'success' ? colors.success : tile.variant === 'info' ? colors.info : colors.primaryInk;
@@ -61,9 +65,9 @@ function Tile({ tile, large = false, loading }: { tile: TodayTile; large?: boole
       accessibilityLabel={[`${tile.title}: ${tile.value}`, tile.subtitle, tile.actionLabel].filter(Boolean).join(', ')}
       className={cn(
         'min-w-0 flex-1 justify-between p-4 active:opacity-80',
-        large ? 'bg-primary/10 dark:bg-primary/15' : 'bg-muted',
+        residentLook ? 'border border-border bg-card' : large ? 'bg-primary/10 dark:bg-primary/15' : 'bg-muted',
       )}
-      style={{ borderRadius: RADIUS, minHeight: SMALL_MIN_HEIGHT }}>
+      style={[{ borderRadius: RADIUS, minHeight: SMALL_MIN_HEIGHT }, residentLook && residentCardShadow]}>
       <View className="flex-row items-center justify-between gap-2">
         <Text numberOfLines={1} className={cn('min-w-0 flex-1 font-semibold text-foreground', large ? 'text-sm' : 'text-xs')}>
           {tile.title}
@@ -94,8 +98,10 @@ function Tile({ tile, large = false, loading }: { tile: TodayTile; large?: boole
       {large && tile.actionLabel ? (
         // Drawn as a button, but the whole tile is the target: both go to the
         // same screen, and a nested button would be unreachable to VoiceOver.
-        <View className="min-h-11 items-center justify-center rounded-full bg-primary px-4">
-          <Text numberOfLines={1} className="text-sm font-bold text-primary-foreground">
+        <View
+          className={cn('min-h-11 items-center justify-center rounded-full px-4', !residentLook && 'bg-primary')}
+          style={residentLook ? { backgroundColor: NAVY } : undefined}>
+          <Text numberOfLines={1} className={cn('text-sm font-bold', residentLook ? 'text-white' : 'text-primary-foreground')}>
             {tile.actionLabel}
           </Text>
         </View>

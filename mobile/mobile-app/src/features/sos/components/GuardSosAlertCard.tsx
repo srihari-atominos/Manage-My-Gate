@@ -1,6 +1,7 @@
+import { CallButton } from '@/components/ui/CallButton';
 import React from 'react';
-import { View, Linking } from 'react-native';
-import { Phone, ShieldAlert, VolumeX } from 'lucide-react-native';
+import { View } from 'react-native';
+import { ShieldAlert, VolumeX } from 'lucide-react-native';
 import { Text, StatusBadge, Icon } from '@/components/ui';
 import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
@@ -24,12 +25,6 @@ export const GuardSosAlertCard: React.FC<GuardSosAlertCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const isActive = alert.status === 'ACTIVE';
-
-  const handleCallResident = () => {
-    if (alert.residentPhone) {
-      Linking.openURL(`tel:${alert.residentPhone}`);
-    }
-  };
 
   return (
     <Card className="border-destructive/50 bg-card p-4 gap-3">
@@ -66,7 +61,7 @@ export const GuardSosAlertCard: React.FC<GuardSosAlertCardProps> = ({
         </View>
       ) : null}
 
-      <View className="flex-row flex-wrap gap-2">
+      <View className="flex-row flex-wrap items-center gap-3">
         {isActive ? (
           <Button
             variant="destructive"
@@ -87,12 +82,7 @@ export const GuardSosAlertCard: React.FC<GuardSosAlertCardProps> = ({
           </Button>
         )}
 
-        {alert.residentPhone ? (
-          <Button variant="outline" className="grow" onPress={handleCallResident}>
-            <Icon as={Phone} size={16} className="text-foreground me-1" />
-            {t('sos_call_resident_btn', 'Call')}
-          </Button>
-        ) : null}
+        <CallButton phone={alert.residentPhone} size="lg" label={`${t('sos_call_resident_btn', 'Call')} ${alert.residentName}`} />
 
         {isActive && onMuteAlarm ? (
           <Button variant="ghost" className="grow" onPress={onMuteAlarm}>

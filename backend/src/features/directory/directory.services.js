@@ -2,7 +2,7 @@ import directoryRepository from './directory.repository.js';
 import HttpError from '../../utils/httpError.utils.js';
 
 export const directoryService = {
-  async getDirectory({ orgId, role, search, page = 1, limit = 50 }) {
+  async getDirectory({ orgId, role, search, page = 1, limit = 50, viewerId, seesEveryone = false }) {
     if (!orgId) {
       throw new HttpError(400, 'Organization context ID is required');
     }
@@ -16,6 +16,8 @@ export const directoryService = {
       search,
       page: cleanPage,
       limit: cleanLimit,
+      viewerId,
+      seesEveryone,
     });
   },
 };

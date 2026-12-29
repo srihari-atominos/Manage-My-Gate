@@ -97,7 +97,7 @@ export function MyWaitlistCard() {
               </Text>
             </View>
             {offered ? (
-              <Button size="sm" onPress={() => bookNow(entry)}>
+              <Button size="sm" purpose="book" purposeLabel={t('amenity_waitlist_book_now', 'Book now')} onPress={() => bookNow(entry)}>
                 <Text className="text-xs font-semibold text-primary-foreground">{t('amenity_waitlist_book_now', 'Book now')}</Text>
               </Button>
             ) : (

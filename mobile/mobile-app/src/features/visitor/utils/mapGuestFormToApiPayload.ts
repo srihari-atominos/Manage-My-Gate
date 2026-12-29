@@ -60,7 +60,7 @@ export const mapGuestFormToApiPayload = (
 
   // Date-only full-day validity (00:00:00.000 to 23:59:59.999 local time, no time-of-day restriction)
   const startDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 0, 0, 0, 0);
-  const endDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 23, 59, 59, 999);
+  const endDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate() + (schedule.days ?? 1) - 1, 23, 59, 59, 999);
 
   // Combine purpose and gate instructions into single string if present
   const purposeParts = [];

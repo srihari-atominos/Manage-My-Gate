@@ -65,3 +65,15 @@ describe('groupWalkInsByBatch', () => {
     expect(groups[1].logs).toHaveLength(1);
   });
 });
+
+describe('villa on a walk-in', () => {
+  const villa = { _id: 'v1', unitNumber: 'A-101', blockOrBuilding: 'Block A' };
+  it.each([
+    ['the board', { villaId: villa }],
+    ['the history list', { villa }],
+    ['the history list, with a bare id', { villaId: 'v1', villa }],
+  ])('is read from %s', (_name, fields) => {
+    const item = mapBackendWalkInToApprovalItem({ _id: 'l1', logStatus: 'INSIDE', purpose: 'Driver', ...fields } as any);
+    expect(item).toMatchObject({ villaId: 'v1', villaLabel: 'Villa A-101 (Block A)' });
+  });
+});

@@ -1,15 +1,14 @@
-import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Linking, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ListCard } from '@/components/ui/ListCard';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Button } from '@/components/ui/button';
 import { useVilla } from '@/src/features/villa/hooks/useVilla';
 import { Villa } from '@/src/features/villa/store/villaSlice';
-import { Phone, Building2, User, Home } from 'lucide-react-native';
+import { Building2, User, Home } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { useUiPersona } from '@/src/features/persona/useUiPersona';
 import { maskPhone } from '@/src/utils/maskPhone';
@@ -85,13 +84,6 @@ export const GuardVillaDirectoryView: React.FC = () => {
       return unitMatch || blockMatch || residentMatch || subResidentsMatch;
     });
   }, [villas, search, statusFilter]);
-
-  const handleCallResident = (phone?: string) => {
-    if (!phone) return;
-    const cleanPhone = phone.replace(/[^0-9+]/g, '');
-    if (!cleanPhone) return;
-    Linking.openURL(`tel:${cleanPhone}`).catch(() => {});
-  };
 
   const renderHeader = () => (
     <View className="gap-3 mb-3">
@@ -184,18 +176,7 @@ export const GuardVillaDirectoryView: React.FC = () => {
                 variant: isOccupied ? 'success' : 'neutral',
               }}
               rightContent={
-                residentPhone ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onPress={() => handleCallResident(residentPhone)}
-                    className="px-3 border-primary/25 bg-primary/10"
-                    accessibilityLabel={t('call_resident_villa', 'Call resident of Villa {unit}', { unit: villa.unitNumber })}
-                  >
-                    <Icon as={Phone} size={14} className="text-primary-ink" />
-                    <Text className="text-xs font-bold text-primary-ink">{t('dial', 'Dial')}</Text>
-                  </Button>
-                ) : null
+                <CallButton phone={residentPhone} label={t('call_resident_villa', 'Call resident of Villa {unit}', { unit: villa.unitNumber })} />
               }
             />
           );

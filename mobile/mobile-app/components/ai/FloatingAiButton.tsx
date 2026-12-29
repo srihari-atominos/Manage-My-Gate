@@ -28,6 +28,7 @@ import { useSelector } from 'react-redux';
 import { useTheme } from '../../lib/theme/useTheme';
 import { elevation, motion } from '../../lib/theme/tokens';
 import { haptics } from '../../lib/theme/haptics';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 import { setLaunchOrigin } from './launchOrigin';
 import { useAiAssistantLauncher, canUseAiAssistant } from './useAiAssistantLauncher';
 
@@ -51,6 +52,8 @@ const lastPosition: { x: number | null; y: number | null } = { x: null, y: null 
 export const FloatingAiButton: React.FC = () => {
   const user = useSelector((s: any) => s.auth?.user);
   const { colors } = useTheme();
+  // The artwork is the same for every role; residents get a neutral shadow under it instead of an orange one.
+  const calm = useResidentLook();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { launch } = useAiAssistantLauncher();
@@ -184,10 +187,10 @@ export const FloatingAiButton: React.FC = () => {
               // The artwork carries its own glow, so the button only needs a
               // cast shadow underneath it to lift it off the page.
               ...elevation.floating,
-              shadowColor: colors.primary,
+              shadowColor: calm ? colors.shadow : colors.primary,
               // Scaled to the button: a wide glow would tint the content around it.
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.35,
+              shadowOpacity: calm ? 0.14 : 0.35,
               shadowRadius: 10,
             },
             style,

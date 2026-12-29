@@ -5,6 +5,7 @@ import {
   MAX_WALK_IN_DESTINATIONS_CEILING,
   MULTI_VILLA_APPROVAL_MODES,
 } from './visitorLog.walkInSettings.js';
+import { phoneIsOptional, walkInDetailRules } from './visitorLog.walkInDetails.js';
 
 export const preApprovedEntryRules = [
   body('passId')
@@ -94,6 +95,10 @@ export const walkInRequestRules = [
     .trim(),
 
   body('snapshot.phone')
+    .if((_, { req }) => {
+      if (phoneIsOptional(req)) throw new Error('optional');
+      return true;
+    })
     .notEmpty()
     .withMessage('Visitor phone number is required')
     .bail()
@@ -156,7 +161,9 @@ export const walkInRequestRules = [
     .optional()
     .isString()
     .withMessage('Photo URL must be a string')
-    .trim()
+    .trim(),
+
+  ...walkInDetailRules,
 ];
 
 export const resolveWalkInRules = [

@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
-import { CalendarDays, ShieldCheck } from 'lucide-react-native';
 import { BannerArt, type BannerPalette } from '@/components/dashboard/BannerArt';
 import { getTimeOfDayGreeting } from '@/components/dashboard/RoleBasedGreeting';
-import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useTranslation } from '@/src/utils/i18n';
 import { formatClock, localeFor } from '@/src/utils/i18n/locale';
@@ -33,54 +31,49 @@ function useMinuteClock() {
   return now;
 }
 
-/** Who is on duty, and the time and date. */
+/** One short band: who is on duty, and the time and date. */
 export function GuardHero({ name }: { name: string }) {
   const { t, language } = useTranslation();
   const now = useMinuteClock();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const greeting = getTimeOfDayGreeting();
   const date = now.toLocaleDateString(localeFor(language), {
-    weekday: 'long',
+    weekday: 'short',
     day: 'numeric',
-    month: 'long',
+    month: 'short',
     year: 'numeric',
   });
 
   return (
     <View
-      onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
-      className="overflow-hidden rounded-3xl bg-card-ink p-5 shadow-ink"
+      onLayout={({ nativeEvent: { layout } }) => setSize({ width: Math.ceil(layout.width), height: Math.ceil(layout.height) })}
+      className="overflow-hidden flex-row items-center gap-3 rounded-3xl bg-card-ink px-5 py-3 shadow-ink"
     >
       {size.width > 0 ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <BannerArt id="guard-hero" palette={PALETTE} icon={ShieldCheck} width={size.width} height={size.height} />
+          <BannerArt id="guard-hero" palette={PALETTE} width={size.width} height={size.height} />
         </View>
       ) : null}
-      <Text skipTranslate numberOfLines={1} className="text-sm leading-6 font-medium text-navy-foreground/80">
-        {t(greeting.key, greeting.defaultText)}
-      </Text>
-      <Text
-        skipTranslate
-        accessibilityRole="header"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        className="text-2xl leading-9 font-extrabold tracking-tight text-navy-foreground"
-      >
-        {name || t('role_security_guard', 'Security Guard')}
-      </Text>
-      <Text
-        skipTranslate
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        className="mt-3 text-4xl leading-[3rem] font-extrabold tracking-tight text-navy-foreground"
-      >
-        {formatClock(now, language)}
-      </Text>
-      <View className="flex-row items-center gap-2">
-        <Icon as={CalendarDays} size={16} className="text-navy-foreground" />
-        <Text skipTranslate numberOfLines={2} className="min-w-0 flex-1 text-sm leading-6 font-semibold text-navy-foreground">
+      <View className="min-w-0 flex-1">
+        <Text skipTranslate numberOfLines={1} className="text-xs leading-5 font-medium text-navy-foreground/80">
+          {t(greeting.key, greeting.defaultText)}
+        </Text>
+        <Text
+          skipTranslate
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          className="text-xl leading-8 font-extrabold tracking-tight text-navy-foreground"
+        >
+          {name || t('role_security_guard', 'Security Guard')}
+        </Text>
+      </View>
+      <View className="shrink-0 items-end">
+        <Text skipTranslate numberOfLines={1} className="text-xl leading-8 font-extrabold tracking-tight text-navy-foreground">
+          {formatClock(now, language)}
+        </Text>
+        <Text skipTranslate numberOfLines={1} className="text-xs leading-5 font-semibold text-navy-foreground">
           {date}
         </Text>
       </View>

@@ -1,12 +1,13 @@
 import React from 'react';
 import { View } from 'react-native';
 import { ListCard } from '@/components/ui/ListCard';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/lib/theme';
 import { TechnicianStaff } from '../hooks/useComplaintDispatch';
-import { Star, Phone, UserCheck } from 'lucide-react-native';
+import { Star, UserCheck } from 'lucide-react-native';
 
 export interface TechnicianRosterCardProps {
   tech: TechnicianStaff;
@@ -46,17 +47,7 @@ export const TechnicianRosterCard: React.FC<TechnicianRosterCardProps> = ({
         </View>
 
         <View className="flex-row items-center gap-2">
-          {onCall && tech.phone && (
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={Phone}
-              onPress={() => onCall(tech.phone)}
-              accessibilityLabel={`Call ${tech.name}`}
-            >
-              Call
-            </Button>
-          )}
+          {onCall && <CallButton phone={tech.phone} label={`Call ${tech.name}`} onPress={() => onCall(tech.phone)} />}
 
           {onAssign && !isOffDuty && (
             <Button

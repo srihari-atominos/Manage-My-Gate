@@ -433,6 +433,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
         ) : (
           <Button
             variant="default"
+            purpose="view"
             size="sm"
             rightIcon={ViewIcon}
             onPress={() => onPress(notice)}

@@ -11,6 +11,7 @@ import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { ThemeToggleSwitch } from '@/components/settings/ThemeToggleSwitch';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { useTranslation } from '@/src/utils/i18n';
+import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
 interface ProfileModalProps {
   visible: boolean;
@@ -37,6 +38,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const { user } = useAuth();
   const { t } = useTranslation();
   const userAny = user as any;
+  const canOpenDirectory = isFeatureAllowedForUser({ id: 'community_directory', permission: 'directory:read' }, userAny);
+  const canOpenNotes = isFeatureAllowedForUser({ id: 'community_notes', permission: 'directory:notes' }, userAny);
 
   const dynamicUnit = userAny?.villaNumber || userAny?.activeVillaNumber || userAny?.unitNumber || unitName || 'No Unit Assigned';
   const dynamicCommunity = React.useMemo(() => {
@@ -225,23 +228,26 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             )}
 
             {/* 3. Community & Directory Section */}
+            {canOpenDirectory || canOpenNotes ? (
             <EnterView index={3} className="gap-2">
               <SectionOverline>{t('community_directory', 'Community & Directory')}</SectionOverline>
               <Panel>
 
-              {/* Community Directory */}
+              {canOpenDirectory ? (
               <OptionRow
                 chevron
                 icon={Users}
                 title={t('community_directory', 'Community Directory')}
                 subtitle="Find residents, security & staff"
+                divider={canOpenNotes}
                 onPress={() => {
                   onClose();
                   router.push('/(resident)/directory' as any);
                 }}
               />
+              ) : null}
 
-              {/* All Community Notes */}
+              {canOpenNotes ? (
               <OptionRow
                 chevron
                 icon={Sparkles}
@@ -253,8 +259,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   router.push('/(resident)/notes' as any);
                 }}
               />
+              ) : null}
               </Panel>
             </EnterView>
+            ) : null}
 
             {/* 4. Preferences Section */}
             <EnterView index={4} className="gap-2">

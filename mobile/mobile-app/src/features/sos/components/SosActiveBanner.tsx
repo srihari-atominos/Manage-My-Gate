@@ -1,6 +1,7 @@
+import { CallButton } from '@/components/ui/CallButton';
 import React from 'react';
-import { View, Linking } from 'react-native';
-import { ShieldAlert, CheckCircle2, Phone } from 'lucide-react-native';
+import { View } from 'react-native';
+import { ShieldAlert, CheckCircle2 } from 'lucide-react-native';
 import { Text, StatusBadge, Icon } from '@/components/ui';
 import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
@@ -22,6 +23,7 @@ export const SosActiveBanner: React.FC<SosActiveBannerProps> = ({
 }) => {
   const { t } = useTranslation();
   const isAcknowledged = alert.status === 'ACKNOWLEDGED';
+  const callName = (alert.primaryCallTarget === 'NEIGHBOR' && alert.primaryCallName) || t('tag_security_gate', 'Security Gate');
 
   return (
     <Card className="border-destructive/40 bg-destructive/10 p-4 gap-3">
@@ -62,17 +64,12 @@ export const SosActiveBanner: React.FC<SosActiveBannerProps> = ({
 
       <View className="gap-2">
         {(alert.primaryCallPhone || alert.guardContactPhone) ? (
-          <Button
-            variant="destructive"
-            className="w-full"
-            numberOfLines={2}
-            onPress={() => Linking.openURL(`tel:${alert.primaryCallPhone || alert.guardContactPhone}`)}
-          >
-            <Icon as={Phone} size={16} className="text-white me-1" />
-            {alert.primaryCallTarget === 'NEIGHBOR' && alert.primaryCallName
-              ? `${t('sos_call_prefix', 'Call')} ${alert.primaryCallName}`
-              : t('sos_call_security_gate', 'Call Security Gate')}
-          </Button>
+          <View className="flex-row items-center justify-between gap-3 rounded-2xl bg-success-soft py-3 pe-3 ps-4">
+            <Text className="min-w-0 flex-1 text-base font-bold text-foreground text-start" numberOfLines={2}>
+              {callName}
+            </Text>
+            <CallButton phone={alert.primaryCallPhone || alert.guardContactPhone} size="lg" label={`${t('sos_call_prefix', 'Call')} ${callName}`} />
+          </View>
         ) : null}
 
         {isOwner && onCancel ? (

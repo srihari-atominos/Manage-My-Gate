@@ -298,6 +298,8 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({
       <View className="px-4 pb-4 pt-1">
         <Button
           variant="default"
+          purpose={hasVoted ? 'view' : 'vote'}
+          purposeLabel={hasVoted ? t('view_live_ballot_results', 'View Live Ballot Results') : t('cast_your_vote_now', 'Cast Your Vote Now')}
           size="default"
           onPress={() => onPress(poll)}
           className="w-full"

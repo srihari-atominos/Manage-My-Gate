@@ -20,6 +20,9 @@ import { recordPath } from '@/src/utils/navTrail';
 import { premiumScreenTransition } from '@/src/utils/screenTransitions';
 import { Stack, useSegments, useGlobalSearchParams, useRootNavigationState, usePathname } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
+import { getUiPersona } from '@/src/features/persona/persona';
+import { ResidentLookProvider } from '@/src/features/persona/residentLook';
+import { resolvePersonaHref } from '@/src/features/persona/personaRoutes';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme, colorScheme as nwColorScheme } from 'nativewind';
 import { Provider, useDispatch, useSelector } from 'react-redux';
@@ -80,6 +83,7 @@ import { GlobalNotificationPresenter } from '@/components/feedback/GlobalNotific
 import { AnimatedSplash } from '@/components/feedback/AnimatedSplash';
 import { ForceUpdateGate } from '@/components/feedback/ForceUpdateGate';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { ConnectionNotice } from '@/src/features/network/ConnectionNotice';
 import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryProvider';
 import { BottomNavScrollProvider } from '@/components/navigation/BottomNavScrollContext';
 import { GlobalBottomNav, GlobalBottomNavProvider } from '@/components/navigation/GlobalBottomNav';
@@ -203,7 +207,8 @@ function AuthRouteGuard() {
     if (last?.target === targetKey && now - last.at < 1500) return;
 
     lastNavigationRef.current = { target: targetKey, at: now };
-    router.replace(target as any);
+    // The tab bar has not set the persona yet when a notification opens the app.
+    router.replace(resolvePersonaHref(target, getUiPersona(user)) as any);
   };
 
   // Restore language and session state on startup. Theme restoration is handled
@@ -340,7 +345,7 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
   const { contentMaxWidth: tabletContentMaxWidth } = useTabletLayout();
 
   return (
-    <>
+    <ResidentLookProvider>
       {/* Auth screens open on the navy brand hero, so they always use light status-bar content. */}
       <StatusBar
         style={isAuthRoute || colorScheme === 'dark' ? 'light' : 'dark'}
@@ -368,7 +373,7 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
       <GlobalNotificationPresenter />
       <PortalHost />
       <AnimatedSplash />
-    </>
+    </ResidentLookProvider>
   );
 }
 
@@ -486,7 +491,7 @@ function RootLayout() {
         <View className={colorScheme === 'dark' ? 'dark flex-1 min-h-0 bg-background' : 'flex-1 min-h-0 bg-background'}>
           <Provider store={store}>
             <I18nProvider>
-              <NetworkRecoveryProvider>
+              <NetworkRecoveryProvider notice={<ConnectionNotice />}>
                 <BottomSheetModalProvider>
                   <BottomNavScrollProvider>
                     <GlobalBottomNavProvider>

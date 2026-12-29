@@ -325,6 +325,22 @@ const FALLBACK_RESIDENT_PERMISSIONS = new Set([
 ]);
 
 /**
+ * Billing tiles that open for their own Role Builder checkbox and nothing else. Names listed together
+ * are ticked together by that checkbox; the wallet's checkbox ("Digital Wallet & Resident Ledger")
+ * also covers a person's own dues. Community admins keep the wider matching below.
+ */
+const BILLING_TILE_GRANTS: Record<string, string[]> = {
+  billing_dashboard: ['billing:billing_hub'],
+  billing_action_center: ['billing:ledger', 'billing:financial_ledger'],
+  billing_assessment_manager: ['billing:assessments', 'billing:assessment_manager'],
+  billing_my_dues: ['billing:my_invoices', 'billing:my_dues', 'billing:action_center'],
+  billing_my_invoices: ['billing:my_invoices', 'billing:my_dues', 'billing:action_center'],
+  community_finance: ['billing:dashboard', 'billing:community_finance'],
+  billing_wallet: ['billing:action_center', 'amenities:wallet'],
+  financial_history: ['billing:action_center', 'amenities:wallet'],
+};
+
+/**
  * Primary RBAC resolver: strictly respects Role Builder permissions and persona boundaries.
  */
 
@@ -394,6 +410,12 @@ export const isFeatureAllowedForUser = (
   // STRICT ROLE BUILDER ENFORCEMENT
   // If the Role Builder explicitly assigned permissions (array is not empty), it is the sole source of truth.
   if (permissions.length > 0) {
+    const billingGrants = checkIsAdmin(effectiveUser) ? undefined : BILLING_TILE_GRANTS[item.id];
+    if (billingGrants) {
+      const held = permissions.map((p) => String(p).replace('.', ':'));
+      return [item.id, 'billing', 'billing:*', ...billingGrants].some((grant) => held.includes(grant));
+    }
+
     // Special handling for Digital Wallet & Ledger which has multiple overlapping grants
     if (WALLET_LEDGER_FEATURE_IDS.has(item.id)) {
       return hasWalletLedgerGrant(item.id, permissions);
@@ -409,6 +431,10 @@ export const isFeatureAllowedForUser = (
     }
     return matchesUserPermissions(item.permission, item.id, permissions);
   }
+
+  // A loaded but empty list means the admin ticked nothing for this role, so it gets nothing. The
+  // role-name defaults below are only for a user whose permissions have not been loaded.
+  if (user && Array.isArray(user.permissions) && !checkIsAdmin(user)) return false;
 
   // Community Admin default fallback when no explicit permission array is loaded
   if (checkIsAdmin(effectiveUser) && (item.categoryKey === 'administration_security' || item.categoryKey === 'staff_management')) {

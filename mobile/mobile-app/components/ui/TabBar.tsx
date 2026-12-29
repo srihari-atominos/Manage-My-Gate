@@ -110,6 +110,8 @@ export interface TabBarProps extends VariantProps<typeof tabBarVariants> {
   variant?: 'pill' | 'underline';
   scrollable?: boolean;
   className?: string;
+  /** e.g. a taller line for scripts with marks above and below. */
+  textClassName?: string;
 }
 
 /**
@@ -158,6 +160,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
       variant = 'pill',
       scrollable,
       className,
+      textClassName,
       ...props
     },
     ref
@@ -232,7 +235,8 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
                   tabTextVariants({ variant, isActive }),
                   isActive && (variant === 'pill' ? 'text-chip-foreground' : 'text-foreground'),
                   Platform.select({ web: 'whitespace-nowrap' }),
-                  isStatusTab && isActive && statusStyle?.textClass
+                  isStatusTab && isActive && statusStyle?.textClass,
+                  textClassName
                 )}
               >
                 {tab.label}

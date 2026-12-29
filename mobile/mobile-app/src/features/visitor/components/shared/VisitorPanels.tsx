@@ -7,6 +7,9 @@ import { StatStrip } from '@/components/ui/StatStrip';
 import { cn } from '@/lib/utils';
 import type { ThemePalette } from '@/lib/theme/tokens';
 import { PressableScale, enter, useResponsive, useTheme } from '@/lib/theme';
+import { ResidentFeatureCard } from '@/components/ui/ResidentFeatureCard';
+import { RESIDENT_CARD, residentCardShadow } from '@/components/ui/residentCard';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 
 /**
  * Presentation-only building blocks shared by the visitor & gate screens:
@@ -82,11 +85,47 @@ export interface VisitorStatTileProps {
 /** The visitor screens' figures, on the shared card-free stat strip. The tone colours the caption. */
 export function VisitorStatStrip({ items, className }: { items: VisitorStatTileProps[]; className?: string }) {
   const { colors } = useTheme();
+  if (useResidentLook()) return <VisitorStatCards items={items} className={className} />;
   return (
     <StatStrip
       className={className}
       items={items.map(({ tone = 'primary', ...item }) => ({ ...item, captionColor: toneColor(tone, colors) }))}
     />
+  );
+}
+
+/** The same figures as raised cards, for residents. */
+function VisitorStatCards({ items, className }: { items: VisitorStatTileProps[]; className?: string }) {
+  const { colors } = useTheme();
+  return (
+    <View className={cn('flex-row gap-3', className)}>
+      {items.map((item) => {
+        const StatIcon = item.iconName ? getLucideIcon(item.iconName) : null;
+        const color = toneColor(item.tone ?? 'primary', colors);
+        return (
+          <PressableScale
+            key={item.label}
+            onPress={item.onPress}
+            disabled={!item.onPress}
+            testID={item.testID}
+            accessibilityRole={item.onPress ? 'button' : undefined}
+            accessibilityLabel={`${item.label}: ${item.value}`}
+            style={{ flex: 1 }}
+          >
+            <View className={cn(RESIDENT_CARD, 'grow gap-1 p-3')} style={residentCardShadow}>
+              <View className="flex-row items-center justify-between gap-1">
+                <Text skipTranslate numberOfLines={1} className="text-2xl font-extrabold tracking-tight text-foreground">{item.value}</Text>
+                {StatIcon ? <StatIcon size={20} color={color} strokeWidth={2.25} /> : null}
+              </View>
+              <Text numberOfLines={2} className="text-xs font-semibold leading-4 text-foreground">{item.label}</Text>
+              {item.caption ? (
+                <Text numberOfLines={1} className="text-2xs font-semibold" style={{ color }}>{item.caption}</Text>
+              ) : null}
+            </View>
+          </PressableScale>
+        );
+      })}
+    </View>
   );
 }
 
@@ -105,8 +144,21 @@ export interface VisitorIconAction {
 /** Grid of icon circles with a two-line label under each (no per-tile card). */
 export function VisitorIconGrid({ items }: { items: VisitorIconAction[] }) {
   const { columns } = useResponsive();
+  const residentLook = useResidentLook();
   const count = columns({ compact: 3, phone: 4, phoneLandscape: 5, tablet: 5, tabletLandscape: 6 });
   const width = `${100 / count}%` as const;
+
+  if (residentLook) {
+    return (
+      <View className="-mx-1 flex-row flex-wrap">
+        {items.map((item) => (
+          <View key={item.id} style={{ width }} className="px-1 py-1">
+            <ResidentFeatureCard plain id={`visitor_${item.id}`} iconName={item.iconName} label={item.label} badge={item.badge} onPress={item.onPress} />
+          </View>
+        ))}
+      </View>
+    );
+  }
 
   return (
     <View className="-mx-1 flex-row flex-wrap">

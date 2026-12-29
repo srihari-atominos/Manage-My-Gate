@@ -1,17 +1,23 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState, useCallback } from 'react';
-import { View, TouchableOpacity, Clipboard, Platform } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Copy, Check, KeyRound } from 'lucide-react-native';
+import Animated from 'react-native-reanimated';
+import { enter } from '@/lib/theme';
+import { copyText } from '@/src/features/visitor/utils/copyText';
 
 export interface VisitorPassCodeProps {
   code: string;
   label?: string;
+  /** Pops the tick in when the code is copied. */
+  animated?: boolean;
 }
 
 export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
   code,
   label = 'Gate Security Pass Code',
+  animated = false,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -19,12 +25,7 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
   const formattedCode = cleanCode.length === 6 ? `${cleanCode.slice(0, 3)} ${cleanCode.slice(3)}` : cleanCode;
 
   const handleCopy = useCallback(() => {
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(cleanCode);
-    } else if (Clipboard && typeof Clipboard.setString === 'function') {
-      Clipboard.setString(cleanCode);
-    }
-
+    copyText(cleanCode);
     setCopied(true);
     setTimeout(() => {
       setCopied(false);
@@ -53,7 +54,9 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
 
         <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center">
           {copied ? (
-            <Icon as={Check} size={16} className="text-success" />
+            <Animated.View entering={animated ? enter.pop() : undefined}>
+              <Icon as={Check} size={16} className="text-success" />
+            </Animated.View>
           ) : (
             <Icon as={Copy} size={16} className="text-primary" />
           )}

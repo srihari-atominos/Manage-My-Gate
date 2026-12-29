@@ -24,12 +24,16 @@ import { useTheme } from '@/lib/theme/useTheme';
 
 import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { useReconnectEffect } from '@/src/features/network/NetworkRecoveryProvider';
 
 /** Home for everyone without a layout of their own: greeting, banner, quick actions. */
 export default function DefaultHome() {
   const { width: windowWidth, gutter, isTablet, isLandscape } = useResponsive();
   const router = useRouter();
   const { user } = useAuth();
+  // Back online: these load again.
+  const [reconnects, setReconnects] = React.useState(0);
+  useReconnectEffect(() => setReconnects((n) => n + 1));
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
@@ -188,13 +192,13 @@ export default function DefaultHome() {
               <EnterView index={1}>
                 <HeroBanner onBannerPress={handleBannerPress} availableWidth={splitPaneWidth} />
               </EnterView>
-              <EnterView index={2}><NeedsYouToday /></EnterView>
+              <EnterView index={2}><NeedsYouToday key={`needs-${reconnects}`} /></EnterView>
             </View>
             <EnterView index={3} className="min-w-0 flex-1">
               {quickActions}
             </EnterView>
           </View>
-            <EnterView index={4}><CommunityUpdates /></EnterView>
+            <EnterView index={4}><CommunityUpdates key={`news-${reconnects}`} /></EnterView>
           </View>
         ) : (
           <View className="w-full gap-section">
@@ -208,12 +212,12 @@ export default function DefaultHome() {
             </EnterView>
 
             {/* What is waiting for this user */}
-            <EnterView index={2}><NeedsYouToday /></EnterView>
+            <EnterView index={2}><NeedsYouToday key={`needs-${reconnects}`} /></EnterView>
 
             {/* Quick actions */}
             <EnterView index={3}>{quickActions}</EnterView>
 
-            {isTablet ? <EnterView index={4}><CommunityUpdates /></EnterView> : null}
+            {isTablet ? <EnterView index={4}><CommunityUpdates key={`news-${reconnects}`} /></EnterView> : null}
           </View>
         )}
       </ScrollView>

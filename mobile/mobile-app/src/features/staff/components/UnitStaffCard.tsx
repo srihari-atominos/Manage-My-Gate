@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Linking } from 'react-native';
+import { View } from 'react-native';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { StaffUnitAssociation } from '../services/staffService';
-import { Home, Phone, UserMinus } from 'lucide-react-native';
+import { Home, UserMinus } from 'lucide-react-native';
 import { getDepartmentLabel } from '../services/staffService';
 import { StaffAvatar } from './StaffAvatar';
 
@@ -33,15 +34,6 @@ export const UnitStaffCard: React.FC<UnitStaffCardProps> = ({
   const unitLabel = villa?.unitNumber
     ? `${villa.unitNumber}${villa.blockOrBuilding ? ` (${villa.blockOrBuilding})` : ''}`
     : 'Associated Unit';
-
-  const handleCall = () => {
-    if (staff?.phone) {
-      const cleanPhone = staff.phone.replace(/[^0-9+]/g, '');
-      if (cleanPhone) {
-        Linking.openURL(`tel:${cleanPhone}`).catch(() => {});
-      }
-    }
-  };
 
   return (
     <View className="mb-3 rounded-2xl bg-card border border-border p-4 shadow-xs">
@@ -111,18 +103,10 @@ export const UnitStaffCard: React.FC<UnitStaffCardProps> = ({
       {/* Action Footer */}
       <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         {staff?.phone ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={handleCall}
-            className="px-2"
-            accessibilityLabel={`Call ${staffName}`}
-          >
-            <Icon as={Phone} size={16} className="text-primary" />
-            <Text className="text-xs font-bold text-primary-ink">
-              {staff.phone}
-            </Text>
-          </Button>
+          <View className="flex-row items-center gap-3">
+            <CallButton phone={staff.phone} label={`Call ${staffName}`} />
+            <Text skipTranslate className="text-xs font-bold text-foreground">{staff.phone}</Text>
+          </View>
         ) : (
           <View />
         )}

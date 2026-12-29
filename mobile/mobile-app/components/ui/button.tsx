@@ -11,6 +11,8 @@ import { usePressScale } from '../../lib/theme/motion';
 import { haptics } from '../../lib/theme/haptics';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { motion } from '../../lib/theme/tokens';
+import { useResidentLook } from '@/src/features/persona/residentLook';
+import { PURPOSES, PurposeMotion, type ButtonPurpose } from './buttonPurpose';
 
 /**
  * NAHOM Button — the single source of truth for every button in the app.
@@ -232,6 +234,10 @@ export interface ButtonProps
   size?: 'default' | 'sm' | 'lg' | 'icon';
   leftIcon?: React.ComponentType<{ size?: number; className?: string; color?: string }>;
   rightIcon?: React.ComponentType<{ size?: number; className?: string; color?: string }>;
+  /** What the button is for. Residents see that purpose's colour and moving icon; nobody else sees a change. */
+  purpose?: ButtonPurpose;
+  /** The words to show with a purpose, when the children are more than plain text. */
+  purposeLabel?: string;
   loading?: boolean;
   isLoading?: boolean;
   textClassName?: string;
@@ -244,10 +250,12 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
   (
     {
       className,
-      variant,
+      variant: variantProp,
       size,
       leftIcon: LeftIcon,
-      rightIcon: RightIcon,
+      rightIcon: RightIconProp,
+      purpose,
+      purposeLabel,
       loading: loadingProp,
       isLoading,
       disabled = false,
@@ -255,11 +263,16 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
       numberOfLines: customNumberOfLines,
       minimumFontScale: customMinimumFontScale,
       adjustsFontSizeToFit: customAdjustsFontSizeToFit,
-      children,
+      children: childrenProp,
       ...props
     },
     ref
   ) => {
+    const residentLook = useResidentLook();
+    const look = purpose && residentLook ? PURPOSES[purpose] : null;
+    const variant = look?.variant ?? variantProp;
+    const children = look && purposeLabel ? purposeLabel : childrenProp;
+    const RightIcon = look ? undefined : RightIconProp;
     const reduceMotion = useReducedMotion();
     const [pressed, setPressed] = React.useState(false);
     const pressScale = usePressScale(BUTTON_PRESS_SCALE);
@@ -274,7 +287,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
         : 'min-h-11';
 
     return (
-      <TextClassContext.Provider value={cn(buttonTextVariants({ variant: variant as any, size }), textClassName)}>
+      <TextClassContext.Provider value={cn(buttonTextVariants({ variant: variant as any, size }), textClassName, look?.text)}>
         <AnimatedPressable
           ref={ref as any}
           disabled={isDisabled}
@@ -283,7 +296,8 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
             buttonVariants({ variant: variant as any, size }),
             'min-w-0',
             className,
-            minimumTouchTarget
+            minimumTouchTarget,
+            look?.box
           )}
           {...props}
           onPressIn={(e) => {
@@ -321,6 +335,10 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
             <>
               {loading ? (
                 <AppLoader variant="inline" tone={LOADER_TONE[variant || 'default'] ?? 'default'} />
+              ) : look ? (
+                <PurposeMotion motion={look.motion} pressed={pressed}>
+                  <Icon as={look.icon} size={iconSize} className={look.text} />
+                </PurposeMotion>
               ) : (
                 LeftIcon && <Icon as={LeftIcon as LucideIcon} size={iconSize} className={cn(buttonTextVariants({ variant }))} />
               )}

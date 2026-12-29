@@ -11,12 +11,15 @@ import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollConte
 import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 import { useBottomNavClaim } from '@/components/navigation/GlobalBottomNav';
 import MobileHeader from '@/components/navigation/MobileHeader';
+import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { EnterView, PressableScale } from '@/lib/theme/motion';
 import { useResponsive } from '@/lib/theme/responsive';
 import { sizes } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/useTheme';
+import { retryConnection } from '@/src/features/network/ConnectionNotice';
+import { useReconnectEffect } from '@/src/features/network/NetworkRecoveryProvider';
 import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
 import { useSos } from '@/src/features/sos/hooks/useSos';
 import type { SosAlertItem } from '@/src/features/sos/services/sosService';
@@ -49,8 +52,8 @@ const REFUSED = ['REJECTED', 'EXPIRED', 'REVOKED'];
 const OPEN_SOS = ['ACTIVE', 'ACKNOWLEDGED'];
 
 /**
- * A guard's Home: who is on duty and the time, scan a pass, register a walk-in, see who is inside or waiting, then the
- * answers from flats. An SOS or a lost connection is shown above it all.
+ * A guard's Home: who is on duty and the time, three short boxes (scan a pass, scan a face,
+ * walk-in), type a code, see who is inside or waiting, then the answers from flats. An SOS or a lost connection is shown above it all.
  */
 export default function GuardHome() {
   const { t } = useTranslation();
@@ -144,10 +147,25 @@ export default function GuardHome() {
     void gate.loadData().finally(() => setPulling(false));
   };
 
-  const scanners = <GateScanners gate={gate} />;
+  // Back online: today's figures and the pass list are old.
+  useReconnectEffect(() => {
+    void loadActiveAlerts();
+    void reloadFlats();
+    void reloadToday();
+    loadBoard();
+    void gate.loadData();
+  });
+
+  const scanners = (
+    <>
+      <GateScanners gate={gate}>
+        <WalkInButton onPress={() => router.push('/(resident)/gate-walk-in' as any)} />
+      </GateScanners>
+      <GateCodeEntry gate={gate} />
+    </>
+  );
   const desk = (
-    <EnterView index={1} className="gap-4">
-      <WalkInButton onPress={() => router.push('/(resident)/gate-walk-in' as any)} />
+    <EnterView index={1}>
       <GateStats
         active={activeCount}
         pending={pendingCount}
@@ -167,12 +185,7 @@ export default function GuardHome() {
       onDecision={loadBoard}
     />
   );
-  const extras = (
-    <>
-      <GateCodeEntry gate={gate} />
-      <RecentLogs logs={recent} onViewMore={openLogs} />
-    </>
-  );
+  const extras = <RecentLogs logs={recent} onViewMore={openLogs} />;
 
   return (
     <View className="relative min-h-0 flex-1 bg-background">
@@ -189,8 +202,7 @@ export default function GuardHome() {
 
       <KeyboardAwareScrollView
         ref={scrollRef}
-        // Keeps Verify, under the code field, above the keyboard too.
-        extraScrollHeight={104}
+        extraScrollHeight={32}
         alwaysBounceVertical
         onScroll={scrollHandlerProps.onScroll}
         scrollEventThrottle={16}
@@ -316,6 +328,9 @@ function OfflineBanner({ roster }: { roster: GateRoster | null }) {
             : t('guard_offline_none', 'No saved pass list on this phone. Call the resident to confirm visitors.')}
         </Text>
       </View>
+      <Button onPress={retryConnection} className="h-12 rounded-full px-5">
+        <Text className="text-sm leading-6 font-bold text-primary-foreground">{t('retry', 'Retry')}</Text>
+      </Button>
     </View>
   );
 }

@@ -12,6 +12,15 @@ export const isMaintenanceResponse = (error: any) =>
   error?.response?.status === 503 &&
   (error?.response?.data?.code === 'MAINTENANCE' || error?.response?.data?.data?.maintenance === true);
 
+/**
+ * The server itself answered, in its own error format: one feature is down (face scan, SMS, the
+ * assistant), not NAHOM. A proxy in front of a server that is really down sends no such body.
+ */
+export const isFeatureUnavailable = (error: any) =>
+  TRANSIENT_STATUSES.has(error?.response?.status) &&
+  !isMaintenanceResponse(error) &&
+  error?.response?.data?.success === false;
+
 /** A failure that a moment later may well succeed: no answer at all, a timeout, or a gateway error. */
 export const isTransientFailure = (error: any) => {
   if (!error || error.__CANCEL__) return false;

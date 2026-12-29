@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Modal, Pressable, ScrollView, Image, Alert, Linking } from 'react-native';
 import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
-import { X, Users, User as UserIcon, MessageCircle, Send, Phone, MessageSquare } from 'lucide-react-native';
+import { X, Users, User as UserIcon, MessageCircle, Send, MessageSquare } from 'lucide-react-native';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
@@ -410,13 +411,11 @@ export const ResidentDirectoryModal = ({
                 />
 
                 {/* Action Buttons */}
-                <View className="flex-row gap-2">
+                <View className="flex-row items-center gap-3">
                   <Button onPress={handleOpenWhatsApp} variant="success" leftIcon={MessageSquare} className="flex-1">
                     WhatsApp
                   </Button>
-                  <Button onPress={handleMakeCall} variant="outline" leftIcon={Phone} className="flex-1">
-                    Call
-                  </Button>
+                  <CallButton phone={connectNeighbor.phone} label={`Call ${connectNeighbor.name}`} onPress={handleMakeCall} />
                 </View>
 
                 <Button onPress={handleSendMessage} leftIcon={Send} loading={sendingMessage} disabled={sendingMessage}>

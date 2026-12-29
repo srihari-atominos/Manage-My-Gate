@@ -21,6 +21,7 @@ import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { Redirect } from 'expo-router';
 import { downloadCSVFile } from '@/src/utils/downloadHelper';
 import { useTranslation } from '@/src/utils/i18n';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useUiPersona } from '@/src/features/persona/useUiPersona';
 
 const PAGE_SIZE = 10;
@@ -28,6 +29,7 @@ const PAGE_SIZE = 10;
 function AdminGateLogsContent({ asTab }: { asTab: boolean }) {
   const isGuard = useUiPersona() === 'guard';
   const { t } = useTranslation();
+  const router = useRouter();
   const activeOrgId = useSelector(selectActiveOrgId);
   const { actionStatus, forceCheckout } = useAdminVisitor();
 
@@ -217,10 +219,13 @@ function AdminGateLogsContent({ asTab }: { asTab: boolean }) {
 
   return (
     <ScreenShell
-      title={t('admin_gate_audit_logs', 'Gate Security Logs')}
+      // Short enough for one line in every language.
+      title={isGuard ? t('gate_logs_title', 'Gate Security Logs') : t('admin_gate_audit_logs', 'Gate Security Logs')}
+      titleClassName={isGuard ? 'leading-8' : undefined}
       subtitle={t('complete_community_entry_exit_logs_times', 'Complete community entry/exit logs & timestamp security audit')}
       iconName="ShieldCheck"
-      showBackButton={!asTab}
+      // A tab has no page behind it, so its Back goes to the Gate tab.
+      onBackPress={asTab ? () => router.navigate('/(resident)/dashboard' as any) : undefined}
       headerRight={
         <ExportReportButton onExport={handleExportCSV} loading={exporting} />
       }

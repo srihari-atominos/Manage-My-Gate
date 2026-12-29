@@ -4,10 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WifiOff, CloudOff, RefreshCw } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { brand } from '@/lib/theme/tokens';
+import { useTranslation } from '@/src/utils/i18n';
 import {
   getNetworkStatus,
   refreshNetworkStatus,
   startNetworkMonitoring,
+  stopNetworkMonitoring,
   subscribeNetworkStatus,
   type NetworkStatus,
 } from '@/src/services/networkStatus';
@@ -40,10 +42,11 @@ export const useIsNetworkBannerVisible = () => {
  * Compact floating status pill: brand navy glass with an orange live dot. It slides in under the
  * status bar and floats over the screen, so content never jumps when connectivity changes.
  */
-function GlobalNetworkBanner() {
+export function GlobalNetworkBanner({ onRetry }: { onRetry?: () => void } = {}) {
   const network = useNetworkStatus();
   const [checking, setChecking] = useState(false);
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const visible = !network.isOnline || Boolean(network.issue);
 
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -111,7 +114,7 @@ function GlobalNetworkBanner() {
     ? "You're offline"
     : maintenance
       ? untilText
-        ? `Maintenance until ${untilText}`
+        ? t('network_maintenance_until', 'Maintenance until {time}', { time: untilText })
         : 'Scheduled maintenance'
       : network.issue === 'timeout'
       ? 'Slow connection'
@@ -127,6 +130,10 @@ function GlobalNetworkBanner() {
   const accent = offline ? '#FBBF24' : brand.orange;
 
   const checkConnection = async () => {
+    if (onRetry) {
+      onRetry();
+      return;
+    }
     setChecking(true);
     try {
       await refreshNetworkStatus();
@@ -163,7 +170,7 @@ function GlobalNetworkBanner() {
           alignItems: 'center',
           paddingVertical: 8,
           paddingLeft: 10,
-          paddingRight: offline ? 6 : 14,
+          paddingRight: offline || onRetry ? 6 : 14,
           borderRadius: 999,
           backgroundColor: '#101D35',
           borderWidth: 1,
@@ -211,7 +218,7 @@ function GlobalNetworkBanner() {
           </Text>
         </View>
 
-        {offline ? (
+        {offline || onRetry ? (
           <TouchableOpacity
             onPress={checkConnection}
             disabled={checking}
@@ -228,7 +235,7 @@ function GlobalNetworkBanner() {
               opacity: checking ? 0.75 : 1,
             }}
             accessibilityRole="button"
-            accessibilityLabel="Check connection"
+            accessibilityLabel={t('check_connection', 'Check connection')}
           >
             <Animated.View
               style={{
@@ -247,12 +254,16 @@ function GlobalNetworkBanner() {
   );
 }
 
-export const NetworkRecoveryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const NetworkRecoveryProvider: React.FC<{ children: React.ReactNode; notice?: React.ReactNode }> = ({
+  children,
+  notice = <GlobalNetworkBanner />,
+}) => {
   const network = useSyncExternalStore(subscribeNetworkStatus, getNetworkStatus, getNetworkStatus);
 
   useEffect(() => {
-    const unsubscribe = startNetworkMonitoring();
-    return () => unsubscribe();
+    startNetworkMonitoring();
+    // Not just unsubscribing: a mount after this one must start the checks again.
+    return stopNetworkMonitoring;
   }, []);
 
   // The status pill floats over the screen, so screens keep their own safe-area insets.
@@ -260,7 +271,7 @@ export const NetworkRecoveryProvider: React.FC<{ children: React.ReactNode }> = 
     <NetworkStatusContext.Provider value={network}>
       <View style={{ flex: 1 }}>
         {children}
-        <GlobalNetworkBanner />
+        {notice}
       </View>
     </NetworkStatusContext.Provider>
   );

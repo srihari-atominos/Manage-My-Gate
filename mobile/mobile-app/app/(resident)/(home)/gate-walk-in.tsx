@@ -16,7 +16,7 @@ export default function GateWalkInScreen() {
     return <Redirect href={'/(resident)/dashboard' as any} />;
   }
   return (
-    <ScreenShell title={t('gate_walk_in', 'Walk in')} hideBottomNav>
+    <ScreenShell title={t('gate_walk_in', 'Walk in')} titleClassName="leading-8" hideBottomNav>
       {/* Home lists the request at once, and tells the guard when the flat answers. */}
       <WalkInForm onDone={() => router.navigate('/(resident)/dashboard' as any)} />
     </ScreenShell>

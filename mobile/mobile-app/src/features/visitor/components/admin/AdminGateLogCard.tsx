@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
 import { usePassWording } from '@/src/features/visitor/utils/passWording';
 import { useTheme } from '@/lib/theme';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
 
 export interface AdminGateLogItem {
   _id: string;
@@ -56,9 +57,12 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
   onForceCheckout,
   className,
 }) => {
-  const { t, translateText } = useTranslation();
+  const { t, translateText, language } = useTranslation();
   const word = usePassWording();
   const { colors } = useTheme();
+  const isGuard = useUiPersona() === 'guard';
+  // Two equal buttons for guards.
+  const actionClass = isGuard ? 'h-12 min-w-0 flex-1 px-2' : undefined;
   const visitorName = log.visitorName || log.rawPass?.visitorName || 'Visitor';
   const passType = (log.passType || log.category || log.rawPass?.passType || 'GUEST').toUpperCase();
   const shortKey = log.code || log.shortKey || log.rawPass?.shortKey || log.rawPass?.code || 'N/A';
@@ -105,8 +109,16 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
     const diffMins = Math.max(0, Math.floor((end - start) / 60000));
     const hrs = Math.floor(diffMins / 60);
     const mins = diffMins % 60;
-    if (hrs > 0) return `${hrs}h ${mins}m`;
-    return `${mins}m`;
+    if (hrs > 0) return t('gate_hours_minutes', '{h}h {m}m', { h: hrs, m: mins });
+    return t('gate_minutes_short', '{m}m', { m: mins });
+  };
+
+  const passLine = () => {
+    const kind = language === 'en' ? passType : passType === 'WALK_IN' ? t('gate_walk_in', 'Walk in') : translateText(passType);
+    const type = `${kind}${log.provider ? ` (${log.provider})` : ''}`;
+    // "N/A" tells a guard nothing.
+    if (isGuard && shortKey === 'N/A') return type;
+    return `${t('gate_pass_number', 'Pass #{code}', { code: shortKey })} • ${type}`;
   };
 
   const durationStr = formatDuration();
@@ -121,8 +133,8 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
           <Text numberOfLines={1} className="text-sm font-bold text-foreground">
             {translateText(visitorName)}
           </Text>
-          <Text numberOfLines={2} className="mt-0.5 text-xs font-medium text-muted-foreground">
-            {translateText(`Pass #${shortKey} • ${passType}${log.provider ? ` (${log.provider})` : ''}`)}
+          <Text skipTranslate numberOfLines={2} className={cn('mt-0.5 text-xs font-medium text-muted-foreground', isGuard && 'leading-5')}>
+            {passLine()}
           </Text>
         </View>
         <StatusBadge label={word(statusLabel)} variant={statusVariant} size="sm" />
@@ -140,7 +152,7 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
             </View>
 
             {villa ? (
-              <View className="flex-row items-center gap-1">
+              <View className={cn('flex-row items-center', isGuard ? 'gap-2' : 'gap-1')}>
                 <Icon as={MapPin} size={14} className="text-muted-foreground" />
                 <Text className="text-xs font-semibold text-foreground">Villa {villa}</Text>
               </View>
@@ -160,31 +172,38 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
                 <Icon as={Clock} size={13} className="text-success" />
                 <Text className="text-2xs font-semibold text-success">{t('duration_inside', 'Duration Inside:')}</Text>
               </View>
-              <Text className="text-2xs font-bold text-foreground">{durationStr}</Text>
+              <Text skipTranslate className="text-2xs font-bold text-foreground">{durationStr}</Text>
             </View>
           ) : null}
         </View>
 
         {/* Action Button Row */}
-        <View className="flex-row flex-wrap items-center justify-end gap-2">
+        {isGuard && !onPress && !(isInside && onForceCheckout) ? null : (
+        <View className={cn('flex-row items-center justify-end gap-2', !isGuard && 'flex-wrap')}>
           {isInside && onForceCheckout ? (
             <Button
               variant="destructive"
               size="sm"
               onPress={() => onForceCheckout(log)}
+              className={actionClass}
             >
               <LogOut size={15} color={colors.onDestructive} />
-              <Text className="text-xs font-bold text-destructive-foreground">{t('force_check_out', 'Force Check-Out')}</Text>
+              <Text numberOfLines={1} className={cn('text-xs font-bold text-destructive-foreground', isGuard && 'shrink leading-5')}>
+                {isGuard ? t('check_out', 'Check Out') : t('force_check_out', 'Force Check-Out')}
+              </Text>
             </Button>
           ) : null}
 
           {onPress ? (
-            <Button variant="secondary" size="sm" onPress={() => onPress(log)}>
-              <Text className="text-xs font-semibold text-foreground">{t('inspect_trail', 'Inspect Trail')}</Text>
+            <Button variant="secondary" size="sm" onPress={() => onPress(log)} className={actionClass}>
+              <Text numberOfLines={1} className={cn('text-xs font-semibold text-foreground', isGuard && 'shrink leading-5')}>
+                {isGuard ? t('gate_check_history', 'Check History') : t('inspect_trail', 'Inspect Trail')}
+              </Text>
               <Icon as={ChevronRight} size={15} className="text-muted-foreground" />
             </Button>
           ) : null}
         </View>
+        )}
       </View>
     </View>
   );

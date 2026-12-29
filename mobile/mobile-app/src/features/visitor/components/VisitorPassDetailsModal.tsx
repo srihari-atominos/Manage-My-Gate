@@ -2,6 +2,7 @@ import { Icon } from '@/components/ui/icon';
 import React, { useEffect, useState } from 'react';
 import { VisitorGateTimeline } from './shared/VisitorGateTimeline';
 import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard, Image } from 'react-native';
+import { i18n } from '@/src/utils/i18n';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -536,7 +537,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
                 <StatusBadge
                   label={
                     faceStatus?.enrolled
-                      ? `Enrolled (${faceStatus.sampleCount}/${faceStatus.maxSamples})`
+                      ? i18n.t('pass_face_enrolled', 'Enrolled ({count}/{max})', { count: faceStatus.sampleCount, max: faceStatus.maxSamples })
                       : 'Optional'
                   }
                   variant={faceStatus?.enrolled ? 'success' : 'neutral'}

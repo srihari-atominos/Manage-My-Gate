@@ -94,6 +94,8 @@ export function ReservationPaymentSection({
           {canPayBalance ? (
             <View className="gap-2">
               <Button
+                purpose="pay"
+                purposeLabel={t('amenity_balance_pay_wallet', 'Pay {amount} from wallet', { amount: formatAmenityAmount(balance) })}
                 onPress={onPayFromWallet}
                 disabled={paying}
                 accessibilityLabel={t('amenity_balance_pay_wallet', 'Pay {amount} from wallet', { amount: formatAmenityAmount(balance) })}

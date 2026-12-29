@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme/useTheme';
 import { ThemeMode } from '@/src/features/settings/hooks/useSettings';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 import { useTranslation } from '@/src/utils/i18n';
 
 export interface ThemeToggleSwitchProps {
@@ -37,6 +38,7 @@ export const ThemeToggleSwitch = ({
   t: customT,
 }: ThemeToggleSwitchProps) => {
   const { colors } = useTheme();
+  const residentLook = useResidentLook();
   const { t: hookT } = useTranslation();
   const t = customT || hookT;
 
@@ -60,8 +62,8 @@ export const ThemeToggleSwitch = ({
 
   return (
     <View className={cn('min-h-14 flex-row items-center gap-3 px-4 py-2.5', className)}>
-      <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-        <Icon as={ActiveIcon} size={17} className="text-primary" />
+      <View className={cn('h-9 w-9 shrink-0 items-center justify-center rounded-xl', residentLook ? 'bg-info-soft' : 'bg-primary/10')}>
+        <Icon as={ActiveIcon} size={17} className={residentLook ? 'text-info' : 'text-primary'} />
       </View>
       <View className="flex-1 min-w-0">
         <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
@@ -87,7 +89,7 @@ export const ThemeToggleSwitch = ({
               width: SEGMENT,
               height: SEGMENT - 6,
               borderRadius: 999,
-              backgroundColor: colors.primary,
+              backgroundColor: residentLook ? colors.chip : colors.primary,
             },
             thumbStyle,
           ]}
@@ -111,7 +113,7 @@ export const ThemeToggleSwitch = ({
               <Icon
                 as={opt.icon}
                 size={15}
-                color={isSelected ? colors.onPrimary : colors.mutedForeground}
+                color={isSelected ? (residentLook ? colors.onChip : colors.onPrimary) : colors.mutedForeground}
               />
             </Pressable>
           );

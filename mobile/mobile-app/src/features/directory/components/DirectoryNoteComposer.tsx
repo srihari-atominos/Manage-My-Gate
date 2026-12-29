@@ -3,8 +3,9 @@ import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { brand } from '@/lib/theme/tokens';
 import { PressableScale } from '@/lib/theme/motion';
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { NoteIcon } from './NoteIcon';
 import { Input } from '@/components/ui/input';
@@ -17,7 +18,7 @@ import { useDirectoryMessaging } from '../hooks/useDirectoryMessaging';
 import { DirectoryQuickMessageSheet } from './DirectoryQuickMessageSheet';
 import { useTranslation } from '@/src/utils/i18n';
 import { useTheme } from '@/lib/theme';
-import { Sparkles, ThumbsUp, Phone } from 'lucide-react-native';
+import { Sparkles, ThumbsUp } from 'lucide-react-native';
 
 export interface DirectoryNoteComposerProps {
   visible: boolean;
@@ -311,6 +312,7 @@ export const DirectoryNoteComposer = ({
                       <View className="flex-row flex-wrap items-center justify-end gap-2">
                         <Button
                           variant="default"
+                          purpose="like"
                           size="sm"
                           onPress={() => {
                             onInterestedInNote(targetMember as any);
@@ -322,18 +324,7 @@ export const DirectoryNoteComposer = ({
                           {t('btn_interested', 'Interested')}
                         </Button>
 
-                        {phoneNum ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onPress={() => Linking.openURL(`tel:${phoneNum.replace(/[^\d+]/g, '')}`).catch(() => {})}
-                            leftIcon={Phone}
-                            className="px-4"
-                            textClassName="text-2xs font-semibold text-foreground"
-                          >
-                            {t('btn_call', 'Call')}
-                          </Button>
-                        ) : null}
+                        <CallButton phone={phoneNum} label={`${t('btn_call', 'Call')} ${targetMember?.name || ''}`.trim()} />
 
                       </View>
                     </View>

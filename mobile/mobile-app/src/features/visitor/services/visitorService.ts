@@ -1,6 +1,33 @@
 import { Platform } from 'react-native';
 import apiClient from '../../../services/apiClient';
 
+const uploadImage = async (path: string, photoFile: any): Promise<any> => {
+  const formData = new FormData();
+  const rawName = photoFile?.name || `visitor_${Date.now()}.jpg`;
+  const name = /\.(jpe?g|png|webp)$/i.test(rawName) ? rawName : `${rawName}.jpg`;
+  const type = photoFile?.type || 'image/jpeg';
+
+  if (Platform.OS === 'web') {
+    if (photoFile?.file) {
+      formData.append('photo', photoFile.file, name);
+    } else {
+      const blob = await (await fetch(photoFile.uri)).blob();
+      formData.append('photo', blob, name);
+    }
+  } else {
+    formData.append('photo', {
+      uri: photoFile.uri,
+      name,
+      type,
+    } as any);
+  }
+
+  const res: any = await apiClient.post(path, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res?.data?.data || res?.data || res;
+};
+
 export const visitorService = {
   /** Step-by-step gate timeline of one pass (arrived / approved / entered / left). */
   getPassTimeline: async (passId: string) => {
@@ -73,31 +100,18 @@ export const visitorService = {
     return await apiClient.post('/visitor-log/walk-in', payload);
   },
 
-  uploadVisitorPhoto: async (photoFile: any) => {
-    const formData = new FormData();
-    const rawName = photoFile?.name || `visitor_${Date.now()}.jpg`;
-    const name = /\.(jpe?g|png|webp)$/i.test(rawName) ? rawName : `${rawName}.jpg`;
-    const type = photoFile?.type || 'image/jpeg';
+  uploadVisitorPhoto: (photoFile: any) => uploadImage('/visitor-log/photo', photoFile),
 
-    if (Platform.OS === 'web') {
-      if (photoFile?.file) {
-        formData.append('photo', photoFile.file, name);
-      } else {
-        const blob = await (await fetch(photoFile.uri)).blob();
-        formData.append('photo', blob, name);
-      }
-    } else {
-      formData.append('photo', {
-        uri: photoFile.uri,
-        name,
-        type,
-      } as any);
-    }
+  /** One side of an Aadhaar card, kept private on the server. Resolves to its id. */
+  uploadWalkInCard: async (photoFile: any): Promise<string> => {
+    const id = (await uploadImage('/visitor-log/walk-in/id-card', photoFile))?.id;
+    if (!id) throw new Error('No card id returned');
+    return id;
+  },
 
-    const res: any = await apiClient.post('/visitor-log/photo', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return res?.data?.data || res?.data || res;
+  /** Alerts the host again about a request they have not answered, or have denied. */
+  askAgain: async (id: string) => {
+    return await apiClient.post(`/visitor-log/walk-in/${id}/ask-again`);
   },
 
   resolveWalkIn: async (id: string, status: string) => {

@@ -176,6 +176,24 @@ export const useVisitorPass = () => {
     [dispatch, activeOrgId]
   );
 
+  /** Alerts every host in the list again. Rejects with a message when none of them could be asked. */
+  const askWalkInAgain = useCallback(
+    async (ids: string[]) => {
+      const results = await Promise.allSettled(ids.map((id) => visitorService.askAgain(id)));
+      for (const result of results) {
+        if (result.status !== 'fulfilled') continue;
+        const body: any = (result.value as any)?.success !== undefined ? result.value : (result.value as any)?.data;
+        const log = body?.data || body;
+        if (log?._id) dispatch(walkInPendingReceived({ mappedItem: mapBackendWalkInToApprovalItem(log), rawLog: log }));
+      }
+      if (results.every((result) => result.status === 'rejected')) {
+        const reason = (results[0] as PromiseRejectedResult | undefined)?.reason;
+        throw new Error(reason?.response?.data?.message || '');
+      }
+    },
+    [dispatch]
+  );
+
   const fetchActiveVisitors = useCallback(
     async (orgIdParam?: string) => {
       const orgId = orgIdParam || activeOrgId;
@@ -249,6 +267,7 @@ export const useVisitorPass = () => {
     selectPass,
     setActivePass: selectPass,
     submitWalkIn,
+    askWalkInAgain,
     loadWalkInSettings,
     fetchActiveVisitors,
     processPreApproved,

@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Check } from 'lucide-react-native';
+import { useTranslation } from '@/src/utils/i18n';
 import type { Complaint } from '../types';
 
 const STAGES = ['Raised', 'Assigned', 'In progress', 'Resolved'] as const;
@@ -49,6 +50,7 @@ interface Props {
 
 /** Raised -> Assigned -> In progress -> Resolved, with the technician and expected completion time. */
 export const ComplaintProgressBar: React.FC<Props> = ({ complaint, compact = false }) => {
+  const { t } = useTranslation();
   const stage = getComplaintStage(complaint.status);
   if (stage < 0) return null;
 
@@ -56,7 +58,7 @@ export const ComplaintProgressBar: React.FC<Props> = ({ complaint, compact = fal
   const eta = !resolved ? formatEta(complaint.expectedCompletionDate) : null;
 
   return (
-    <View className="gap-1.5 my-1.5" accessibilityRole="progressbar" accessibilityLabel={`Ticket stage: ${STAGES[stage]}`}>
+    <View className="gap-1.5 my-1.5" accessibilityRole="progressbar" accessibilityLabel={t('ticket_stage', 'Ticket stage: {stage}', { stage: t(`ticket_stage_${stage}`, STAGES[stage]) })}>
       <View className="flex-row items-center">
         {STAGES.map((label, i) => {
           const done = i < stage || (resolved && i === 3);
@@ -91,7 +93,7 @@ export const ComplaintProgressBar: React.FC<Props> = ({ complaint, compact = fal
         <Text variant="muted" className="text-xs">
           {complaint.assignedTechnicianName ? `Technician: ${complaint.assignedTechnicianName}` : ''}
           {complaint.assignedTechnicianName && eta ? ' · ' : ''}
-          {eta ? `Expected by ${eta}` : ''}
+          {eta ? t('ticket_expected_by', 'Expected by {date}', { date: eta }) : ''}
         </Text>
       ) : null}
     </View>

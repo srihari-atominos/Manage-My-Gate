@@ -496,15 +496,10 @@ export const billingSlice = createSlice({
       .addCase(verifyRazorpaySignature.rejected, (state, action) => {
         state.loadingStates.settleInvoice = false;
         state.error = action.payload as string;
-      })
-
-      // Invalidate and reset billing cache when switching community workspace
-      .addCase('auth/switchWorkspaceContext/fulfilled', (state) => {
-        state.invoicesList = [];
-        state.pagination = { ...initialState.pagination };
-        state.kpis = null;
-        state.activeDues = { ...initialState.activeDues };
       });
+
+    // A real community, villa or role switch is cleared by the root reducer (store.ts). Do not reset
+    // here as well: a plain session refresh (every reconnect) would show unpaid dues as "Settled".
   },
 });
 

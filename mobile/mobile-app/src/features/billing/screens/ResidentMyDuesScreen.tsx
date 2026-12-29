@@ -361,6 +361,7 @@ export function ResidentMyDuesScreen() {
                           {!isPendingVerification ? (
                             <Button
                               variant="default"
+                              purpose="pay"
                               size="sm"
                               onPress={() => setCheckoutInvoice(mappedInvoice)}
                               className="flex-[1.35] min-w-0"

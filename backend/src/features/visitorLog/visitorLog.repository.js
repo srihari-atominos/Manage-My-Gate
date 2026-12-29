@@ -143,6 +143,30 @@ export class VisitorLogRepository {
   }
 
   /**
+   * Puts an unanswered or denied walk-in back in front of its host. Null when it was let in meanwhile,
+   * or was asked about after `askedBefore`, so two guards tapping together ask once.
+   */
+  async askAgainAtomic(id, orgId, { askedBefore, actionEntry }) {
+    return await VisitorLog.findOneAndUpdate(
+      {
+        _id: id,
+        orgId,
+        entryType: 'WALK_IN',
+        logStatus: { $in: ['PENDING', 'REJECTED'] },
+        createdAt: { $lte: askedBefore },
+        $or: [{ lastAskedAt: null }, { lastAskedAt: { $lte: askedBefore } }],
+      },
+      {
+        $set: { logStatus: 'PENDING', resolvedById: null, lastAskedAt: actionEntry.occurredAt },
+        $push: { actionHistory: actionEntry },
+      },
+      { returnDocument: 'after', runValidators: true }
+    )
+      .populate({ path: 'villaId', select: 'unitNumber blockOrBuilding villaNumber block' })
+      .exec();
+  }
+
+  /**
    * Update an existing VisitorLog.
    * @param {string} id - The ID of the log.
    * @param {Object} updateData - The update parameters.
@@ -338,6 +362,7 @@ export class VisitorLogRepository {
                 entryType: 1,
                 logStatus: 1,
                 snapshot: 1,
+                walkIn: 1,
                 gateName: 1,
                 actionHistory: 1,
                 checkInTime: 1,

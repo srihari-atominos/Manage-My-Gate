@@ -42,7 +42,7 @@ export const SettingsCtaRow: React.FC<SettingsCtaRowProps> = ({
       </View>
 
       {buttonLabel && onPress ? (
-        <Button size="sm" onPress={onPress} className="shrink-0" accessibilityLabel={buttonLabel}>
+        <Button size="sm" purpose="switch" onPress={onPress} className="shrink-0" accessibilityLabel={buttonLabel}>
           {buttonLabel}
         </Button>
       ) : null}

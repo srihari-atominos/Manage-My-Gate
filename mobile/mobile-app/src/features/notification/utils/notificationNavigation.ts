@@ -177,7 +177,9 @@ export const resolveNotificationRoute = (payload?: StructuredNotificationPayload
     }
 
     if (cleanUrl.includes('tab=live') || cleanUrl.includes('guard')) {
-      return '/(resident)/visitor/gate-console';
+      // An overstaying visitor is checked out from the list of people inside.
+      const overstay = [type, payload.metadata?.type].includes('VISITOR_OVERSTAY');
+      return overstay ? '/(resident)/visitor/gate-console?tab=inside' : '/(resident)/visitor/gate-console';
     }
 
     if (cleanUrl.includes('tab=logs') || cleanUrl.includes('passes')) {

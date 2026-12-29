@@ -20,6 +20,7 @@ import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCa
 import { VisitorInvitationTypeSheet } from '@/src/features/visitor/components/shared/VisitorInvitationTypeSheet';
 import { VisitorLogDetailsModal } from '@/src/features/visitor/components/history/VisitorLogDetailsModal';
 import { ExtendedVisitorPass, PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
 import { mapBackendPassToHistoryItem } from '@/src/features/visitor/utils/mapBackendPassToHistoryItem';
 import i18n, { useTranslation } from '@/src/utils/i18n';
@@ -34,6 +35,10 @@ export default function VisitorDashboardScreen() {
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const { t } = useTranslation();
+  const residentLook = useResidentLook();
+  // Residents choose the pass type inside the form.
+  const startInvite = () =>
+    residentLook ? router.navigate('/(resident)/visitor/invite' as any) : setInviteSheetOpen(true);
   const { gutter, isTablet } = useResponsive();
 
   const { dashboard, fetchDashboardData, activeVisitors, fetchActiveVisitors } = useVisitorPass();
@@ -77,6 +82,7 @@ export default function VisitorDashboardScreen() {
       iconName: 'ShieldCheck',
       tone: 'success',
       caption: t('live', 'Live'),
+      onPress: residentLook ? () => router.navigate('/(resident)/visitor/resident-passes' as any) : undefined,
     },
     {
       label: t('inside_now', 'Inside Now'),
@@ -131,7 +137,7 @@ export default function VisitorDashboardScreen() {
       onRetry={loadData}
       headerRight={
         <HeaderActionButton
-          onPress={() => setInviteSheetOpen(true)}
+          onPress={startInvite}
           icon={Plus}
           label={t('new_invite', 'New Invite')}
           accessibilityRole="button"

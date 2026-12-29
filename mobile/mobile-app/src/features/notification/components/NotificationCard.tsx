@@ -173,6 +173,8 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                   <Button
                     size="sm"
                     variant="default"
+                    purpose="accept"
+                    purposeLabel={t('accept', 'Accept')}
                     onPress={(e) => {
                       e.stopPropagation();
                       onQuickAccept?.();

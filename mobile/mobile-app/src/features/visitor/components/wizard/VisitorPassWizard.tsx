@@ -1,5 +1,5 @@
 import { Icon } from '@/components/ui/icon';
-import React, { useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { useBackInterceptor } from '@/components/navigation/useBackInterceptor';
 import { KeyboardAvoidingContainer } from '@/components/layout/KeyboardAvoidingContainer';
@@ -50,6 +50,11 @@ import { ServiceTimeWindowData } from '../service/ServiceTimeWindowStep';
 import { toLocalDateKey } from '../../utils/localDate';
 import { validatePhone } from '@/src/utils/validation';
 import { isValidAadhaar, formatAadhaarDisplay } from '@/src/utils/aadhaar';
+import { useResidentLook } from '@/src/features/persona/residentLook';
+import { ActionBar } from '@/components/ui/ActionBar';
+import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/src/utils/i18n';
+import { InviteForm } from './InviteForm';
 import { visitorService } from '../../services/visitorService';
 import { MOCK_SERVICE_TYPES } from '../../mocks/visitorMocks';
 
@@ -118,11 +123,16 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   const [faceSheetOpen, setFaceSheetOpen] = useState(false);
   const [generatedPass, setGeneratedPass] = useState<GeneratedPassData | null>(null);
   const isAdmin = roleContext.role === 'ADMIN';
+  const { t } = useTranslation();
+  // Residents fill in one page; other roles keep the steps.
+  const onePage = useResidentLook() && roleContext.role === 'RESIDENT';
+  const submitting = useRef(false);
   const { keyboardShown } = useKeyboard();
 
   const steps = useMemo(() => {
+    if (onePage) return [{ key: 'invite', title: 'New Invite' }];
     return STEP_DEFINITIONS[selectedPassType] || STEP_DEFINITIONS.GUEST;
-  }, [selectedPassType]);
+  }, [selectedPassType, onePage]);
 
   const isLastStep = currentStepIndex === steps.length - 1;
 
@@ -187,7 +197,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
     villaDestinations: roleContext.destinations || [],
     photo: null,
   });
-  const [serviceCategory, setServiceCategory] = useState<string>('cleaning');
+  const [serviceCategory, setServiceCategory] = useState<string>(onePage ? '' : 'cleaning');
   const [serviceDateRange, setServiceDateRange] = useState<ServiceDateRangeData>({
     startDate: toLocalDateKey(),
     endDate: toLocalDateKey(new Date(Date.now() + 30 * 86400000)),
@@ -222,11 +232,27 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           return;
         }
       } else if (selectedPassType === 'CAB') {
+        if (onePage && cabProvider === 'other' && !customCabProvider.trim()) {
+          setSubmitError(t('gate_need_company', 'Select the cab company.'));
+          return;
+        }
+        if (onePage && cabSchedule.usageType === 'MULTI_USE' && cabSchedule.selectedWeekdays.length === 0) {
+          setSubmitError(t('invite_need_days', 'Select at least one day.'));
+          return;
+        }
+        if (onePage && !isValidOptionalPhone(cabVehicle.driverPhone)) {
+          setSubmitError(INVALID_PHONE_MESSAGE);
+          return;
+        }
         if (cabVehicle.aadhaarNumber?.trim() && !isValidAadhaar(cabVehicle.aadhaarNumber)) {
           setSubmitError('Aadhaar number must contain exactly 12 digits.');
           return;
         }
       } else if (selectedPassType === 'DELIVERY') {
+        if (onePage && deliveryPartner === 'other' && !customDeliveryPartner.trim()) {
+          setSubmitError(t('gate_need_partner', 'Select the delivery partner.'));
+          return;
+        }
         if (deliveryDetails.aadhaarNumber?.trim() && !isValidAadhaar(deliveryDetails.aadhaarNumber)) {
           setSubmitError('Aadhaar number must contain exactly 12 digits.');
           return;
@@ -247,6 +273,14 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       } else if (selectedPassType === 'SERVICE') {
         if (!staffDetails.staffName.trim()) {
           setSubmitError('Please enter the service staff / contractor name.');
+          return;
+        }
+        if (onePage && !serviceCategory) {
+          setSubmitError(t('gate_need_service', 'Select the service category.'));
+          return;
+        }
+        if (onePage && serviceWeekdays.length === 0) {
+          setSubmitError(t('invite_need_days', 'Select at least one day.'));
           return;
         }
         if (!isValidOptionalPhone(staffDetails.phone)) {
@@ -292,6 +326,9 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   });
 
   const handleFinalSubmit = async () => {
+    // A second tap can land before the button is drawn as busy.
+    if (submitting.current) return;
+    submitting.current = true;
     setLoading(true);
     setSubmitError(null);
     try {
@@ -398,19 +435,25 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         ? adminScope.villaName
         : undefined;
 
+      // Only this pass type's own answers: the one-page form may still hold what was typed for another type.
+      const answers: Partial<Record<PassTypeKey, { name?: string; phone?: string; vehicleNo?: string; purpose?: string }>> = {
+        GUEST: { name: guestDetails.visitorName, phone: guestDetails.phone, vehicleNo: guestOptions.vehicleNo, purpose: guestDetails.purpose },
+        GROUP: { name: groupDetails.eventTitle },
+        CAB: { vehicleNo: cabVehicle.vehicleNo },
+        SERVICE: { name: staffDetails.staffName, phone: staffDetails.phone, purpose: staffDetails.notes },
+      };
+      const typed = answers[selectedPassType] ?? {};
+
       setGeneratedPass({
         id: createdPass?._id || createdPass?.id || 'pass-' + Date.now(),
         code,
         visitorName:
           createdPass?.visitorDetails?.name ||
-          guestDetails.visitorName ||
-          staffDetails.staffName ||
-          groupDetails.eventTitle ||
+          typed.name ||
           'Visitor',
         phone:
           createdPass?.visitorDetails?.phone ||
-          guestDetails.phone ||
-          staffDetails.phone ||
+          typed.phone ||
           undefined,
         passType: createdPass?.passType || selectedPassType,
         category: selectedPassType === 'SERVICE' ? serviceCatLabel : undefined,
@@ -426,11 +469,10 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           (selectedPassType === 'SERVICE' ? serviceCatLabel : cabProvider || deliveryPartner),
         vehicleNo:
           createdPass?.vehicleDetails?.number ||
-          guestOptions.vehicleNo ||
-          cabVehicle.vehicleNo ||
+          typed.vehicleNo ||
           (selectedPassType === 'SERVICE' && staffDetails.arrivalMode === 'VEHICLE' ? staffDetails.vehicleNo?.trim().toUpperCase() : undefined),
         allowedWeekdays: selectedPassType === 'SERVICE' ? serviceWeekdays : undefined,
-        purpose: createdPass?.serviceDetails?.notes || staffDetails.notes || guestDetails.purpose || undefined,
+        purpose: createdPass?.serviceDetails?.notes || typed.purpose || undefined,
         aadhaarMasked:
           selectedPassType === 'SERVICE' && staffDetails.aadhaarNumber?.trim()
             ? formatAadhaarDisplay(staffDetails.aadhaarNumber, { canViewFull: false })
@@ -445,9 +487,32 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
     } catch (err: any) {
       setSubmitError(err?.message || 'Failed to create pass. Please try again.');
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   };
+
+  const facePhotoRow = (
+    <Pressable
+      onPress={() => setFaceSheetOpen(true)}
+      disabled={loading}
+      accessibilityRole="button"
+      accessibilityLabel="Add optional visitor face photo"
+      className="flex-row items-center justify-between px-3.5 py-2.5 rounded-xl bg-card border border-border"
+    >
+      <View className="flex-row items-center gap-2 flex-1 min-w-0">
+        <Icon as={ScanFace} size={16} className="text-primary shrink-0" />
+        <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
+          Visitor Face Photo
+        </Text>
+      </View>
+      <StatusBadge
+        label={visitorFacePhoto ? 'Photo Ready' : 'Optional • Add'}
+        variant={visitorFacePhoto ? 'success' : 'neutral'}
+        size="sm"
+      />
+    </Pressable>
+  );
 
   if (generatedPass) {
     return (
@@ -471,11 +536,11 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         <VisitorPassFlowHeader
           passType={selectedPassType}
           stepTitle={steps[currentStepIndex]?.title || ''}
-          onBack={handleBack}
+          onBack={onePage ? undefined : handleBack}
           onCancel={onClose}
         />
 
-        <VisitorPassStepIndicator steps={steps} currentStepIndex={currentStepIndex} />
+        {onePage ? null : <VisitorPassStepIndicator steps={steps} currentStepIndex={currentStepIndex} />}
       </View>
 
       {renderExtraStepHeader ? renderExtraStepHeader() : null}
@@ -487,7 +552,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         </View>
       )}
 
-      {submitError && (
+      {submitError && !onePage && (
         <View accessibilityRole="alert" className="mx-4 mt-3 p-3 bg-danger-soft border border-danger/20 rounded-xl flex-row items-center gap-3">
           <Icon as={AlertCircle} size={16} className="text-danger shrink-0" />
           <Text className="text-xs font-medium text-danger flex-1">{submitError}</Text>
@@ -498,7 +563,41 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       <View
         className="flex-1"
       >
-        {selectedPassType === 'CAB' && (
+        {onePage ? (
+          <InviteForm
+            user={user}
+            types={allowedPassTypes}
+            type={selectedPassType}
+            onTypeChange={(type) => {
+              setSelectedPassType(type);
+              setSubmitError(null);
+            }}
+            disabled={loading}
+            fields={{
+              guest: [guestDetails, setGuestDetails],
+              guestWhen: [guestSchedule, setGuestSchedule],
+              guestOptions: [guestOptions, setGuestOptions],
+              group: [groupDetails, setGroupDetails],
+              groupGuests: [groupGuests, setGroupGuests],
+              cabCompany: [cabProvider, setCabProvider],
+              cabOther: [customCabProvider, setCustomCabProvider],
+              cab: [cabVehicle, setCabVehicle],
+              cabWhen: [cabSchedule, setCabSchedule],
+              partner: [deliveryPartner, setDeliveryPartner],
+              partnerOther: [customDeliveryPartner, setCustomDeliveryPartner],
+              delivery: [deliveryDetails, setDeliveryDetails],
+              deliveryWhen: [deliveryValidity, setDeliveryValidity],
+              staff: [staffDetails, setStaffDetails],
+              service: [serviceCategory, setServiceCategory],
+              serviceDates: [serviceDateRange, setServiceDateRange],
+              serviceDays: [serviceWeekdays, setServiceWeekdays],
+            }}
+          >
+            {facePhotoRow}
+          </InviteForm>
+        ) : null}
+
+        {!onePage && selectedPassType === 'CAB' && (
           <CabUnifiedPassStep
             selectedProvider={cabProvider}
             onSelectProvider={setCabProvider}
@@ -511,7 +610,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           />
         )}
 
-        {selectedPassType === 'DELIVERY' && (
+        {!onePage && selectedPassType === 'DELIVERY' && (
           <DeliveryUnifiedPassStep
             selectedPartner={deliveryPartner}
             onSelectPartner={setDeliveryPartner}
@@ -524,7 +623,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           />
         )}
 
-        {selectedPassType === 'GUEST' && (
+        {!onePage && selectedPassType === 'GUEST' && (
           <GuestDetailsTimingStep
             details={guestDetails}
             onDetailsChange={setGuestDetails}
@@ -535,7 +634,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           />
         )}
 
-        {selectedPassType === 'GROUP' && (
+        {!onePage && selectedPassType === 'GROUP' && (
           <GroupEventScheduleStep
             data={groupDetails}
             onChange={setGroupDetails}
@@ -545,7 +644,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           />
         )}
 
-        {selectedPassType === 'SERVICE' && (
+        {!onePage && selectedPassType === 'SERVICE' && (
           <>
             {currentStepIndex === 0 && (
               <ServiceStaffCategoryStep
@@ -571,27 +670,9 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         )}
 
         {/* While typing, hide the face-photo bar and the footer so the form has room. */}
-        {isLastStep && !keyboardShown ? (
+        {!onePage && isLastStep && !keyboardShown ? (
           <View className="px-4 pt-2 pb-1">
-            <Pressable
-              onPress={() => setFaceSheetOpen(true)}
-              disabled={loading}
-              accessibilityRole="button"
-              accessibilityLabel="Add optional visitor face photo"
-              className="flex-row items-center justify-between px-3.5 py-2.5 rounded-xl bg-card border border-border"
-            >
-              <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                <Icon as={ScanFace} size={16} className="text-primary shrink-0" />
-                <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
-                  Visitor Face Photo
-                </Text>
-              </View>
-              <StatusBadge
-                label={visitorFacePhoto ? 'Photo Ready' : 'Optional • Add'}
-                variant={visitorFacePhoto ? 'success' : 'neutral'}
-                size="sm"
-              />
-            </Pressable>
+            {facePhotoRow}
           </View>
         ) : null}
       </View>
@@ -617,7 +698,21 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         </View>
       </BottomSheet>
 
-      {!keyboardShown ? (
+      {onePage && !keyboardShown ? (
+        <ActionBar className="flex-col items-stretch gap-2">
+          {submitError ? (
+            <View accessibilityRole="alert" className="flex-row items-center gap-2 rounded-2xl bg-danger-soft p-3">
+              <Icon as={AlertCircle} size={18} className="text-danger" />
+              <Text className="min-w-0 flex-1 text-sm font-semibold text-danger">{submitError}</Text>
+            </View>
+          ) : null}
+          <Button size="lg" onPress={handleNext} loading={loading} disabled={loading} testID="invite-create">
+            {t('invite_create', 'Create pass')}
+          </Button>
+        </ActionBar>
+      ) : null}
+
+      {!onePage && !keyboardShown ? (
         <VisitorPassFlowFooter
           onBack={handleBack}
           onNext={handleNext}

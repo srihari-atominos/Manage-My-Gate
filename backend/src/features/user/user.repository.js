@@ -149,6 +149,7 @@ export class UserRepository {
           allowDirectoryMessages: false,
           allowIntercomCalls: false,
           showPhoneInDirectory: false,
+          shareProfileInDirectory: false,
           villaId: null,
           residencyType: 'None',
           roles: [],

@@ -8,6 +8,7 @@ import { useTheme } from '@/lib/theme/useTheme';
 import { elevation } from '@/lib/theme/tokens';
 import { PressableScale } from '@/lib/theme/motion';
 import { useTranslation } from '@/src/utils/i18n';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 
 export interface SettingsNudgeRowProps {
   title?: string;
@@ -26,6 +27,7 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
   onActionPress,
   className,
 }) => {
+  const residentLook = useResidentLook();
   const { t } = useTranslation();
   const { colors } = useTheme();
   const pct = Math.max(0, Math.min(100, percentage));
@@ -47,8 +49,8 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
     >
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-0">
-          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <Icon as={CheckCircle2} size={18} className="text-primary" />
+          <View className={cn('h-9 w-9 shrink-0 items-center justify-center rounded-full', residentLook ? 'bg-info-soft' : 'bg-primary/10')}>
+            <Icon as={CheckCircle2} size={18} className={residentLook ? 'text-info' : 'text-primary'} />
           </View>
           <View className="flex-1 min-w-0">
             <View className="flex-row items-center gap-2">
@@ -71,8 +73,8 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
         </View>
 
         <View className="flex-row items-center gap-1 shrink-0">
-          <Text className="text-xs font-bold text-primary-ink">{displayAction}</Text>
-          <Icon as={ChevronRight} size={14} className="text-primary-ink" />
+          <Text className={cn('text-xs font-bold', residentLook ? 'text-info' : 'text-primary-ink')}>{displayAction}</Text>
+          <Icon as={ChevronRight} size={14} className={residentLook ? 'text-info' : 'text-primary-ink'} />
         </View>
       </View>
     </PressableScale>

@@ -6,7 +6,8 @@ import visitorPassTokenService from '../visitorPassToken/visitorPassToken.servic
 import HttpError from '../../utils/httpError.utils.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-import { assertVisitorPermission } from '../visitorPass/visitorPass.policy.js';
+import { assertVisitorPermission, getActorId } from '../visitorPass/visitorPass.policy.js';
+import { openWalkInIdCard, saveWalkInIdCard } from './visitorLog.walkInDetails.js';
 
 export class VisitorLogController {
   /**
@@ -21,6 +22,31 @@ export class VisitorLogController {
       const filename = path.basename(req.file.path || req.file.filename);
       const photoUrl = `/uploads/visitors/${filename}`;
       res.success({ photoUrl, filename }, 'Visitor photo uploaded successfully', 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /** One side of a service / maid walk-in's Aadhaar card. Its id goes into the walk-in request. */
+  async uploadWalkInIdCard(req, res, next) {
+    try {
+      assertVisitorPermission(['gate', 'manager'], req.user);
+      const data = await saveWalkInIdCard(req.file, { orgId: req.tenant.orgId, guardId: getActorId(req.user) });
+      res.success(data, 'Aadhaar card photo saved', 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async serveWalkInIdCard(req, res, next) {
+    try {
+      assertVisitorPermission(['manager', 'security_logs'], req.user);
+      const { stream, mime } = await openWalkInIdCard(req.params.id, req.tenant.orgId);
+      res.setHeader('Content-Type', mime);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'no-store, private');
+      stream.on('error', next);
+      stream.pipe(res);
     } catch (error) {
       next(error);
     }
@@ -81,6 +107,15 @@ export class VisitorLogController {
       const { action } = req.body;
       const data = await visitorLogService.resolveWalkInRequest(id, action, req.user);
       res.success(data, `Walk-in visitor check-in request resolved as ${action} successfully`);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /** Alerts the host again about a walk-in they have not answered, or have denied. */
+  async askAgain(req, res, next) {
+    try {
+      res.success(await visitorLogService.askAgain(req.params.id, req.user), 'The resident was asked again');
     } catch (error) {
       next(error);
     }
@@ -284,7 +319,16 @@ export class VisitorLogController {
       if (req.query.entryType && req.query.entryType.toLowerCase() !== 'all') {
         filter.entryType = req.query.entryType.toUpperCase();
       }
-      
+      // The caller sends exact instants, so a day is its own calendar day and not the server's.
+      const createdAt = {};
+      for (const [name, operator] of [['from', '$gte'], ['to', '$lt']]) {
+        if (!req.query[name]) continue;
+        const instant = new Date(String(req.query[name]));
+        if (Number.isNaN(instant.getTime())) throw new HttpError(400, `"${name}" must be a valid date.`);
+        createdAt[operator] = instant;
+      }
+      if (Object.keys(createdAt).length > 0) filter.createdAt = createdAt;
+
       const data = await visitorLogService.getHistoryLogs(orgId, skip, limit, filter, req.user);
       res.success(data, 'Visitor logs history retrieved successfully');
     } catch (error) {

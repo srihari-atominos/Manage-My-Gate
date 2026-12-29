@@ -127,6 +127,12 @@ const userSchema = new mongoose.Schema(
       default: [],
     },
     // Directory Privacy Settings
+    // Whether other residents may see this person's name, phone and email. Off until they say yes;
+    // security and community admins always see them.
+    shareProfileInDirectory: {
+      type: Boolean,
+      default: false,
+    },
     showPhoneInDirectory: {
       type: Boolean,
       default: true,

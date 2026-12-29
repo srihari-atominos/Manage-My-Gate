@@ -127,7 +127,7 @@ export function PaginatedList<T>({
   numColumns: requestedColumns,
   skeleton,
 }: PaginatedListProps<T>) {
-  const { language } = useTranslation();
+  const { language, t } = useTranslation();
   const { colors } = useTheme();
   const { isTablet, width, gutter } = useResponsive();
   const numColumns = requestedColumns ?? (!isTablet ? 1 : width >= 1200 ? 3 : 2);
@@ -218,8 +218,13 @@ export function PaginatedList<T>({
           {paginationSummary ? (
             <Text className="mt-2 text-2xs font-medium text-muted-foreground">
               {currentPage < totalPages
-                ? `Showing ${Math.min(data.length, totalRecords)} of ${totalRecords}`
-                : `${totalRecords} record${totalRecords === 1 ? '' : 's'} shown`}
+                ? t('list_showing_of', 'Showing {shown} of {total}', {
+                    shown: Math.min(data.length, totalRecords),
+                    total: totalRecords,
+                  })
+                : totalRecords === 1
+                  ? t('list_one_record', '1 record shown')
+                  : t('list_all_records', '{total} records shown', { total: totalRecords })}
             </Text>
           ) : null}
         </View>

@@ -181,6 +181,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
                second solid amber never competes with it. */
             <Button
               variant="default"
+              purpose="review"
               size="sm"
               onPress={(e: any) => {
                 e?.stopPropagation?.();

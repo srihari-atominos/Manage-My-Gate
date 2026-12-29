@@ -1,3 +1,4 @@
+import type { WalkInDetails } from '../utils/walkInTypes';
 import { VisitorPass } from '../store/visitorPassSlice';
 
 export type PassTypeKey = 'GUEST' | 'GROUP' | 'CAB' | 'DELIVERY' | 'SERVICE';
@@ -43,9 +44,13 @@ export interface WalkInApprovalItem {
   gateName: string;
   waitingDurationMinutes: number;
   requestTimestamp: string;
+  /** When the host was last asked. Later than `requestTimestamp` once the guard asks again. */
+  askedAt?: string;
   vehicleNo?: string;
   /** How a walk-in came, e.g. "Bike" or "By walk". */
   vehicleType?: string;
+  /** Details that depend on the pass type. Missing on walk-ins from older apps. */
+  walkIn?: WalkInDetails;
   photoUrl?: string;
   notes?: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';

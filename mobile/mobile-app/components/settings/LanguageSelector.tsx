@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 
 export interface LanguageSelectorProps {
   currentLanguage: string;
@@ -19,6 +20,7 @@ export const LanguageSelector = ({
   className,
   isLast = false,
 }: LanguageSelectorProps) => {
+  const residentLook = useResidentLook();
   const { t } = useTranslation();
 
   return (
@@ -33,8 +35,8 @@ export const LanguageSelector = ({
         accessibilityLabel={`${t('language', 'Language')}, ${currentLanguage}`}
       >
         <View className="flex-row items-center flex-1 min-w-0">
-          <View className="me-3 h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <Icon as={Globe} size={17} className="text-primary" />
+          <View className={cn('me-3 h-9 w-9 shrink-0 items-center justify-center rounded-xl', residentLook ? 'bg-info-soft' : 'bg-primary/10')}>
+            <Icon as={Globe} size={17} className={residentLook ? 'text-info' : 'text-primary'} />
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground" numberOfLines={1}>

@@ -4,8 +4,9 @@ import { brand, sizes } from '@/lib/theme/tokens';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { PressableScale } from '@/lib/theme/motion';
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
 import Animated from 'react-native-reanimated';
 import { EnterView, enter, useResponsive, useTheme } from '@/lib/theme';
-import { Sparkles, ThumbsUp, Phone, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
+import { Sparkles, ThumbsUp, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export function AllNotesScreen() {
@@ -110,11 +111,6 @@ export function AllNotesScreen() {
     setInterestedNoteIds((current) => new Set(current).add(noteId));
     setSelectedMemberForMsg(targetMember);
     setQuickSheetOpen(true);
-  };
-
-  const handleCall = (phone: string) => {
-    const dialNumber = phone.replace(/[^\d+]/g, '');
-    if (dialNumber) Linking.openURL(`tel:${dialNumber}`).catch(() => {});
   };
 
   const handleReportSubmitted = async (reason: string, shouldBlockAuthor: boolean): Promise<boolean> => {
@@ -443,6 +439,7 @@ export function AllNotesScreen() {
                     <View className="w-full flex-row items-center gap-2">
                       <Button
                         variant="default"
+                        purpose="like"
                         size="sm"
                         onPress={() => handleInterested(targetMember, noteId)}
                         leftIcon={ThumbsUp}
@@ -454,18 +451,7 @@ export function AllNotesScreen() {
                           : t('btn_interested', 'Interested')}
                       </Button>
 
-                      {phoneNum ? (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onPress={() => handleCall(phoneNum)}
-                          leftIcon={Phone}
-                          className="px-4"
-                          textClassName="text-xs font-semibold"
-                        >
-                          {t('btn_call', 'Call')}
-                        </Button>
-                      ) : null}
+                      <CallButton phone={phoneNum} label={`${t('btn_call', 'Call')} ${authorName}`} />
 
                       {!isOwnNote && (
                         <TouchableOpacity

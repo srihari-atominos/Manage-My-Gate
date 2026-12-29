@@ -1,5 +1,6 @@
 import communityNoteService from './communityNote.services.js';
-import OrgMembership from '../orgMembership/orgMembership.model.js';
+import { seesEveryone } from '../directory/directory.controller.js';
+import { getActorId } from '../visitorPass/visitorPass.policy.js';
 
 const getResolvedOrgId = (req) => {
   return req.tenant?.orgId ? String(req.tenant.orgId) : (req.user?.orgId ? String(req.user.orgId) : null);
@@ -58,7 +59,10 @@ export const communityNoteController = {
         return res.status(400).json({ success: false, message: 'Organization context required' });
       }
 
-      const notes = await communityNoteService.getActiveNotes(orgId);
+      const notes = await communityNoteService.getActiveNotes(orgId, {
+        viewerId: getActorId(req.user),
+        seesEveryone: seesEveryone(req),
+      });
       return res.status(200).json({
         success: true,
         data: notes || [],

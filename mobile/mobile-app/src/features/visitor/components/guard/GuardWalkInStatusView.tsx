@@ -1,12 +1,13 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, TouchableOpacity, Linking, ScrollView } from 'react-native';
+import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Button } from '@/components/ui/button';
-import { Clock, Phone, Car, RefreshCw, Building } from 'lucide-react-native';
+import { Clock, Car, Building } from 'lucide-react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useVisitorPass } from '../../hooks/useVisitorPass';
 import { fetchWalkInBoard } from '../../store/visitorPassSlice';
@@ -16,7 +17,18 @@ import { WalkInApprovalItem } from '../../mocks/visitorMocks';
 import { groupWalkInsByBatch, type WalkInBatchGroup } from '../../utils/groupWalkInsByBatch';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { useTranslation } from '@/src/utils/i18n';
+import { useFocusEffect } from 'expo-router';
+import { useGateFlats } from '../../hooks/useGateFlats';
+import { WaitingTime } from './WaitingTime';
+import { AskAgainActions } from './AskAgainActions';
+import { WalkInCallButton } from './WalkInCallButton';
+import { StaffIdCardButton } from './StaffIdCardModal';
 import { useUiPersona } from '@/src/features/persona/useUiPersona';
+
+const CHIP_GAP = 8;
+
+/** A host's answer normally arrives live; this catches one the connection missed. */
+const RELOAD_MS = 30_000;
 
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -37,27 +49,22 @@ export const GuardWalkInStatusView: React.FC = () => {
   const isGuard = useUiPersona() === 'guard';
   const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
   const [refreshing, setRefreshing] = useState(false);
+  const [filterRowWidth, setFilterRowWidth] = useState(0);
 
   // Activate real-time socket listener
   useVisitorSocket();
 
-  const { walkIns, walkInSettings, loadPendingWalkIns, loadWalkInSettings, resolveWalkIn } = useVisitorPass();
+  const { walkIns, walkInSettings, loadPendingWalkIns, loadWalkInSettings, resolveWalkIn, askWalkInAgain } = useVisitorPass();
   const dispatch = useDispatch<any>();
   const activeOrgId = useSelector(selectActiveOrgId);
   const authUser = useSelector(selectAuthUser);
+  const { flats } = useGateFlats(isGuard ? activeOrgId : undefined);
 
   // Only managers/admins can resolve walk-ins on the backend (assertWalkInResolutionAccess).
   const canOverrideWalkIn = isFeatureAllowedForUser(
     { id: 'visitor_admin_dashboard', permission: 'visitor:admin_console' },
     authUser
   );
-
-  const handleCallVisitor = (phone?: string) => {
-    if (!phone) return;
-    const cleanPhone = phone.replace(/[^0-9+]/g, '');
-    if (!cleanPhone) return;
-    Linking.openURL(`tel:${cleanPhone}`).catch(() => {});
-  };
 
   // Today's walk-ins in every status come from the backend, so outcomes survive an app restart.
   const loadBoard = useCallback(async () => {
@@ -83,6 +90,25 @@ export const GuardWalkInStatusView: React.FC = () => {
       clearTimeout(timer);
     };
   }, [loadBoard]);
+
+  // Tabs stay mounted, so this runs only while the guard is looking at the list.
+  useFocusEffect(
+    useCallback(() => {
+      if (!isGuard) return;
+      const timer = setInterval(() => void loadBoard(), RELOAD_MS);
+      return () => clearInterval(timer);
+    }, [isGuard, loadBoard])
+  );
+
+  const handleAskAgain = async (ids: string[]) => {
+    try {
+      await askWalkInAgain(ids);
+    } catch (error) {
+      // The host may have answered in the meantime.
+      void loadBoard();
+      throw error;
+    }
+  };
 
   // Loaded board, then live pending requests, then live outcomes: later sources win per request.
   const items: WalkInApprovalItem[] = useMemo(() => {
@@ -110,10 +136,12 @@ export const GuardWalkInStatusView: React.FC = () => {
       key={f}
       onPress={() => setFilter(f)}
       accessibilityRole="button"
-      accessibilityLabel={`Filter by ${f}`}
+      accessibilityLabel={t('gate_filter_by', 'Filter by {status}', { status: t(`status_${f.toLowerCase()}`, f) })}
       accessibilityState={{ selected: filter === f }}
       hitSlop={4}
-      className={`items-center justify-center rounded-full border ${isGuard ? 'h-11 px-3' : 'min-h-[2.25rem] px-4'} ${
+      // Four equal buttons across the row, with short words so all four fit; larger text may still widen one.
+      style={isGuard && filterRowWidth ? { minWidth: (filterRowWidth - CHIP_GAP * 3) / 4 } : undefined}
+      className={`items-center justify-center rounded-full border ${isGuard ? 'h-11 px-2' : 'min-h-[2.25rem] px-4'} ${
         filter === f
           ? 'bg-primary border-primary'
           : isGuard
@@ -122,17 +150,18 @@ export const GuardWalkInStatusView: React.FC = () => {
       }`}
     >
       <Text
+        skipTranslate={isGuard}
         numberOfLines={1}
-        className={`text-xs font-bold ${isGuard ? 'leading-5' : ''} ${filter === f ? 'text-primary-foreground' : 'text-muted-foreground'}`}
+        className={`text-xs font-bold ${isGuard ? 'py-1 leading-5' : ''} ${filter === f ? 'text-primary-foreground' : 'text-muted-foreground'}`}
       >
-        {f}
+        {isGuard ? t(`gate_short_${f.toLowerCase()}`, f) : f}
       </Text>
     </TouchableOpacity>
   ));
 
   const renderHeader = () => (
     <View className="mb-3">
-      {/* Top Filter Chips & Sync Status Header */}
+      {/* Filter chips. Pulling the list down refreshes it. */}
       <View className="flex-row items-center justify-between gap-2">
         {isGuard ? (
           // One line at any text length: longer languages scroll instead of wrapping.
@@ -140,23 +169,14 @@ export const GuardWalkInStatusView: React.FC = () => {
             horizontal
             showsHorizontalScrollIndicator={false}
             className="min-w-0 flex-1"
-            contentContainerStyle={{ gap: 6, alignItems: 'center' }}
+            onLayout={(e) => setFilterRowWidth(Math.floor(e.nativeEvent.layout.width))}
+            contentContainerStyle={{ gap: CHIP_GAP, alignItems: 'center' }}
           >
             {filterChips}
           </ScrollView>
         ) : (
           <View className="flex-row flex-wrap gap-2 flex-1">{filterChips}</View>
         )}
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onPress={handleRefresh}
-          className="rounded-full bg-muted"
-          accessibilityLabel="Refresh Queue"
-        >
-          <Icon as={RefreshCw} size={16} className="text-muted-foreground" />
-        </Button>
       </View>
     </View>
   );
@@ -206,19 +226,9 @@ export const GuardWalkInStatusView: React.FC = () => {
                 label: badge.label,
                 variant: badge.variant,
               }}
-              rightContent={
-                item.phone ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onPress={() => handleCallVisitor(item.phone)}
-                    className="px-3 border-primary/25 bg-primary/10"
-                    accessibilityLabel={`Call visitor ${item.visitorName}`}
-                  >
-                    <Icon as={Phone} size={14} className="text-primary-ink" />
-                    <Text className="text-xs font-bold text-primary-ink">Dial</Text>
-                  </Button>
-                ) : null
+              titleAction={isGuard ? <WalkInCallButton group={group} flats={flats} /> : undefined}
+              rightContent={isGuard ? null :
+                <CallButton phone={item.phone} label={t('gate_call_visitor', 'Call visitor {name}', { name: item.visitorName })} />
               }
               showChevron={false}
               className="mb-3"
@@ -251,6 +261,9 @@ export const GuardWalkInStatusView: React.FC = () => {
                             ? t('gate_approved_by', 'Approved by {name}', { name: dest.resolvedByName })
                             : t('gate_denied_by', 'Denied by {name}', { name: dest.resolvedByName })}
                         </Text>
+                      ) : null}
+                      {isGuard && dest.status === 'APPROVED' && (dest.walkIn?.passType === 'SERVICE' || dest.walkIn?.passType === 'GUEST') && dest.rawLog?.passId ? (
+                        <StaffIdCardButton guest={dest.walkIn.passType === 'GUEST'} passId={String(dest.rawLog.passId._id || dest.rawLog.passId)} />
                       ) : null}
                       {dest.status === 'PENDING' && canOverrideWalkIn && (
                         <View className="flex-row gap-2 pt-1">
@@ -291,6 +304,8 @@ export const GuardWalkInStatusView: React.FC = () => {
                 )}
               </View>
 
+              {isGuard ? <AskAgainActions group={group} onAskAgain={handleAskAgain} /> : null}
+
               {/* Additional Metadata Footer */}
               <View className="flex-row items-center justify-between text-xs text-muted-foreground pt-2">
                 {item.vehicleNo ? (
@@ -304,6 +319,9 @@ export const GuardWalkInStatusView: React.FC = () => {
 
                 <View className="flex-row items-center gap-1">
                   <Icon as={Clock} size={12} className="text-muted-foreground" />
+                  {isGuard && group.overallStatus === 'PENDING' ? (
+                    <WaitingTime since={item.requestTimestamp} className="text-xs leading-5 font-semibold text-warning" />
+                  ) : (
                   <Text className="text-2xs font-medium text-muted-foreground">
                     {group.overallStatus !== 'PENDING' && item.resolvedAt
                       ? (group.overallStatus === 'APPROVED'
@@ -313,6 +331,7 @@ export const GuardWalkInStatusView: React.FC = () => {
                       ? t('gate_waiting_mins', 'Waiting {count} mins', { count: item.waitingDurationMinutes })
                       : 'Just now'}
                   </Text>
+                  )}
                 </View>
               </View>
             </ListCard>

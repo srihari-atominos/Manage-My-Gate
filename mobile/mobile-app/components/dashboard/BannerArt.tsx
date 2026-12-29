@@ -11,7 +11,8 @@ export interface BannerPalette {
 
 export interface BannerArtProps {
   palette: BannerPalette;
-  icon: LucideIcon;
+  /** Left out where text covers the right side. */
+  icon?: LucideIcon;
   id: string;
   width: number;
   height: number;
@@ -69,7 +70,7 @@ const BannerArtBase: React.FC<BannerArtProps> = ({
           </>
         ) : null}
       </Svg>
-      {!isScrim ? (
+      {!isScrim && Icon ? (
         <View
           pointerEvents="none"
           style={{ position: 'absolute', right: width * 0.06, top: height * 0.14, opacity: 0.18 }}>

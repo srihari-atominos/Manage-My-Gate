@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Linking, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusVariant } from '@/components/ui/StatusBadge';
@@ -44,14 +45,6 @@ export const DirectoryContactCard = ({
     }
   };
 
-  const handlePhonePress = () => {
-    if (onCall && member.phone) {
-      onCall(member.phone);
-    } else if (member.phone) {
-      Linking.openURL(`tel:${member.phone.replace(/[^\d+]/g, '')}`).catch(() => {});
-    }
-  };
-
   const hasUnit = Boolean(member.unitNumber && member.unitNumber.trim());
   const cleanDesignation =
     member.designation && member.designation.trim().toLowerCase() !== 'none'
@@ -89,15 +82,11 @@ export const DirectoryContactCard = ({
                   {hidePhones ? maskPhone(member.phone) : member.phone}
                 </Text>
               </View>
-              <TouchableOpacity
-                onPress={handlePhonePress}
-                activeOpacity={0.75}
-                className="h-11 w-11 items-center justify-center rounded-full bg-primary active:bg-primary-strong"
-                accessibilityRole="button"
-                accessibilityLabel={`${t('action_call', 'Call')} ${member.name}`}
-              >
-                <Phone size={20} color={colors.onPrimary} strokeWidth={2.25} />
-              </TouchableOpacity>
+              <CallButton
+                phone={member.phone}
+                label={`${t('action_call', 'Call')} ${member.name}`}
+                onPress={onCall ? () => onCall(member.phone!) : undefined}
+              />
             </View>
           ) : member.showPhoneInDirectory === false ? (
             <View className="flex-row items-center gap-2 py-0.5">

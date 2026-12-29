@@ -16,6 +16,7 @@ import {
   ZapOff,
 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import { LightStrip } from '@/components/hardware/LightStrip';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -173,7 +174,7 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
                 <Icon as={CheckCircle2} size={22} className="text-success me-2" />
                 <Text className="text-base font-bold text-foreground">{summary.visitorName}</Text>
               </View>
-              <StatusBadge label={`${pct}% Match`} variant="success" size="sm" />
+              <StatusBadge label={t('gate_face_match', '{percent}% Match', { percent: pct })} variant="success" size="sm" />
             </View>
             <View className="pt-2 border-t border-border">
               <DetailRow label={t('pass_type', 'Pass Type')} value={summary.passType} />
@@ -225,7 +226,11 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
               notEnrolled
                 ? t('visitor_use_qr_pin', 'Use the QR/PIN verification sheet to admit this visitor.')
                 : matchPct !== null
-                ? `The scanned face did not match the enrolled pass holder (${matchPct}% similarity). Try again with better lighting or upload a clearer photo.`
+                ? t(
+                    'gate_face_mismatch_percent',
+                    'The scanned face did not match the enrolled pass holder ({percent}% similarity). Try again with better lighting or upload a clearer photo.',
+                    { percent: matchPct }
+                  )
                 : t('visitor_face_mismatch_desc', 'The scanned face did not match the enrolled pass holder.')
             }
           />
@@ -277,7 +282,10 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
           onCameraReady={() => setCameraReady(true)}
         />
         <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-          <View className="w-[240px] h-[290px] rounded-[145px] border-2 border-dashed border-white/85" />
+          <View className="w-[240px] h-[290px] rounded-[145px] border-2 border-dashed border-white/85">
+            {/* The box's own border moves its contents in by 2. */}
+            <LightStrip left={-2} top={-2} width={240} height={290} radius={120} />
+          </View>
           <Text className="text-white/90 text-xs font-semibold mt-4 px-6 text-center">
             {visitorName
               ? t('verify_named_visitor', `Center ${visitorName}'s face in the oval`)

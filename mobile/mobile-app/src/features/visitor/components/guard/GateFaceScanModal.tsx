@@ -29,6 +29,7 @@ import { getImageUrl } from '@/src/utils/imageUrl';
 import { useTranslation } from '@/src/utils/i18n';
 import { BlurView } from 'expo-blur';
 import { GlassIconButton } from '@/components/hardware/GlassIconButton';
+import { FaceScanUnavailable } from './FaceScanUnavailable';
 import { FaceScanFrame, type FaceGuidance } from '@/components/hardware/FaceScanFrame';
 
 interface GateFaceScanModalProps {
@@ -50,6 +51,7 @@ const PROBE_QUALITY = 0.75;
 const CAPTURE_SIZE = Platform.OS === 'android' ? '1920x1440' : undefined;
 // Bad frames that say nothing about who is there: the head-turn step survives them. A photo or
 // screen (SPOOF_DETECTED) is deliberately not here, so it always starts the check over.
+const FACE_DOWN_CODES = new Set(['FACE_SERVICE_UNAVAILABLE', 'MODEL_NOT_READY']);
 const RETRYABLE_FRAME_CODES = new Set([
   'NO_FACE_DETECTED',
   'FACE_TOO_SMALL',
@@ -85,6 +87,8 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<GateFaceIdentifyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Face matching itself is down, as opposed to a face or pass that was refused.
+  const [faceDown, setFaceDown] = useState(false);
   const [staffDoneMsg, setStaffDoneMsg] = useState<string | null>(null);
   // A refused admit / check-out / clock-in. Shown over the live camera, like a face that didn't match.
   const [rejection, setRejection] = useState<{ title: string; message: string } | null>(null);
@@ -157,6 +161,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
         (err?.response?.status ?? 0) >= 500
           ? t('face_server_problem', 'Face check is having a problem right now. Try again or use QR Scan.')
           : data?.message || data?.error || err?.message || 'Face scan failed';
+      if (FACE_DOWN_CODES.has(errorCode)) setFaceDown(true);
       return { ok: false, errorCode, statusCode: err?.response?.status, message };
     }
   }, [t]);
@@ -207,6 +212,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
     autoActedRef.current = null;
     setResult(null);
     setError(null);
+    setFaceDown(false);
     setStaffDoneMsg(null);
     setRejection(null);
     setSubmitting(false);
@@ -244,7 +250,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
         code: result.passSummary.code,
         faceVerificationToken: result.faceVerificationToken,
       });
-      setStaffDoneMsg(`${result.passSummary.visitorName || t('visitor', 'Visitor')} — ${t('admitted', 'Admitted')}`);
+      setStaffDoneMsg(`${result.passSummary.visitorName || t('gate_visitor', 'Visitor')} — ${t('admitted', 'Admitted')}`);
     } catch (err: any) {
       showRejection(
         t('entry_refused', 'Entry Refused'),
@@ -260,7 +266,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
     setSubmitting(true);
     try {
       await onCheckoutVisitor(result.activeLogId);
-      setStaffDoneMsg(`${result.passSummary?.visitorName || t('visitor', 'Visitor')} — ${t('checked_out', 'Checked Out')}`);
+      setStaffDoneMsg(`${result.passSummary?.visitorName || t('gate_visitor', 'Visitor')} — ${t('checked_out', 'Checked Out')}`);
     } catch (err: any) {
       showRejection(
         t('checkout_refused', 'Check-Out Failed'),
@@ -376,7 +382,9 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
                 </Text>
               </View>
               <StatusBadge
-                label={isExit ? `Inside • ${pct}% Match` : `${pct}% Match`}
+                label={isExit
+                    ? t('gate_face_match_inside', 'Inside • {percent}% Match', { percent: pct })
+                    : t('gate_face_match', '{percent}% Match', { percent: pct })}
                 variant={isExit ? 'warning' : 'success'}
                 size="sm"
               />
@@ -428,7 +436,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
                   {tech.staffCode ? ` • ${tech.staffCode}` : ''}
                 </Text>
               </View>
-              <StatusBadge label={`${pct}% Match`} variant="success" size="sm" />
+              <StatusBadge label={t('gate_face_match', '{percent}% Match', { percent: pct })} variant="success" size="sm" />
             </View>
           </View>
           <View className="flex-row gap-3">
@@ -607,13 +615,25 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
             className={`items-center gap-4 px-6 pt-4 ${cameraMode ? '' : 'bg-black'}`}
             style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}
           >
-            {error ? (
+            {faceDown ? (
+              <FaceScanUnavailable
+                onRetry={resetState}
+                onUseQr={
+                  onFallbackToQr
+                    ? () => {
+                        onClose();
+                        onFallbackToQr();
+                      }
+                    : undefined
+                }
+              />
+            ) : error ? (
               <View className="w-full overflow-hidden rounded-2xl border border-danger/50 px-3.5 py-2.5">
                 <BlurView intensity={40} tint="dark" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
                 <Text className="text-center text-xs font-semibold text-[#FFB4B4]">{error}</Text>
               </View>
             ) : null}
-            {cameraMode ? (
+            {cameraMode && !faceDown ? (
               <Pressable
                 onPress={toggleAutoScan}
                 accessibilityRole="button"

@@ -102,6 +102,12 @@ export const reportApiSuccess = (url?: string) => {
   update({ issue: null, maintenanceMessage: null, maintenanceUntil: null });
 };
 
+/** The server has just answered a direct check: screens that wait for a reconnect load again. */
+export const markServerReachable = () => {
+  if (status.isOnline && status.issue !== 'backend_unavailable') return;
+  update({ isOnline: true, issue: null, recoveredAt: Date.now() });
+};
+
 export const reportMaintenance = (message?: string | null, until?: string | null) => {
   update({ issue: 'maintenance', maintenanceMessage: message || null, maintenanceUntil: until || null });
 };

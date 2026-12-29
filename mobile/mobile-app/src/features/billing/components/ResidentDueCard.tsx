@@ -80,6 +80,7 @@ export function ResidentDueCard({
           {!isPendingVerification ? (
             <Button
               variant="default"
+              purpose="pay"
               size="sm"
               onPress={() => onPayNow(mappedInvoice)}
               accessibilityRole="button"

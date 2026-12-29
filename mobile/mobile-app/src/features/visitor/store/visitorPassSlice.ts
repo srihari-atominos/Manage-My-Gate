@@ -453,6 +453,15 @@ export const visitorPassSlice = createSlice({
         state.walkIns.pendingList.unshift(mappedItem);
       }
 
+      // Asked again after an answer: the older answer no longer counts.
+      const askedAgainAt = rawLog?.lastAskedAt ? new Date(rawLog.lastAskedAt).getTime() : 0;
+      if (askedAgainAt) {
+        const stillCounts = (item: WalkInApprovalItem) =>
+          item.id !== targetId || (item.resolvedAt ? new Date(item.resolvedAt).getTime() > askedAgainAt : false);
+        state.walkIns.resolvedList = (state.walkIns.resolvedList || []).filter(stillCounts);
+        state.walkIns.boardList = (state.walkIns.boardList || []).filter(stillCounts);
+      }
+
       // 2. Update dashboard.pendingWalkIns idempotently
       if (rawLog && rawLog._id) {
         const dashIdx = state.dashboard.pendingWalkIns.findIndex(

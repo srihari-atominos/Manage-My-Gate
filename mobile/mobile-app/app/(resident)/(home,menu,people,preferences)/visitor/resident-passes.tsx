@@ -11,6 +11,7 @@ import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
 import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
@@ -30,6 +31,7 @@ export default function ResidentPassesScreen() {
   const word = usePassWording();
   const router = useRouter();
   const { colors } = useTheme();
+  const residentLook = useResidentLook();
   const authUser = useSelector(selectAuthUser);
 
   const rawRole = (
@@ -235,7 +237,7 @@ export default function ResidentPassesScreen() {
       iconName="TicketCheck"
       headerRight={
         <HeaderActionButton
-          onPress={() => setInviteSheetOpen(true)}
+          onPress={() => (residentLook ? router.navigate('/(resident)/visitor/invite' as any) : setInviteSheetOpen(true))}
           icon={Plus}
           label="Create Pass"
           accessibilityRole="button"

@@ -1,8 +1,15 @@
 import { Icon } from '@/components/ui/icon';
 import { VisitorGateTimeline } from '../shared/VisitorGateTimeline';
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, Share, Linking, Platform, Clipboard, Alert } from 'react-native';
+import Animated, { FadeOut } from 'react-native-reanimated';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { BottomSheetScrollContext } from '@/components/ui/BottomSheetScrollContext';
+import { enter, unlessReducedMotion } from '@/lib/theme';
+import { cn } from '@/lib/utils';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+import visitorService from '../../services/visitorService';
+import { copyText } from '../../utils/copyText';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -30,6 +37,21 @@ export interface VisitorLogDetailsModalProps {
   onRevokeSuccess?: () => void;
 }
 
+/** The code opens below the buttons, often off screen: pop it in and bring it into view. */
+function QrReveal({ animated, children }: { animated: boolean; children: React.ReactNode }) {
+  const scroll = useContext(BottomSheetScrollContext);
+  if (!animated) return <>{children}</>;
+  return (
+    <Animated.View
+      entering={enter.pop()}
+      exiting={unlessReducedMotion(FadeOut.duration(150))}
+      onLayout={(e) => scroll?.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - 120), animated: true })}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
   visible,
   pass,
@@ -49,6 +71,31 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
 
   const { revokePass, actionStatus } = useVisitorPass();
 
+  const isGuard = useUiPersona() === 'guard';
+  const pop = isGuard ? enter.pop() : undefined;
+
+  // Gate logs come without the pass code, so it is loaded here. Never guess one: the gate would refuse it.
+  const passId: string | undefined = pass?._id || (pass as any)?.id;
+  const knownCode: string | undefined = pass?.code || (pass?.rawPass as any)?.shortKey || (pass?.rawPass as any)?.code;
+  const [loadedCode, setLoadedCode] = useState<{ passId: string; code: string } | null>(null);
+  useEffect(() => {
+    setShowQR(false);
+    setCopied(false);
+    if (!visible || !passId || knownCode) return;
+    let current = true;
+    const done = (code: string) => current && setLoadedCode({ passId, code });
+    visitorService.getPassDetails(passId).then(
+      (response: any) => {
+        const body = response?.success !== undefined ? response : response?.data;
+        done((body?.data ?? body)?.shortKey || '');
+      },
+      () => done('')
+    );
+    return () => {
+      current = false;
+    };
+  }, [visible, passId, knownCode]);
+
   if (!pass) return null;
 
   const rawPass = pass.rawPass || {};
@@ -56,11 +103,9 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
   const visitorName = pass.visitorName || visitorDetails.name || 'Guest';
   const phone = pass.phone || visitorDetails.phone || '';
   const passType = pass.passType || 'GUEST';
-  const shortKey =
-    pass.code ||
-    rawPass.shortKey ||
-    rawPass.code ||
-    (typeof pass._id === 'string' && pass._id.length >= 6 ? pass._id.slice(-6).toUpperCase() : '849201');
+  const loaded = loadedCode?.passId === passId ? loadedCode : null;
+  const shortKey = knownCode || loaded?.code || '';
+  const loadingCode = !knownCode && !loaded && Boolean(passId);
 
   const canRevoke = pass.status === 'PENDING' || pass.status === 'ACTIVE';
 
@@ -78,6 +123,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
     : null;
 
   const handleCopyCode = () => {
+    copyText(shortKey);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -241,25 +287,34 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title={t('visitor_pass_details', 'Visitor Pass Details')}>
       <View className="gap-4 pb-6">
             {/* Status Header */}
-            <View className="flex-row items-center justify-between bg-card border border-border p-4 rounded-2xl shadow-xs">
-              <View className="gap-1">
+            <View
+              className={cn(
+                'bg-card border border-border p-4 rounded-2xl shadow-xs',
+                isGuard ? 'gap-3' : 'flex-row items-center justify-between'
+              )}
+            >
+              <View className={isGuard ? 'flex-row flex-wrap items-center gap-2' : 'gap-1'}>
                 <StatusBadge label={word(pass.status)} variant={statusVariant} dot />
-                <View className="mt-0.5">
+                <View className={isGuard ? undefined : 'mt-0.5'}>
                   <StatusBadge label={passType} variant="info" />
                 </View>
               </View>
-              {shortKey ? <VisitorPassCode code={shortKey} /> : null}
+              {shortKey ? <VisitorPassCode code={shortKey} animated={isGuard} /> : loadingCode ? <ActivityIndicator className="py-6" /> : null}
             </View>
 
-            <VisitorGateTimeline passId={(pass as any)._id || (pass as any).id} active={visible} />
+            <VisitorGateTimeline passId={(pass as any)._id || (pass as any).id} active={visible} className={isGuard ? 'rounded-2xl p-4' : undefined} />
 
             {/* Share Pass & QR Code Action Controls */}
+            {shortKey ? (
             <View className="gap-3">
               {/* Primary Action: Share Visitor Pass */}
               <Button
                 onPress={handleShareBarcodeToWhatsApp}
                 disabled={sharingImage}
-                className="w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-3 shadow-sm"
+                className={cn(
+                  'w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-3 shadow-sm',
+                  isGuard && 'h-16 gap-2 rounded-full'
+                )}
                 accessibilityLabel="Share Visitor Pass"
               >
                 {sharingImage ? (
@@ -275,21 +330,26 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
               </Button>
 
               {/* Secondary Action Row: Copy Code & Toggle QR */}
-              <View className="flex-row flex-wrap gap-2">
+              <View className={cn('flex-row gap-2', !isGuard && 'flex-wrap')}>
                 <Button
                   variant="outline"
                   onPress={handleCopyCode}
-                  className="flex-1 min-w-[7.5rem] h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
+                  accessibilityLabel={copied ? 'Copied' : 'Copy Code'}
+                  className={cn(
+                    'flex-1 min-w-[7.5rem] h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1',
+                    isGuard && 'h-14 min-w-0 gap-2 rounded-full',
+                    isGuard && copied && 'border-success bg-success-soft'
+                  )}
                 >
                   {copied ? (
-                    <>
-                      <Icon as={Check} size={15} className="text-success" />
-                      <Text className="font-bold text-success text-xs">Copied</Text>
-                    </>
+                    <Animated.View key="copied" entering={pop} className="flex-row items-center gap-2">
+                      <Icon as={Check} size={isGuard ? 18 : 15} className="text-success" />
+                      <Text className={cn('font-bold text-success text-xs', isGuard && 'text-sm leading-6')}>Copied</Text>
+                    </Animated.View>
                   ) : (
                     <>
-                      <Icon as={Copy} size={15} className="text-foreground shrink-0" />
-                      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">Copy Code</Text>
+                      <Icon as={Copy} size={isGuard ? 18 : 15} className="text-foreground shrink-0" />
+                      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className={cn('font-bold text-foreground text-xs', isGuard && 'shrink text-sm leading-6')}>Copy Code</Text>
                     </>
                   )}
                 </Button>
@@ -297,23 +357,30 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                 <Button
                   variant="outline"
                   onPress={() => setShowQR(!showQR)}
-                  className="flex-1 h-10 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-2"
+                  accessibilityState={{ expanded: showQR }}
+                  className={cn(
+                    'flex-1 h-10 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-2',
+                    isGuard && 'h-14 min-w-0 rounded-full px-2',
+                    isGuard && showQR && 'border-primary bg-primary/10'
+                  )}
                 >
-                  <Icon as={QrCode} size={15} className="text-foreground shrink-0" />
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">
+                  <Animated.View key={showQR ? 'hide' : 'view'} entering={pop}>
+                    <Icon as={showQR && isGuard ? X : QrCode} size={isGuard ? 18 : 15} className="text-foreground shrink-0" />
+                  </Animated.View>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className={cn('font-bold text-foreground text-xs', isGuard && 'shrink text-sm leading-6')}>
                     {showQR ? 'Hide QR' : 'View QR'}
                   </Text>
                 </Button>
               </View>
             </View>
+            ) : null}
 
             {/* QR Code Presentation */}
-            {showQR && (
-              <VisitorQRCode
-                code={shortKey || '849201'}
-                validityText={`Valid for ${visitorName}`}
-              />
-            )}
+            {showQR && shortKey ? (
+              <QrReveal animated={isGuard}>
+                <VisitorQRCode code={shortKey} validityText={`Valid for ${visitorName}`} />
+              </QrReveal>
+            ) : null}
 
             {/* Error Banner */}
             {revokeError && (

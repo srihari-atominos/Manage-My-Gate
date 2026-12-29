@@ -536,6 +536,7 @@ export default function NotificationsScreen() {
                     <Button
                       size="sm"
                       variant="default"
+                      purpose="accept"
                       leftIcon={Check}
                       onPress={(e) => {
                         e.stopPropagation();

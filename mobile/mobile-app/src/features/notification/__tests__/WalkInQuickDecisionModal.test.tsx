@@ -1,6 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { WalkInQuickDecisionModal } from '../components/WalkInQuickDecisionModal';
+import { isWalkInNotification, WalkInQuickDecisionModal } from '../components/WalkInQuickDecisionModal';
 
 jest.mock('@/src/features/visitor/utils/mapBackendWalkInToApprovalItem', () => ({
   resolveVisitorPhotoUrl: (url?: string | null) => {
@@ -67,5 +67,12 @@ describe('WalkInQuickDecisionModal', () => {
 
     expect(queryByText('Live Gate Photo')).toBeNull();
     expect(queryByLabelText('Ravi gate photo')).toBeNull();
+  });
+
+  it('asks for a decision on a new request, not on one already answered', () => {
+    const request: any = { type: 'WARNING', title: 'Gate Approval Required', metadata: { type: 'VISITOR_REQUEST' } };
+    const answered: any = { type: 'SUCCESS', title: 'Walk-in Entry Approved', metadata: { type: 'VISITOR_RESOLVED' } };
+    expect(isWalkInNotification(request)).toBe(true);
+    expect(isWalkInNotification(answered)).toBe(false);
   });
 });

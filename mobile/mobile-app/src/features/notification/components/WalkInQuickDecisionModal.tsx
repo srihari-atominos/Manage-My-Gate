@@ -9,7 +9,10 @@ import { DetailRow } from '@/components/ui/DetailRow';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { ShieldAlert, Check, X, Camera } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { localeFor } from '@/src/utils/i18n/locale';
 import { NotificationItemData } from '../services/notificationService';
+import type { PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
+import { PASS_TYPE_LABELS, walkInRows } from '@/src/features/visitor/utils/walkInTypes';
 import { resolveVisitorPhotoUrl } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 
 export interface WalkInQuickDecisionModalProps {
@@ -38,6 +41,8 @@ export const isWalkInNotification = (notification?: NotificationItemData | null)
   const meta = notification.metadata || {};
   const type = String(notification.type || meta.type || '').toUpperCase();
   if (type === 'VISITOR_REQUEST') return true;
+  // The host's answer, sent back to the guard: there is nothing left to decide.
+  if (String(meta.type || '').toUpperCase() === 'VISITOR_RESOLVED') return false;
 
   const title = (notification.title || '').toLowerCase();
   const body = (notification.body || '').toLowerCase();
@@ -60,7 +65,7 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
   onApprove,
   onReject,
 }) => {
-  const { t, translateText } = useTranslation();
+  const { t, translateText, language } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [actionType, setActionType] = useState<'APPROVE' | 'REJECT' | null>(null);
   const [confirmRejectOpen, setConfirmRejectOpen] = useState(false);
@@ -195,6 +200,16 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
                 copyable
               />
             ) : null}
+            {meta.walkIn?.passType ? (
+              <DetailRow
+                label="Pass type"
+                value={translateText(PASS_TYPE_LABELS[meta.walkIn.passType as PassTypeKey] || meta.walkIn.passType)}
+                iconName="Tag"
+              />
+            ) : null}
+            {walkInRows(meta.walkIn, localeFor(language)).map((row) => (
+              <DetailRow key={row.label} label={row.label} value={translateText(row.value)} iconName={row.iconName} />
+            ))}
             {meta.purpose ? (
               <DetailRow label={t('purpose_of_visit', 'Purpose of Visit')} value={translateText(meta.purpose)} iconName="FileText" />
             ) : null}

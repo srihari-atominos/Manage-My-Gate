@@ -4,6 +4,8 @@ import { Text } from '@/components/ui/text';
 import { DoorOpen, CheckCircle2, LogIn, LogOut, XCircle, Package } from 'lucide-react-native';
 import { visitorService } from '../../services/visitorService';
 import { useAppSocket } from '@/src/hooks/useAppSocket';
+import { useTranslation } from '@/src/utils/i18n';
+import { cn } from '@/lib/utils';
 
 interface TimelineStep {
   action: string;
@@ -46,9 +48,10 @@ const formatWhen = (iso?: string) => {
  * Live "arrived at gate -> approved -> entered -> left" timeline of one pass. Refreshes by itself when the
  * gate records a new step, and renders nothing until the pass has been used at the gate.
  */
-export const VisitorGateTimeline: React.FC<{ passId?: string; active?: boolean }> = ({ passId, active = true }) => {
+export const VisitorGateTimeline: React.FC<{ passId?: string; active?: boolean; className?: string }> = ({ passId, active = true, className }) => {
   const [logs, setLogs] = useState<TimelineLog[]>([]);
   const { socket } = useAppSocket();
+  const { t } = useTranslation();
 
   const load = useCallback(async () => {
     if (!passId) return;
@@ -77,7 +80,7 @@ export const VisitorGateTimeline: React.FC<{ passId?: string; active?: boolean }
   if (rows.length === 0) return null;
 
   return (
-    <View className="bg-card border border-border rounded-xl p-3 gap-1">
+    <View className={cn('bg-card border border-border rounded-xl p-3 gap-1', className)}>
       <Text variant="small" className="font-semibold text-foreground mb-1">
         Gate activity
       </Text>
@@ -93,7 +96,9 @@ export const VisitorGateTimeline: React.FC<{ passId?: string; active?: boolean }
               {!isLast ? <View className="w-px flex-1 bg-border my-0.5" /> : null}
             </View>
             <View className="flex-1 pb-3">
-              <Text className="text-sm font-semibold text-foreground">{meta.label}</Text>
+              <Text className="text-sm font-semibold text-foreground">
+                {row.action === 'CHECKED_OUT' ? t('gate_timeline_left', meta.label) : meta.label}
+              </Text>
               <Text variant="muted" className="text-xs">
                 {formatWhen(row.occurredAt)}
                 {row.gateName ? ` · ${row.gateName}` : ''}

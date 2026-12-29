@@ -106,6 +106,7 @@ describe('Directory Phone Privacy Suite — Profile Toggle & Redaction', () => {
   it('1. Initial state: Resident phone is visible in directory query', async () => {
     const directory = await directoryRepository.getPaginatedDirectory({
       orgId: testOrg._id,
+      viewerId: residentUser._id,
       page: 1,
       limit: 10,
     });
@@ -144,6 +145,7 @@ describe('Directory Phone Privacy Suite — Profile Toggle & Redaction', () => {
   it('3. Directory query returns phone: null and showPhoneInDirectory: false when hidden', async () => {
     const directory = await directoryRepository.getPaginatedDirectory({
       orgId: testOrg._id,
+      viewerId: residentUser._id,
       page: 1,
       limit: 10,
     });
@@ -175,6 +177,7 @@ describe('Directory Phone Privacy Suite — Profile Toggle & Redaction', () => {
 
     const directory = await directoryRepository.getPaginatedDirectory({
       orgId: testOrg._id,
+      viewerId: residentUser._id,
       page: 1,
       limit: 10,
     });

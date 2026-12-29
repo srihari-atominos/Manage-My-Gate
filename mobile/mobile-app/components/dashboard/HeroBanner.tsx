@@ -39,6 +39,8 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import apiClient from '../../src/services/apiClient';
+import { cn } from '@/lib/utils';
+import { useResidentLook } from '@/src/features/persona/residentLook';
 
 export interface BannerRoleRoute {
   id: string;
@@ -569,6 +571,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
   const user = useSelector((state: any) => state.auth?.user ?? null);
   const { width: windowWidth } = useWindowDimensions();
   const { gutter, isTablet } = useResponsive();
+  const residentLook = useResidentLook();
   // Card width follows the content column (capped so it never dominates large screens).
   // Uses high-definition 1600x732 assets (2.185:1 ratio).
   const CARD_WIDTH = Math.max(
@@ -980,7 +983,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                               {t(banner.subTitleKey, banner.defaultSubTitle || '')}
                             </Text>
                           ) : null}
-                          <View className="mt-2 flex-row items-center gap-1.5 self-start rounded-full bg-primary px-4 py-2.5">
+                          <View className={cn('mt-2 flex-row items-center gap-1.5 self-start rounded-full px-4 py-2.5', residentLook ? 'bg-white' : 'bg-primary')}>
                             <Text className="font-bold text-xs text-primary-foreground">{t('explore', 'Explore')}</Text>
                             <Icon as={ArrowRight} size={14} className="text-primary-foreground" />
                           </View>

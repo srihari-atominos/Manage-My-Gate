@@ -11,7 +11,7 @@ jest.mock('expo-file-system/legacy', () => ({
 }));
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 
-import { isMaintenanceResponse, isOfflineCacheable, isTransientFailure, retryDelayMs, shouldRetryRequest } from '../requestResilience';
+import { isFeatureUnavailable, isMaintenanceResponse, isOfflineCacheable, isTransientFailure, retryDelayMs, shouldRetryRequest } from '../requestResilience';
 import { clearOfflineCache, offlineCacheKey, OFFLINE_CACHE_MAX_AGE_MS, readOffline, saveOffline } from '../offlineCache';
 import { __resetQueueForTests, clearQueue, enqueueAction, flushQueue, getQueuedActions, registerQueueHandler } from '../offlineQueue';
 
@@ -44,6 +44,16 @@ describe('retry rules', () => {
     expect(isOfflineCacheable({ method: 'get', url: '/payments/order' })).toBe(false);
     expect(isOfflineCacheable({ method: 'get', url: '/x', responseType: 'blob' })).toBe(false);
     expect(isOfflineCacheable({ method: 'post', url: '/complaints' })).toBe(false);
+  });
+});
+
+describe('one feature down', () => {
+  it('is told apart from the whole server being down', () => {
+    const face = { response: { status: 503, data: { success: false, code: 'FACE_SERVICE_UNAVAILABLE' } } };
+    expect(isFeatureUnavailable(face)).toBe(true);
+    expect(isFeatureUnavailable({ response: { status: 503, data: '<html>Service Unavailable</html>' } })).toBe(false);
+    expect(isFeatureUnavailable({ response: { status: 503, data: { success: false, code: 'MAINTENANCE' } } })).toBe(false);
+    expect(isFeatureUnavailable(netErr)).toBe(false);
   });
 });
 

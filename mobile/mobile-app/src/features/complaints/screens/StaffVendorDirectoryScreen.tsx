@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, ScrollView, RefreshControl, Pressable, Alert, Linking } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { CallButton } from '@/components/ui/CallButton';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
@@ -11,7 +12,7 @@ import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { InviteStaffVendorSheet } from '../components/InviteStaffVendorSheet';
-import { Users, Phone, MessageSquare, Edit3, Trash2, UserPlus, Shield, Wrench } from 'lucide-react-native';
+import { Users, MessageSquare, Edit3, Trash2, UserPlus, Shield, Wrench } from 'lucide-react-native';
 import { technicianService, TechnicianData } from '../services/technicianService';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
@@ -134,12 +135,6 @@ export function StaffVendorDirectoryScreen() {
       return true;
     });
   }, [technicians, searchQuery, selectedDepartment, selectedTypeTab]);
-
-  const handleCall = (phone?: string) => {
-    if (!phone) return;
-    const cleanPhone = phone.replace(/[^0-9+]/g, '');
-    Linking.openURL(`tel:${cleanPhone}`);
-  };
 
   const handleWhatsApp = (phone?: string) => {
     if (!phone) return;
@@ -329,16 +324,7 @@ export function StaffVendorDirectoryScreen() {
 
                       {/* QUICK ACTION BUTTONS (CALL, WHATSAPP, EDIT, DELETE) */}
                       <View className="shrink-0 flex-row items-center gap-2">
-                        <PressableScale
-                          scaleTo={0.9}
-                          onPress={() => handleCall(tech.phone)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Call ${tech.name}`}
-                          hitSlop={4}
-                          className="h-10 w-10 items-center justify-center rounded-full bg-success-soft"
-                        >
-                          <Icon as={Phone} size={18} className="text-success" />
-                        </PressableScale>
+                        <CallButton phone={tech.phone} label={`Call ${tech.name}`} />
 
                         <PressableScale
                           scaleTo={0.9}

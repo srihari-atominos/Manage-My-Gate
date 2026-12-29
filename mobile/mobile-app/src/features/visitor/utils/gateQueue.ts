@@ -39,7 +39,8 @@ export function buildGateQueue(
   for (const item of lists.flatMap((list) => list || [])) {
     if (!item?.id) continue;
     const known = byId.get(item.id);
-    if (known && known.status !== 'PENDING' && item.status === 'PENDING') continue;
+    const askedSince = time(item.askedAt) > time(known?.resolvedAt);
+    if (known && known.status !== 'PENDING' && item.status === 'PENDING' && !askedSince) continue;
     // Live updates arrive without the decider's name or the flat's label; keep the ones already loaded.
     byId.set(item.id, {
       ...item,

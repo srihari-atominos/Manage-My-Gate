@@ -25,6 +25,8 @@ import { ResidentDirectoryModal } from '@/components/settings/ResidentDirectoryM
 import { SettingToggleRow } from '@/src/features/settings/components/SettingToggleRow';
 import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { useResidentLook } from '@/src/features/persona/residentLook';
+import { ShareProfileSetting } from '@/src/features/directory/components/ShareProfileSetting';
 import { useUiPersona } from '@/src/features/persona/useUiPersona';
 import { GuardSosSetting } from '@/src/features/visitor/components/guard/GuardSosSetting';
 import { useFocusEffect, useIsFocused } from 'expo-router';
@@ -78,6 +80,7 @@ export default function SettingsScreen() {
   );
   const { user, logout, deleteAccount } = useAuth();
   const isGuard = useUiPersona() === 'guard';
+  const residentLook = useResidentLook();
   const { t, tRole } = useTranslation();
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -422,6 +425,7 @@ export default function SettingsScreen() {
               onPress={() => setLanguageModalOpen(true)}
             />
             <View className="py-1">
+              {residentLook ? <ShareProfileSetting /> : null}
               <SettingToggleRow
                 label={t('push_notifications', 'Push Notifications')}
                 description={t('push_desc', 'Gate arrival & security alerts')}
@@ -464,7 +468,7 @@ export default function SettingsScreen() {
                 <Switch
                   value={aiConsentGranted}
                   onValueChange={handleAiConsentRow}
-                  trackColor={{ false: colors.input, true: colors.primary }}
+                  trackColor={{ false: colors.input, true: residentLook ? colors.success : colors.primary }}
                   thumbColor={brand.white}
                   accessibilityLabel="AI Assistant data sharing toggle"
                 />

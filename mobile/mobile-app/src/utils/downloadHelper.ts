@@ -1,6 +1,7 @@
 import { Platform, Alert } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { Buffer } from 'buffer';
+import { i18n } from './i18n';
 
 let ModernFile: any = null;
 let ModernPaths: any = null;
@@ -175,7 +176,7 @@ async function saveAndShareNativeFile(
       UTI: uti,
     });
   } else {
-    Alert.alert('File Saved', `File saved at:\n${targetUri}`);
+    Alert.alert('File Saved', `${i18n.translateText('File saved at:')}\n${targetUri}`);
   }
 
   return targetUri;
@@ -269,7 +270,7 @@ export const downloadCSVFile = async (content: string | Blob | any, fileName: st
         UTI: 'public.comma-separated-values-text',
       });
     } else {
-      Alert.alert('File Saved', `CSV file saved at:\n${targetUri}`);
+      Alert.alert('File Saved', `${i18n.translateText('CSV file saved at:')}\n${targetUri}`);
     }
   } catch (err: any) {
     console.error('Download CSV error:', err);
