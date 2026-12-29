@@ -25,7 +25,7 @@ jest.mock('../components/guard/VisitorPhotoCapture', () => ({ VisitorPhotoCaptur
 
 const { act } = jest.requireActual('@testing-library/react-native');
 
-const pick = async (view: any, field: RegExp, option: string) => {
+const pick = async (view: any, field: RegExp, option: string | RegExp) => {
   await fireEvent.press(view.getByLabelText(field));
   await fireEvent.press(await view.findByText(option));
 };
@@ -56,7 +56,7 @@ describe('walk-in form', () => {
     await fireEvent.changeText(view.getByTestId('walkin-name'), 'Ravi');
     await fireEvent.changeText(view.getByTestId('walkin-phone'), '9876543210');
 
-    await pick(view, /^Vehicle type/i, 'By walk');
+    await pick(view, /^Vehicle type/i, /^By walk$/i);
     expect(view.queryByPlaceholderText('KA 01 AB 1234')).toBeNull();
     await pick(view, /^Vehicle type/i, 'Bike');
     await fireEvent.changeText(view.getByPlaceholderText('KA 01 AB 1234'), 'KA01AB1234');

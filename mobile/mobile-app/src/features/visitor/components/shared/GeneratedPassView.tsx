@@ -1,6 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState } from 'react';
-import { View, ScrollView, Share, Clipboard, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, ScrollView, Share, Clipboard, ActivityIndicator, TouchableOpacity, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -9,12 +9,14 @@ import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { VisitorQRCode } from './VisitorQRCode';
 import { VisitorPassCode } from './VisitorPassCode';
-import { CheckCircle2, Share2, Home, Copy, Check, ChevronLeft } from 'lucide-react-native';
+import { CheckCircle2, Share2, Home, Copy, Check, ChevronLeft, FileText } from 'lucide-react-native';
 import { useTheme, EnterView } from '@/lib/theme';
 import { useFormContentStyle } from './useFormContentStyle';
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
+import { getImageUrl } from '@/src/utils/imageUrl';
+import { formatPassDurationLabel, sharePassDocumentPdf } from '../../utils/passDocumentGenerator';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GeneratedPassData {
@@ -27,7 +29,12 @@ export interface GeneratedPassData {
   validUntil: string;
   purpose?: string;
   provider?: string;
+  category?: string;
+  villaLabel?: string;
+  arrivalMode?: 'BY_WALK' | 'VEHICLE';
   vehicleNo?: string;
+  photoUrl?: string;
+  aadhaarMasked?: string;
   guestCount?: number;
   guestList?: Array<{ name: string; phone?: string }>;
   allowedWeekdays?: string[];
@@ -60,12 +67,48 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
+  const [sharingPdf, setSharingPdf] = useState(false);
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const contentStyle = useFormContentStyle();
 
   const rawType = (passData.passType || 'GUEST').toUpperCase();
   const barcodePayload = encodeAppBarcode(rawType, passData.code, passData.id, passData.visitorName || 'Guest');
+  const durationLabel = formatPassDurationLabel(passData.validFrom, passData.validUntil);
+  const arrivalDisplay = passData.arrivalMode === 'BY_WALK'
+    ? 'By Walk'
+    : passData.vehicleNo
+    ? `Vehicle (${passData.vehicleNo})`
+    : passData.arrivalMode === 'VEHICLE'
+    ? 'Vehicle'
+    : '';
+
+  const handleSharePdf = async () => {
+    if (sharingPdf) return;
+    setSharingPdf(true);
+    try {
+      await sharePassDocumentPdf({
+        passCode: passData.code,
+        passTypeLabel: PASS_TYPE_NAMES[passData.passType] || rawType,
+        visitorName: passData.visitorName || 'Guest',
+        barcodePayload,
+        category: passData.category || passData.provider,
+        phone: passData.phone,
+        villaLabel: passData.villaLabel,
+        arrivalMode: passData.arrivalMode,
+        vehicleNo: passData.vehicleNo,
+        provider: passData.provider,
+        validFrom: passData.validFrom,
+        validUntil: passData.validUntil,
+        allowedWeekdays: passData.allowedWeekdays,
+        notes: passData.purpose,
+        aadhaarMasked: passData.aadhaarMasked,
+        photoUrl: passData.photoUrl,
+      });
+    } finally {
+      setSharingPdf(false);
+    }
+  };
 
   const handleSharePass = async () => {
     if (sharingImage) return;
@@ -87,17 +130,22 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
       }
 
       // Generate the scannable QR ticket card (Image 2) and trigger OS system share sheet
+      const cardDetails = [
+        'NAHOM VISITOR PASS',
+        `PASS CODE: ${passData.code}`,
+        `VISITOR: ${passData.visitorName || 'GUEST'}`,
+        ...(passData.category ? [`CATEGORY: ${passData.category}`] : []),
+        ...(passData.villaLabel ? [`VILLA: ${passData.villaLabel}`] : []),
+        ...(arrivalDisplay ? [`ARRIVAL: ${arrivalDisplay}`] : []),
+        ...(durationLabel ? [`DURATION: ${durationLabel}`] : []),
+        `VALID UNTIL: ${passData.validUntil ? new Date(passData.validUntil).toLocaleString() : 'TODAY'}`,
+        'PRESENT CODE OR SCAN AT COMMUNITY GATE',
+      ];
       const shared = await shareQrImage(
         barcodePayload,
         passData.code,
         `Nahom Visitor Pass - ${passData.code}`,
-        [
-          'NAHOM VISITOR PASS',
-          `PASS CODE: ${passData.code}`,
-          `VISITOR: ${passData.visitorName || 'GUEST'}`,
-          `VALID UNTIL: ${passData.validUntil ? new Date(passData.validUntil).toLocaleString() : 'TODAY'}`,
-          'PRESENT CODE OR SCAN AT COMMUNITY GATE',
-        ],
+        cardDetails,
       );
 
       // Fallback if file sharing not available (e.g. web browser)
@@ -182,15 +230,30 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
 
       {/* Main Pass Digital Ticket */}
       <EnterView index={1} className="bg-card border border-border rounded-3xl p-4 gap-4 shadow-sm">
-        {/* Pass Header */}
+        {/* Pass Header with Optional Photo */}
         <View className="flex-row items-center justify-between gap-3">
+          {passData.photoUrl ? (
+            <Image
+              accessible
+              accessibilityLabel={`${passData.visitorName} photo`}
+              source={{ uri: getImageUrl(passData.photoUrl) }}
+              className="h-14 w-14 rounded-2xl bg-muted border border-border shrink-0"
+              resizeMode="cover"
+            />
+          ) : null}
           <View className="flex-1 min-w-0 gap-0.5">
             <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {PASS_TYPE_NAMES[passData.passType]}
+              {passData.category ? ` • ${passData.category}` : ''}
             </Text>
             <Text numberOfLines={2} className="text-xl font-bold tracking-tight text-foreground">
               {passData.visitorName}
             </Text>
+            {passData.villaLabel ? (
+              <Text numberOfLines={1} className="text-xs font-semibold text-primary-ink">
+                {passData.villaLabel}
+              </Text>
+            ) : null}
           </View>
           <View className="shrink-0">
             <StatusBadge label="ACTIVE" variant="success" dot />
@@ -205,7 +268,11 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
           passId={passData.id}
           visitorName={passData.visitorName}
           type={passData.passType}
-          validityText={`Valid on ${new Date(passData.validFrom).toLocaleDateString()} (Full Day)`}
+          validityText={
+            durationLabel
+              ? `Valid ${durationLabel} • Until ${new Date(passData.validUntil).toLocaleDateString()}`
+              : `Valid on ${new Date(passData.validFrom).toLocaleDateString()} (Full Day)`
+          }
         />
 
         {/* 6-Digit Pass Code */}
@@ -229,14 +296,29 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
       <EnterView index={2} className="gap-4">
         <DetailSection title="Pass Details" iconName="FileText">
           <DetailRow label="Visitor Name" value={passData.visitorName} iconName="User" />
+          {passData.category ? (
+            <DetailRow label="Category" value={passData.category} iconName="Wrench" />
+          ) : null}
+          {passData.villaLabel ? (
+            <DetailRow label="Villa / Unit" value={passData.villaLabel} iconName="Home" />
+          ) : null}
           {passData.phone ? (
             <DetailRow label="Phone Number" value={passData.phone} iconName="Phone" copyable />
           ) : null}
-          {passData.provider ? (
+          {passData.aadhaarMasked ? (
+            <DetailRow label="Aadhaar Number" value={passData.aadhaarMasked} iconName="ShieldCheck" />
+          ) : null}
+          {arrivalDisplay ? (
+            <DetailRow label="Arrival / Vehicle" value={arrivalDisplay} iconName="Car" />
+          ) : null}
+          {!passData.category && passData.provider ? (
             <DetailRow label="Provider / Service" value={passData.provider} iconName="Briefcase" />
           ) : null}
-          {passData.vehicleNo ? (
+          {!arrivalDisplay && passData.vehicleNo ? (
             <DetailRow label="Vehicle Number" value={passData.vehicleNo} iconName="Car" copyable />
+          ) : null}
+          {durationLabel ? (
+            <DetailRow label="Pass Expiry Duration" value={durationLabel} iconName="Clock" />
           ) : null}
           {passData.guestCount ? (
             <DetailRow
@@ -288,7 +370,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
 
       {/* Primary Action Controls */}
       <View className="gap-3 pt-2">
-        {/* Universal Pass Share Button */}
+        {/* Universal Pass Share Buttons */}
         <Button
           onPress={handleSharePass}
           disabled={sharingImage}
@@ -302,7 +384,27 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
             <>
               <Share2 size={18} color={colors.onPrimary} />
               <Text className="font-bold text-primary-foreground text-base">
-                Share Visitor Pass
+                Share QR Pass (Image)
+              </Text>
+            </>
+          )}
+        </Button>
+
+        <Button
+          variant="secondary"
+          onPress={handleSharePdf}
+          disabled={sharingPdf}
+          size="lg"
+          className="w-full"
+          accessibilityLabel="Share Pass Document PDF"
+        >
+          {sharingPdf ? (
+            <ActivityIndicator size="small" color={colors.primaryInk} />
+          ) : (
+            <>
+              <FileText size={18} color={colors.primaryInk} />
+              <Text className="font-bold text-primary-ink text-base">
+                Share Pass Document (PDF)
               </Text>
             </>
           )}

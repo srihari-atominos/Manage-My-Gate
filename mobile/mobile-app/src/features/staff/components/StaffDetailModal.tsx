@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
-import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, Modal, Image } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
@@ -24,6 +24,7 @@ import {
   StaffUnitAssociation,
   staffService,
   getDepartmentLabel,
+  resolveStaffPhotoUrl,
 } from '../services/staffService';
 import {
   User,
@@ -38,6 +39,8 @@ import {
   QrCode,
   ScanFace,
   Trash2,
+  IdCard,
+  X,
 } from 'lucide-react-native';
 
 interface StaffDetailModalProps {
@@ -192,6 +195,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
   } = useStaffFace();
   const [showFaceConsent, setShowFaceConsent] = useState(false);
   const [showFaceCamera, setShowFaceCamera] = useState(false);
+  const [showAadhaarModal, setShowAadhaarModal] = useState(false);
   const [isRevokeFaceConfirmOpen, setIsRevokeFaceConfirmOpen] = useState(false);
   const [faceMessage, setFaceMessage] = useState<string | null>(null);
 
@@ -487,6 +491,19 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                     value={formatAadhaarDisplay(member.aadhaarNumber || member.authorId, { canViewFull: canViewFullAadhaar })}
                     copyable={canViewFullAadhaar}
                   />
+                ) : null}
+                {canManage && member.aadhaarPhotoUrl ? (
+                  <View className="py-2.5 border-b border-border/40">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={IdCard}
+                      onPress={() => setShowAadhaarModal(true)}
+                      accessibilityLabel="View Aadhaar Card"
+                    >
+                      {'View Aadhaar Card'}
+                    </Button>
+                  </View>
                 ) : null}
                 <DetailRow label="Employment Type" value={member.type} />
                 <DetailRow label="Status" value={member.status} isLast />
@@ -947,6 +964,32 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
         onClose={() => setShowFaceCamera(false)}
         onCaptured={handleFaceCaptured}
       />
+
+      <Modal
+        supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
+        visible={showAadhaarModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowAadhaarModal(false)}
+      >
+        <View className="flex-1 bg-black/90 items-center justify-center p-4">
+          <Pressable
+            onPress={() => setShowAadhaarModal(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Close Aadhaar preview"
+            className="absolute top-12 right-5 z-10 h-10 w-10 items-center justify-center rounded-full bg-white/15"
+          >
+            <Icon as={X} size={22} className="text-white" />
+          </Pressable>
+          {member.aadhaarPhotoUrl ? (
+            <Image
+              source={{ uri: resolveStaffPhotoUrl(member.aadhaarPhotoUrl) }}
+              resizeMode="contain"
+              className="w-full h-3/4 rounded-xl"
+            />
+          ) : null}
+        </View>
+      </Modal>
     </BottomSheet>
   );
 };

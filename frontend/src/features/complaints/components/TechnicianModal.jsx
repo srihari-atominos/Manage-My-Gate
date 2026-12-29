@@ -19,6 +19,15 @@ import { fetchUsersAsync } from '../../userManagement/store/userSlice'
 import toast from 'react-hot-toast'
 import { STAFF_CATEGORY_OPTIONS, staffCategoryOf } from '../staffCategories'
 import { formatAadhaarInput, isValidAadhaar, normalizeAadhaar } from '../../../utils/aadhaar'
+import { technicianService } from '../services/technician.service'
+import config from '../../../config/config'
+
+const resolveApiAssetUrl = (relativePath) => {
+  if (!relativePath) return null
+  if (/^https?:\/\//i.test(relativePath)) return relativePath
+  const base = (config.apiBaseUrl || '/api').replace(/\/+$/, '')
+  return `${base}${relativePath.startsWith('/') ? '' : '/'}${relativePath}`
+}
 
 const TechnicianModal = ({ visible, technician, onClose }) => {
   const dispatch = useDispatch()
@@ -35,9 +44,14 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
     whatsappEnabled: true,
     aadhaarNumber: '',
   })
+  const [aadhaarPhotoFile, setAadhaarPhotoFile] = useState(null)
+  const [aadhaarPhotoPreview, setAadhaarPhotoPreview] = useState(null)
+  const [removeExistingAadhaarPhoto, setRemoveExistingAadhaarPhoto] = useState(false)
 
   useEffect(() => {
     if (visible) {
+      setAadhaarPhotoFile(null)
+      setRemoveExistingAadhaarPhoto(false)
       if (technician) {
         setFormData({
           name: technician.name || '',
@@ -52,6 +66,7 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
             technician.whatsappEnabled !== undefined ? technician.whatsappEnabled : true,
           aadhaarNumber: formatAadhaarInput(technician.aadhaarNumber || technician.authorId || ''),
         })
+        setAadhaarPhotoPreview(resolveApiAssetUrl(technician.aadhaarPhotoUrl))
       } else {
         setFormData({
           name: '',
@@ -65,6 +80,7 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
           whatsappEnabled: true,
           aadhaarNumber: '',
         })
+        setAadhaarPhotoPreview(null)
       }
     }
   }, [visible, technician])
@@ -78,10 +94,22 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
     }))
   }
 
+  const handleAadhaarPhotoChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Aadhaar card photo must be under 5 MB.')
+      return
+    }
+    setAadhaarPhotoFile(file)
+    setRemoveExistingAadhaarPhoto(false)
+    setAadhaarPhotoPreview(URL.createObjectURL(file))
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!formData.name || !formData.phone) {
-      toast.error('Name and Phone are required.')
+    if (!formData.name.trim()) {
+      toast.error('Name is required.')
       return
     }
     const isEditing = Boolean(technician && technician._id)
@@ -96,18 +124,30 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
 
     const submitPayload = {
       ...formData,
+      email: formData.email.trim() || undefined,
+      phone: formData.phone.trim() || undefined,
       aadhaarNumber: formData.aadhaarNumber.trim()
         ? normalizeAadhaar(formData.aadhaarNumber)
         : undefined,
     }
 
     try {
+      let savedTech
       if (technician && technician._id) {
-        await dispatch(updateTechnician({ id: technician._id, data: submitPayload })).unwrap()
+        savedTech = await dispatch(updateTechnician({ id: technician._id, data: submitPayload })).unwrap()
+        if (aadhaarPhotoFile) {
+          await technicianService.uploadAadhaarPhoto(technician._id, aadhaarPhotoFile)
+        } else if (removeExistingAadhaarPhoto && technician.hasAadhaarPhoto) {
+          await technicianService.deleteAadhaarPhoto(technician._id)
+        }
         toast.success('Staff/Vendor updated successfully.')
       } else {
-        await dispatch(createTechnician(submitPayload)).unwrap()
-        toast.success('Staff/Vendor added and invitation sent successfully.')
+        savedTech = await dispatch(createTechnician(submitPayload)).unwrap()
+        const newId = savedTech?._id || savedTech?.data?._id
+        if (newId && aadhaarPhotoFile) {
+          await technicianService.uploadAadhaarPhoto(newId, aadhaarPhotoFile)
+        }
+        toast.success('Staff/Vendor added successfully.')
 
         // Refresh User Management list instantly
         dispatch(fetchUsersAsync({ page: 1, limit: 10 }))
@@ -149,13 +189,12 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
             />
           </div>
           <div className="mb-3">
-            <CFormLabel>Phone Number</CFormLabel>
+            <CFormLabel>Phone Number (Optional)</CFormLabel>
             <CFormInput
               type="text"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              required
               placeholder="+91 9876543210"
             />
           </div>
@@ -173,6 +212,37 @@ const TechnicianModal = ({ visible, technician, onClose }) => {
               required={!(technician && technician._id)}
               placeholder="1234 5678 9012"
             />
+          </div>
+          <div className="mb-3">
+            <CFormLabel>Aadhaar Card Photo (Private — Admin View Only)</CFormLabel>
+            <CFormInput
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleAadhaarPhotoChange}
+            />
+            {aadhaarPhotoPreview && (
+              <div className="mt-2 d-flex align-items-center gap-2">
+                <a href={aadhaarPhotoPreview} target="_blank" rel="noreferrer">
+                  <img
+                    src={aadhaarPhotoPreview}
+                    alt="Aadhaar Card"
+                    style={{ width: 88, height: 56, objectFit: 'cover', borderRadius: 6, border: '1px solid #d8dbe0' }}
+                  />
+                </a>
+                <CButton
+                  size="sm"
+                  color="danger"
+                  variant="ghost"
+                  onClick={() => {
+                    setAadhaarPhotoFile(null)
+                    setAadhaarPhotoPreview(null)
+                    setRemoveExistingAadhaarPhoto(true)
+                  }}
+                >
+                  Remove
+                </CButton>
+              </div>
+            )}
           </div>
           <div className="mb-3">
             <CFormLabel>Department / Trade</CFormLabel>

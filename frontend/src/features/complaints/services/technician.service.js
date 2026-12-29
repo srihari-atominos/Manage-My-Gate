@@ -26,4 +26,16 @@ export const technicianService = {
   delete: async (id) => {
     return await apiClient.delete(`${BASE_URL}/${id}`)
   },
+
+  uploadAadhaarPhoto: async (id, file) => {
+    const formData = new FormData()
+    formData.append('photo', file)
+    return await apiClient.post(`${BASE_URL}/${id}/aadhaar-photo`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+
+  deleteAadhaarPhoto: async (id) => {
+    return await apiClient.delete(`${BASE_URL}/${id}/aadhaar-photo`)
+  },
 }

@@ -13,7 +13,16 @@ import {
   mimeForKey,
 } from '../../utils/staffPhoto.utils.js';
 import { STAFF_CATEGORIES, STAFF_CATEGORY_VALUES, isResidentAssignable, isStaffRoleScope, staffCategoryForRoleScope } from './staffCategory.utils.js';
-import { normalizeAadhaar } from '../../utils/aadhaar.utils.js';
+import { normalizeAadhaar, hashAadhaar, encryptAadhaar, maskAadhaar } from '../../utils/aadhaar.utils.js';
+import {
+  assertValidAadhaarPhoto,
+  saveAadhaarPhoto,
+  removeAadhaarPhoto,
+  openAadhaarPhotoStream,
+  verifyAadhaarPhotoSignature,
+  buildStaffAadhaarPhotoUrl,
+  mimeForKey as aadhaarMimeForKey,
+} from '../../utils/staffAadhaarPhoto.utils.js';
 
 // Fields an admin may set through the create/update API. Anything else (orgId, userId, isDeleted, ...)
 // is dropped so a request body can never move a record across tenants or re-link it to another user.
@@ -58,12 +67,15 @@ const pickWritable = (data = {}) => {
   if (out.communityOnly !== undefined) out.communityOnly = out.communityOnly === true || out.communityOnly === 'true';
   // "Community only" is a community staff setting; unit staff exist to serve units.
   if (out.staffCategory === STAFF_CATEGORIES.UNIT) out.communityOnly = false;
-  // Canonicalize aadhaarNumber and legacy authorId to 12 raw digits.
+  // Canonicalize aadhaarNumber and legacy authorId to 12 raw digits + secure hash/encrypted/masked forms.
   const rawAadhaar = out.aadhaarNumber !== undefined ? out.aadhaarNumber : out.authorId;
   if (rawAadhaar !== undefined) {
     const normalized = rawAadhaar ? normalizeAadhaar(rawAadhaar) : '';
     out.aadhaarNumber = normalized;
     out.authorId = normalized;
+    out.aadhaarHash = normalized ? hashAadhaar(normalized) : '';
+    out.aadhaarEncrypted = normalized ? encryptAadhaar(normalized) : '';
+    out.aadhaarMasked = normalized ? maskAadhaar(normalized) : '';
   }
   return out;
 };
@@ -101,42 +113,48 @@ class TechnicianService {
     await this.assertStaffCodeAvailable(orgId, data.staffCode);
 
     let userId = null;
-    
-    // Automatically create a user account
-    const emailToUse = data.email ? data.email.trim().toLowerCase() : `${data.phone.replace(/\D/g, '')}@staff.local`;
     const roleName = selectedRole.name;
+    const cleanEmail = data.email ? data.email.trim().toLowerCase() : '';
+    const cleanPhone = data.phone ? String(data.phone).trim() : '';
 
-    // Never silently overwrite a live staff member who already uses this email or phone.
-    const liveClash = await technicianRepository.findByContactOrUserId(null, orgId, { email: emailToUse, phone: data.phone });
-    if (liveClash) {
-      throw new HttpError(409, 'A staff member with this email or phone number already exists in this community.');
-    }
-    try {
-      const roleService = (await import('../role/role.services.js')).default;
-      let role = await roleService.getRoleByName(roleName, orgId);
-      if (!role) {
-         await roleService.createRole({ name: roleName, description: 'Auto-created role for Staff and Vendors', orgId, permissions: [] });
+    // Only check contact clash / create a login account when email or phone is provided.
+    if (cleanEmail || cleanPhone) {
+      const emailToUse = cleanEmail || `${cleanPhone.replace(/\D/g, '')}@staff.local`;
+      const liveClash = await technicianRepository.findByContactOrUserId(null, orgId, { email: emailToUse, phone: cleanPhone });
+      if (liveClash) {
+        throw new HttpError(409, 'A staff member with this email or phone number already exists in this community.');
       }
+      try {
+        let role = await roleService.getRoleByName(roleName, orgId);
+        if (!role) {
+          await roleService.createRole({ name: roleName, description: 'Auto-created role for Staff and Vendors', orgId, permissions: [] });
+        }
 
-      const result = await userService.inviteUser(emailToUse, orgId, null, 'None', roleName, data.phone, data.name);
-      if (result && result.user) {
-         userId = result.user._id;
-         data.status = 'Pending';
+        const result = await userService.inviteUser(emailToUse, orgId, null, 'None', roleName, cleanPhone, data.name);
+        if (result && result.user) {
+          userId = result.user._id;
+          data.status = 'Pending';
+        }
+      } catch (err) {
+        console.error('Error auto-inviting technician user:', err);
+        const existingUser = await userService.getUserByEmail(emailToUse);
+        if (!existingUser) throw err;
+        userId = existingUser._id;
       }
-    } catch (err) {
-      console.error('Error auto-inviting technician user:', err);
-      const existingUser = await userService.getUserByEmail(emailToUse);
-      // Without a login account the staff member could never sign in, so surface the real failure.
-      if (!existingUser) throw err;
-      userId = existingUser._id;
+    } else {
+      data.email = '';
+      data.phone = '';
+      if (!data.status) data.status = 'Active';
     }
 
     // Check if an existing entry (active or soft-deleted) already exists for this user/email/phone
-    const existingTech = await technicianRepository.findAnyByContactOrUserId(
-      userId,
-      orgId,
-      { email: emailToUse, phone: data.phone }
-    );
+    const existingTech = (userId || cleanEmail || cleanPhone)
+      ? await technicianRepository.findAnyByContactOrUserId(
+          userId,
+          orgId,
+          { email: cleanEmail || undefined, phone: cleanPhone || undefined }
+        )
+      : null;
 
     const { orgId: _ignoredOrg, ...cleanData } = data;
 
@@ -464,6 +482,63 @@ class TechnicianService {
     const stream = openPhotoStream(record.photoKey);
     if (!stream) throw new HttpError(404, 'Photo not found');
     return { stream, mime: mimeForKey(record.photoKey) };
+  }
+
+  /**
+   * Attaches short-lived signed Aadhaar card URLs ONLY for authorized admin/staff-manager callers.
+   */
+  attachAadhaarPhotoUrl(techOrList) {
+    const attachOne = (item) => {
+      if (!item) return item;
+      const obj = typeof item.toJSON === 'function' ? item.toJSON() : { ...item };
+      obj.aadhaarPhotoUrl = item.aadhaarPhotoKey ? buildStaffAadhaarPhotoUrl(item) : null;
+      return obj;
+    };
+    return Array.isArray(techOrList) ? techOrList.map(attachOne) : attachOne(techOrList);
+  }
+
+  async setAadhaarPhoto(id, orgId, file) {
+    const ext = assertValidAadhaarPhoto(file);
+    const newKey = await saveAadhaarPhoto(file.buffer, ext);
+    let before;
+    try {
+      before = await technicianRepository.setAadhaarPhotoKey(id, orgId, newKey);
+    } catch (err) {
+      await removeAadhaarPhoto(newKey);
+      throw err;
+    }
+    if (!before) {
+      await removeAadhaarPhoto(newKey);
+      throw new HttpError(404, 'Technician not found');
+    }
+    if (before.aadhaarPhotoKey) await removeAadhaarPhoto(before.aadhaarPhotoKey);
+
+    const updated = await technicianRepository.findById(id, orgId);
+    technicianEvents.emit('technician_updated', { orgId, technician: updated });
+    return this.attachAadhaarPhotoUrl(updated);
+  }
+
+  async removeAadhaarPhoto(id, orgId) {
+    const before = await technicianRepository.setAadhaarPhotoKey(id, orgId, null);
+    if (!before) throw new HttpError(404, 'Technician not found');
+    if (before.aadhaarPhotoKey) await removeAadhaarPhoto(before.aadhaarPhotoKey);
+    const updated = await technicianRepository.findById(id, orgId);
+    technicianEvents.emit('technician_updated', { orgId, technician: updated });
+    return this.attachAadhaarPhotoUrl(updated);
+  }
+
+  async openSignedAadhaarPhoto(id, version, exp, signature) {
+    const record = await technicianRepository.findAadhaarPhotoKeyById(id);
+    if (
+      !record?.aadhaarPhotoKey ||
+      record.aadhaarPhotoKey !== version ||
+      !verifyAadhaarPhotoSignature(id, version, exp, signature)
+    ) {
+      throw new HttpError(404, 'Aadhaar card photo not found');
+    }
+    const stream = await openAadhaarPhotoStream(record.aadhaarPhotoKey);
+    if (!stream) throw new HttpError(404, 'Aadhaar card photo not found');
+    return { stream, mime: aadhaarMimeForKey(record.aadhaarPhotoKey), orgId: record.orgId };
   }
 
   async getTechnicianById(id, orgId) {

@@ -5,6 +5,15 @@ export type PassTypeKey = 'GUEST' | 'GROUP' | 'CAB' | 'DELIVERY' | 'SERVICE';
 export interface ExtendedVisitorPass extends VisitorPass {
   passType: PassTypeKey;
   vehicleNo?: string;
+  arrivalMode?: 'BY_WALK' | 'VEHICLE';
+  category?: string;
+  villaLabel?: string;
+  targetDestinations?: Array<{
+    villaId?: string;
+    villaLabel?: string;
+    residentId?: string;
+    residentName?: string;
+  }>;
   provider?: string;
   guestCount?: number;
   guestList?: Array<{ name: string; phone: string }>;

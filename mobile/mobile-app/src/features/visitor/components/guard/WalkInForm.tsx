@@ -147,9 +147,9 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
             >
               {destinations.length === 0
                 ? t('gate_tap_to_select', 'Tap to select')
-                : destinations.length === 1
-                  ? [destinations[0].villaName, destinations[0].residentName].filter(Boolean).join(' · ')
-                  : t('gate_villas_selected', '{count} villas selected', { count: destinations.length })}
+                : new Set(destinations.map((d) => d.villaId)).size === 1
+                  ? [destinations[0].villaName, ...destinations.map((d) => d.residentName)].filter(Boolean).join(' · ')
+                  : t('gate_villas_selected', '{count} villas selected', { count: new Set(destinations.map((d) => d.villaId)).size })}
             </Text>
             <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
           </Pressable>

@@ -26,8 +26,14 @@ export default function AdminCreatePassScreen() {
 
   // Single target shared by the header picker and the wizard's scope step, so what the
   // header shows is always what the created pass targets.
-  const [adminScope, setAdminScope] = useState<AdminPassSetupData>({ scope: 'COMMUNITY' });
-  const targetVillaName = adminScope.scope === 'VILLA' && adminScope.villaName ? adminScope.villaName : 'Community Common Area';
+  const [adminScope, setAdminScope] = useState<AdminPassSetupData>({ scope: 'COMMUNITY', destinations: [] });
+  const selectedDestinations = adminScope.destinations || [];
+  const targetVillaName =
+    adminScope.scope === 'VILLA'
+      ? selectedDestinations.length > 1
+        ? `${selectedDestinations.length} villas / residents selected`
+        : adminScope.villaName || selectedDestinations[0]?.villaName || 'Selected Destination'
+      : 'Community Common Area';
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
 
   const allowedPassTypes = getAllowedVisitorPassTypes(liveUser, 'communityPass');
@@ -45,6 +51,7 @@ export default function AdminCreatePassScreen() {
     orgId: activeOrgId,
     createdById: authUser?.id || authUser?._id,
     villaId: adminScope.villaId,
+    destinations: adminScope.scope === 'VILLA' ? selectedDestinations : [],
   };
 
   return (
@@ -90,14 +97,31 @@ export default function AdminCreatePassScreen() {
 
         <AdminVillaFilterSheet
           visible={villaSheetOpen}
-          selectedVillaId={adminScope.villaId}
+          mode="multi"
+          maxSelections={50}
+          title="Select Villas & Residents"
+          selectedDestinations={selectedDestinations}
           onClose={() => setVillaSheetOpen(false)}
-          onSelectVilla={(villaId, villaName, residentId, residentName) => {
-            setAdminScope(
-              villaId
-                ? { scope: 'VILLA', villaId, villaName, residentId, residentName }
-                : { scope: 'COMMUNITY' }
-            );
+          onSelectVilla={() => {}}
+          onConfirmMulti={(destinations) => {
+            if (destinations.length === 0) {
+              setAdminScope({ scope: 'COMMUNITY', destinations: [] });
+              return;
+            }
+            const first = destinations[0];
+            setAdminScope({
+              scope: 'VILLA',
+              villaId: first.villaId,
+              villaName:
+                destinations.length === 1
+                  ? first.residentName
+                    ? `${first.residentName} (${first.villaName})`
+                    : first.villaName
+                  : `${destinations.length} villas / residents selected`,
+              residentId: first.residentId,
+              residentName: first.residentName,
+              destinations,
+            });
           }}
         />
       </View>

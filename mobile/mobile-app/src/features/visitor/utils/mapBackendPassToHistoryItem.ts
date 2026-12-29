@@ -39,6 +39,25 @@ export const mapBackendPassToHistoryItem = (backendPass: any): ExtendedVisitorPa
   let phone = backendPass.visitorDetails?.phone || backendPass.phone || '';
   let provider: string | undefined = undefined;
   let vehicleNo: string | undefined = backendPass.vehicleDetails?.number || undefined;
+  const arrivalMode: 'BY_WALK' | 'VEHICLE' | undefined =
+    backendPass.vehicleDetails?.arrivalMode === 'BY_WALK'
+      ? 'BY_WALK'
+      : backendPass.vehicleDetails?.arrivalMode === 'VEHICLE' || vehicleNo
+      ? 'VEHICLE'
+      : undefined;
+  const photoUrl: string | undefined = backendPass.visitorDetails?.photoUrl || backendPass.photoUrl || undefined;
+  const targetDestinations: Array<{ villaId?: string; villaLabel?: string; residentId?: string; residentName?: string }> | undefined =
+    Array.isArray(backendPass.targetDestinations) && backendPass.targetDestinations.length > 0
+      ? backendPass.targetDestinations
+      : undefined;
+  const villaLabel: string | undefined = targetDestinations && targetDestinations.length > 0
+    ? targetDestinations
+        .map((d) => d.villaLabel || (typeof (d as any).villaId === 'object' ? (d as any).villaId?.unitNumber : ''))
+        .filter(Boolean)
+        .filter((v, idx, arr) => arr.indexOf(v) === idx)
+        .join(', ')
+    : undefined;
+  let category: string | undefined = backendPass.serviceDetails?.category || undefined;
   let guestCount: number | undefined = undefined;
   let guestList: Array<{ name: string; phone: string }> | undefined = undefined;
   let deliveryInstructions: string | undefined = undefined;
@@ -140,6 +159,11 @@ export const mapBackendPassToHistoryItem = (backendPass: any): ExtendedVisitorPa
     code,
     passType,
     vehicleNo,
+    arrivalMode,
+    photoUrl,
+    targetDestinations,
+    villaLabel,
+    category,
     provider,
     guestCount,
     guestList,

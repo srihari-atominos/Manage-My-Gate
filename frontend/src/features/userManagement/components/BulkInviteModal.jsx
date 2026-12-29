@@ -139,18 +139,27 @@ const parseCSV = (text) => {
     })
 
     // Skip reference rows that are completely empty in data fields
-    if (!row.email?.trim() && !row.phone?.trim() && !row.roleName?.trim()) {
+    if (!row.email?.trim() && !row.phone?.trim() && !row.roleName?.trim() && !row.name?.trim()) {
       continue
     }
 
-    row.hasEmailAndPhone = !!(row.email?.trim() && row.phone?.trim())
-    row.isValidEmail = !row.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email.trim())
-    row.isValidPhone = !row.phone || row.phone.trim().length >= 8
-    row.isValidRole = !!row.roleName
-    // Phone is mandatory for every invitation; the server normalises the format
-    row.isValidPhone = /^\+?[0-9\s-]{8,16}$/.test((row.phone || '').trim())
+    const lowerRole = (row.roleName || '').toLowerCase()
+    const isAdminRow = /community\s*admin/i.test(lowerRole)
+    const isStaffRow = /staff|technician|vendor|maintenance|maid|driver|cook|gardener|electrician|plumber|carpenter|cleaner|housekeeping/i.test(lowerRole)
+    const hasEmail = Boolean(row.email?.trim())
+    const hasPhone = Boolean(row.phone?.trim())
 
-    row.isValid = row.hasEmailAndPhone && row.isValidEmail && row.isValidPhone && row.isValidRole
+    row.isValidEmail = !hasEmail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email.trim())
+    row.isValidPhone = !hasPhone || /^\+?[0-9\s-]{8,16}$/.test(row.phone.trim())
+    row.isValidRole = !!row.roleName
+    const hasRequiredContact = isAdminRow
+      ? hasEmail
+      : isStaffRow
+      ? Boolean(row.name?.trim() || hasEmail || hasPhone)
+      : hasEmail || hasPhone
+    const hasValidStaffAadhaar = !isStaffRow || !row.aadhaarNumber?.trim() || isValidAadhaar(row.aadhaarNumber)
+
+    row.isValid = hasRequiredContact && row.isValidEmail && row.isValidPhone && row.isValidRole && hasValidStaffAadhaar
 
     parsed.push(row)
   }

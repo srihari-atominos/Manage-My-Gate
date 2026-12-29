@@ -5,6 +5,7 @@ import Notice from '../features/noticeBoard/noticeBoard.model.js';
 import Complaint from '../features/complaint/complaint.model.js';
 import User from '../features/user/user.model.js';
 import VisitorLog from '../features/visitorLog/visitorLog.model.js';
+import VisitorPass from '../features/visitorPass/visitorPass.model.js';
 import Blacklist from '../features/blacklist/blacklist.model.js';
 import OrgMembership from '../features/orgMembership/orgMembership.model.js';
 
@@ -86,6 +87,10 @@ export const authorizeUploadAccess = async (req, res, next) => {
       // Photos of blocked visitors live in the same folder and belong to the community that blocked them.
       if (!owner) {
         owner = await Blacklist.exists({ ...tenantFilter, photoUrl: { $in: urlCandidates } });
+      }
+      // Pass photos (e.g. Service & Staff passes) share the same protected folder and tenant check.
+      if (!owner) {
+        owner = await VisitorPass.exists({ ...tenantFilter, 'visitorDetails.photoUrl': { $in: urlCandidates } });
       }
     } else {
       throw notFound();

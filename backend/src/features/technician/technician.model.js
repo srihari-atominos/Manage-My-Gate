@@ -89,11 +89,37 @@ const technicianSchema = new mongoose.Schema({
     trim: true,
     default: ''
   },
+  // Secure Aadhaar storage fields (HMAC-SHA256 hash for dedupe, AES-256-GCM encrypted, masked display)
+  aadhaarHash: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  aadhaarEncrypted: {
+    type: String,
+    default: '',
+    select: false
+  },
+  aadhaarMasked: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   // Legacy misspelled field retained for backward compatibility with older records/clients.
   authorId: {
     type: String,
     trim: true,
     default: ''
+  },
+  // Private storage key for the uploaded Aadhaar card photo (never exposed in JSON)
+  aadhaarPhotoKey: {
+    type: String,
+    trim: true,
+    default: null
+  },
+  aadhaarPhotoUploadedAt: {
+    type: Date,
+    default: null
   },
   qrValidFrom: {
     type: Date,
@@ -129,7 +155,11 @@ const technicianSchema = new mongoose.Schema({
   toJSON: {
     transform: (doc, ret) => {
       ret.photoUrl = buildStaffPhotoUrl(ret);
+      ret.hasAadhaarPhoto = Boolean(ret.aadhaarPhotoKey);
       delete ret.photoKey;
+      delete ret.aadhaarPhotoKey;
+      delete ret.aadhaarEncrypted;
+      delete ret.aadhaarHash;
       const canonical = ret.aadhaarNumber || ret.authorId || '';
       if (canonical) {
         ret.aadhaarNumber = canonical;
@@ -141,7 +171,11 @@ const technicianSchema = new mongoose.Schema({
   toObject: {
     transform: (doc, ret) => {
       ret.photoUrl = buildStaffPhotoUrl(ret);
+      ret.hasAadhaarPhoto = Boolean(ret.aadhaarPhotoKey);
       delete ret.photoKey;
+      delete ret.aadhaarPhotoKey;
+      delete ret.aadhaarEncrypted;
+      delete ret.aadhaarHash;
       const canonical = ret.aadhaarNumber || ret.authorId || '';
       if (canonical) {
         ret.aadhaarNumber = canonical;
@@ -158,5 +192,6 @@ technicianSchema.index({ orgId: 1, staffCode: 1 }, { sparse: true });
 technicianSchema.index({ orgId: 1, userId: 1 });
 technicianSchema.index({ orgId: 1, staffCategory: 1, status: 1 });
 technicianSchema.index({ orgId: 1, aadhaarNumber: 1 }, { sparse: true });
+technicianSchema.index({ orgId: 1, aadhaarHash: 1 }, { sparse: true });
 
 export default mongoose.model('Technician', technicianSchema);

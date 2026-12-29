@@ -4,10 +4,18 @@ import { ServiceTimeWindowData } from '../components/service/ServiceTimeWindowSt
 import { UserAuthContext } from './mapGuestFormToApiPayload';
 import { normalizeAadhaar } from '@/src/utils/aadhaar';
 
+export interface TargetDestinationPayload {
+  villaId?: string;
+  villaLabel?: string;
+  residentId?: string;
+  residentName?: string;
+}
+
 export interface ApiServiceVisitorPassPayload {
   orgId?: string;
   createdById?: string;
   villaId?: string;
+  targetDestinations?: TargetDestinationPayload[];
   roleId?: string;
   passType: 'SERVICE';
   isIdProofPass?: boolean;
@@ -16,6 +24,12 @@ export interface ApiServiceVisitorPassPayload {
     phone?: string;
     idProofType?: string;
     idProofNumber?: string;
+    photoUrl?: string;
+  };
+  vehicleDetails?: {
+    arrivalMode: 'BY_WALK' | 'VEHICLE';
+    vehicleType?: string;
+    number?: string;
   };
   serviceDetails: {
     category: string;
@@ -114,7 +128,21 @@ export const mapServiceFormToApiPayload = (
         ? normalizeAadhaar(staff.idProofNumber)
         : staff.idProofNumber!.trim())
     : normalizedAadhaar || undefined;
-  const purpose = `${serviceCategoryLabel} - ${staffName} (${allowedDays.length} Days/wk | Full Day)`;
+  const arrivalMode: 'BY_WALK' | 'VEHICLE' = staff.arrivalMode === 'VEHICLE' ? 'VEHICLE' : 'BY_WALK';
+  const cleanVehicleNo = arrivalMode === 'VEHICLE' && staff.vehicleNo ? staff.vehicleNo.trim().toUpperCase() : '';
+  const targetDestinations: TargetDestinationPayload[] = Array.isArray(staff.villaDestinations)
+    ? staff.villaDestinations
+        .filter((d) => d && (d.villaId || d.residentId))
+        .map((d) => ({
+          ...(d.villaId ? { villaId: d.villaId } : {}),
+          ...(d.villaName ? { villaLabel: d.villaName } : {}),
+          ...(d.residentId ? { residentId: d.residentId } : {}),
+          ...(d.residentName ? { residentName: d.residentName } : {}),
+        }))
+    : [];
+  const primaryVillaId = context.villaId || targetDestinations[0]?.villaId;
+  const arrivalSuffix = arrivalMode === 'BY_WALK' ? 'By Walk' : cleanVehicleNo ? `Vehicle ${cleanVehicleNo}` : 'Vehicle';
+  const purpose = `${serviceCategoryLabel} - ${staffName} (${allowedDays.length} Days/wk | ${arrivalSuffix})`;
 
   const payload: ApiServiceVisitorPassPayload = {
     passType: 'SERVICE',
@@ -124,11 +152,18 @@ export const mapServiceFormToApiPayload = (
       phone: staff.phone && staff.phone.trim() !== '' ? staff.phone.trim() : undefined,
       idProofType,
       idProofNumber,
+      ...(staff.photoUrl ? { photoUrl: staff.photoUrl } : {}),
+    },
+    vehicleDetails: {
+      arrivalMode,
+      vehicleType: arrivalMode === 'BY_WALK' ? 'BY_WALK' : 'VEHICLE',
+      ...(cleanVehicleNo ? { number: cleanVehicleNo } : {}),
     },
     serviceDetails: {
       category: serviceCategoryLabel,
       notes: staff.notes && staff.notes.trim() !== '' ? staff.notes.trim() : undefined,
     },
+    ...(targetDestinations.length > 0 ? { targetDestinations } : {}),
     purpose,
     validity: {
       startDate: startDate.toISOString(),
@@ -146,8 +181,8 @@ export const mapServiceFormToApiPayload = (
   if (context.createdById) {
     payload.createdById = context.createdById;
   }
-  if (context.villaId) {
-    payload.villaId = context.villaId;
+  if (primaryVillaId) {
+    payload.villaId = primaryVillaId;
   }
   if (context.roleId) {
     payload.roleId = context.roleId;

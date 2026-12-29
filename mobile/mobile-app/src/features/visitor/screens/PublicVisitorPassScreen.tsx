@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, ScrollView, RefreshControl, Share, TouchableOpacity } from 'react-native';
+import { View, ScrollView, RefreshControl, Share, TouchableOpacity, Image } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -32,6 +32,8 @@ import {
 } from 'lucide-react-native';
 import apiClient from '@/src/services/apiClient';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { getImageUrl } from '@/src/utils/imageUrl';
+import { formatPassDurationLabel } from '../utils/passDocumentGenerator';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface PublicVisitorPassData {
@@ -46,6 +48,9 @@ interface PublicVisitorPassData {
   validUntil?: string;
   expiresAt?: string;
   vehicleNumber?: string;
+  arrivalMode?: 'BY_WALK' | 'VEHICLE';
+  photoUrl?: string;
+  serviceCategory?: string;
   unitNumber?: string;
   hostName?: string;
   organizationName?: string;
@@ -115,14 +120,24 @@ export function PublicVisitorPassScreen() {
       const body = response?.data || response;
       const rawPass = body?.data || body;
       if (rawPass && (rawPass._id || rawPass.visitorDetails || rawPass.visitorName)) {
+        const destLabels = Array.isArray(rawPass.targetDestinations)
+          ? rawPass.targetDestinations
+              .map((d: any) => d?.villaLabel)
+              .filter(Boolean)
+              .filter((v: string, idx: number, arr: string[]) => arr.indexOf(v) === idx)
+              .join(', ')
+          : '';
         const normalizedPass: PublicVisitorPassData = {
           ...rawPass,
           visitorName: rawPass.visitorDetails?.name || rawPass.visitorName || 'Visitor',
           phone: rawPass.visitorDetails?.phone || rawPass.phone,
+          photoUrl: rawPass.visitorDetails?.photoUrl || rawPass.photoUrl,
+          serviceCategory: rawPass.serviceDetails?.category,
+          arrivalMode: rawPass.vehicleDetails?.arrivalMode,
           vehicleNumber: rawPass.vehicleDetails?.number || rawPass.vehicleNumber,
           validFrom: rawPass.validity?.startDate || rawPass.validFrom,
           validUntil: rawPass.validity?.endDate || rawPass.validUntil,
-          unitNumber: rawPass.villaId?.name || rawPass.villaId?.number || rawPass.unitNumber,
+          unitNumber: destLabels || rawPass.villaId?.name || rawPass.villaId?.number || rawPass.unitNumber,
           hostName: rawPass.createdById?.name || rawPass.hostName,
         };
         setPassData(normalizedPass);
@@ -302,6 +317,19 @@ export function PublicVisitorPassScreen() {
                 <StatusBadge label={status} variant={statusVariant} dot />
               </View>
 
+              {/* Uploaded Staff / Visitor Photo */}
+              {passData.photoUrl ? (
+                <View className="mb-3 h-24 w-24 overflow-hidden rounded-2xl border border-border bg-muted">
+                  <Image
+                    accessible
+                    accessibilityLabel={`${passData.visitorName || 'Visitor'} photo`}
+                    source={{ uri: getImageUrl(passData.photoUrl) }}
+                    className="h-full w-full"
+                    resizeMode="cover"
+                  />
+                </View>
+              ) : null}
+
               {/* Dynamic ISO QR Code Matrix */}
               <View className="my-2">
                 <VisitorQRCode
@@ -361,11 +389,22 @@ export function PublicVisitorPassScreen() {
               <DetailRow label="Destination Unit" value={unitString} />
               <DetailRow label="Host Resident" value={hostString} />
               <DetailRow label="Visitor Name" value={passData.visitorName || 'Guest'} />
+              {passData.serviceCategory ? (
+                <DetailRow label="Service Category" value={passData.serviceCategory} />
+              ) : null}
               {passData.purpose ? (
                 <DetailRow label="Purpose of Visit" value={passData.purpose} />
               ) : null}
-              {passData.vehicleNumber ? (
+              {passData.arrivalMode === 'BY_WALK' ? (
+                <DetailRow label="Arrival Mode" value="By Walk" />
+              ) : passData.vehicleNumber ? (
                 <DetailRow label="Vehicle Registration" value={passData.vehicleNumber} />
+              ) : null}
+              {formatPassDurationLabel(passData.validFrom, passData.validUntil) ? (
+                <DetailRow
+                  label="Pass Expiry Duration"
+                  value={formatPassDurationLabel(passData.validFrom, passData.validUntil)}
+                />
               ) : null}
               <DetailRow label="Valid From" value={validFromFormatted} />
               <DetailRow label="Valid Until" value={validUntilFormatted} />

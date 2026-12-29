@@ -11,11 +11,19 @@ import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
+import type { SelectedWalkInDestination } from '../guard/WalkInDestinationChips';
+import type { VisitorPhotoFile } from '../guard/VisitorPhotoCapture';
+
 export interface StaffDetailsData {
   staffName: string;
   phone: string;
   notes?: string;
   aadhaarNumber?: string;
+  arrivalMode?: 'BY_WALK' | 'VEHICLE';
+  vehicleNo?: string;
+  villaDestinations?: SelectedWalkInDestination[];
+  photo?: VisitorPhotoFile | null;
+  photoUrl?: string;
   isIdProofPass?: boolean;
   idProofType?: string;
   idProofNumber?: string;

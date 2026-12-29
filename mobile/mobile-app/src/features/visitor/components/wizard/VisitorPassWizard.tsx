@@ -49,7 +49,9 @@ import { ServiceTimeWindowData } from '../service/ServiceTimeWindowStep';
 
 import { toLocalDateKey } from '../../utils/localDate';
 import { validatePhone } from '@/src/utils/validation';
-import { isValidAadhaar } from '@/src/utils/aadhaar';
+import { isValidAadhaar, formatAadhaarDisplay } from '@/src/utils/aadhaar';
+import { visitorService } from '../../services/visitorService';
+import { MOCK_SERVICE_TYPES } from '../../mocks/visitorMocks';
 
 /**
  * Streamlined 1-page & 2-page step definitions per pass type.
@@ -176,7 +178,15 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
     customEndTime: '06:00 PM',
   });
 
-  const [staffDetails, setStaffDetails] = useState<StaffDetailsData>({ staffName: '', phone: '', notes: '' });
+  const [staffDetails, setStaffDetails] = useState<StaffDetailsData>({
+    staffName: '',
+    phone: '',
+    notes: '',
+    arrivalMode: 'BY_WALK',
+    vehicleNo: '',
+    villaDestinations: roleContext.destinations || [],
+    photo: null,
+  });
   const [serviceCategory, setServiceCategory] = useState<string>('cleaning');
   const [serviceDateRange, setServiceDateRange] = useState<ServiceDateRangeData>({
     startDate: toLocalDateKey(),
@@ -289,20 +299,45 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         throw new Error('Please select a target villa unit and host resident.');
       }
 
+      let uploadedPassPhotoUrl: string | undefined = staffDetails.photoUrl;
+      if (selectedPassType === 'SERVICE' && staffDetails.photo) {
+        const uploadRes: any = await visitorService.uploadPassPhoto(staffDetails.photo);
+        uploadedPassPhotoUrl = uploadRes?.photoUrl;
+        if (!uploadedPassPhotoUrl) {
+          throw new Error('Photo upload did not return a valid file path.');
+        }
+      }
+
+      const effectiveStaffDetails: StaffDetailsData = {
+        ...staffDetails,
+        photoUrl: uploadedPassPhotoUrl,
+        villaDestinations:
+          Array.isArray(staffDetails.villaDestinations) && staffDetails.villaDestinations.length > 0
+            ? staffDetails.villaDestinations
+            : adminScope.destinations || roleContext.destinations || [],
+      };
+
       const formData = {
         guestDetails, guestSchedule, guestOptions,
         groupDetails, groupGuests,
         cabProvider, customCabProvider, cabVehicle, cabSchedule,
         deliveryPartner, customDeliveryPartner, deliveryDetails, deliveryValidity,
-        staffDetails, serviceCategory, serviceDateRange, serviceWeekdays, serviceTimeWindow,
+        staffDetails: effectiveStaffDetails, serviceCategory, serviceDateRange, serviceWeekdays, serviceTimeWindow,
       };
 
       // Admins choose the pass scope; residents always issue passes for their active unit.
+      const activeDestinations =
+        selectedPassType === 'SERVICE'
+          ? effectiveStaffDetails.villaDestinations
+          : isAdmin
+          ? (adminScope.scope === 'VILLA' ? adminScope.destinations || roleContext.destinations : [])
+          : roleContext.destinations;
       const enrichedRoleContext: PassPayloadContext = {
         ...roleContext,
         villaId: isAdmin
-          ? (adminScope.scope === 'VILLA' ? adminScope.villaId : undefined)
+          ? (adminScope.scope === 'VILLA' ? (adminScope.villaId || activeDestinations?.[0]?.villaId) : undefined)
           : roleContext.villaId,
+        destinations: activeDestinations,
       };
 
       const payload = mapFormToApiPayloadStrategy(selectedPassType, formData, enrichedRoleContext);
@@ -346,6 +381,23 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         }
       }
 
+      const serviceCatLabel = MOCK_SERVICE_TYPES.find((item) => item.id === serviceCategory)?.label || serviceCategory.toUpperCase();
+      const targetVillasSummary = Array.isArray(createdPass?.targetDestinations) && createdPass.targetDestinations.length > 0
+        ? createdPass.targetDestinations
+            .map((d: any) => d?.villaLabel)
+            .filter(Boolean)
+            .filter((v: string, idx: number, arr: string[]) => arr.indexOf(v) === idx)
+            .join(', ')
+        : activeDestinations && activeDestinations.length > 0
+        ? activeDestinations
+            .map((d) => d.villaName)
+            .filter(Boolean)
+            .filter((v, idx, arr) => arr.indexOf(v) === idx)
+            .join(', ')
+        : adminScope.scope === 'VILLA'
+        ? adminScope.villaName
+        : undefined;
+
       setGeneratedPass({
         id: createdPass?._id || createdPass?.id || 'pass-' + Date.now(),
         code,
@@ -355,16 +407,34 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           staffDetails.staffName ||
           groupDetails.eventTitle ||
           'Visitor',
+        phone:
+          createdPass?.visitorDetails?.phone ||
+          guestDetails.phone ||
+          staffDetails.phone ||
+          undefined,
         passType: createdPass?.passType || selectedPassType,
+        category: selectedPassType === 'SERVICE' ? serviceCatLabel : undefined,
+        villaLabel: targetVillasSummary,
+        photoUrl: createdPass?.visitorDetails?.photoUrl || uploadedPassPhotoUrl,
+        arrivalMode:
+          selectedPassType === 'SERVICE'
+            ? (staffDetails.arrivalMode === 'VEHICLE' ? 'VEHICLE' : 'BY_WALK')
+            : undefined,
         provider:
           createdPass?.vehicleDetails?.vendor ||
           createdPass?.deliveryDetails?.partner ||
-          cabProvider ||
-          deliveryPartner,
+          (selectedPassType === 'SERVICE' ? serviceCatLabel : cabProvider || deliveryPartner),
         vehicleNo:
           createdPass?.vehicleDetails?.number ||
           guestOptions.vehicleNo ||
-          cabVehicle.vehicleNo,
+          cabVehicle.vehicleNo ||
+          (selectedPassType === 'SERVICE' && staffDetails.arrivalMode === 'VEHICLE' ? staffDetails.vehicleNo?.trim().toUpperCase() : undefined),
+        allowedWeekdays: selectedPassType === 'SERVICE' ? serviceWeekdays : undefined,
+        purpose: createdPass?.serviceDetails?.notes || staffDetails.notes || guestDetails.purpose || undefined,
+        aadhaarMasked:
+          selectedPassType === 'SERVICE' && staffDetails.aadhaarNumber?.trim()
+            ? formatAadhaarDisplay(staffDetails.aadhaarNumber, { canViewFull: false })
+            : undefined,
         validFrom:
           createdPass?.validity?.startDate || new Date().toISOString(),
         validUntil:
@@ -483,6 +553,8 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
                 onStaffChange={setStaffDetails}
                 selectedCategory={serviceCategory}
                 onSelectCategory={setServiceCategory}
+                allowMultiVilla={isAdmin || roleContext.role === 'GUARD'}
+                activeVillaLabel={adminScope.scope === 'VILLA' ? adminScope.villaName : undefined}
               />
             )}
             {currentStepIndex === 1 && (
@@ -499,7 +571,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         )}
 
         {/* While typing, hide the face-photo bar and the footer so the form has room. */}
-        {(isLastStep || selectedPassType === 'SERVICE') && !keyboardShown ? (
+        {isLastStep && !keyboardShown ? (
           <View className="px-4 pt-2 pb-1">
             <Pressable
               onPress={() => setFaceSheetOpen(true)}

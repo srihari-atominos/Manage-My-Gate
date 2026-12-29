@@ -123,6 +123,21 @@ class TechnicianRepository {
     return await Technician.findOne({ _id: id, isDeleted: false }).select('photoKey').lean();
   }
 
+  async setAadhaarPhotoKey(id, orgId, aadhaarPhotoKey) {
+    const update = aadhaarPhotoKey
+      ? { aadhaarPhotoKey, aadhaarPhotoUploadedAt: new Date() }
+      : { aadhaarPhotoKey: null, aadhaarPhotoUploadedAt: null };
+    return await Technician.findOneAndUpdate(
+      { _id: id, orgId, isDeleted: false },
+      { $set: update },
+      { returnDocument: 'before' }
+    );
+  }
+
+  async findAadhaarPhotoKeyById(id) {
+    return await Technician.findOne({ _id: id, isDeleted: false }).select('aadhaarPhotoKey orgId').lean();
+  }
+
   async incrementQrVersion(id, orgId) {
     return await Technician.findOneAndUpdate(
       { _id: id, orgId, isDeleted: false },

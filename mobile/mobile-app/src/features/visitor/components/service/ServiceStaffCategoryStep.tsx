@@ -1,6 +1,6 @@
 import { Icon } from '@/components/ui/icon';
-import React from 'react';
-import { View, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, Platform, TouchableOpacity } from 'react-native';
 import { useFormContentStyle } from '../shared/useFormContentStyle';
 import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
@@ -22,9 +22,14 @@ import {
   Briefcase,
   Check,
   UserCheck,
+  Footprints,
+  Building2,
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { AadhaarNumberInput } from '../shared/AadhaarNumberInput';
+import { VisitorPhotoCapture } from '../guard/VisitorPhotoCapture';
+import { AdminVillaFilterSheet } from '../admin/AdminVillaFilterSheet';
+import { WalkInDestinationChips } from '../guard/WalkInDestinationChips';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ServiceStaffCategoryStepProps {
@@ -32,6 +37,8 @@ export interface ServiceStaffCategoryStepProps {
   onStaffChange: (data: StaffDetailsData) => void;
   selectedCategory: string;
   onSelectCategory: (category: string) => void;
+  allowMultiVilla?: boolean;
+  activeVillaLabel?: string;
   error?: string;
 }
 
@@ -52,10 +59,15 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
   onStaffChange,
   selectedCategory,
   onSelectCategory,
+  allowMultiVilla = false,
+  activeVillaLabel,
   error,
 }) => {
   const formContentStyle = useFormContentStyle();
   const { t } = useTranslation();
+  const [villaSheetOpen, setVillaSheetOpen] = useState(false);
+  const arrivalMode: 'BY_WALK' | 'VEHICLE' = staffData.arrivalMode === 'VEHICLE' ? 'VEHICLE' : 'BY_WALK';
+  const destinations = staffData.villaDestinations || [];
 
   return (
     <KeyboardAwareScrollView {...screenScrollProps}
@@ -185,6 +197,176 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
           })}
         </View>
       </View>
+
+      {/* Card 3: Villa No. */}
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-sm font-bold text-foreground">
+            {t('villa_no', '3. Villa / Unit No.')}
+          </Text>
+          {allowMultiVilla ? (
+            <Text variant="muted" className="text-xs">
+              {t('select_villas_hint', 'Notifies selected residents')}
+            </Text>
+          ) : null}
+        </View>
+
+        {allowMultiVilla ? (
+          <>
+            <TouchableOpacity
+              onPress={() => setVillaSheetOpen(true)}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Select villa numbers and resident hosts"
+              className="min-h-[3.25rem] bg-background border border-input rounded-xl px-4 py-3 flex-row items-center justify-between"
+            >
+              <View className="flex-row items-center gap-3 flex-1 min-w-0 me-2">
+                <Icon as={Building2} size={18} className="text-primary shrink-0" />
+                <Text
+                  numberOfLines={1}
+                  className={`text-sm font-semibold flex-1 ${destinations.length > 0 ? 'text-foreground' : 'text-muted-foreground'}`}
+                >
+                  {destinations.length === 0
+                    ? t('select_villa_no_placeholder', 'Select villa(s) & resident host(s)')
+                    : destinations.length === 1
+                    ? destinations[0].residentName
+                      ? `${destinations[0].villaName} • ${destinations[0].residentName}`
+                      : destinations[0].villaName
+                    : `${destinations.length} villas / residents selected`}
+                </Text>
+              </View>
+              <Text className="text-xs font-bold text-primary-ink shrink-0">
+                {destinations.length > 0 ? t('edit', 'Edit') : t('choose', 'Choose')}
+              </Text>
+            </TouchableOpacity>
+
+            <WalkInDestinationChips
+              destinations={destinations}
+              maxDestinations={50}
+              onRemove={(key) =>
+                onStaffChange({
+                  ...staffData,
+                  villaDestinations: destinations.filter((item) => item.key !== key),
+                })
+              }
+            />
+          </>
+        ) : (
+          <View className="min-h-[3rem] flex-row items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 py-2.5">
+            <Icon as={Building2} size={18} className="text-primary shrink-0" />
+            <Text className="text-sm font-semibold text-foreground flex-1" numberOfLines={1}>
+              {activeVillaLabel || destinations[0]?.villaName || t('active_unit', 'Your Active Villa / Unit')}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* Card 4: Arrival Mode (By Walk vs Vehicle Plate) */}
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+        <Text className="text-sm font-bold text-foreground">
+          {t('arrival_mode', '4. Arrival Mode & Vehicle')}
+        </Text>
+
+        <View className="flex-row gap-3">
+          {[
+            { id: 'BY_WALK' as const, label: t('by_walk', 'By Walk'), desc: 'No vehicle', icon: Footprints },
+            { id: 'VEHICLE' as const, label: t('vehicle_mode', 'Vehicle'), desc: 'Number plate', icon: Car },
+          ].map((option) => {
+            const isSelected = arrivalMode === option.id;
+            const IconComp = option.icon;
+            return (
+              <PressableScale
+                key={option.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                onPress={() =>
+                  onStaffChange({
+                    ...staffData,
+                    arrivalMode: option.id,
+                    vehicleNo: option.id === 'BY_WALK' ? '' : staffData.vehicleNo || '',
+                  })
+                }
+                className={`flex-1 min-h-[3.25rem] px-3 py-2 rounded-xl border flex-row items-center justify-center gap-2 ${
+                  isSelected ? 'bg-primary/10 border-primary' : 'bg-muted/30 border-border'
+                }`}
+              >
+                <Icon as={IconComp} size={16} className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
+                <View className="min-w-0">
+                  <Text
+                    numberOfLines={1}
+                    className={`text-xs font-bold ${isSelected ? 'text-primary-ink' : 'text-foreground'}`}
+                  >
+                    {option.label}
+                  </Text>
+                  <Text numberOfLines={1} variant="muted" className="text-2xs">
+                    {option.desc}
+                  </Text>
+                </View>
+              </PressableScale>
+            );
+          })}
+        </View>
+
+        {arrivalMode === 'VEHICLE' && (
+          <TextInput
+            label={t('vehicle_plate_number', 'Vehicle Number / License Plate')}
+            value={staffData.vehicleNo || ''}
+            onChangeText={(text) =>
+              onStaffChange({ ...staffData, vehicleNo: text.toUpperCase() })
+            }
+            placeholder="e.g. KA-01-AB-1234"
+            autoCapitalize="characters"
+            autoCorrect={false}
+            inputClassName="font-mono text-sm"
+            helperText={t('plate_sub', 'Helps boom barrier ANPR cameras match and auto-open gate')}
+            leftIcon={<Icon as={Car} size={16} className="text-muted-foreground" />}
+          />
+        )}
+      </View>
+
+      {/* Card 5: Staff Photo (Upload or Capture) - Placed at bottom per Details First, Media at Bottom */}
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+        <View className="gap-0.5">
+          <Text className="text-sm font-bold text-foreground">
+            {t('staff_photo_optional', '5. Staff Photo (Optional)')}
+          </Text>
+          <Text variant="muted" className="text-xs leading-relaxed">
+            {t(
+              'staff_photo_helper',
+              'Upload or capture a photo. Shown to residents and included on the pass QR card & PDF document.'
+            )}
+          </Text>
+        </View>
+
+        <VisitorPhotoCapture
+          photo={staffData.photo || null}
+          onChange={(picked) =>
+            onStaffChange({
+              ...staffData,
+              photo: picked,
+              photoUrl: picked ? staffData.photoUrl : undefined,
+            })
+          }
+        />
+      </View>
+
+      {allowMultiVilla && (
+        <AdminVillaFilterSheet
+          visible={villaSheetOpen}
+          mode="multi"
+          maxSelections={50}
+          title={t('select_multiple_residents', 'Select Villas & Residents')}
+          selectedDestinations={destinations}
+          onClose={() => setVillaSheetOpen(false)}
+          onSelectVilla={() => {}}
+          onConfirmMulti={(selected) =>
+            onStaffChange({
+              ...staffData,
+              villaDestinations: selected,
+            })
+          }
+        />
+      )}
     </KeyboardAwareScrollView>
   );
 };

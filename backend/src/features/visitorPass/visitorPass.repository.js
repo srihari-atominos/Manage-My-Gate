@@ -69,6 +69,8 @@ export class VisitorPassRepository {
     return await VisitorPass.findOne(query)
       .populate('villaId', 'unitNumber blockOrBuilding')
       .populate('createdById', 'name')
+      .populate('targetDestinations.villaId', 'unitNumber blockOrBuilding')
+      .populate('targetDestinations.residentId', 'name')
       .session(resolvedSession || null);
   }
 
@@ -214,6 +216,7 @@ export class VisitorPassRepository {
       statuses = ['PENDING', 'ACTIVE', 'REVOKED', 'EXPIRED'],
       search,
       villaId,
+      villaIds,
       scope,
       createdById,
     } = opts;
@@ -222,38 +225,70 @@ export class VisitorPassRepository {
       orgId: new mongoose.Types.ObjectId(orgId),
     };
 
+    const andConditions = [];
+
     if (statuses && statuses.length > 0) {
       matchStage.status = { $in: statuses };
     }
 
     if (createdById && mongoose.Types.ObjectId.isValid(createdById)) {
-      matchStage.createdById = new mongoose.Types.ObjectId(createdById);
+      const actorObjId = new mongoose.Types.ObjectId(createdById);
+      andConditions.push({
+        $or: [
+          { createdById: actorObjId },
+          { 'targetDestinations.residentId': actorObjId },
+        ],
+      });
     }
 
     if (scope === 'COMMUNITY') {
-      matchStage.$or = [
-        { villaId: { $exists: false } },
-        { villaId: null },
-        { passType: 'ADMIN_GUEST' },
-      ];
+      andConditions.push({
+        $or: [
+          { villaId: { $exists: false } },
+          { villaId: null },
+          { passType: 'ADMIN_GUEST' },
+        ],
+      });
+    } else if (Array.isArray(villaIds) && villaIds.length > 0) {
+      const validIds = villaIds
+        .filter((id) => mongoose.Types.ObjectId.isValid(id))
+        .map((id) => new mongoose.Types.ObjectId(id));
+      if (validIds.length > 0) {
+        andConditions.push({
+          $or: [
+            { villaId: { $in: validIds } },
+            { 'targetDestinations.villaId': { $in: validIds } },
+          ],
+        });
+      }
     } else if (villaId && mongoose.Types.ObjectId.isValid(villaId)) {
-      matchStage.villaId = new mongoose.Types.ObjectId(villaId);
+      const vObjId = new mongoose.Types.ObjectId(villaId);
+      andConditions.push({
+        $or: [
+          { villaId: vObjId },
+          { 'targetDestinations.villaId': vObjId },
+        ],
+      });
     }
 
     if (search && search.trim()) {
       const searchRegex = new RegExp(search.trim(), 'i');
-      const searchOr = [
-        { 'visitorDetails.name': searchRegex },
-        { 'visitorDetails.phone': searchRegex },
-        { 'vehicleDetails.number': searchRegex },
-        { purpose: searchRegex },
-      ];
-      if (matchStage.$or) {
-        matchStage.$and = [{ $or: matchStage.$or }, { $or: searchOr }];
-        delete matchStage.$or;
-      } else {
-        matchStage.$or = searchOr;
-      }
+      andConditions.push({
+        $or: [
+          { 'visitorDetails.name': searchRegex },
+          { 'visitorDetails.phone': searchRegex },
+          { 'vehicleDetails.number': searchRegex },
+          { 'targetDestinations.villaLabel': searchRegex },
+          { 'targetDestinations.residentName': searchRegex },
+          { purpose: searchRegex },
+        ],
+      });
+    }
+
+    if (andConditions.length === 1) {
+      Object.assign(matchStage, andConditions[0]);
+    } else if (andConditions.length > 1) {
+      matchStage.$and = andConditions;
     }
 
     const pipeline = [

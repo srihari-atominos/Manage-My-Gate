@@ -53,6 +53,44 @@ export class VisitorPassService {
       }
     }
 
+    if (Array.isArray(passData.targetDestinations) && passData.targetDestinations.length > 0) {
+      const seenDest = new Set();
+      const normalizedDestinations = [];
+      for (const dest of passData.targetDestinations) {
+        const vId = dest?.villaId ? String(dest.villaId).trim() : '';
+        const rId = dest?.residentId ? String(dest.residentId).trim() : '';
+        if (!vId && !rId) continue;
+        const key = `${vId}:${rId}`;
+        if (seenDest.has(key)) continue;
+        seenDest.add(key);
+        normalizedDestinations.push({
+          ...(vId ? { villaId: vId } : {}),
+          ...(dest?.villaLabel ? { villaLabel: String(dest.villaLabel).trim() } : {}),
+          ...(rId ? { residentId: rId } : {}),
+          ...(dest?.residentName ? { residentName: String(dest.residentName).trim() } : {}),
+        });
+      }
+      passData.targetDestinations = normalizedDestinations;
+      if (!passData.villaId && normalizedDestinations[0]?.villaId) {
+        passData.villaId = normalizedDestinations[0].villaId;
+      }
+    }
+
+    if (passData.vehicleDetails?.arrivalMode === 'BY_WALK') {
+      passData.vehicleDetails = {
+        ...passData.vehicleDetails,
+        arrivalMode: 'BY_WALK',
+        vehicleType: 'BY_WALK',
+        number: undefined,
+      };
+    } else if (passData.vehicleDetails?.arrivalMode === 'VEHICLE') {
+      passData.vehicleDetails = {
+        ...passData.vehicleDetails,
+        arrivalMode: 'VEHICLE',
+        vehicleType: passData.vehicleDetails.vehicleType || 'VEHICLE',
+      };
+    }
+
     if (passData && passData.validity) {
       if (passData.validity.startDate) {
         const start = new Date(passData.validity.startDate);

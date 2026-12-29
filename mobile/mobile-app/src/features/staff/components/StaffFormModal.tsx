@@ -42,6 +42,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
   const [customDepartment, setCustomDepartment] = useState('');
   const [roleId, setRoleId] = useState('');
   const [photo, setPhoto] = useState<StaffPhotoFile | null>(null);
+  const [aadhaarPhoto, setAadhaarPhoto] = useState<StaffPhotoFile | null>(null);
   const [roleOptions, setRoleOptions] = useState<{ label: string; value: string }[]>([]);
   const [status, setStatus] = useState<StaffStatus>('Active');
   const [designation, setDesignation] = useState('');
@@ -105,14 +106,10 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
     if (!name.trim()) {
       newErrors.name = 'Staff name is required';
     }
-    if (!phone.trim()) {
-      newErrors.phone = 'Phone number is required';
-    } else if (!/^\+[1-9]\d{6,14}$/.test(phone.replace(/[\s()-]/g, ''))) {
+    if (phone.trim() && !/^\+[1-9]\d{6,14}$/.test(phone.replace(/[\s()-]/g, ''))) {
       newErrors.phone = 'Include a valid country code, e.g. +919876543210';
     }
-    if (!email.trim()) {
-      newErrors.email = 'Email address is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       newErrors.email = 'Please enter a valid email format';
     }
     if (department === 'Others' && !customDepartment.trim()) {
@@ -147,10 +144,11 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
 
     try {
       setServerError(null);
+      const cleanPhone = phone.replace(/[\s()-]/g, '');
       const payload = {
         name: name.trim(),
-        phone: phone.replace(/[\s()-]/g, ''),
-        email: email.trim(),
+        phone: cleanPhone || undefined,
+        email: email.trim() || undefined,
         department,
         departmentOther: department === 'Others' ? customDepartment.trim() : '',
         roleId: roleId || undefined,
@@ -161,7 +159,9 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
       };
 
       const saved = await onSubmit(payload);
-      if (photo && saved?._id) await staffService.uploadStaffPhoto(saved._id, photo);
+      const targetId = saved?._id || member?._id;
+      if (photo && targetId) await staffService.uploadStaffPhoto(targetId, photo);
+      if (aadhaarPhoto && targetId) await staffService.uploadStaffAadhaarPhoto(targetId, aadhaarPhoto);
       onSaved?.();
       onClose();
     } catch (err: any) {
@@ -215,16 +215,15 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
 
           <View ref={setFieldRef('phone')} collapsable={false}>
             <PhoneInput
-              label="Phone Number"
+              label="Phone Number (Optional)"
               defaultCountry="IN"
-              placeholder="Enter your phone number"
+              placeholder="Enter phone number"
               value={phone}
               onChangeText={(text) => {
                 setPhone(text);
                 if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
               }}
               error={errors.phone}
-              required
               showCount={false}
               editable={!isSubmitting}
             />
@@ -233,7 +232,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
           <View ref={setFieldRef('email')} collapsable={false}>
             <TextInput
               ref={setInputRef('email')}
-              label="Email Address"
+              label="Email Address (Optional)"
               placeholder="e.g. staff@community.com"
               value={email}
               onChangeText={(text) => {
@@ -243,7 +242,6 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
               keyboardType="email-address"
               autoCapitalize="none"
               error={errors.email}
-              required
               editable={!isSubmitting}
             />
           </View>
@@ -266,6 +264,21 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
               inputClassName="font-mono text-sm"
             />
           </View>
+          <StaffPhotoPicker
+            label="Aadhaar Card Photo (Optional)"
+            photo={aadhaarPhoto}
+            existingUrl={member?.aadhaarPhotoUrl}
+            onChange={(file) => {
+              const removesSaved = !file && !aadhaarPhoto && member?._id && member?.hasAadhaarPhoto;
+              setAadhaarPhoto(file);
+              if (!removesSaved) return;
+              staffService
+                .removeStaffAadhaarPhoto(member._id)
+                .then(() => onSaved?.())
+                .catch(() => setErrors((prev) => ({ ...prev, aadhaarNumber: 'Could not remove the Aadhaar photo. Please try again.' })));
+            }}
+            disabled={isSubmitting}
+          />
           <View className="flex-row gap-3">
             <View className="flex-1">
               <TextInput

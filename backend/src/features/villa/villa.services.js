@@ -487,8 +487,9 @@ export class VillaService {
 
         let userInvited = false;
         let inviteError = null;
+        const trimmedPhone = phone ? String(phone).trim() : '';
 
-        if (trimmedEmail) {
+        if (trimmedEmail || trimmedPhone) {
           try {
             let normalizedResidentType = residentType ? residentType.trim() : 'Resident Tenant';
             let isStaffMember = false;
@@ -511,9 +512,6 @@ export class VillaService {
 
             let finalRoleName = roleName ? roleName.trim() : normalizedResidentType;
 
-            if (!phone) {
-              throw new HttpError(400, 'Phone number is required to invite this resident.');
-            }
             if (assertRoleAssignable) {
               await assertRoleAssignable(finalRoleName);
             }

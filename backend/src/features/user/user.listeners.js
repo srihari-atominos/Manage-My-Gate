@@ -33,6 +33,10 @@ const DEFAULT_INVITE_BODY = `
 // Register user domain events
 userEvents.on('USER_INVITED', async ({ email, phone, orgId, invitationToken, invitationSource = 'WEB', villaId, roleName, userId, inviterId, isExisting, isBulk, rawPassword }) => {
   try {
+    if (!email || /@noemail\.local$|@staff\.local$/i.test(String(email).trim())) {
+      logger.info(`[INVITATION EMAIL SKIPPED] No real email configured for ${roleName || 'user'} (${phone || userId || 'no-phone'}).`);
+      return;
+    }
     // An invite can be replaced while this asynchronous listener is preparing
     // the email (for example, when an admin corrects and re-sends an invite).
     // Never let a stale USER_INVITED event send an old action link.

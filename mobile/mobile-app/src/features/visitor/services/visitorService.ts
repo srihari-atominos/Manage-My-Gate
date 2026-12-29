@@ -11,6 +11,33 @@ export const visitorService = {
     return await apiClient.post('/visitor-pass', payload);
   },
 
+  uploadPassPhoto: async (photoFile: any) => {
+    const formData = new FormData();
+    const rawName = photoFile?.name || `pass_${Date.now()}.jpg`;
+    const name = /\.(jpe?g|png|webp)$/i.test(rawName) ? rawName : `${rawName}.jpg`;
+    const type = photoFile?.type || 'image/jpeg';
+
+    if (Platform.OS === 'web') {
+      if (photoFile?.file) {
+        formData.append('photo', photoFile.file, name);
+      } else {
+        const blob = await (await fetch(photoFile.uri)).blob();
+        formData.append('photo', blob, name);
+      }
+    } else {
+      formData.append('photo', {
+        uri: photoFile.uri,
+        name,
+        type,
+      } as any);
+    }
+
+    const res: any = await apiClient.post('/visitor-pass/photo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res?.data?.data || res?.data || res;
+  },
+
   getMyVisitorConfig: async () => {
     const res: any = await apiClient.get('/visitor-pass/my-config');
     const body = res?.data?.data ?? res?.data ?? res;

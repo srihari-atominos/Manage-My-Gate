@@ -57,8 +57,13 @@ export class DeviceTokenRepository {
     }
 
     const objectIds = userIds
-      .filter(Boolean)
-      .map((id) => (typeof id === 'string' ? new mongoose.Types.ObjectId(id) : id));
+      .map((id) => (id && typeof id === 'object' && id._id ? id._id : id))
+      .filter((id) => id && mongoose.Types.ObjectId.isValid(String(id)))
+      .map((id) => (id instanceof mongoose.Types.ObjectId ? id : new mongoose.Types.ObjectId(String(id))));
+
+    if (objectIds.length === 0) {
+      return [];
+    }
 
     return await DeviceToken.find({
       userId: { $in: objectIds },

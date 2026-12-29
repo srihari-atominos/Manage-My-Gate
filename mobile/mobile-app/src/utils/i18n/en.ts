@@ -5475,6 +5475,18 @@ Object.assign(en, {
   sos_detail_resolved_by: 'Resolved',
   sos_detail_resolution_notes: 'Resolution Notes',
   sos_im_safe_cancel: "I'm Safe / Cancel SOS",
+  villa_no: 'Villa / Unit No.',
+  arrival_mode: 'Arrival Mode',
+  by_walk: 'By Walk',
+  vehicle_mode: 'Vehicle',
+  vehicle_plate_number: 'Vehicle Number / License Plate',
+  staff_photo_optional: 'Staff Photo (Optional)',
+  staff_photo_helper: 'Upload or capture a photo. Shown to residents and included on the pass QR card & PDF document.',
+  share_document_pdf: 'Share Pass Document (PDF)',
+  share_qr_image: 'Share QR Pass (Image)',
+  pass_expiry_duration: 'Pass Expiry Duration',
+  select_multiple_residents: 'Select Villas & Residents',
+  select_villas_hint: 'Selected residents receive an instant notification with pass details.',
 });
 
 export default en;
