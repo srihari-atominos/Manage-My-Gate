@@ -42,6 +42,7 @@ import { switchWorkspaceContextThunk } from '@/src/features/auth/store/authSlice
 import { useFocusEffect } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useTranslation } from '@/src/utils/i18n';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
 import { stopGuardSosAlarm } from '@/src/features/sos/services/sosAlarmService';
 import { setAlarmMuted } from '@/src/features/sos/store/sosSlice';
 
@@ -56,6 +57,8 @@ export default function NotificationsScreen() {
 
   // Bulk Delete State
   const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const isGuard = useUiPersona() === 'guard';
+  const actionClass = isGuard ? 'min-w-0 flex-1 px-2' : undefined;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [successToastMessage, setSuccessToastMessage] = useState<string | null>(null);
   const [toastState, setToastState] = useState<{ message: string; variant: 'success' | 'neutral' } | null>(null);
@@ -659,7 +662,7 @@ export default function NotificationsScreen() {
 
           {/* Selection Mode Action Bar */}
           {isSelectionMode && (
-            <View className="flex-row items-center justify-between gap-2 border-b border-border bg-card px-4 py-2">
+            <View className={cn('gap-2 border-b border-border bg-card px-4 py-2', isGuard ? 'pb-3' : 'flex-row items-center justify-between')}>
               <TouchableOpacity
                 onPress={() => {
                   const allIds = filteredItems.flatMap(n => idsOf(n));
@@ -672,7 +675,7 @@ export default function NotificationsScreen() {
                 }}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                className="min-h-touch min-w-0 shrink flex-row items-center gap-2"
+                className={cn('min-h-touch min-w-0 shrink flex-row items-center gap-2', isGuard && 'ps-1')}
               >
                 {(() => {
                   const allIds = filteredItems.flatMap(n => idsOf(n));
@@ -690,10 +693,12 @@ export default function NotificationsScreen() {
                 })()}
               </TouchableOpacity>
 
+              {/* A guard's three actions share one line equally; beside "Select All" they ran off the edge. */}
               <View className="flex-row items-center gap-2">
                 <Button
                   size="sm"
                   variant="secondary"
+                  className={actionClass}
                   leftIcon={CheckCheck}
                   onPress={() => {
                     if (selectedIds.size === 0) return;
@@ -714,6 +719,7 @@ export default function NotificationsScreen() {
                 <Button
                   size="sm"
                   variant="secondary"
+                  className={actionClass}
                   leftIcon={Mail}
                   onPress={() => {
                     if (selectedIds.size === 0) return;
@@ -734,6 +740,7 @@ export default function NotificationsScreen() {
                 <Button
                   size="sm"
                   variant="destructive-outline"
+                  className={actionClass}
                   leftIcon={Trash2}
                   onPress={async () => {
                     if (selectedIds.size === 0) return;
@@ -840,7 +847,8 @@ export default function NotificationsScreen() {
             }
             contentContainerClassName="pt-1"
             contentContainerStyle={{
-              paddingHorizontal: gutter,
+              // In line with the header's Back button and the bar above.
+              paddingHorizontal: isGuard ? 16 : gutter,
               paddingBottom: sizes.bottomNavClearance,
               paddingTop: 4,
               width: '100%',

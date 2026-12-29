@@ -6,6 +6,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { usePassWording } from '@/src/features/visitor/utils/passWording';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -35,6 +36,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
   onClose,
   onRevokeSuccess,
 }) => {
+  const word = usePassWording();
   const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
   const [submittingRevoke, setSubmittingRevoke] = useState(false);
   const [revokeError, setRevokeError] = useState<string | null>(null);
@@ -229,7 +231,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
       onRevokeSuccess?.();
       onClose();
     } catch (err: any) {
-      setRevokeError(err.message || 'Failed to revoke visitor pass');
+      setRevokeError(word(err.message || 'Failed to revoke visitor pass'));
     } finally {
       setSubmittingRevoke(false);
     }
@@ -241,7 +243,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
             {/* Status Header */}
             <View className="flex-row items-center justify-between bg-card border border-border p-4 rounded-2xl shadow-xs">
               <View className="gap-1">
-                <StatusBadge label={pass.status} variant={statusVariant} dot />
+                <StatusBadge label={word(pass.status)} variant={statusVariant} dot />
                 <View className="mt-0.5">
                   <StatusBadge label={passType} variant="info" />
                 </View>
@@ -484,7 +486,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                   <View className="p-4 bg-destructive/10 border border-destructive/30 rounded-2xl gap-3">
                     <View className="flex-row items-center gap-2">
                       <Icon as={ShieldAlert} size={20} className="text-destructive" />
-                      <Text className="text-sm font-bold text-destructive">Revoke Visitor Pass?</Text>
+                      <Text className="text-sm font-bold text-destructive">{word('Revoke Visitor Pass?')}</Text>
                     </View>
                     <Text className="text-xs text-muted-foreground">
                       This will immediately invalidate the entry pass for {visitorName || 'this visitor'}.
@@ -509,7 +511,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                         {submittingRevoke ? (
                           <ActivityIndicator size="small" color="#fff" />
                         ) : (
-                          <Text className="text-sm font-bold text-destructive-foreground" numberOfLines={1}>Confirm Revoke</Text>
+                          <Text className="text-sm font-bold text-destructive-foreground" numberOfLines={1}>{word('Confirm Revoke')}</Text>
                         )}
                       </Button>
                     </View>
@@ -523,7 +525,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                   >
                     <X size={18} color="#fff" />
                     <Text className="font-bold text-destructive-foreground text-base">
-                      Revoke Pass
+                      {word('Revoke Pass')}
                     </Text>
                   </Button>
                 )}

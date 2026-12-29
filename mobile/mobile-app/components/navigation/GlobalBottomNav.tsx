@@ -6,7 +6,8 @@ import { StyleSheet, View } from 'react-native';
 import { NavigationContext } from 'expo-router/react-navigation';
 import { SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context';
 import { BottomNavigationBar } from './BottomNavigationBar';
-import { usesNativeTabBar } from './tabConfig';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+import { hasNativeTabBar } from './tabConfig';
 import { FloatingAiButton } from '../ai/FloatingAiButton';
 
 /**
@@ -102,6 +103,7 @@ export function useBottomNavClaim(want: boolean) {
  */
 export function GlobalBottomNav() {
   const { visible, everClaimed } = useContext(VisibleContext);
+  const nativeBar = hasNativeTabBar(useUiPersona());
   if (!everClaimed) return null;
   return (
     <View
@@ -112,8 +114,8 @@ export function GlobalBottomNav() {
           and shares the dock's visibility so it never floats over a screen
           that has deliberately hidden the chrome. */}
       <FloatingAiButton />
-      {/* On iOS 26 the system draws the bar (see MainTabs). */}
-      {usesNativeTabBar ? null : <BottomNavigationBar />}
+      {/* Where the system draws the bar, this one stays out (see MainTabs). */}
+      {nativeBar ? null : <BottomNavigationBar />}
     </View>
   );
 }

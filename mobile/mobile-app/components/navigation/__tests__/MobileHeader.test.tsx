@@ -14,11 +14,15 @@ jest.mock('expo-notifications', () => ({
 import { MobileHeader } from '../MobileHeader';
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
+let mockPersona = 'default';
+
+jest.mock('@/src/features/persona/useUiPersona', () => ({ useUiPersona: () => mockPersona }));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     push: mockPush,
-    navigate: jest.fn(),
+    navigate: (...args: any[]) => mockNavigate(...args),
   }),
   useLocalSearchParams: () => ({}),
 }));
@@ -54,6 +58,7 @@ describe('MobileHeader Component', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPersona = 'default';
     store = configureStore({
       reducer: {
         auth: (state = { user: { activeRole: 'Resident' } }) => state,
@@ -97,5 +102,35 @@ describe('MobileHeader Component', () => {
     );
 
     expect(getByText('99+')).toBeTruthy();
+  });
+
+  const renderHeader = () =>
+    render(
+      <Provider store={store}>
+        <MobileHeader />
+      </Provider>
+    );
+
+  it('gives a guard the language switch and Settings, not the theme toggle or profile', async () => {
+    mockPersona = 'guard';
+    const { getByLabelText, queryByLabelText } = await renderHeader();
+
+    expect(getByLabelText('Select Language')).toBeTruthy();
+    expect(queryByLabelText('Toggle Light and Dark Theme')).toBeNull();
+    expect(queryByLabelText('Profile')).toBeNull();
+
+    fireEvent.press(getByLabelText('Settings'));
+    expect(mockNavigate).toHaveBeenCalledWith('/(resident)/settings');
+  });
+
+  it('keeps the theme toggle and profile for every other role', async () => {
+    const { getByLabelText, queryByLabelText } = await renderHeader();
+
+    expect(getByLabelText('Toggle Light and Dark Theme')).toBeTruthy();
+    expect(queryByLabelText('Select Language')).toBeNull();
+    expect(queryByLabelText('Settings')).toBeNull();
+
+    fireEvent.press(getByLabelText('Profile'));
+    expect(mockNavigate).toHaveBeenCalledWith('/(resident)/profile');
   });
 });

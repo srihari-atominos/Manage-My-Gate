@@ -340,6 +340,8 @@ export class VisitorLogService {
             idProofType: walkInData.snapshot?.idProofType,
             idProofNumber: walkInData.snapshot?.idProofNumber,
             vehicleNumber: walkInData.snapshot?.vehicleNumber,
+            vehicleType: walkInData.snapshot?.vehicleType,
+            purpose: walkInData.snapshot?.purpose,
             photoUrl: walkInData.snapshot?.photoUrl || walkInData.photoUrl || undefined
           },
           actionHistory: [{

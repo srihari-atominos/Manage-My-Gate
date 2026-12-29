@@ -9,6 +9,7 @@ import hi from './hi';
 import ml from './ml';
 import te from './te';
 import kn from './kn';
+import { addGuardPhrases } from './guardPhrases';
 
 // Strictly lock LTR layout across all languages
 try {
@@ -43,6 +44,8 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
   te,
   kn,
 };
+
+addGuardPhrases(TRANSLATIONS);
 
 // Global bidirectional reverse-index (phrase -> canonical key)
 const reverseLookupMap = new Map<string, string>();
@@ -171,7 +174,10 @@ export const i18n = {
           saved === 'te' ||
           saved === 'kn')
       ) {
+        const changed = saved !== currentLanguageCode;
         currentLanguageCode = saved as LanguageCode;
+        // Screens may already be mounted; without this they keep the old language selected.
+        if (changed) listeners.forEach((fn) => fn(currentLanguageCode));
       }
     } catch (e) {
       console.warn('Failed to init language preference:', e);
@@ -505,6 +511,8 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [lang, setLang] = useState<LanguageCode>(i18n.getCurrentLanguage());
 
   useEffect(() => {
+    // The saved language may have loaded between the first render and this effect.
+    setLang(i18n.getCurrentLanguage());
     return i18n.subscribe((newLang) => {
       setLang(newLang);
     });

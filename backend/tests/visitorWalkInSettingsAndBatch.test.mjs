@@ -1,12 +1,15 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
+import { validationResult } from 'express-validator';
 import organizationService from '../src/features/organization/organization.services.js';
 import villaService from '../src/features/villa/villa.services.js';
 import orgMembershipService from '../src/features/orgMembership/orgMembership.services.js';
 import blacklistService from '../src/features/blacklist/blacklist.service.js';
 import visitorLogRepository from '../src/features/visitorLog/visitorLog.repository.js';
 import visitorLogService from '../src/features/visitorLog/visitorLog.service.js';
+import VisitorLog from '../src/features/visitorLog/visitorLog.model.js';
+import { walkInRequestRules } from '../src/features/visitorLog/visitorLog.validator.js';
 import visitorLogEvents from '../src/features/visitorLog/visitorLog.events.js';
 import {
   DEFAULT_WALK_IN_SETTINGS,
@@ -208,4 +211,45 @@ test('getWalkInSettings falls back cleanly via organizationService', async () =>
     maxDestinations: 7,
     multiVillaApprovalMode: 'ANY_ONE_VILLA',
   });
+});
+
+test('walk-in keeps the vehicle type and purpose on the record and in the resident event', async () => {
+  mock.restoreAll();
+  mock.method(organizationService, 'getWalkInSettings', async () => ({ maxDestinations: 5 }));
+  mock.method(blacklistService, 'assertPhoneProvidedIfNameListed', async () => {});
+  mock.method(blacklistService, 'checkMatch', async () => null);
+  mock.method(villaService, 'getVillaDetailsWithResidents', async (id) => ({
+    villa: { _id: id, unitNumber: '101', primaryResidentId: 'p1' },
+    residents: [{ id: 'p1', name: 'Primary' }],
+  }));
+  mock.method(orgMembershipService, 'getMembership', async () => ({ status: 'Active' }));
+  mock.method(mongoose, 'startSession', async () => fakeSession());
+  const emitted = [];
+  mock.method(visitorLogEvents, 'emit', (name, payload) => emitted.push(payload));
+  // Through the real schema: a field it does not know would be dropped here, as it is when saving.
+  mock.method(visitorLogRepository, 'create', async ({ snapshot }) => new VisitorLog({ snapshot }));
+
+  const log = await visitorLogService.initiateWalkInRequest(
+    {
+      orgId: 'org1',
+      destinations: [{ villaId: 'v1' }],
+      snapshot: { visitorName: 'Rider', phone: '+919876543210', vehicleType: 'Bike', purpose: 'Delivery' },
+    },
+    guardActor
+  );
+
+  assert.equal(log.snapshot.vehicleType, 'Bike');
+  assert.equal(log.snapshot.purpose, 'Delivery');
+  assert.equal(emitted[0].snapshot.purpose, 'Delivery');
+});
+
+test('walk-in rules accept requests without the new fields and refuse over-long ones', async () => {
+  const errorsFor = async (extra) => {
+    const req = { body: { villaId: '64b000000000000000000001', snapshot: { phone: '+919876543210', ...extra } } };
+    for (const rule of walkInRequestRules) await rule.run(req);
+    return validationResult(req).array().map((e) => e.path);
+  };
+  assert.deepEqual(await errorsFor({}), []);
+  assert.deepEqual(await errorsFor({ vehicleType: 'By walk', purpose: 'Guest visit' }), []);
+  assert.deepEqual(await errorsFor({ vehicleType: 'x'.repeat(41), purpose: 'x'.repeat(101) }), ['snapshot.vehicleType', 'snapshot.purpose']);
 });

@@ -195,6 +195,12 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
                 copyable
               />
             ) : null}
+            {meta.purpose ? (
+              <DetailRow label={t('purpose_of_visit', 'Purpose of Visit')} value={translateText(meta.purpose)} iconName="FileText" />
+            ) : null}
+            {meta.vehicleType ? (
+              <DetailRow label={t('vehicle_type', 'Vehicle Type')} value={translateText(meta.vehicleType)} iconName="Car" />
+            ) : null}
             {vehicleNumber ? (
               <DetailRow
                 label={t('vehicle_number', 'Vehicle Plate')}

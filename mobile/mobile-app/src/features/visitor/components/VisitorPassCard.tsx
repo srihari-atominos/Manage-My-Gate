@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { useTranslation } from '@/src/utils/i18n';
+import { usePassWording } from '@/src/features/visitor/utils/passWording';
 import { VisitorPass } from '../store/visitorPassSlice';
 import { QrCode } from 'lucide-react-native';
 import { useTheme, PressableScale } from '@/lib/theme';
@@ -55,6 +56,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   className,
 }) => {
   const { t, translateText } = useTranslation();
+  const word = usePassWording();
   const { colors } = useTheme();
   const visitorDetails = (pass as any).visitorDetails || (pass as any).rawPass?.visitorDetails || {};
   const visitorName = pass.visitorName || visitorDetails.name || t('guest_visitor', 'Guest Visitor');
@@ -73,7 +75,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
 
   const subtitle = subtitleParts.join(' • ');
 
-  const badgeLabel = isInside ? 'INSIDE' : pass.status;
+  const badgeLabel = isInside ? 'INSIDE' : word(pass.status);
   const badgeVariant = mapPassStatusVariant(pass.status, isInside);
   const initials = getInitials(visitorName);
 

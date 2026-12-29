@@ -136,6 +136,22 @@ export const walkInRequestRules = [
     .trim()
     .toUpperCase(),
 
+  body('snapshot.vehicleType')
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage('Vehicle type must be a string')
+    .trim()
+    .isLength({ max: 40 })
+    .withMessage('Vehicle type must be at most 40 characters'),
+
+  body('snapshot.purpose')
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage('Purpose must be a string')
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('Purpose must be at most 100 characters'),
+
   body('snapshot.photoUrl')
     .optional()
     .isString()

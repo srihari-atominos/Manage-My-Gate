@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import Animated from 'react-native-reanimated';
 import { enter } from '@/lib/theme/motion';
+import { useTranslation } from '@/src/utils/i18n';
 import { CircleCheck, CircleX, CircleAlert, DoorOpen, RefreshCw, Clock } from 'lucide-react-native';
 
 export interface ScanResultData {
@@ -65,6 +66,7 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
   extraActionLabel,
   extraActionDisabled = false,
 }) => {
+  const { t } = useTranslation();
   if (!result) return null;
 
   const isSuccess = result.success && result.status !== 'REJECTED' && result.status !== 'REVOKED' && result.status !== 'EXPIRED';
@@ -162,7 +164,7 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
               />
               {Boolean(result.unitOrVilla) && (
                 <Text className="text-xs font-semibold text-primary-ink">
-                  Unit: {result.unitOrVilla}
+                  {t('gate_unit_line', 'Unit: {unit}', { unit: result.unitOrVilla })}
                 </Text>
               )}
             </View>

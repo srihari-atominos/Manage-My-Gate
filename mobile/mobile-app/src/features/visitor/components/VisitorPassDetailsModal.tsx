@@ -6,6 +6,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
+import { usePassWording } from '@/src/features/visitor/utils/passWording';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { VisitorPass } from '../store/visitorPassSlice';
 import { VisitorQRCode } from './shared/VisitorQRCode';
@@ -54,6 +55,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
 }) => {
   const [copied, setCopied] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  const word = usePassWording();
   const [revokeConfirm, setRevokeConfirm] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState<string | null>(null);
@@ -135,7 +137,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
       const result: any = await revokePass(targetId, revokeReason);
       // The thunk resolves with a rejected action instead of throwing; keep the sheet open and say why.
       if (result?.meta?.requestStatus === 'rejected') {
-        setRevokeError(String(result.payload || 'Could not revoke this pass. Please try again.'));
+        setRevokeError(word(String(result.payload || 'Could not revoke this pass. Please try again.')));
         return;
       }
       setRevokeConfirm(false);
@@ -301,7 +303,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
             <Text className="text-xs font-semibold text-muted-foreground">
               Pass Status
             </Text>
-            <StatusBadge label={pass.status} variant={mapPassStatusVariant(pass.status)} dot className="self-center" />
+            <StatusBadge label={word(pass.status)} variant={mapPassStatusVariant(pass.status)} dot className="self-center" />
           </View>
         </View>
 
@@ -483,7 +485,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
             <View className="mt-2 gap-3 rounded-2xl border border-danger/20 bg-danger-soft p-4">
               <View className="flex-row items-center gap-2">
                 <Icon as={ShieldAlert} size={20} className="text-danger" />
-                <Text className="flex-1 text-sm font-bold text-danger">Revoke Visitor Pass?</Text>
+                <Text className="flex-1 text-sm font-bold text-danger">{word('Revoke Visitor Pass?')}</Text>
               </View>
               <Text className="text-xs font-medium text-foreground">
                 This will immediately invalidate the entry pass for {visitorName || 'this visitor'}.
@@ -516,7 +518,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
                   {revoking ? (
                     <ActivityIndicator size="small" color={colors.onDestructive} />
                   ) : (
-                    <Text className="text-sm font-bold text-destructive-foreground" numberOfLines={1}>Revoke Pass</Text>
+                    <Text className="text-sm font-bold text-destructive-foreground" numberOfLines={1}>{word('Revoke Pass')}</Text>
                   )}
                 </Button>
               </View>
@@ -528,7 +530,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
               className="mt-2"
             >
               <Icon as={ShieldAlert} size={18} className="text-danger" />
-              <Text className="text-sm font-bold text-danger">Revoke Visitor Pass</Text>
+              <Text className="text-sm font-bold text-danger">{word('Revoke Visitor Pass')}</Text>
             </Button>
           )
         ) : null}

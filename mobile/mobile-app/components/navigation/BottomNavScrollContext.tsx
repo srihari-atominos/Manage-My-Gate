@@ -296,6 +296,10 @@ export const useBottomNavCompact = () => {
         setCompact(val);
       }
     });
+    // The page change that opened this screen may have reset the value after this
+    // render read it but before this subscription existed. Without catching up,
+    // the screen kept its header hidden, with no title or Back.
+    setCompact(globalIsCompact);
     return () => {
       isMounted = false;
       unsub();

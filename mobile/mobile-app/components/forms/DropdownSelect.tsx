@@ -35,6 +35,8 @@ export interface DropdownSelectProps {
   onValueChange: (value: string) => void;
   placeholder?: string;
   error?: string;
+  /** Taller trigger with larger text, for forms filled in standing up. */
+  large?: boolean;
   helperText?: string;
   className?: string;
   inline?: boolean;
@@ -50,6 +52,7 @@ export const DropdownSelect = ({
   onValueChange,
   placeholder = 'Select an option',
   error,
+  large = false,
   helperText,
   className,
   inline = false,
@@ -91,7 +94,7 @@ export const DropdownSelect = ({
       style={inline && isOpen ? { zIndex: 1000 } : undefined}
     >
       {Boolean(label) && (
-        <Text className="mb-2 text-xs font-semibold text-foreground">
+        <Text className={cn('mb-2 font-semibold text-foreground', large ? 'text-sm leading-6' : 'text-xs')}>
           {splitRequiredLabel(translateText(label || ''), required).text}
           {splitRequiredLabel(label, required).isRequired ? (
             <Text className="font-semibold text-danger"> *</Text>
@@ -102,6 +105,7 @@ export const DropdownSelect = ({
       <Pressable
         className={cn(
           'min-h-[3.25rem] flex-row items-center justify-between gap-2 rounded-2xl border border-input bg-card px-4 py-3 active:bg-muted',
+          large && 'min-h-16',
           (modalVisible || isOpen) && !error && 'border-[1.5px] border-primary',
           Boolean(error) && 'border-[1.5px] border-danger'
         )}
@@ -112,7 +116,8 @@ export const DropdownSelect = ({
         <Text
           numberOfLines={1}
           className={cn(
-            'min-w-0 flex-1 text-sm font-medium',
+            'min-w-0 flex-1 font-medium',
+            large ? 'text-base leading-7' : 'text-sm',
             selectedOption ? 'text-foreground' : 'text-muted-foreground'
           )}
           style={selectedOption ? undefined : { color: colors.subtle }}

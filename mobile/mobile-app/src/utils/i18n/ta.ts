@@ -1,4 +1,22 @@
 export const ta: Record<string, string> = {
+  // Security guard layout
+  'tab_gate': 'வாயில்',
+  'tab_walk_ins': 'வருகைகள்',
+  'tab_logs': 'பதிவுகள்',
+  'tab_more': 'மேலும்',
+  'guard_requests': 'கோரிக்கைகள்',
+  'guard_walkins_subtitle': 'உரிமையாளருக்காகக் காத்திருப்பவர்கள் மற்றும் தற்போது உள்ளே இருப்பவர்கள்',
+  'guard_sos_active': 'செயலில் உள்ள SOS',
+  'guard_sos_more': 'மேலும் {count}',
+  'guard_offline': 'ஆஃப்லைன்',
+  'guard_offline_saved': '{time} மணிக்குச் சேமித்த பட்டியலுடன் பாஸ்கள் சரிபார்க்கப்படுகின்றன.',
+  'guard_offline_none': 'இந்த ஃபோனில் சேமித்த பாஸ் பட்டியல் இல்லை. வருகையாளர்களை உறுதிசெய்ய குடியிருப்பாளரை அழைக்கவும்.',
+  'guard_new_walk_in': 'புதிய நேரடி வருகை',
+  'guard_waiting_title': 'உரிமையாளருக்காகக் காத்திருக்கிறார்கள்',
+  'guard_waiting_empty': 'யாரும் காத்திருக்கவில்லை.',
+  'guard_minutes': '{count} நிமி',
+  'guard_see_all': 'அனைத்தையும் காண்க',
+
   'press_back_again_to_exit': 'வெளியேற மீண்டும் பின்னால் அழுத்தவும்',
   'accept': 'ஏற்றுக்கொள்',
   'accept_and_join': 'ஏற்றுக்கொண்டு இணையுங்கள்',

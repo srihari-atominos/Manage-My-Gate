@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useRouter as useExpoRouter } from 'expo-router';
 import { markReplace } from './navTrail';
+import { resolvePersonaHref } from '@/src/features/persona/personaRoutes';
 
 /**
  * Drop-in replacement for expo-router's useRouter that swallows accidental repeats.
@@ -33,7 +34,8 @@ export function useRouter() {
     if (isTest) return router;
     const guard =
       (kind: 'push' | 'navigate' | 'replace') =>
-      (href: any, ...rest: any[]) => {
+      (target: any, ...rest: any[]) => {
+        const href = resolvePersonaHref(target);
         const key = keyFor(kind, href);
         const now = Date.now();
         if (key === lastKey && now - lastAt < GUARD_MS) return undefined;
@@ -49,6 +51,7 @@ export function useRouter() {
       push: guard('push'),
       navigate: guard('navigate'),
       replace: guard('replace'),
+      prefetch: (target: any, ...rest: any[]) => (router as any).prefetch(resolvePersonaHref(target), ...rest),
       back: () => {
         const now = Date.now();
         if (now - lastBackAt < BACK_GUARD_MS) return;

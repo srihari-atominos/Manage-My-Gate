@@ -35,6 +35,8 @@ export interface WalkInApprovalItem {
   waitingDurationMinutes: number;
   requestTimestamp: string;
   vehicleNo?: string;
+  /** How a walk-in came, e.g. "Bike" or "By walk". */
+  vehicleType?: string;
   photoUrl?: string;
   notes?: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';

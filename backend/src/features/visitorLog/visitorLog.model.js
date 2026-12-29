@@ -78,6 +78,14 @@ const visitorLogSchema = new mongoose.Schema(
         type: String,
         trim: true,
       },
+      vehicleType: {
+        type: String,
+        trim: true,
+      },
+      purpose: {
+        type: String,
+        trim: true,
+      },
       photoUrl: {
         type: String,
         trim: true,

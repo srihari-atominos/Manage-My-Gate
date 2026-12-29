@@ -16,6 +16,7 @@ import {
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
 import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
@@ -97,6 +98,34 @@ const CompactFeatureTile = React.memo(function CompactFeatureTile({
   );
 });
 
+/** A guard has few features and taps them standing up: two large cards a row. */
+const LargeFeatureCard = React.memo(function LargeFeatureCard({
+  iconName,
+  label,
+  onPress,
+}: {
+  iconName: string;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <PressableScale onPress={onPress} scaleTo={0.96} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1 }}>
+      <View className="min-h-36 grow justify-between gap-3 rounded-3xl bg-sunken p-4">
+        <PremiumIconTile iconName={iconName} variant="navy" size={60} />
+        <Text skipTranslate numberOfLines={3} className="text-base leading-7 font-bold text-foreground">
+          {label}
+        </Text>
+      </View>
+    </PressableScale>
+  );
+});
+
+/** On a guard's own Home and tabs already, so More does not repeat it. */
+const GUARD_HIDDEN = 'visitor_gate_console';
+
+/** Opened from the red bar on a guard's Home while an SOS is open; raising one is in Settings. */
+const GUARD_SOS = 'sos_guard_console';
+
 export default function AllFeaturesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -120,14 +149,16 @@ export default function AllFeaturesScreen() {
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
   
   const { user } = useAuth();
+  const isGuard = useUiPersona() === 'guard';
   const { featureCatalog, allFeaturesList } = useQuickActions();
 
   // Authoritative filtering: only categories with allowed items for this user are accessible
   const accessibleCategories = useMemo(() => {
-    if (!featureCatalog || featureCatalog.length === 0) return [];
-    return featureCatalog
+    if (!isGuard && (!featureCatalog || featureCatalog.length === 0)) return [];
+    return (featureCatalog || [])
       .map((cat) => {
         const allowedItems = (cat.items || []).filter((item) => {
+          if (isGuard && (item.id === GUARD_HIDDEN || item.id === GUARD_SOS)) return false;
           if (searchQuery) {
             const localizedName = tFeatureName(item.id, item.name);
             const q = searchQuery.toLowerCase();
@@ -143,7 +174,7 @@ export default function AllFeaturesScreen() {
         return { ...cat, items: allowedItems };
       })
       .filter((cat) => cat.items.length > 0);
-  }, [featureCatalog, user, searchQuery, tFeatureName]);
+  }, [featureCatalog, user, isGuard, searchQuery, tFeatureName]);
 
   // Sync selected category with accessible categories
   useEffect(() => {
@@ -231,7 +262,7 @@ export default function AllFeaturesScreen() {
   const isIPad = Platform.OS === 'ios' && Platform.isPad;
   const categoryColumns = isTablet && !isIPad && !selectedCategoryKey ? 2 : 1;
   // Side-by-side cards are narrow: keep each tile wide enough that labels do not break mid-word.
-  const flatColumns = !isTablet ? 4 : categoryColumns === 1 ? (windowWidth >= 900 ? 8 : 6) : windowWidth >= 1200 ? 6 : windowWidth >= 1000 ? (isPad ? 4 : 5) : windowWidth >= 800 ? 4 : 3;
+  const flatColumns = isGuard ? (isTablet && categoryColumns === 1 ? 4 : 2) : !isTablet ? 4 : categoryColumns === 1 ? (windowWidth >= 900 ? 8 : 6) : windowWidth >= 1200 ? 6 : windowWidth >= 1000 ? (isPad ? 4 : 5) : windowWidth >= 800 ? 4 : 3;
   const flatTileWidth = `${100 / flatColumns}%` as const;
   const activeCategory = accessibleCategories?.find(cat => cat.categoryKey === selectedCategoryKey);
 
@@ -351,8 +382,8 @@ export default function AllFeaturesScreen() {
                 if (filteredItems.length === 0) return null;
 
                 const isExpanded = Boolean(expandedCategories[category.categoryKey]) || Boolean(searchQuery);
-                const hasMore = filteredItems.length > flatColumns * 2;
-                const displayedItems = isExpanded ? filteredItems : filteredItems.slice(0, flatColumns * 2);
+                const hasMore = !isGuard && filteredItems.length > flatColumns * 2;
+                const displayedItems = isExpanded || isGuard ? filteredItems : filteredItems.slice(0, flatColumns * 2);
                 const currentMeta = CATEGORY_META[category.categoryKey] || DEFAULT_CATEGORY_META;
 
                 const actionLabel = hasMore
@@ -435,7 +466,7 @@ export default function AllFeaturesScreen() {
                         full-width rectangle around a category that often holds
                         one or two features, so most of the page was empty card. */}
                     <View
-                      className="flex-row flex-wrap px-0.5 pb-1 pt-0.5"
+                      className={isGuard ? '-mx-1.5 flex-row flex-wrap' : 'flex-row flex-wrap px-0.5 pb-1 pt-0.5'}
                       style={{ rowGap: 12 }}>
                       {displayedItems.map((item, itemIndex) => {
                         const meta = FEATURES_BY_ID.get(item.id);
@@ -445,13 +476,17 @@ export default function AllFeaturesScreen() {
                           <Animated.View
                             key={item.id}
                             entering={enter.pop(Math.min(itemIndex, 10))}
-                            style={{ width: flatTileWidth }}>
-                            <CompactFeatureTile
-                              iconName={iconName}
-                              label={label}
-                              color={currentMeta.color}
-                              onPress={() => handleTileClick(item.id)}
-                            />
+                            style={{ width: flatTileWidth, paddingHorizontal: isGuard ? 6 : 0 }}>
+                            {isGuard ? (
+                              <LargeFeatureCard iconName={iconName} label={label} onPress={() => handleTileClick(item.id)} />
+                            ) : (
+                              <CompactFeatureTile
+                                iconName={iconName}
+                                label={label}
+                                color={currentMeta.color}
+                                onPress={() => handleTileClick(item.id)}
+                              />
+                            )}
                           </Animated.View>
                         );
                       })}

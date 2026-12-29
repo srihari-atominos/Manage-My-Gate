@@ -1,3 +1,4 @@
+import { useTranslation } from '@/src/utils/i18n';
 import React, { useState } from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, ScrollView, Image } from 'react-native';
@@ -29,6 +30,7 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
   onApprove,
   onReject,
 }) => {
+  const { translateText } = useTranslation();
   const [rejectConfirmOpen, setRejectConfirmOpen] = useState(false);
 
   if (!item) return null;
@@ -103,13 +105,16 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
                 value={<StatusBadge label={item.passType} variant="info" size="sm" />}
                 iconName="Tag"
               />
-              <DetailRow label="Purpose of Visit" value={item.purpose} iconName="FileText" />
+              <DetailRow label="Purpose of Visit" value={translateText(item.purpose)} iconName="FileText" />
               {(item as any).idProofNumber ? (
                 <DetailRow
                   label="Aadhaar / ID Proof"
                   value={formatAadhaarDisplay((item as any).idProofNumber, { canViewFull: false })}
                   iconName="ShieldCheck"
                 />
+              ) : null}
+              {item.vehicleType ? (
+                <DetailRow label="Vehicle Type" value={translateText(item.vehicleType)} iconName="Car" />
               ) : null}
               {item.vehicleNo ? (
                 <DetailRow label="Vehicle Plate No" value={item.vehicleNo} iconName="Car" copyable />

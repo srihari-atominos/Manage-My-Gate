@@ -14,6 +14,9 @@ import {
   VillaResidentOption,
 } from '../../../villa/hooks/useVillaResidentOptions';
 import type { SelectedWalkInDestination } from '../guard/WalkInDestinationChips';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+import { useTranslation } from '@/src/utils/i18n';
+import { maskPhone } from '@/src/utils/maskPhone';
 
 export type { VillaOption, VillaResidentOption, SelectedWalkInDestination };
 
@@ -24,6 +27,8 @@ export interface AdminVillaFilterSheetProps {
   selectedVillaId?: string;
   selectedResidentId?: string;
   selectedDestinations?: SelectedWalkInDestination[];
+  /** Flats to choose from. Left out, the sheet loads its own. */
+  options?: VillaOption[];
   onClose: () => void;
   onSelectVilla: (
     villaId: string | undefined,
@@ -34,18 +39,23 @@ export interface AdminVillaFilterSheetProps {
   onConfirmMulti?: (destinations: SelectedWalkInDestination[]) => void;
 }
 
+const NONE: SelectedWalkInDestination[] = [];
+
 export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
   visible,
   mode = 'single',
   maxSelections = 10,
   selectedVillaId,
   selectedResidentId,
-  selectedDestinations = [],
+  selectedDestinations = NONE,
+  options,
   onClose,
   onSelectVilla,
   onConfirmMulti,
 }) => {
+  const { t } = useTranslation();
   const isMulti = mode === 'multi';
+  const isGuard = useUiPersona() === 'guard';
   const [search, setSearch] = useState('');
   const [expandedVillaId, setExpandedVillaId] = useState<string | null>(null);
   const [draftDestinations, setDraftDestinations] = useState<SelectedWalkInDestination[]>([]);
@@ -56,7 +66,8 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
     }
   }, [visible, isMulti, selectedDestinations]);
 
-  const { options: villaOptions } = useVillaResidentOptions(visible);
+  const { options: loadedOptions } = useVillaResidentOptions(visible && !options);
+  const villaOptions = options ?? loadedOptions;
 
   const filteredVillas = villaOptions.filter((v) =>
     v.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -136,13 +147,13 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
         {isMulti && (
           <View className="flex-row items-center justify-end px-1">
             <Text className={`text-2xs font-bold ${isLimitReached ? 'text-warning' : 'text-primary-ink'}`}>
-              {draftDestinations.length} / {maxSelections} selected
+              {t('gate_n_of_m_selected', '{count} / {max} selected', { count: draftDestinations.length, max: maxSelections })}
             </Text>
           </View>
         )}
 
         {/* Options */}
-        <ScrollView className="max-h-[55vh]" contentContainerClassName="gap-3 pb-2" showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps={isGuard ? 'handled' : 'never'} className="max-h-[55vh]" contentContainerClassName="gap-3 pb-2" showsVerticalScrollIndicator={false}>
           {!isMulti && (
             <TouchableOpacity
               onPress={() => {
@@ -216,11 +227,13 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                       <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{villa.name}</Text>
                       {isMulti && draftForVilla?.residentName ? (
                         <Text className="mt-0.5 text-2xs font-semibold text-primary-ink" numberOfLines={1}>
-                          Specific host: {draftForVilla.residentName}
+                          {t('gate_specific_host', 'Specific host: {name}', { name: draftForVilla.residentName })}
                         </Text>
                       ) : villa.residents.length > 0 ? (
                         <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-                          {villa.residents.length} Resident occupant{villa.residents.length > 1 ? 's' : ''} tied to unit
+                          {villa.residents.length === 1
+                            ? t('gate_one_occupant', '1 Resident occupant tied to unit')
+                            : t('gate_many_occupants', '{count} Resident occupants tied to unit', { count: villa.residents.length })}
                         </Text>
                       ) : null}
                     </View>
@@ -295,7 +308,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                                 {resident.name}
                               </Text>
                               <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
-                                {resident.type} {resident.phone ? `• ${resident.phone}` : ''}
+                                {resident.type} {resident.phone ? `• ${isGuard ? maskPhone(resident.phone) : resident.phone}` : ''}
                               </Text>
                             </View>
                           </View>
@@ -326,7 +339,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
               disabled={draftDestinations.length === 0}
             >
               <Text className="text-sm font-bold text-primary-foreground">
-                Confirm ({draftDestinations.length})
+                {t('confirm', 'Confirm')} ({draftDestinations.length})
               </Text>
             </Button>
           </View>

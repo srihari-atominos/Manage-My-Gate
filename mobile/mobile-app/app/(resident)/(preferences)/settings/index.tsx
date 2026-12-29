@@ -25,6 +25,8 @@ import { ResidentDirectoryModal } from '@/components/settings/ResidentDirectoryM
 import { SettingToggleRow } from '@/src/features/settings/components/SettingToggleRow';
 import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+import { GuardSosSetting } from '@/src/features/visitor/components/guard/GuardSosSetting';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useTranslation, LANGUAGE_OPTIONS } from '@/src/utils/i18n';
@@ -75,6 +77,7 @@ export default function SettingsScreen() {
     }, [router])
   );
   const { user, logout, deleteAccount } = useAuth();
+  const isGuard = useUiPersona() === 'guard';
   const { t, tRole } = useTranslation();
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -375,6 +378,12 @@ export default function SettingsScreen() {
             onPressQr={() => router.navigate('/(resident)/visitor' as any)}
           />
         </EnterView>
+
+        {isGuard ? (
+          <EnterView index={1}>
+            <GuardSosSetting />
+          </EnterView>
+        ) : null}
 
         <EnterView index={1}>
           {/* 3. Nudge Row */}

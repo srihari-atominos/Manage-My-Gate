@@ -1,4 +1,22 @@
 export const en: Record<string, string> = {
+  // Security guard layout
+  'tab_gate': 'Gate',
+  'tab_walk_ins': 'Walk-ins',
+  'tab_logs': 'Logs',
+  'tab_more': 'More',
+  'guard_requests': 'Requests',
+  'guard_walkins_subtitle': 'Waiting for a host, and inside now',
+  'guard_sos_active': 'Active SOS',
+  'guard_sos_more': 'and {count} more',
+  'guard_offline': 'Offline',
+  'guard_offline_saved': 'Passes are checked against the list saved at {time}.',
+  'guard_offline_none': 'No saved pass list on this phone. Call the resident to confirm visitors.',
+  'guard_new_walk_in': 'New walk-in',
+  'guard_waiting_title': 'Waiting for a host',
+  'guard_waiting_empty': 'No one is waiting.',
+  'guard_minutes': '{count} min',
+  'guard_see_all': 'See all',
+
   'press_back_again_to_exit': 'Press back again to exit',
   'accept': 'Accept',
   'accept_and_join': 'Accept & Switch Community',

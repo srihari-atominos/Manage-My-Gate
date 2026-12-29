@@ -11,9 +11,12 @@ import { useVilla } from '@/src/features/villa/hooks/useVilla';
 import { Villa } from '@/src/features/villa/store/villaSlice';
 import { Phone, Building2, User, Home } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+import { maskPhone } from '@/src/utils/maskPhone';
 
 export const GuardVillaDirectoryView: React.FC = () => {
   const { t } = useTranslation();
+  const hidePhones = useUiPersona() === 'guard';
   const { villas, pagination, loading, fetchVillas } = useVilla();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'Occupied' | 'Vacant'>('ALL');
@@ -173,7 +176,7 @@ export const GuardVillaDirectoryView: React.FC = () => {
           return (
             <ListCard
               title={`Villa ${villa.unitNumber}${villa.blockOrBuilding ? ` (${villa.blockOrBuilding})` : ''}`}
-              subtitle={`Host: ${residentName}${residentPhone ? ` • Intercom: ${residentPhone}` : ''}`}
+              subtitle={`Host: ${residentName}${residentPhone ? ` • Intercom: ${hidePhones ? maskPhone(residentPhone) : residentPhone}` : ''}`}
               leftIcon="Home"
               leftIconBgColor="bg-primary/10"
               status={{

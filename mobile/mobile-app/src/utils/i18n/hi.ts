@@ -1,4 +1,22 @@
 export const hi: Record<string, string> = {
+  // Security guard layout
+  'tab_gate': 'गेट',
+  'tab_walk_ins': 'वॉक-इन',
+  'tab_logs': 'लॉग',
+  'tab_more': 'और',
+  'guard_requests': 'अनुरोध',
+  'guard_walkins_subtitle': 'मेज़बान की प्रतीक्षा में और अभी अंदर',
+  'guard_sos_active': 'सक्रिय SOS',
+  'guard_sos_more': 'और {count} अन्य',
+  'guard_offline': 'ऑफ़लाइन',
+  'guard_offline_saved': 'पास की जाँच {time} पर सहेजी गई सूची से की जाती है।',
+  'guard_offline_none': 'इस फ़ोन पर कोई सहेजी गई पास सूची नहीं है। आगंतुकों की पुष्टि के लिए निवासी को कॉल करें।',
+  'guard_new_walk_in': 'नया वॉक-इन',
+  'guard_waiting_title': 'मेज़बान की प्रतीक्षा में',
+  'guard_waiting_empty': 'कोई प्रतीक्षा में नहीं है।',
+  'guard_minutes': '{count} मिनट',
+  'guard_see_all': 'सभी देखें',
+
   'press_back_again_to_exit': 'बाहर निकलने के लिए फिर से वापस दबाएं',
   'accept': 'स्वीकार करें',
   'accept_and_join': 'स्वीकार करें और जुड़ें',

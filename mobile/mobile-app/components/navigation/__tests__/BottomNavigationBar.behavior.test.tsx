@@ -20,7 +20,10 @@ jest.mock('@/components/ai/useAiAssistantLauncher', () => ({
   useAiAssistantLauncher: () => ({ launch: mockLaunch, consentModal: null }),
   canUseAiAssistant: () => true,
 }));
-jest.mock('../../../src/utils/rbac', () => ({ isFeatureAllowedForUser: () => true }));
+jest.mock('../../../src/utils/rbac', () => ({
+  ...jest.requireActual('../../../src/utils/rbac'),
+  isFeatureAllowedForUser: () => true,
+}));
 
 import { BottomNavigationBar } from '../BottomNavigationBar';
 

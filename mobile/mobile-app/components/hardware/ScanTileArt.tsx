@@ -5,7 +5,7 @@ import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 're
  * Decorative artwork for the gate console scanner tiles: a scan frame with corner brackets,
  * holding either a stylised face or a QR pattern, with a soft scan beam across it.
  */
-export function ScanTileArt({ kind, ink, accent, size = 92 }: { kind: 'qr' | 'face'; ink: string; accent: string; size?: number }) {
+export function ScanTileArt({ kind, ink, accent, size = 92, bleed = 0 }: { kind: 'qr' | 'face'; ink: string; accent: string; size?: number; /** Room for the right and bottom brackets, which are otherwise cut at the edge. */ bleed?: number }) {
   const s = size;
   const c = s * 0.2; // bracket length
   const bracket = (d: string) => <Path d={d} stroke={accent} strokeWidth={4} strokeLinecap="round" fill="none" />;
@@ -19,7 +19,7 @@ export function ScanTileArt({ kind, ink, accent, size = 92 }: { kind: 'qr' | 'fa
   ];
 
   return (
-    <Svg width={s} height={s} viewBox={`0 0 ${s} ${s}`}>
+    <Svg width={s} height={s} viewBox={`0 0 ${s + bleed} ${s + bleed}`}>
       <Defs>
         <LinearGradient id={`beam-${kind}`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={accent} stopOpacity="0" />

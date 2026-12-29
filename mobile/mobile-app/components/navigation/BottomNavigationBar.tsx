@@ -31,7 +31,7 @@ import Animated, {
 import { useTheme } from '../../lib/theme/useTheme';
 import { elevation, motion } from '../../lib/theme/tokens';
 import { useBottomNavScroll, useBottomNavCompact } from './BottomNavScrollContext';
-import { MAIN_TABS, type MainTab, type MainTabKey } from './tabConfig';
+import { type MainTab, type MainTabKey } from './tabConfig';
 import { TabGlyph } from './TabGlyph';
 import { useAllowedMainTabs } from './useAllowedMainTabs';
 import { useTranslation } from '../../src/utils/i18n';
@@ -219,7 +219,7 @@ const TabButton = React.memo(function TabButton({
       accessibilityLabel={label}
     >
       <Animated.View style={[animatedStyle, { alignItems: 'center', gap: 1 }]}>
-        <TabGlyph name={item.key} size={DOCK_ICON} color={iconColor} />
+        <TabGlyph name={item.glyph ?? item.key} size={DOCK_ICON} color={iconColor} />
         <Text
           style={{
             fontSize: DOCK_LABEL,
@@ -254,15 +254,17 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   const isCompact = useBottomNavCompact();
   const { setIsCompact, scrollToTop } = useBottomNavScroll();
 
+  const allowedMainTabs = useAllowedMainTabs();
+
   const activeTab: MainTabKey = useMemo(() => {
     // The tab whose stack is showing, so a page opened from View All keeps View All lit.
-    const owner = MAIN_TABS.find((tab) => segments?.includes(tab.group));
+    const owner = allowedMainTabs.find((tab) => segments?.includes(tab.group));
     if (owner) return owner.key;
     if (pathname.includes('/all-features')) return 'view_all';
     if (pathname.includes('/directory')) return 'directory';
     if (pathname.includes('/settings') && !pathname.includes('/workspace-settings')) return 'settings';
     return 'dashboard';
-  }, [pathname, segments]);
+  }, [pathname, segments, allowedMainTabs]);
 
   const [selectedTabKey, setSelectedTabKey] = useState<MainTabKey>(activeTab);
 
@@ -275,10 +277,11 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   // mounts inside each screen, so repeating it remounted the Dashboard every ~2s in a loop.
   const routerRef = useRef(router);
   routerRef.current = router;
+  const prefetchTabsRef = useRef(allowedMainTabs);
   useEffect(() => {
     if (tabsPrefetched) return;
     tabsPrefetched = true;
-    MAIN_TABS.forEach((t) => { try { routerRef.current.prefetch(t.route as any); } catch { /* ignore */ } });
+    prefetchTabsRef.current.forEach((t) => { try { routerRef.current.prefetch(t.route as any); } catch { /* ignore */ } });
   }, []);
 
   useEffect(() => {
@@ -317,11 +320,8 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
     transform: [{ translateY: navTranslateY.value }],
   }));
 
-  const allowedMainTabs = useAllowedMainTabs();
-
-  // One dock, one pill: Home / View All / Directory / Settings all share it,
-  // so the active capsule can slide the whole way across and Settings is
-  // reachable from every tab. The AI assistant is not a tab — it floats over
+  // One dock, one pill: every tab of this user shares it, so the active
+  // capsule can slide the whole way across. The AI assistant is not a tab — it floats over
   // the page as its own draggable button (components/ai/FloatingAiButton.tsx).
   const dockTabs = allowedMainTabs;
   const dockSlots = dockTabs.length;

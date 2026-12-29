@@ -21,6 +21,9 @@ export interface VisitorPhotoCaptureProps {
   onChange: (photo: VisitorPhotoFile | null) => void;
   disabled?: boolean;
   validateFaceOnPick?: boolean;
+  /** Replaces the heading and the camera button's text. */
+  label?: string;
+  takeLabel?: string;
 }
 
 export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
@@ -28,6 +31,8 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
   onChange,
   disabled = false,
   validateFaceOnPick = false,
+  label,
+  takeLabel,
 }) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
@@ -120,7 +125,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
         <Text className="text-xs font-semibold text-foreground">
-          {t('visitor_photo_label', 'Visitor Live Photo (Real-Time)')}
+          {label ?? t('visitor_photo_label', 'Visitor Live Photo (Real-Time)')}
         </Text>
         {photo && (
           <StatusBadge
@@ -193,7 +198,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
           >
             <Icon as={Camera} size={18} className="text-primary-ink" />
             <Text className="text-sm font-bold text-primary-ink">
-              {t('take_live_visitor_photo', 'Take Live Photo at Gate')}
+              {takeLabel ?? t('take_live_visitor_photo', 'Take Live Photo at Gate')}
             </Text>
           </TouchableOpacity>
 

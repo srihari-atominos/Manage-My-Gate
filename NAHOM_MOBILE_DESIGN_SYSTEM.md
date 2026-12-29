@@ -315,10 +315,35 @@ fire-and-forget and silently does nothing on web or with haptics off.
 Four tabs, defined once in `components/navigation/tabConfig.ts`: Home, View All,
 Directory (permission-gated), Settings.
 
+Security guards get their own bar and Home: Gate, Walk-ins, Logs (with
+`visitor:security_logs`) and More. `src/features/persona/persona.ts` decides who
+that is and `TABS_BY_PERSONA` lists the tabs. This is layout only: it never
+grants access. Guards have no Settings or Directory tab, so `safeRouter` sends
+those links to copies: `/more-settings` in the Gate tab, opened from the header,
+and `/more-directory` inside More. The guard's header has a language switch where
+other roles have the theme toggle, and Settings where they have the profile.
+
+Text in the guard's own components sets a looser line height (`leading-7` with
+`text-base`, `leading-6` with `text-sm`, `leading-5` with `text-xs`); the default
+one cuts the lower marks off Telugu and Tamil. Guard wording that the main
+dictionaries lack is in `src/utils/i18n/guardPhrases.ts`, keyed by its English text.
+
+The guard's Home, top to bottom: the SOS bar (only while an SOS is open), `GuardHero`
+(name, live time and date), the two scan cards (QR on ink, face on white with real navy
+`#1B3160`), Walk in, four figures (active, today's entries, last entry, pending), the gate
+queue, code entry and the three newest logs. Walk in is real navy with a hard-edged orange
+curve behind its icon, never a navy-to-orange blend. The face card is four brackets, two eyes and
+a smile. Hold-for-SOS is in Settings, for guards only. In More, guards get two large cards a row
+and no Gate Console. Their fields are 64pt tall with `text-base`; while the keyboard is up
+the Walk in page swaps Send for a slim Done. Guards read "delete" where others read
+"revoke" (`usePassWording`): wording only, the status stays `REVOKED`.
+
 - **iPhone on iOS 26+:** the system tab bar, through expo-router `NativeTabs`
   (`components/navigation/MainTabs.tsx`). UIKit draws the glass and the
   highlight; do not paint anything behind or over it.
-- **Android, iPad, older iOS:** the floating translucent pill in
+- **Security guards on Android:** the system's Material tab bar, through the same
+  `NativeTabs` (`hasNativeTabBar` in `tabConfig.ts`).
+- **Everyone else on Android, iPad, older iOS:** the floating translucent pill in
   `BottomNavigationBar.tsx`. iPad uses it because iPadOS puts a native tab bar
   at the top, over the page header. Android has no live blur, so its fill is
   stronger. The Android *system* navigation bar is never restyled.

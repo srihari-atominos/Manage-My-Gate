@@ -17,6 +17,7 @@ import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
 import { VisitorPass } from '@/src/features/visitor/store/visitorPassSlice';
 import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCard';
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
+import { usePassWording } from '@/src/features/visitor/utils/passWording';
 import { VisitorInvitationTypeSheet } from '@/src/features/visitor/components/shared/VisitorInvitationTypeSheet';
 import { AdminVillaFilterSheet } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
 import { PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
@@ -26,6 +27,7 @@ import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
 import { VisitorFilterChip } from '@/src/features/visitor/components/shared/VisitorPanels';
 
 export default function ResidentPassesScreen() {
+  const word = usePassWording();
   const router = useRouter();
   const { colors } = useTheme();
   const authUser = useSelector(selectAuthUser);
@@ -260,7 +262,7 @@ export default function ResidentPassesScreen() {
               { label: 'All', value: 'ALL' },
               { label: 'Active', value: 'ACTIVE' },
               { label: 'Pending', value: 'PENDING' },
-              { label: 'Revoked', value: 'REVOKED' },
+              { label: word('Revoked'), value: 'REVOKED' },
               { label: 'Expired', value: 'EXPIRED' },
             ]}
             currentSort={activeStatusFilter}

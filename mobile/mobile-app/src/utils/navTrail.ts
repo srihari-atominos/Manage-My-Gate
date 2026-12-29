@@ -24,7 +24,7 @@ const PASS_THROUGH_MS = 400;
 const REPLACE_TTL_MS = 2000;
 
 /** The dock switches tabs with `replace`, but a tab is a place the user was, not a step. */
-const TAB_ROOTS = /^\/(dashboard|all-features|directory|settings|profile)$/;
+const TAB_ROOTS = /^\/(dashboard|all-features|directory|settings|profile|gate-walk-ins|gate-logs)$/;
 
 /**
  * Called by `safeRouter` before a `replace`. A replaced page did not stay in

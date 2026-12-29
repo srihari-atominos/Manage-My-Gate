@@ -3,6 +3,9 @@ import { render, screen } from '@testing-library/react-native';
 import { DirectoryContactCard } from '../components/DirectoryContactCard';
 import { DirectoryMember } from '../types/directoryTypes';
 
+let mockPersona = 'default';
+jest.mock('@/src/features/persona/useUiPersona', () => ({ useUiPersona: () => mockPersona }));
+
 // Mock translation
 jest.mock('@/src/utils/i18n', () => {
   const React = require('react');
@@ -80,5 +83,15 @@ describe('DirectoryContactCard Privacy Redaction', () => {
     expect(screen.queryByText('+91 98765 43210')).toBeNull();
     expect(screen.queryByLabelText(/^Call /)).toBeNull();
     expect(screen.getByText('Phone number kept private')).toBeTruthy();
+  });
+
+  it('masks the number for a guard but still lets them call', async () => {
+    mockPersona = 'guard';
+    await render(<DirectoryContactCard member={visibleMember} />);
+    mockPersona = 'default';
+
+    expect(screen.queryByText('+91 98765 43210')).toBeNull();
+    expect(screen.getByText('••••••210')).toBeTruthy();
+    expect(screen.getByLabelText(/^Call /)).toBeTruthy();
   });
 });

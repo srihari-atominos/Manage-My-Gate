@@ -1,4 +1,22 @@
 export const ml: Record<string, string> = {
+  // Security guard layout
+  'tab_gate': 'ഗേറ്റ്',
+  'tab_walk_ins': 'വാക്ക്-ഇൻ',
+  'tab_logs': 'ലോഗുകൾ',
+  'tab_more': 'കൂടുതൽ',
+  'guard_requests': 'അഭ്യർത്ഥനകൾ',
+  'guard_walkins_subtitle': 'ആതിഥേയനെ കാത്തിരിക്കുന്നവരും ഇപ്പോൾ ഉള്ളിലുള്ളവരും',
+  'guard_sos_active': 'സജീവ SOS',
+  'guard_sos_more': 'കൂടാതെ {count} എണ്ണം കൂടി',
+  'guard_offline': 'ഓഫ്‌ലൈൻ',
+  'guard_offline_saved': '{time}-ന് സംരക്ഷിച്ച പട്ടിക ഉപയോഗിച്ചാണ് പാസുകൾ പരിശോധിക്കുന്നത്.',
+  'guard_offline_none': 'ഈ ഫോണിൽ സംരക്ഷിച്ച പാസ് പട്ടികയില്ല. സന്ദർശകരെ സ്ഥിരീകരിക്കാൻ താമസക്കാരനെ വിളിക്കുക.',
+  'guard_new_walk_in': 'പുതിയ വാക്ക്-ഇൻ',
+  'guard_waiting_title': 'ആതിഥേയനെ കാത്തിരിക്കുന്നു',
+  'guard_waiting_empty': 'ആരും കാത്തിരിക്കുന്നില്ല.',
+  'guard_minutes': '{count} മിനിറ്റ്',
+  'guard_see_all': 'എല്ലാം കാണുക',
+
   'press_back_again_to_exit': 'പുറത്തുകടക്കാൻ വീണ്ടും തിരികെ അമർത്തുക',
   'accept': 'സ്വീകരിക്കുക',
   'accept_and_join': 'സ്വീകരിച്ച് ചേരുക',

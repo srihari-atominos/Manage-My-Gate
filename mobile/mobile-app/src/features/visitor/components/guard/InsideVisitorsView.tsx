@@ -17,10 +17,12 @@ import {
 import staffService, { StaffAttendanceRecord } from '@/src/features/staff/services/staffService';
 import { LogOut, Users, UserCheck, HardHat } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
+import { useTranslation } from '@/src/utils/i18n';
 
 export const InsideVisitorsView: React.FC = () => {
   const activeOrgId = useSelector(selectActiveOrgId);
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const {
     activeVisitors,
     activeVisitorsStatus,
@@ -143,7 +145,7 @@ export const InsideVisitorsView: React.FC = () => {
             className={`shrink text-xs font-bold ${activeCategory === 'VISITORS' ? 'text-primary-foreground' : 'text-muted-foreground'
             }`}
           >
-            Visitors ({activeVisitors.length})
+            {t('gate_visitors', 'Visitors')} ({activeVisitors.length})
           </Text>
         </Pressable>
 
@@ -167,7 +169,7 @@ export const InsideVisitorsView: React.FC = () => {
             className={`shrink text-xs font-bold ${activeCategory === 'STAFF' ? 'text-primary-foreground' : 'text-muted-foreground'
             }`}
           >
-            Staff On-Duty ({activeStaff.length})
+            {t('gate_staff_on_duty', 'Staff On-Duty')} ({activeStaff.length})
           </Text>
         </Pressable>
       </View>
@@ -185,7 +187,7 @@ export const InsideVisitorsView: React.FC = () => {
           </Text>
         </View>
         <Text className="text-2xs font-bold text-success bg-success-soft px-3 py-1 rounded-full overflow-hidden">
-          {activeCategory === 'VISITORS' ? `${activeVisitors.length} On-Premises` : `${activeStaff.length} On-Duty`}
+          {activeCategory === 'VISITORS' ? t('gate_n_on_premises', '{count} On-Premises', { count: activeVisitors.length }) : t('gate_n_on_duty', '{count} On-Duty', { count: activeStaff.length })}
         </Text>
       </View>
     </>
@@ -220,7 +222,7 @@ export const InsideVisitorsView: React.FC = () => {
               const v = entry.villaId || entry.passId?.villaId || entry.residentId?.villaId;
               const u = v?.unitNumber || v?.villaNumber || '';
               const b = v?.blockOrBuilding || v?.block ? ` (${v.blockOrBuilding || v.block})` : '';
-              return u ? `Villa ${u}${b}` : 'Community Premises';
+              return u ? t('gate_villa_unit', 'Villa {unit}', { unit: `${u}${b}` }) : t('gate_community_premises', 'Community Premises');
             };
 
             const villaText = isBatch
@@ -234,7 +236,7 @@ export const InsideVisitorsView: React.FC = () => {
               ? new Date(log.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
               : 'Recently';
 
-            const subtitle = `${villaText}${isBatch ? '' : ` • Host: ${hostName}`}\n⏰ In: ${inTime}${vehiclePlate ? ` • ${vehiclePlate}` : ''} • ${passType}`;
+            const subtitle = `${villaText}${isBatch ? '' : ` • ${t('gate_host_line', 'Host: {name}', { name: hostName })}`}\n⏰ ${t('gate_in_line', 'In: {time}', { time: inTime })}${vehiclePlate ? ` • ${vehiclePlate}` : ''} • ${passType}`;
 
             return (
               <ListCard
@@ -242,7 +244,7 @@ export const InsideVisitorsView: React.FC = () => {
                 subtitle={subtitle}
                 leftIcon="ShieldCheck"
                 leftIconBgColor="bg-success-soft"
-                status={{ label: isBatch ? `${group.logs.length} VILLAS` : 'INSIDE', variant: 'success' }}
+                status={{ label: isBatch ? t('gate_n_villas_caps', '{count} VILLAS', { count: group.logs.length }) : 'INSIDE', variant: 'success' }}
                 rightContent={
                   <Button
                     variant="edit"
@@ -299,7 +301,7 @@ export const InsideVisitorsView: React.FC = () => {
               : 'Recently';
             const gate = session.checkInGate || 'Main Gate';
 
-            const subtitle = `${staffDept}${staffCode ? ` • Code: ${staffCode}` : ''}\n⏰ In: ${inTime} • Gate: ${gate}`;
+            const subtitle = `${staffDept}${staffCode ? ` • ${t('gate_code_line', 'Code: {code}', { code: staffCode })}` : ''}\n⏰ ${t('gate_in_line', 'In: {time}', { time: inTime })} • ${t('gate_name_line', 'Gate: {gate}', { gate })}`;
 
             return (
               <ListCard

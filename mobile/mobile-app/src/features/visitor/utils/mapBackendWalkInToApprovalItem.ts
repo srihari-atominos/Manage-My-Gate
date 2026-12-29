@@ -36,7 +36,7 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
 
   // Derived UI fallbacks used ONLY when backend does not provide explicit values
   const gateName = log.gateName || 'Main gate';
-  const purpose = log.purpose || 'Gate Walk-In Approval Request';
+  const purpose = log.purpose || log.snapshot?.purpose || 'Gate Walk-In Approval Request';
   const passType: PassTypeKey = (log.passType as PassTypeKey) || 'GUEST';
 
   const createdAtMs = log.createdAt ? new Date(log.createdAt).getTime() : Date.now();
@@ -81,6 +81,7 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
     waitingDurationMinutes,
     requestTimestamp: log.createdAt || new Date().toISOString(),
     vehicleNo,
+    vehicleType: log.snapshot?.vehicleType || undefined,
     notes,
     photoUrl: resolveVisitorPhotoUrl(log.snapshot?.photoUrl || log.photoUrl || undefined),
     status,

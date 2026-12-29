@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useBottomNavCompact } from './BottomNavScrollContext';
@@ -19,6 +20,12 @@ export function useHeaderCollapse(enabled: boolean = true) {
   }, [hidden, progress]);
   return progress;
 }
+
+/**
+ * Clips like 'hidden', but the native layout engine then lets the content keep its full height.
+ * With 'hidden' it squeezes the content into the shrunken box, and the header stayed cut off.
+ */
+const CLIP = Platform.OS === 'web' ? 'hidden' : 'scroll';
 
 export interface CollapsibleHeaderProps {
   children: React.ReactNode;
@@ -49,27 +56,30 @@ export function CollapsibleHeader({
   const fullHeight = useSharedValue(0);
 
   const boxStyle = useAnimatedStyle(() => {
-    // Fully shown: natural height, so content changes still resize the header.
-    if (progress.value <= 0 || fullHeight.value <= 0) return { overflow: 'hidden' };
+    // Not measured yet: natural height.
+    if (fullHeight.value <= 0) return { overflow: CLIP };
     return {
-      overflow: 'hidden',
+      overflow: CLIP,
       height: fullHeight.value - (fullHeight.value - collapsedHeight) * progress.value,
     };
   });
   const contentStyle = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
 
   return (
-    <Animated.View
-      className={className}
-      style={[style, boxStyle]}
-      onLayout={(e) => {
-        // Only the expanded size is the real header height.
-        if (progress.value > 0) return;
-        fullHeight.value = e.nativeEvent.layout.height;
-        onLayout?.(e);
-      }}
-    >
-      <Animated.View style={contentStyle}>{children}</Animated.View>
+    <Animated.View className={className} style={[style, boxStyle]}>
+      {/* Measured here, not on the box: this keeps its full height while the box shrinks, so a
+          half-collapsed size can never be taken for the real one and leave the header cut off. */}
+      <Animated.View
+        style={[{ flexShrink: 0 }, contentStyle]}
+        onLayout={(e) => {
+          // `y` is the top padding a screen puts on the box itself.
+          const { y, height } = e.nativeEvent.layout;
+          fullHeight.value = y + height;
+          onLayout?.(e);
+        }}
+      >
+        {children}
+      </Animated.View>
     </Animated.View>
   );
 }

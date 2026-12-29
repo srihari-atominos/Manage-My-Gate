@@ -1,4 +1,22 @@
 export const ar: Record<string, string> = {
+  // Security guard layout
+  'tab_gate': 'البوابة',
+  'tab_walk_ins': 'الزوار',
+  'tab_logs': 'السجلات',
+  'tab_more': 'المزيد',
+  'guard_requests': 'الطلبات',
+  'guard_walkins_subtitle': 'بانتظار المضيف، والموجودون بالداخل الآن',
+  'guard_sos_active': 'نداء استغاثة نشط',
+  'guard_sos_more': 'و{count} أخرى',
+  'guard_offline': 'غير متصل',
+  'guard_offline_saved': 'يتم التحقق من التصاريح من القائمة المحفوظة في {time}.',
+  'guard_offline_none': 'لا توجد قائمة تصاريح محفوظة على هذا الهاتف. اتصل بالساكن لتأكيد الزوار.',
+  'guard_new_walk_in': 'زائر جديد',
+  'guard_waiting_title': 'بانتظار المضيف',
+  'guard_waiting_empty': 'لا أحد ينتظر.',
+  'guard_minutes': '{count} د',
+  'guard_see_all': 'عرض الكل',
+
   'press_back_again_to_exit': 'اضغط رجوع مرة أخرى للخروج',
   'accept': 'قبول',
   'accept_and_join': 'قبول والانضمام',

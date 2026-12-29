@@ -5,6 +5,7 @@ import {
   useBottomNavScroll,
   setGlobalBottomNavCompact,
   subscribeGlobalBottomNavCompact,
+  useBottomNavCompact,
 } from '@/components/navigation/BottomNavScrollContext';
 
 describe('BottomNavigationBar & Scroll Performance Hardening', () => {
@@ -49,6 +50,17 @@ describe('BottomNavigationBar & Scroll Performance Hardening', () => {
   });
 
   describe('BottomNavScrollContext subscriber isolation', () => {
+    it('catches a reset that lands between a new screen rendering and subscribing', async () => {
+      setGlobalBottomNavCompact(true);
+      const { result } = await renderHook(() => {
+        const compact = useBottomNavCompact();
+        // Layout effects run before the hook's own subscription effect.
+        React.useLayoutEffect(() => setGlobalBottomNavCompact(false), []);
+        return compact;
+      });
+      expect(result.current).toBe(false);
+    });
+
     it('notifies subscribers only when compact state changes', () => {
       const listener = jest.fn();
       const unsub = subscribeGlobalBottomNavCompact(listener);

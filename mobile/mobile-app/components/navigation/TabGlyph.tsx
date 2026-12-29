@@ -1,19 +1,25 @@
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
-import type { MainTabKey } from './tabConfig';
+import type { TabGlyphName } from './tabConfig';
 
 /** Filled glyphs for the floating bar, matching the SF Symbols the native bar uses. */
-const PATHS: Record<MainTabKey, string> = {
+const PATHS: Record<TabGlyphName, string> = {
   dashboard: 'M10.2 20.5v-5.6h3.6v5.6h4.4a1.3 1.3 0 0 0 1.3-1.3v-7.4h1.3a.8.8 0 0 0 .55-1.4L13 3.1a1.5 1.5 0 0 0-2 0L2.65 10.4a.8.8 0 0 0 .55 1.4h1.3v7.4a1.3 1.3 0 0 0 1.3 1.3z',
   view_all: 'M5.5 3.5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zm9 0h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zm-9 9h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zm9 0h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z',
   directory: 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
+  gate: 'M12 1.5 3.5 5v6.2c0 5.1 3.6 9.8 8.5 11.3 4.9-1.5 8.5-6.2 8.5-11.3V5zM10.7 16.2l-3.9-3.9 1.5-1.5 2.4 2.4 5-5 1.5 1.5z',
+  gate_walkins: 'M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6z',
+  gate_logs: 'M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM13 3.5V9h5.5zM8 12v1.7h8V12zm0 4v1.7h8V16z',
   settings: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
 };
 
-export function TabGlyph({ name, size, color }: { name: MainTabKey; size: number; color: string }) {
+/** Glyphs with a shape cut out of them. */
+const EVEN_ODD = new Set<TabGlyphName>(['gate', 'gate_logs']);
+
+export function TabGlyph({ name, size, color }: { name: TabGlyphName; size: number; color: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d={PATHS[name]} fill={color} />
+      <Path d={PATHS[name]} fill={color} fillRule={EVEN_ODD.has(name) ? 'evenodd' : 'nonzero'} />
     </Svg>
   );
 }

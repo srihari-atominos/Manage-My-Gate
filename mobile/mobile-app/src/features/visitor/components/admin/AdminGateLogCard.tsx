@@ -18,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
+import { usePassWording } from '@/src/features/visitor/utils/passWording';
 import { useTheme } from '@/lib/theme';
 
 export interface AdminGateLogItem {
@@ -56,6 +57,7 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
   className,
 }) => {
   const { t, translateText } = useTranslation();
+  const word = usePassWording();
   const { colors } = useTheme();
   const visitorName = log.visitorName || log.rawPass?.visitorName || 'Visitor';
   const passType = (log.passType || log.category || log.rawPass?.passType || 'GUEST').toUpperCase();
@@ -123,7 +125,7 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
             {translateText(`Pass #${shortKey} • ${passType}${log.provider ? ` (${log.provider})` : ''}`)}
           </Text>
         </View>
-        <StatusBadge label={statusLabel} variant={statusVariant} size="sm" />
+        <StatusBadge label={word(statusLabel)} variant={statusVariant} size="sm" />
       </View>
 
       <View className="gap-3">

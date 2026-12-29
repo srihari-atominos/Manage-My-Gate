@@ -22,6 +22,7 @@ import { Building2, Home, ShieldAlert, ChevronDown, Plus } from 'lucide-react-na
 import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
 import { VisitorFilterChip } from '@/src/features/visitor/components/shared/VisitorPanels';
 import { useTranslation } from '@/src/utils/i18n';
+import { usePassWording } from '@/src/features/visitor/utils/passWording';
 import { useSelector } from 'react-redux';
 import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
 import { getAllowedVisitorPassTypes } from '@/src/features/visitor/utils/visitorPassPermissions';
@@ -30,6 +31,7 @@ import { useLiveVisitorConfig } from '@/src/features/visitor/hooks/useLiveVisito
 export default function AdminCommunityPassesScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const word = usePassWording();
   const { colors } = useTheme();
   const authUser = useSelector(selectAuthUser);
   const liveUser = useLiveVisitorConfig(authUser);
@@ -198,7 +200,7 @@ export default function AdminCommunityPassesScreen() {
               { label: 'All', value: 'ALL' },
               { label: 'Active', value: 'ACTIVE' },
               { label: 'Pending', value: 'PENDING' },
-              { label: 'Revoked', value: 'REVOKED' },
+              { label: word('Revoked'), value: 'REVOKED' },
               { label: 'Expired', value: 'EXPIRED' },
             ]}
             currentSort={activeStatusFilter}

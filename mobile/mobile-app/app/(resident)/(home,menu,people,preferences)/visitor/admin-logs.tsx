@@ -21,10 +21,12 @@ import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { Redirect } from 'expo-router';
 import { downloadCSVFile } from '@/src/utils/downloadHelper';
 import { useTranslation } from '@/src/utils/i18n';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
 
 const PAGE_SIZE = 10;
 
-function AdminGateLogsContent() {
+function AdminGateLogsContent({ asTab }: { asTab: boolean }) {
+  const isGuard = useUiPersona() === 'guard';
   const { t } = useTranslation();
   const activeOrgId = useSelector(selectActiveOrgId);
   const { actionStatus, forceCheckout } = useAdminVisitor();
@@ -218,6 +220,7 @@ function AdminGateLogsContent() {
       title={t('admin_gate_audit_logs', 'Gate Security Logs')}
       subtitle={t('complete_community_entry_exit_logs_times', 'Complete community entry/exit logs & timestamp security audit')}
       iconName="ShieldCheck"
+      showBackButton={!asTab}
       headerRight={
         <ExportReportButton onExport={handleExportCSV} loading={exporting} />
       }
@@ -248,7 +251,7 @@ function AdminGateLogsContent() {
               { label: t('inside_now', 'Inside Now'), value: 'INSIDE' },
               { label: t('awaiting_host', 'Awaiting Host'), value: 'PENDING' },
               { label: t('completed', 'Completed'), value: 'COMPLETED' },
-              { label: t('revoked_denied', 'Revoked/Denied'), value: 'REJECTED' },
+              { label: isGuard ? t('gate_deleted_denied', 'Deleted/Denied') : t('revoked_denied', 'Revoked/Denied'), value: 'REJECTED' },
             ]}
             currentSort={activeTab}
             onSortChange={(tabKey) => {
@@ -311,11 +314,11 @@ function AdminGateLogsContent() {
 }
 
 /** The audit log is an admin console; deep links must not bypass the role. */
-export default function AdminGateLogsScreen() {
+export default function AdminGateLogsScreen({ asTab = false }: { asTab?: boolean }) {
   const authUser = useSelector(selectAuthUser);
   const hasAdminAccess = isFeatureAllowedForUser({ id: 'visitor_admin_logs', permission: 'visitor:security_logs' }, authUser);
   if (authUser && !hasAdminAccess) {
     return <Redirect href={'/(resident)/dashboard' as any} />;
   }
-  return <AdminGateLogsContent />;
+  return <AdminGateLogsContent asTab={asTab} />;
 }

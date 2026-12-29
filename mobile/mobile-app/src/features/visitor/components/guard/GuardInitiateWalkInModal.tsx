@@ -10,6 +10,7 @@ import {
   WalkInDestinationChips,
   type SelectedWalkInDestination,
 } from './WalkInDestinationChips';
+import { useTranslation } from '@/src/utils/i18n';
 import { ShieldAlert, Building2 } from 'lucide-react-native';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { validatePhone } from '@/src/utils/validation';
@@ -43,6 +44,7 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
   onClose,
   onSubmit,
 }) => {
+  const { t } = useTranslation();
   const [visitorName, setVisitorName] = useState('');
   const [phone, setPhone] = useState('');
   const [photo, setPhoto] = useState<VisitorPhotoFile | null>(null);
@@ -135,12 +137,12 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
                     className={`text-sm font-semibold ${destinations.length > 0 ? 'text-foreground' : 'text-muted-foreground'}`}
                   >
                     {destinations.length === 0
-                      ? `Select up to ${maxDestinations} villas *`
+                      ? t('gate_select_up_to', 'Select up to {count} villas *', { count: maxDestinations })
                       : destinations.length === 1
                       ? destinations[0].residentName
                         ? `${destinations[0].residentName} (${destinations[0].villaName})`
                         : destinations[0].villaName
-                      : `${destinations.length} villas selected`}
+                      : t('gate_villas_selected', '{count} villas selected', { count: destinations.length })}
                   </Text>
                   <Text className="text-2xs text-muted-foreground font-medium">
                     Notifies primary resident per villa by default

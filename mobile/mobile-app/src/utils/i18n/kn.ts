@@ -1,4 +1,22 @@
 export const kn: Record<string, string> = {
+  // Security guard layout
+  'tab_gate': 'ಗೇಟ್',
+  'tab_walk_ins': 'ವಾಕ್-ಇನ್',
+  'tab_logs': 'ಲಾಗ್‌ಗಳು',
+  'tab_more': 'ಇನ್ನಷ್ಟು',
+  'guard_requests': 'ವಿನಂತಿಗಳು',
+  'guard_walkins_subtitle': 'ಆತಿಥೇಯರಿಗಾಗಿ ಕಾಯುತ್ತಿರುವವರು ಮತ್ತು ಈಗ ಒಳಗಿರುವವರು',
+  'guard_sos_active': 'ಸಕ್ರಿಯ SOS',
+  'guard_sos_more': 'ಮತ್ತು ಇನ್ನೂ {count}',
+  'guard_offline': 'ಆಫ್‌ಲೈನ್',
+  'guard_offline_saved': '{time} ಕ್ಕೆ ಉಳಿಸಿದ ಪಟ್ಟಿಯೊಂದಿಗೆ ಪಾಸ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.',
+  'guard_offline_none': 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಿದ ಪಾಸ್ ಪಟ್ಟಿ ಇಲ್ಲ. ಸಂದರ್ಶಕರನ್ನು ಖಚಿತಪಡಿಸಲು ನಿವಾಸಿಗೆ ಕರೆ ಮಾಡಿ.',
+  'guard_new_walk_in': 'ಹೊಸ ವಾಕ್-ಇನ್',
+  'guard_waiting_title': 'ಆತಿಥೇಯರಿಗಾಗಿ ಕಾಯುತ್ತಿದ್ದಾರೆ',
+  'guard_waiting_empty': 'ಯಾರೂ ಕಾಯುತ್ತಿಲ್ಲ.',
+  'guard_minutes': '{count} ನಿಮಿಷ',
+  'guard_see_all': 'ಎಲ್ಲವನ್ನೂ ನೋಡಿ',
+
   'press_back_again_to_exit': 'ನಿರ್ಗಮಿಸಲು ಮತ್ತೆ ಹಿಂದಕ್ಕೆ ಒತ್ತಿ',
   'accept': 'ಸ್ವೀಕರಿಸಿ',
   'accept_and_join': 'ಸ್ವೀಕರಿಸಿ ಮತ್ತು ಸೇರಿ',

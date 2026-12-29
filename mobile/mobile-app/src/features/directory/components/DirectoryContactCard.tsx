@@ -8,6 +8,8 @@ import { DirectoryMember } from '../types/directoryTypes';
 import { Phone, PhoneOff, Mail } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+import { maskPhone } from '@/src/utils/maskPhone';
 
 export interface DirectoryContactCardProps {
   member: DirectoryMember;
@@ -22,6 +24,7 @@ export const DirectoryContactCard = ({
 }: DirectoryContactCardProps) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const hidePhones = useUiPersona() === 'guard';
 
   const getRoleVariant = (role: string): StatusVariant => {
     switch (role?.toLowerCase()) {
@@ -83,7 +86,7 @@ export const DirectoryContactCard = ({
               <View className="min-w-0 flex-1 flex-row items-center gap-2">
                 <Phone size={16} color={colors.mutedForeground} />
                 <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
-                  {member.phone}
+                  {hidePhones ? maskPhone(member.phone) : member.phone}
                 </Text>
               </View>
               <TouchableOpacity

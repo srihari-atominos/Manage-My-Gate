@@ -1,6 +1,6 @@
 import { Icon } from '@/components/ui/icon';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, TouchableOpacity, Linking } from 'react-native';
+import { View, TouchableOpacity, Linking, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
@@ -15,6 +15,10 @@ import { useVisitorSocket } from '../../hooks/useVisitorSocket';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
 import { groupWalkInsByBatch, type WalkInBatchGroup } from '../../utils/groupWalkInsByBatch';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
+import { useTranslation } from '@/src/utils/i18n';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
+
+const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 const mapWalkInBadge = (status: 'PENDING' | 'APPROVED' | 'REJECTED'): { label: string; variant: StatusVariant } => {
   switch (status) {
@@ -29,6 +33,8 @@ const mapWalkInBadge = (status: 'PENDING' | 'APPROVED' | 'REJECTED'): { label: s
 };
 
 export const GuardWalkInStatusView: React.FC = () => {
+  const { t } = useTranslation();
+  const isGuard = useUiPersona() === 'guard';
   const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -99,34 +105,48 @@ export const GuardWalkInStatusView: React.FC = () => {
     return groupedItems.filter((group) => group.overallStatus === filter);
   }, [groupedItems, filter]);
 
+  const filterChips = (['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((f) => (
+    <TouchableOpacity
+      key={f}
+      onPress={() => setFilter(f)}
+      accessibilityRole="button"
+      accessibilityLabel={`Filter by ${f}`}
+      accessibilityState={{ selected: filter === f }}
+      hitSlop={4}
+      className={`items-center justify-center rounded-full border ${isGuard ? 'h-11 px-3' : 'min-h-[2.25rem] px-4'} ${
+        filter === f
+          ? 'bg-primary border-primary'
+          : isGuard
+            ? 'bg-card border-border'
+            : 'bg-card border-transparent shadow-xs'
+      }`}
+    >
+      <Text
+        numberOfLines={1}
+        className={`text-xs font-bold ${isGuard ? 'leading-5' : ''} ${filter === f ? 'text-primary-foreground' : 'text-muted-foreground'}`}
+      >
+        {f}
+      </Text>
+    </TouchableOpacity>
+  ));
+
   const renderHeader = () => (
     <View className="mb-3">
       {/* Top Filter Chips & Sync Status Header */}
       <View className="flex-row items-center justify-between gap-2">
-        <View className="flex-row flex-wrap gap-2 flex-1">
-          {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((f) => (
-            <TouchableOpacity
-              key={f}
-              onPress={() => setFilter(f)}
-              accessibilityRole="button"
-              accessibilityLabel={`Filter by ${f}`}
-              accessibilityState={{ selected: filter === f }}
-              hitSlop={4}
-              className={`min-h-[2.25rem] justify-center px-4 rounded-full border ${
-                filter === f
-                  ? 'bg-primary border-primary'
-                  : 'bg-card border-transparent shadow-xs'
-              }`}
-            >
-              <Text
-                className={`text-xs font-bold ${filter === f ? 'text-primary-foreground' : 'text-muted-foreground'
-                }`}
-              >
-                {f}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        {isGuard ? (
+          // One line at any text length: longer languages scroll instead of wrapping.
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="min-w-0 flex-1"
+            contentContainerStyle={{ gap: 6, alignItems: 'center' }}
+          >
+            {filterChips}
+          </ScrollView>
+        ) : (
+          <View className="flex-row flex-wrap gap-2 flex-1">{filterChips}</View>
+        )}
 
         <Button
           variant="ghost"
@@ -167,12 +187,12 @@ export const GuardWalkInStatusView: React.FC = () => {
           const isBatch = group.totalCount > 1;
           const badge = isBatch
             ? group.isClearedForEntry
-              ? { label: `CLEARED (${group.approvedCount}/${group.totalCount})`, variant: 'success' as StatusVariant }
+              ? { label: `${t('gate_cleared', 'CLEARED')} (${group.approvedCount}/${group.totalCount})`, variant: 'success' as StatusVariant }
               : group.overallStatus === 'REJECTED'
-              ? { label: `DENIED (${group.rejectedCount}/${group.totalCount})`, variant: 'danger' as StatusVariant }
-              : { label: `WAITING (${group.approvedCount}/${group.totalCount})`, variant: 'warning' as StatusVariant }
+              ? { label: `${t('gate_denied_caps', 'DENIED')} (${group.rejectedCount}/${group.totalCount})`, variant: 'danger' as StatusVariant }
+              : { label: `${t('gate_waiting_caps', 'WAITING')} (${group.approvedCount}/${group.totalCount})`, variant: 'warning' as StatusVariant }
             : mapWalkInBadge(item.status);
-          const subtitle = item.phone ? `Ph: ${item.phone}` : 'Unplanned Gate Visitor';
+          const subtitle = item.phone ? t('gate_ph', 'Ph: {phone}', { phone: item.phone }) : 'Unplanned Gate Visitor';
 
           return (
             <ListCard
@@ -227,7 +247,9 @@ export const GuardWalkInStatusView: React.FC = () => {
                       </View>
                       {dest.resolvedByName && dest.status !== 'PENDING' ? (
                         <Text className="text-2xs font-medium text-muted-foreground ms-5">
-                          {dest.status === 'APPROVED' ? 'Approved' : 'Denied'} by {dest.resolvedByName}
+                          {dest.status === 'APPROVED'
+                            ? t('gate_approved_by', 'Approved by {name}', { name: dest.resolvedByName })
+                            : t('gate_denied_by', 'Denied by {name}', { name: dest.resolvedByName })}
                         </Text>
                       ) : null}
                       {dest.status === 'PENDING' && canOverrideWalkIn && (
@@ -257,9 +279,13 @@ export const GuardWalkInStatusView: React.FC = () => {
                 })}
                 {Boolean(item.gateName) && (
                   <Text className="text-2xs font-medium text-muted-foreground ms-5">
-                    Gate: {item.gateName}
+                    {t('gate_name_line', 'Gate: {gate}', { gate: item.gateName })}
                     {isBatch
-                      ? ` · Rule: ${walkInSettings.multiVillaApprovalMode === 'ALL_VILLAS' ? 'All villas' : 'Any 1 villa'}`
+                      ? ` · ${
+                          walkInSettings.multiVillaApprovalMode === 'ALL_VILLAS'
+                            ? t('gate_rule_all', 'Rule: All villas')
+                            : t('gate_rule_any', 'Rule: Any 1 villa')
+                        }`
                       : ''}
                   </Text>
                 )}
@@ -280,9 +306,11 @@ export const GuardWalkInStatusView: React.FC = () => {
                   <Icon as={Clock} size={12} className="text-muted-foreground" />
                   <Text className="text-2xs font-medium text-muted-foreground">
                     {group.overallStatus !== 'PENDING' && item.resolvedAt
-                      ? `${group.overallStatus === 'APPROVED' ? 'Approved' : 'Denied'} at ${new Date(item.resolvedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                      ? (group.overallStatus === 'APPROVED'
+                          ? t('gate_approved_at', 'Approved at {time}', { time: clock(item.resolvedAt) })
+                          : t('gate_denied_at', 'Denied at {time}', { time: clock(item.resolvedAt) }))
                       : item.waitingDurationMinutes
-                      ? `Waiting ${item.waitingDurationMinutes} mins`
+                      ? t('gate_waiting_mins', 'Waiting {count} mins', { count: item.waitingDurationMinutes })
                       : 'Just now'}
                   </Text>
                 </View>

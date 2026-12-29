@@ -38,6 +38,8 @@ visitorLogEvents.on('walk_in_pending', (log) => {
         visitorName: log.snapshot?.visitorName || 'Walk-in',
         phone: log.snapshot?.phone || '',
         vehicleNumber: log.snapshot?.vehicleNumber || '',
+        vehicleType: log.snapshot?.vehicleType || '',
+        purpose: log.snapshot?.purpose || '',
         idProofNumber: log.snapshot?.idProofNumber || '',
         photoUrl: log.snapshot?.photoUrl || '',
         gateName: log.gateName || 'Main gate',

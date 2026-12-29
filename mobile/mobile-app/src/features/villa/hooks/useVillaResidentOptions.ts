@@ -24,7 +24,7 @@ export interface VillaOption {
   residents: VillaResidentOption[];
 }
 
-const toVillaOption = (v: any): VillaOption => {
+export const toVillaOption = (v: any): VillaOption => {
   const villaId = v._id || v.id;
   const rawUnit = (v.unitNumber || v.name || '').trim();
   const formattedUnit = rawUnit.toLowerCase().startsWith('villa') ? rawUnit : `Villa ${rawUnit}`;

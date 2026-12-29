@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { Bell, Building2, ChevronDown, Sun, Moon, User } from 'lucide-react-native';
+import { Bell, Building2, ChevronDown, Languages, Settings, Sun, Moon, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
 import storage from '../../src/utils/storage';
@@ -13,6 +13,8 @@ import { RoleSwitchModal } from './RoleSwitchModal';
 import { VillaSwitchModal } from './VillaSwitchModal';
 import { OrgSwitchModal } from './OrgSwitchModal';
 import { ProfileModal } from './ProfileModal';
+import { LanguageSheet } from '@/components/settings/LanguageSheet';
+import { useUiPersona } from '@/src/features/persona/useUiPersona';
 import { NotificationSheetModal } from './NotificationSheetModal';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
 import { useTranslation } from '@/src/utils/i18n';
@@ -109,6 +111,9 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
   const [orgModalVisible, setOrgModalVisible] = useState(false);
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [notifModalVisible, setNotifModalVisible] = useState(false);
+  // Guards get the language switch and Settings here; their theme and profile are inside Settings.
+  const isGuard = useUiPersona() === 'guard';
+  const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
 
   const params = useLocalSearchParams<{ openProfile?: string }>();
 
@@ -279,18 +284,35 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
 
         {/* Right Section: Theme Toggle, AI, Notification Bell & Profile Avatar */}
         <View className="shrink-0 flex-row items-center gap-2">
-          {/* Theme Shift Toggle Icon Button */}
-          <PressableScale
-            onPress={toggleTheme}
-            scaleTo={0.88}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel="Toggle Light and Dark Theme"
-          >
-            <View className={iconButtonClass}>
-              <Icon as={colorScheme === 'dark' ? Sun : Moon} size={20} className="text-foreground" />
-            </View>
-          </PressableScale>
+          {isGuard ? (
+            <PressableScale
+              onPress={() => {
+                blurActiveElement();
+                setLanguageSheetVisible(true);
+              }}
+              scaleTo={0.88}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={t('select_language', 'Select Language')}
+            >
+              <View className={iconButtonClass}>
+                <Icon as={Languages} size={20} className="text-foreground" />
+              </View>
+            </PressableScale>
+          ) : (
+            /* Theme Shift Toggle Icon Button */
+            <PressableScale
+              onPress={toggleTheme}
+              scaleTo={0.88}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Toggle Light and Dark Theme"
+            >
+              <View className={iconButtonClass}>
+                <Icon as={colorScheme === 'dark' ? Sun : Moon} size={20} className="text-foreground" />
+              </View>
+            </PressableScale>
+          )}
 
           {/* Notification Bell Icon Button */}
           <PressableScale
@@ -319,15 +341,17 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
           <PressableScale
             onPress={() => {
               blurActiveElement();
-              router.navigate('/(resident)/profile' as any);
+              router.navigate((isGuard ? '/(resident)/settings' : '/(resident)/profile') as any);
             }}
             scaleTo={0.88}
             hitSlop={4}
             accessibilityRole="button"
-            accessibilityLabel={t('profile', 'Profile')}
+            accessibilityLabel={isGuard ? t('settings', 'Settings') : t('profile', 'Profile')}
           >
             <View className={cn(iconButtonClass, 'overflow-hidden')}>
-              {resolvedAvatarUrl && !imageError ? (
+              {isGuard ? (
+                <Icon as={Settings} size={20} className="text-foreground" />
+              ) : resolvedAvatarUrl && !imageError ? (
                 <Image
                   accessible={false}
                   source={{ uri: resolvedAvatarUrl }}
@@ -405,6 +429,10 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
           }}
         />
       )}
+
+      {isGuard ? (
+        <LanguageSheet visible={languageSheetVisible} onClose={() => setLanguageSheetVisible(false)} />
+      ) : null}
 
       {/* Notifications Slide-Over Drawer Modal */}
       {notifModalVisible && (

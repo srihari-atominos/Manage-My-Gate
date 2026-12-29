@@ -1,4 +1,22 @@
 export const te: Record<string, string> = {
+  // Security guard layout
+  'tab_gate': 'గేట్',
+  'tab_walk_ins': 'వాక్-ఇన్',
+  'tab_logs': 'లాగ్‌లు',
+  'tab_more': 'మరిన్ని',
+  'guard_requests': 'అభ్యర్థనలు',
+  'guard_walkins_subtitle': 'హోస్ట్ కోసం వేచి ఉన్నవారు మరియు ఇప్పుడు లోపల ఉన్నవారు',
+  'guard_sos_active': 'యాక్టివ్ SOS',
+  'guard_sos_more': 'మరియు మరో {count}',
+  'guard_offline': 'ఆఫ్‌లైన్',
+  'guard_offline_saved': '{time}కి సేవ్ చేసిన జాబితాతో పాస్‌లు తనిఖీ చేయబడతాయి.',
+  'guard_offline_none': 'ఈ ఫోన్‌లో సేవ్ చేసిన పాస్ జాబితా లేదు. సందర్శకులను నిర్ధారించడానికి నివాసికి కాల్ చేయండి.',
+  'guard_new_walk_in': 'కొత్త వాక్-ఇన్',
+  'guard_waiting_title': 'హోస్ట్ కోసం వేచి ఉన్నారు',
+  'guard_waiting_empty': 'ఎవరూ వేచి లేరు.',
+  'guard_minutes': '{count} నిమి',
+  'guard_see_all': 'అన్నీ చూడండి',
+
   'press_back_again_to_exit': 'నిష్క్రమించడానికి మళ్లీ వెనుకకు నొక్కండి',
   'accept': 'ఆమోదించండి',
   'accept_and_join': 'ఆమోదించండి మరియు చేరండి',
