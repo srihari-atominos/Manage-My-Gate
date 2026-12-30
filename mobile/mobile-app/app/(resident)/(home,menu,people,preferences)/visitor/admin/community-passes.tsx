@@ -12,13 +12,12 @@ import { PaginatedList } from '@/components/ui/PaginatedList';
 import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCard';
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
 import { AdminVillaFilterSheet, type SelectedWalkInDestination } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
-import { VisitorInvitationTypeSheet } from '@/src/features/visitor/components/shared/VisitorInvitationTypeSheet';
 import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
 import { VisitorPass } from '@/src/features/visitor/store/visitorPassSlice';
-import { PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
+import type { PassPurpose } from '@/src/features/visitor/utils/passPurpose';
 import { Button } from '@/components/ui/button';
-import { Building2, Home, ShieldAlert, ChevronDown, Plus } from 'lucide-react-native';
+import { Home, ShieldAlert, ChevronDown, Plus } from 'lucide-react-native';
 import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
 import { VisitorFilterChip } from '@/src/features/visitor/components/shared/VisitorPanels';
 import { useTranslation } from '@/src/utils/i18n';
@@ -27,6 +26,14 @@ import { useSelector } from 'react-redux';
 import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
 import { getAllowedVisitorPassTypes } from '@/src/features/visitor/utils/visitorPassPermissions';
 import { useLiveVisitorConfig } from '@/src/features/visitor/hooks/useLiveVisitorConfig';
+
+/** The same three kinds as Create pass. */
+const VIEWS: { value: 'ALL' | PassPurpose; label: string }[] = [
+  { value: 'ALL', label: 'All' },
+  { value: 'COMMUNITY', label: 'Community' },
+  { value: 'RESIDENT', label: 'Resident' },
+  { value: 'OUTSIDE', label: 'Outside' },
+];
 
 export default function AdminCommunityPassesScreen() {
   const router = useRouter();
@@ -50,7 +57,7 @@ export default function AdminCommunityPassesScreen() {
     loadPendingWalkIns,
   } = useVisitorPass();
 
-  const [adminViewScope, setAdminViewScope] = useState<'ALL' | 'COMMUNITY'>('ALL');
+  const [adminViewScope, setAdminViewScope] = useState<'ALL' | PassPurpose>('ALL');
   const [search, setSearch] = useState('');
   const [activeStatusFilter, setActiveStatusFilter] = useState<string>('ALL');
   const [selectedFilterDestinations, setSelectedFilterDestinations] = useState<SelectedWalkInDestination[]>([]);
@@ -65,7 +72,6 @@ export default function AdminCommunityPassesScreen() {
     return `${selectedVillaIds.length} villa${selectedVillaIds.length > 1 ? 's' : ''} selected`;
   }, [adminViewScope, selectedFilterDestinations, selectedVillaIds]);
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
-  const [typeSheetOpen, setTypeSheetOpen] = useState(false);
   const [selectedPass, setSelectedPass] = useState<VisitorPass | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
 
@@ -77,7 +83,7 @@ export default function AdminCommunityPassesScreen() {
         search,
         status: activeStatusFilter === 'ALL' ? undefined : activeStatusFilter,
         villaIds: selectedVillaIds.length > 0 ? selectedVillaIds.join(',') : undefined,
-        scope: adminViewScope === 'COMMUNITY' ? 'COMMUNITY' : 'ALL',
+        purpose: adminViewScope === 'ALL' ? undefined : adminViewScope,
       });
       fetchActiveVisitors();
     },
@@ -106,30 +112,23 @@ export default function AdminCommunityPassesScreen() {
     <EnterView index={0} className="gap-3 mb-1">
       {/* Admin Scope Switcher */}
       <View className="flex-row flex-wrap gap-2">
-        <VisitorFilterChip
-          index={0}
-          label="All Passes"
-          selected={adminViewScope === 'ALL'}
-          icon={<Home size={15} color={adminViewScope === 'ALL' ? colors.onPrimary : colors.mutedForeground} />}
-          onPress={() => {
-            setAdminViewScope('ALL');
-            setSelectedFilterDestinations([]);
-          }}
-        />
-        <VisitorFilterChip
-          index={1}
-          label="Community Only"
-          selected={adminViewScope === 'COMMUNITY'}
-          icon={<Building2 size={15} color={adminViewScope === 'COMMUNITY' ? colors.onPrimary : colors.mutedForeground} />}
-          onPress={() => {
-            setAdminViewScope('COMMUNITY');
-            setSelectedFilterDestinations([]);
-          }}
-        />
+        {VIEWS.map(({ value, label }, index) => (
+          <VisitorFilterChip
+            key={value}
+            index={index}
+            label={label}
+            selected={adminViewScope === value}
+            onPress={() => {
+              setAdminViewScope(value);
+              if (value === 'COMMUNITY') setSelectedFilterDestinations([]);
+            }}
+            testID={`passes-${value.toLowerCase()}`}
+          />
+        ))}
       </View>
 
       {/* Villa Filter Trigger Pill in All Community Mode */}
-      {adminViewScope === 'ALL' && (
+      {adminViewScope !== 'COMMUNITY' && (
         <Button
           variant="outline"
           size="sm"
@@ -174,12 +173,12 @@ export default function AdminCommunityPassesScreen() {
 
   return (
     <ScreenShell
-      title={t('all_community_passes', 'All Community Passes')}
+      title={t('all_passes', 'All Passes')}
       subtitle={t('master_pass_registry_villa_level_securit', 'Master pass registry & villa-level security filters')}
       headerRight={
         allowedPassTypes.length > 0 ? (
           <HeaderActionButton
-            onPress={() => setTypeSheetOpen(true)}
+            onPress={() => router.navigate('/(resident)/visitor/admin/create-pass' as any)}
             icon={Plus}
             label={t('new_pass', 'New Pass')}
             accessibilityRole="button"
@@ -257,21 +256,6 @@ export default function AdminCommunityPassesScreen() {
             ) : (
               card
             );
-          }}
-        />
-
-        {/* Invitation Type Selector Bottom Sheet */}
-        <VisitorInvitationTypeSheet
-          visible={typeSheetOpen}
-          onClose={() => setTypeSheetOpen(false)}
-          allowedTypes={allowedPassTypes}
-          passScope="communityPass"
-          onSelectType={(type: PassTypeKey) => {
-            setTypeSheetOpen(false);
-            router.navigate({
-              pathname: '/(resident)/visitor/admin/create-pass' as any,
-              params: { type },
-            });
           }}
         />
 

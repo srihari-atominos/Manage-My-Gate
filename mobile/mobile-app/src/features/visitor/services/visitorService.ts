@@ -114,9 +114,14 @@ export const visitorService = {
     return await apiClient.post(`/visitor-log/walk-in/${id}/ask-again`);
   },
 
-  resolveWalkIn: async (id: string, status: string) => {
+  /** `orgId` answers for that community, whichever one is open. */
+  resolveWalkIn: async (id: string, status: string, orgId?: string | null) => {
     const action = status.toUpperCase();
-    return await apiClient.patch(`/visitor-log/walk-in/${id}/resolve`, { action });
+    return await apiClient.patch(
+      `/visitor-log/walk-in/${id}/resolve`,
+      { action },
+      ...(orgId ? [{ pinnedOrgId: orgId } as any] : [])
+    );
   },
 
   checkoutVisitor: async (id: string, payload: { gateName?: string; reason?: string } = {}) => {

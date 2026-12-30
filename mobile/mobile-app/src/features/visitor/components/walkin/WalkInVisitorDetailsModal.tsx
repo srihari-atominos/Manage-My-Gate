@@ -14,8 +14,8 @@ import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
 import { Check, X, ShieldAlert, Camera } from 'lucide-react-native';
-import { formatAadhaarDisplay } from '@/src/utils/aadhaar';
-import { PASS_TYPE_LABELS, walkInRows } from '../../utils/walkInTypes';
+import { governmentIdName } from '../../utils/governmentId';
+import { PASS_TYPE_LABELS, travelLabel, walkInRows } from '../../utils/walkInTypes';
 
 export interface WalkInVisitorDetailsModalProps {
   visible: boolean;
@@ -107,19 +107,21 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
                 value={<StatusBadge label={item.walkIn ? PASS_TYPE_LABELS[item.passType] : item.passType} variant="info" size="sm" />}
                 iconName="Tag"
               />
-              <DetailRow label="Purpose of Visit" value={translateText(item.purpose)} iconName="FileText" />
+              {item.purpose ? (
+                <DetailRow label="Purpose of Visit" value={translateText(item.purpose)} iconName="FileText" />
+              ) : null}
               {walkInRows(item.walkIn, localeFor(language)).map((row) => (
                 <DetailRow key={row.label} label={row.label} value={translateText(row.value)} iconName={row.iconName} />
               ))}
-              {(item as any).idProofNumber ? (
+              {item.idProofMasked ? (
                 <DetailRow
-                  label="Aadhaar / ID Proof"
-                  value={formatAadhaarDisplay((item as any).idProofNumber, { canViewFull: false })}
+                  label={governmentIdName(item.idProofType)}
+                  value={item.idProofMasked}
                   iconName="ShieldCheck"
                 />
               ) : null}
               {item.vehicleType ? (
-                <DetailRow label="Vehicle Type" value={translateText(item.vehicleType)} iconName="Car" />
+                <DetailRow label="Travel by" value={translateText(travelLabel(item.vehicleType))} iconName="Car" />
               ) : null}
               {item.vehicleNo ? (
                 <DetailRow label="Vehicle Plate No" value={item.vehicleNo} iconName="Car" copyable />

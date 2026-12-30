@@ -47,7 +47,9 @@ export class VisitorPassController {
       } else {
         assertVisitorPermission(['resident', 'manager'], req.user);
       }
-      assertPassTypePermission(req.user, requestedType);
+      // Groups and community guests travel under other names than the ones Role Builder ticks.
+      const tickedType = req.body.isGroupPass === true ? 'GROUP' : requestedType === 'ADMIN_GUEST' ? 'GUEST' : requestedType;
+      assertPassTypePermission(req.user, tickedType);
       if (req.body.orgId && String(req.body.orgId) !== String(req.tenant.orgId)) {
         throw new HttpError(403, 'Forbidden. Passes must be created in the active community.');
       }
@@ -265,6 +267,7 @@ export class VisitorPassController {
         villaId,
         villaIds,
         scope,
+        purpose: typeof req.query.purpose === 'string' ? req.query.purpose.toUpperCase() : undefined,
         ...(!isVisitorManager(req.user) ? { createdById: getActorId(req.user) } : {}),
       });
       res.success(data, 'Visitor passes retrieved successfully');

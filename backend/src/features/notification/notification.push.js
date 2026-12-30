@@ -148,7 +148,7 @@ export const dispatchPushNotification = async (recipientUserIds, notificationPay
     const { title, body, actionUrl = null, type = 'INFO', sound = 'default', data = {} } = notificationPayload;
     const resolvedChannel = resolveAndroidChannel(notificationPayload);
     const resolvedType = resolveNotificationType(notificationPayload);
-    const pushCopy = buildPushCopy({ title, body, seed: data.notificationId }, resolvedType);
+    const pushCopy = buildPushCopy({ title, body, seed: data.notificationId, data }, resolvedType);
     const messages = [];
     const tokenRecordMap = new Map();
 

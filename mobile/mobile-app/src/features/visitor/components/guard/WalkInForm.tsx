@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Keyboard, Pressable, View } from 'react-native';
-import { Building2, CalendarDays, ChevronRight, CircleAlert, IdCard } from 'lucide-react-native';
+import { Building2, CalendarDays, Car, ChevronRight, CircleAlert, Footprints, IdCard, type LucideIcon } from 'lucide-react-native';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { TextInput } from '@/components/forms/TextInput';
@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils';
 import { useSelector } from 'react-redux';
 import { selectActiveOrgId } from '@/src/features/auth/store/authSelectors';
 import { AdminVillaFilterSheet } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
-import { AadhaarNumberInput } from '@/src/features/visitor/components/shared/AadhaarNumberInput';
 import { EntryDaysField } from '@/src/features/visitor/components/shared/EntryDaysField';
+import { GovernmentIdField } from '@/src/features/visitor/components/shared/GovernmentIdField';
 import { useGateFlats } from '@/src/features/visitor/hooks/useGateFlats';
 import { useSendWalkIn } from '@/src/features/visitor/hooks/useSendWalkIn';
 import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
@@ -23,26 +23,26 @@ import { useOfflineGate } from '@/src/features/visitor/offline/useOfflineGate';
 import type { PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
 import {
   CAB_COMPANIES,
-  CAB_VEHICLES,
   DELIVERY_PARTNERS,
   DROP_OFF_LABELS,
   EMPTY_WALK_IN,
   MESSAGES,
   OTHER,
   PASS_TYPE_LABELS,
-  PURPOSES,
   SERVICES,
-  VEHICLES,
+  TRAVEL,
   checkWalkIn,
-  hasVehicle,
-  plateIsRequired,
+  guestLastDay,
+  isVisit,
+  travelOf,
   walkInFrom,
-  withType,
   type DropOff,
+  type Travel,
   type WalkInErrors,
   type WalkInField,
   type WalkInValues,
 } from '@/src/features/visitor/utils/walkInTypes';
+import { GOVERNMENT_IDS } from '@/src/features/visitor/utils/governmentId';
 import { toLocalDateKey } from '@/src/features/visitor/utils/localDate';
 import { useTranslation } from '@/src/utils/i18n';
 import { localeFor } from '@/src/utils/i18n/locale';
@@ -89,7 +89,7 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
     setValues((prev) => ({ ...prev, ...change }));
     fixed(...fields);
   };
-  const errorOf = (field: WalkInField) => {
+  const errorOf = (field: Exclude<WalkInField, 'idNumber'>) => {
     const key = errors[field];
     return key ? t(MESSAGES[key][0], MESSAGES[key][1]) : undefined;
   };
@@ -125,11 +125,9 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
 
   /** A list whose last entry, "Other", opens a field for the guard's own words. */
   const choice = (
-    field: WalkInField & ('vehicle' | 'purpose' | 'company' | 'partner' | 'service'),
+    field: 'company' | 'partner' | 'service',
     label: string,
-    list: readonly string[],
-    maxLength: number,
-    required = true
+    list: readonly string[]
   ) => {
     const value = values[field];
     const isOther = value.pick === OTHER;
@@ -138,12 +136,12 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
         <DropdownSelect
           large
           label={label}
-          required={required}
+          required
           searchable={false}
           placeholder="Select"
           options={options(list)}
           value={value.pick}
-          onValueChange={(pick) => set({ [field]: { ...value, pick } }, field, 'plate')}
+          onValueChange={(pick) => set({ [field]: { ...value, pick } }, field)}
           error={isOther ? undefined : errorOf(field)}
         />
         {isOther ? (
@@ -153,7 +151,7 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
             required
             value={value.other}
             onChangeText={(other) => set({ [field]: { ...value, other } }, field)}
-            maxLength={maxLength}
+            maxLength={60}
             error={errorOf(field)}
             testID={`walkin-${field}-other`}
           />
@@ -161,6 +159,47 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
       </>
     );
   };
+
+  /** Two large buttons side by side: one tap, no list to open. */
+  const twoWays = <T extends string>(
+    field: 'travel' | 'dropOff',
+    label: string,
+    ways: readonly { value: T; label: string; icon?: LucideIcon }[],
+    onPick: (value: T) => void,
+    required = true
+  ) => (
+    <View className="gap-2">
+      <Text skipTranslate className="text-sm leading-6 font-semibold text-foreground">
+        {label}
+        {required ? <Text skipTranslate className="text-sm leading-6 font-semibold text-danger"> *</Text> : null}
+      </Text>
+      <View className="flex-row gap-3" accessibilityRole="radiogroup">
+        {ways.map((way) => {
+          const selected = values[field] === way.value;
+          return (
+            <Pressable
+              key={way.value}
+              onPress={() => onPick(way.value)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              className={cn(
+                'min-h-16 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border bg-card px-3 py-2 active:bg-muted',
+                selected ? 'border-primary bg-primary/10' : errors[field] ? 'border-danger' : 'border-input'
+              )}
+            >
+              {way.icon ? <Icon as={way.icon} size={22} className={selected ? 'text-primary-ink' : 'text-muted-foreground'} /> : null}
+              <Text className={cn('shrink text-center text-base leading-7 font-semibold', selected ? 'text-primary-ink' : 'text-foreground')}>
+                {way.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {errors[field] ? (
+        <Text skipTranslate className="text-xs leading-5 font-medium text-danger">{errorOf(field)}</Text>
+      ) : null}
+    </View>
+  );
 
   const nameField = (label: string, required = true) => (
     <TextInput
@@ -174,39 +213,65 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
       testID="walkin-name"
     />
   );
-  const phoneField = (label: string, required = true) => (
+  const phoneField = (label: string) => (
     <PhoneInput
       {...EASY_FIELD}
       label={label}
-      required={required}
       value={values.phone}
       onChangeText={(phone) => set({ phone }, 'phone')}
       error={errorOf('phone')}
       testID="walkin-phone"
     />
   );
-  const vehicleFields = (list: readonly string[], required = true) => (
+  const plateField =
+    travelOf(values) === 'VEHICLE' ? (
+      <TextInput
+        {...EASY_FIELD}
+        label={t('gate_vehicle_no', 'Vehicle number')}
+        required
+        value={values.plate}
+        onChangeText={(plate) => set({ plate }, 'plate')}
+        placeholder="KA 01 AB 1234"
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={20}
+        error={errorOf('plate')}
+        testID="walkin-plate"
+      />
+    ) : null;
+  const travelFields = (required = true) => (
     <>
-      {choice('vehicle', required ? 'Vehicle type' : 'Vehicle type (optional)', list, 40, required)}
-      {hasVehicle(values) ? (
-        <TextInput
-          {...EASY_FIELD}
-          label={plateIsRequired(values) ? t('gate_vehicle_no', 'Vehicle number') : t('gate_vehicle_number', 'Vehicle number (optional)')}
-          required={plateIsRequired(values)}
-          value={values.plate}
-          onChangeText={(plate) => set({ plate }, 'plate')}
-          placeholder="KA 01 AB 1234"
-          autoCapitalize="characters"
-          error={errorOf('plate')}
-        />
-      ) : null}
+      {twoWays<Travel>(
+        'travel',
+        required ? t('gate_travel_by', 'Travel by') : t('gate_travel_by_optional', 'Travel by (optional)'),
+        [
+          { value: 'WALK', label: TRAVEL.WALK.label, icon: Footprints },
+          { value: 'VEHICLE', label: TRAVEL.VEHICLE.label, icon: Car },
+        ],
+        // An optional answer can be taken back with a second tap.
+        (travel) => set({ travel: !required && values.travel === travel ? null : travel }, 'travel', 'plate'),
+        required
+      )}
+      {plateField}
     </>
   );
+  const idField = (
+    <GovernmentIdField
+      {...EASY_FIELD}
+      type={values.idType}
+      number={values.idNumber}
+      name={values.idName}
+      onChange={(change) => set(change, 'idNumber', 'idName')}
+      nameError={errorOf('idName')}
+      error={errors.idNumber ? t(`gate_need_${errors.idNumber}`, GOVERNMENT_IDS[errors.idNumber].problem) : undefined}
+    />
+  );
+  const phoneLabel = t('gate_phone_optional', 'Phone number (optional)');
 
   const visitFields = (
     <>
       {nameField(t('gate_full_name', 'Visitor full name'))}
-      {phoneField(t('gate_phone', 'Phone number'))}
+      {phoneField(phoneLabel)}
       {type === 'GROUP' ? (
         <TextInput
           {...EASY_FIELD}
@@ -220,15 +285,8 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
           testID="walkin-people"
         />
       ) : null}
-      {vehicleFields(VEHICLES)}
-      {choice('purpose', 'Purpose of visit', PURPOSES, 100)}
-      <AadhaarNumberInput
-        {...EASY_FIELD}
-        label={t('gate_aadhaar_optional', 'Aadhaar number (optional)')}
-        value={values.aadhaar}
-        onChangeText={(aadhaar) => set({ aadhaar }, 'aadhaar')}
-        error={errorOf('aadhaar')}
-      />
+      {travelFields()}
+      {idField}
     </>
   );
   const fieldsOf: Record<PassTypeKey, React.ReactNode> = {
@@ -236,45 +294,21 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
     GROUP: visitFields,
     CAB: (
       <>
-        {choice('company', 'Cab company', CAB_COMPANIES, 60)}
-        {vehicleFields(CAB_VEHICLES)}
+        {choice('company', 'Cab company', CAB_COMPANIES)}
+        {plateField}
         {nameField(t('gate_driver_name', 'Driver name'))}
-        {phoneField(t('gate_driver_phone', 'Driver phone number'))}
+        {phoneField(t('gate_driver_phone_optional', 'Driver phone number (optional)'))}
       </>
     ),
     DELIVERY: (
       <>
-        {choice('partner', 'Delivery partner', DELIVERY_PARTNERS, 60)}
-        <View className="gap-2">
-          <Text skipTranslate className="text-sm leading-6 font-semibold text-foreground">
-            {t('gate_deliver_to', 'Deliver to')}
-            <Text skipTranslate className="text-sm leading-6 font-semibold text-danger"> *</Text>
-          </Text>
-          <View className="flex-row gap-3" accessibilityRole="radiogroup">
-            {(Object.keys(DROP_OFF_LABELS) as DropOff[]).map((dropOff) => {
-              const selected = values.dropOff === dropOff;
-              return (
-                <Pressable
-                  key={dropOff}
-                  onPress={() => set({ dropOff }, 'dropOff')}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                  className={cn(
-                    'min-h-16 flex-1 items-center justify-center rounded-2xl border bg-card px-3 py-2 active:bg-muted',
-                    selected ? 'border-primary bg-primary/10' : errors.dropOff ? 'border-danger' : 'border-input'
-                  )}
-                >
-                  <Text className={cn('text-center text-base leading-7 font-semibold', selected ? 'text-primary-ink' : 'text-foreground')}>
-                    {DROP_OFF_LABELS[dropOff]}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {errors.dropOff ? (
-            <Text skipTranslate className="text-xs leading-5 font-medium text-danger">{errorOf('dropOff')}</Text>
-          ) : null}
-        </View>
+        {choice('partner', 'Delivery partner', DELIVERY_PARTNERS)}
+        {twoWays<DropOff>(
+          'dropOff',
+          t('gate_deliver_to', 'Deliver to'),
+          (Object.keys(DROP_OFF_LABELS) as DropOff[]).map((value) => ({ value, label: DROP_OFF_LABELS[value] })),
+          (dropOff) => set({ dropOff }, 'dropOff')
+        )}
         <TextInput
           {...EASY_FIELD}
           label={t('gate_order_number', 'Order number (optional)')}
@@ -284,15 +318,15 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
           autoCapitalize="characters"
         />
         {nameField(t('gate_delivery_name', 'Delivery person name (optional)'), false)}
-        {phoneField(t('gate_phone_optional', 'Phone number (optional)'), false)}
-        {vehicleFields(VEHICLES, false)}
+        {phoneField(phoneLabel)}
+        {travelFields(false)}
       </>
     ),
     SERVICE: (
       <>
-        {choice('service', 'Service category', SERVICES, 60)}
+        {choice('service', 'Service category', SERVICES)}
         {nameField(t('gate_staff_name', 'Staff full name'))}
-        {phoneField(t('gate_phone', 'Phone number'))}
+        {phoneField(phoneLabel)}
         <TextInput
           {...EASY_FIELD}
           label={t('gate_agency_name', 'Agency name (optional)')}
@@ -309,6 +343,7 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
           error={errorOf('agencyPhone')}
           testID="walkin-agency-phone"
         />
+        {idField}
         <IdCardPhotos
           front={values.cardFront}
           back={values.cardBack}
@@ -338,7 +373,7 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
           options={PASS_TYPES}
           value={type}
           onValueChange={(next) => {
-            setValues((prev) => withType(prev, next as PassTypeKey));
+            setValues((prev) => ({ ...prev, type: next as PassTypeKey }));
             setErrors({});
             setFailure(null);
           }}
@@ -394,6 +429,14 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
             error={errorOf('lastDay')}
             disabled={sending}
           />
+        ) : isVisit(type) ? (
+          <PassDurationField
+            label={t('gate_visit_duration', 'Duration of visit')}
+            value={guestLastDay(values)}
+            // More than today only makes sense for somebody who may come back.
+            onChange={(day) => set({ guestLastDay: day, ...(day > toLocalDateKey() ? { entryMode: 'MULTIPLE' as const } : {}) })}
+            disabled={sending}
+          />
         ) : (
           <View className="gap-2">
             <Text skipTranslate className="text-sm leading-6 font-semibold text-foreground">
@@ -409,13 +452,11 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
             </View>
           </View>
         )}
-        {type === 'GUEST' ? (
+        {isVisit(type) ? (
           <EntryDaysField
             mode={values.entryMode}
-            days={values.days}
-            firstDay={toLocalDateKey()}
-            onChange={(change) => set(change)}
-            singleIsToday
+            // One entry is used up at once, so it is for today.
+            onChange={({ entryMode }) => entryMode && set({ entryMode, ...(entryMode === 'SINGLE' ? { guestLastDay: null } : {}) })}
             disabled={sending}
           />
         ) : null}
@@ -428,11 +469,11 @@ export function WalkInForm({ onDone }: { onDone: () => void }) {
           label={t('gate_photo_optional', 'Photo (optional)')}
           takeLabel={t('take_photo', 'Take Photo')}
         />
-        {type === 'SERVICE' || (type === 'GUEST' && values.entryMode === 'MULTIPLE') ? (
+        {type === 'SERVICE' || (isVisit(type) && values.entryMode === 'MULTIPLE') ? (
           <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-4">
             <Icon as={IdCard} size={24} className="text-primary-ink" />
             <Text skipTranslate className="min-w-0 flex-1 text-sm leading-6 font-medium text-foreground">
-              {type === 'GUEST'
+              {isVisit(type)
                 ? t('gate_guest_card_later', 'After the resident approves, share the guest pass from Walk-ins.')
                 : t('gate_id_card_later', 'After the resident approves, share the ID card from Walk-ins.')}
             </Text>

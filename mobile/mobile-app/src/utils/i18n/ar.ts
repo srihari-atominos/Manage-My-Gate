@@ -398,7 +398,7 @@ export const ar: Record<string, string> = {
   'feature_notices_manage_notices_sub': 'المسودات والنشر',
   'feature_notices_polls_name': 'استطلاعات المجتمع',
   'feature_notices_polls_sub': 'تصويت السكان',
-  'feature_visitor_admin_dashboard_name': 'المشرف وحدة التحكم',
+  'feature_visitor_admin_dashboard_name': 'إدارة الزوار',
   'feature_visitor_admin_dashboard_sub': 'مراقبة الزوار',
   'feature_visitor_admin_logs_name': 'سجلات بوابة الإدارة',
   'feature_visitor_admin_logs_sub': 'النشاط الأمني',

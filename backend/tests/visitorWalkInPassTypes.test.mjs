@@ -41,11 +41,33 @@ test('the visit date is required and must be today', async () => {
   assert.deepEqual(await errorsFor({ passType: 'GUEST', visitDate: '2020-01-01' }), ['walkIn.visitDate']);
 });
 
-test('only a delivery may leave the phone number out', async () => {
-  const delivery = { passType: 'DELIVERY', visitDate: today, provider: 'Zepto', dropOff: 'DOORSTEP' };
-  assert.deepEqual(await errorsFor(delivery, { visitorName: 'Zepto' }), []);
-  assert.deepEqual(await errorsFor(delivery, { phone: '12' }), ['snapshot.phone']);
-  assert.deepEqual(await errorsFor({ passType: 'GUEST', visitDate: today }, { visitorName: 'Ravi' }), ['snapshot.phone']);
+test('no visitor has to give a phone number, but a wrong one is refused', async () => {
+  const guest = { passType: 'GUEST', visitDate: today };
+  assert.deepEqual(await errorsFor(guest, { visitorName: 'Ravi' }), []);
+  assert.deepEqual(await errorsFor(guest, { visitorName: 'Ravi', phone: '' }), []);
+  assert.deepEqual(await errorsFor(guest, { phone: '12' }), ['snapshot.phone']);
+});
+
+test('a government ID is optional and checked by its kind', async () => {
+  const guest = { passType: 'GUEST', visitDate: today };
+  const good = {
+    'Aadhaar Card': '1234 5678 9012', 'PAN Card': 'abcde1234f', 'Voter ID': 'ABC1234567',
+    'Ration Card': 'WAP12345678', 'Driving License': 'KA01 20110012345',
+  };
+  for (const [idProofType, idProofNumber] of Object.entries(good)) {
+    assert.deepEqual(await errorsFor(guest, { idProofType, idProofNumber }), [], idProofType);
+    assert.deepEqual(await errorsFor(guest, { idProofType, idProofNumber: 'AB12' }), ['snapshot.idProofNumber'], idProofType);
+  }
+  // Any other ID goes by the name the guard wrote.
+  assert.deepEqual(await errorsFor(guest, { idProofType: 'Passport', idProofNumber: 'A1234567' }), []);
+  assert.deepEqual(await errorsFor(guest, { idProofType: 'x'.repeat(41), idProofNumber: 'A1234567' }), ['snapshot.idProofType']);
+  // Older apps name no type.
+  assert.deepEqual(await errorsFor(guest, { idProofNumber: '123456789012' }), []);
+  assert.deepEqual(await errorsFor(guest, { idProofNumber: '1234' }), ['snapshot.idProofNumber']);
+
+  const req = { body: { villaId, snapshot: { idProofType: 'PAN Card', idProofNumber: 'abcde 1234f' }, walkIn: guest } };
+  for (const rule of walkInRequestRules) await rule.run(req);
+  assert.equal(req.body.snapshot.idProofNumber, 'ABCDE1234F');
 });
 
 test('keeps only what the pass type uses, and the log schema stores all of it', async () => {
@@ -72,7 +94,7 @@ test('refuses card images this guard did not upload', async () => {
   mock.method(WalkInIdCard, 'countDocuments', async (query) => { asked = query; return 1; });
   await assert.rejects(
     buildWalkInDetails({ passType: 'SERVICE', visitDate: today, serviceCategory: 'Maid', aadhaarFrontId: front, aadhaarBackId: back }, { orgId: 'org1', guardId: 'g1' }),
-    /Aadhaar card photos again/
+    /ID card photos again/
   );
   assert.equal(asked.orgId, 'org1');
   assert.equal(asked.uploadedById, 'g1');

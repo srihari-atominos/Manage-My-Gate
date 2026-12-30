@@ -12,7 +12,8 @@ import { useTranslation } from '@/src/utils/i18n';
 import { localeFor } from '@/src/utils/i18n/locale';
 import { NotificationItemData } from '../services/notificationService';
 import type { PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
-import { PASS_TYPE_LABELS, walkInRows } from '@/src/features/visitor/utils/walkInTypes';
+import { governmentIdName } from '@/src/features/visitor/utils/governmentId';
+import { PASS_TYPE_LABELS, travelLabel, walkInRows } from '@/src/features/visitor/utils/walkInTypes';
 import { resolveVisitorPhotoUrl } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 
 export interface WalkInQuickDecisionModalProps {
@@ -214,7 +215,7 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
               <DetailRow label={t('purpose_of_visit', 'Purpose of Visit')} value={translateText(meta.purpose)} iconName="FileText" />
             ) : null}
             {meta.vehicleType ? (
-              <DetailRow label={t('vehicle_type', 'Vehicle Type')} value={translateText(meta.vehicleType)} iconName="Car" />
+              <DetailRow label="Travel by" value={translateText(travelLabel(meta.vehicleType))} iconName="Car" />
             ) : null}
             {vehicleNumber ? (
               <DetailRow
@@ -223,6 +224,9 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
                 iconName="Car"
                 copyable
               />
+            ) : null}
+            {meta.idProofMasked ? (
+              <DetailRow label={governmentIdName(meta.idProofType)} value={meta.idProofMasked} iconName="ShieldCheck" />
             ) : null}
             <DetailRow
               label={t('gate_location', 'Gate Location')}

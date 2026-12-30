@@ -383,7 +383,7 @@ export const kn: Record<string, string> = {
   'feature_notices_manage_notices_sub': 'ಕರಡು ಮತ್ತು ಪ್ರಕಟಣೆ',
   'feature_notices_polls_name': 'ಸಮುದಾಯ ಮತದಾನ',
   'feature_notices_polls_sub': 'ನಿವಾಸಿಗಳ ಮತದಾನ',
-  'feature_visitor_admin_dashboard_name': 'ನಿರ್ವಾಹಕ ಕನ್ಸೋಲ್',
+  'feature_visitor_admin_dashboard_name': 'ಸಂದರ್ಶಕರ ನಿರ್ವಹಣೆ',
   'feature_visitor_admin_dashboard_sub': 'ಸಂದರ್ಶಕರ ಮೇಲ್ವಿಚಾರಣೆ',
   'feature_visitor_admin_logs_name': 'ನಿರ್ವಾಹಕ ಗೇಟ್ ಲಾಗ್‌ಗಳು',
   'feature_visitor_admin_logs_sub': 'ಭದ್ರತಾ ಚಟುವಟಿಕೆ',

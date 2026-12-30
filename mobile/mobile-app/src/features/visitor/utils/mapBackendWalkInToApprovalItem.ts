@@ -1,4 +1,5 @@
 import { WalkInApprovalItem, PassTypeKey } from '../mocks/visitorMocks';
+import { maskGovernmentId } from './governmentId';
 import apiClient from '../../../services/apiClient';
 
 export function resolveVisitorPhotoUrl(url?: string | null): string | undefined {
@@ -30,13 +31,10 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
   const phone = log.snapshot?.phone || log.phone || '';
 
   const vehicleNo = log.snapshot?.vehicleNumber || undefined;
-  const idProof = log.snapshot?.idProofNumber;
-
-  const notes = idProof ? `ID Proof: ${idProof}` : undefined;
 
   // Derived UI fallbacks used ONLY when backend does not provide explicit values
   const gateName = log.gateName || 'Main gate';
-  const purpose = log.purpose || log.snapshot?.purpose || 'Gate Walk-In Approval Request';
+  const purpose = log.purpose || log.snapshot?.purpose || (log.walkIn?.passType ? '' : 'Gate Walk-In Approval Request');
   const passType: PassTypeKey = (log.walkIn?.passType as PassTypeKey) || (log.passType as PassTypeKey) || 'GUEST';
 
   const createdAtMs = log.createdAt ? new Date(log.createdAt).getTime() : Date.now();
@@ -85,7 +83,8 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
     vehicleNo,
     vehicleType: log.snapshot?.vehicleType || undefined,
     walkIn: log.walkIn?.passType ? log.walkIn : undefined,
-    notes,
+    idProofType: log.snapshot?.idProofType || undefined,
+    idProofMasked: maskGovernmentId(log.snapshot?.idProofNumber) || undefined,
     photoUrl: resolveVisitorPhotoUrl(log.snapshot?.photoUrl || log.photoUrl || undefined),
     status,
     resolvedAt,

@@ -1,113 +1,97 @@
-import {
-  GATE_TRIPWIRE_CATEGORY,
-  GATE_TRIPWIRE_ACTIONS,
-  getTripwireCategoryDefinition,
-  isGateApprovalAction,
-  resolveTripwireAction,
-  setupGateTripwireNotificationHandlers,
-} from '../services/gateTripwireService';
+import * as Notifications from 'expo-notifications';
+import { i18n } from '@/src/utils/i18n';
+import { ANSWER_WITHIN_MS, GATE_TRIPWIRE_ACTIONS, answerFromNotification, registerGateActions } from '../services/gateTripwireService';
 import visitorService from '../services/visitorService';
 
 jest.mock('expo-notifications', () => ({
   setNotificationCategoryAsync: jest.fn().mockResolvedValue(true),
-  addNotificationResponseReceivedListener: jest.fn().mockReturnValue({ remove: jest.fn() }),
+  scheduleNotificationAsync: jest.fn().mockResolvedValue('n'),
+  dismissNotificationAsync: jest.fn().mockResolvedValue(undefined),
 }));
+jest.mock('../services/visitorService', () => ({ resolveWalkIn: jest.fn() }));
 
-jest.mock('../services/visitorService', () => ({
-  resolveWalkIn: jest.fn().mockResolvedValue({ success: true }),
-}));
+const resolveWalkIn = visitorService.resolveWalkIn as jest.Mock;
+const shown = () => (Notifications.scheduleNotificationAsync as jest.Mock).mock.calls.map(([n]) => n.content);
+let next = 0;
+const press = (actionIdentifier: string, data: Record<string, unknown> = {}) => ({
+  actionIdentifier,
+  notification: {
+    request: {
+      identifier: 'os-1',
+      content: { data: { logId: `log-${++next}`, orgId: 'org1', visitorName: 'Ravi', createdAt: new Date().toISOString(), ...data } },
+    },
+  },
+});
 
-describe('Gate Tripwire & Lockscreen Live Activity Service', () => {
+describe('answering a gate request from its notification', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    resolveWalkIn.mockResolvedValue({ success: true });
   });
 
-  describe('Category & Action Configuration', () => {
-    it('defines stable category identifier GATE_APPROVAL', () => {
-      expect(GATE_TRIPWIRE_CATEGORY).toBe('GATE_APPROVAL');
-    });
+  it('offers Approve and Deny, neither of which opens the app or works on a locked iPhone', async () => {
+    await registerGateActions();
+    const [category, actions] = (Notifications.setNotificationCategoryAsync as jest.Mock).mock.calls[0];
+    expect(category).toBe('GATE_APPROVAL');
+    expect(actions.map((a: any) => [a.identifier, a.buttonTitle])).toEqual([['APPROVE_VISITOR', 'Approve'], ['DENY_VISITOR', 'Deny']]);
+    actions.forEach((a: any) => expect(a.options).toMatchObject({ opensAppToForeground: false, isAuthenticationRequired: true }));
 
-    it('defines 3 zero-unlock interactive lockscreen actions', () => {
-      const categoryDef = getTripwireCategoryDefinition();
-
-      expect(categoryDef.identifier).toBe('GATE_APPROVAL');
-      expect(categoryDef.actions).toHaveLength(3);
-
-      const [allowAction, leaveAction, denyAction] = categoryDef.actions;
-
-      // 1. Allow entry
-      expect(allowAction.identifier).toBe(GATE_TRIPWIRE_ACTIONS.APPROVE);
-      expect(allowAction.buttonTitle).toBe('Allow Entry');
-      expect(allowAction.options.opensAppToForeground).toBe(false);
-
-      // 2. Leave at gate (parcel drop)
-      expect(leaveAction.identifier).toBe(GATE_TRIPWIRE_ACTIONS.LEAVE_AT_GATE);
-      expect(leaveAction.buttonTitle).toBe('Leave at Gate');
-      expect(leaveAction.options.opensAppToForeground).toBe(false);
-
-      // 3. Deny entry
-      expect(denyAction.identifier).toBe(GATE_TRIPWIRE_ACTIONS.DENY);
-      expect(denyAction.buttonTitle).toBe('Deny');
-      expect(denyAction.options.isDestructive).toBe(true);
-      expect(denyAction.options.opensAppToForeground).toBe(false);
-    });
-
-    it('correctly identifies valid tripwire action identifiers', () => {
-      expect(isGateApprovalAction(GATE_TRIPWIRE_ACTIONS.APPROVE)).toBe(true);
-      expect(isGateApprovalAction(GATE_TRIPWIRE_ACTIONS.LEAVE_AT_GATE)).toBe(true);
-      expect(isGateApprovalAction(GATE_TRIPWIRE_ACTIONS.DENY)).toBe(true);
-      expect(isGateApprovalAction('OTHER_ACTION')).toBe(false);
-      expect(isGateApprovalAction('')).toBe(false);
-    });
+    await i18n.setLanguage('hi');
+    const translated = (Notifications.setNotificationCategoryAsync as jest.Mock).mock.calls.at(-1)[1];
+    expect(translated[0].buttonTitle).not.toBe('Approve');
+    await i18n.setLanguage('en');
   });
 
-  describe('Direct Lockscreen Action Resolution', () => {
-    it('resolves APPROVE_VISITOR by calling visitorService with APPROVE', async () => {
-      const result = await resolveTripwireAction(GATE_TRIPWIRE_ACTIONS.APPROVE, 'log-101');
+  it.each([
+    [GATE_TRIPWIRE_ACTIONS.APPROVE, 'APPROVE', 'Ravi is on the way in'],
+    [GATE_TRIPWIRE_ACTIONS.DENY, 'REJECT', 'Ravi was not let in'],
+    [GATE_TRIPWIRE_ACTIONS.LEAVE_AT_GATE, 'LEAVE_AT_GATE', 'It will be kept at the gate'],
+  ])('%s sends the answer for its own community and says so', async (action, sent, title) => {
+    const response = press(action);
+    expect(await answerFromNotification(response)).toBe(true);
+    expect(resolveWalkIn).toHaveBeenCalledWith(response.notification.request.content.data.logId, sent, 'org1');
+    expect(shown()).toEqual([expect.objectContaining({ title, data: { gateAnswer: true, route: 'VisitorWalkIn' } })]);
+    expect(Notifications.dismissNotificationAsync).toHaveBeenCalledWith('os-1');
+  });
 
-      expect(visitorService.resolveWalkIn).toHaveBeenCalledWith('log-101', 'APPROVE');
-      expect(result.success).toBe(true);
-      expect(result.status).toBe('INSIDE');
-      expect(result.logId).toBe('log-101');
-    });
+  it('leaves an ordinary tap to the caller', async () => {
+    expect(await answerFromNotification(press('expo.modules.notifications.actions.DEFAULT'))).toBe(false);
+    expect(await answerFromNotification(undefined)).toBe(false);
+    expect(resolveWalkIn).not.toHaveBeenCalled();
+  });
 
-    it('resolves LEAVE_AT_GATE by calling visitorService with LEAVE_AT_GATE', async () => {
-      const result = await resolveTripwireAction(GATE_TRIPWIRE_ACTIONS.LEAVE_AT_GATE, 'log-202');
+  it('sends one answer when the same press arrives twice', async () => {
+    const response = press(GATE_TRIPWIRE_ACTIONS.APPROVE);
+    await Promise.all([answerFromNotification(response), answerFromNotification(response)]);
+    expect(resolveWalkIn).toHaveBeenCalledTimes(1);
+  });
 
-      expect(visitorService.resolveWalkIn).toHaveBeenCalledWith('log-202', 'LEAVE_AT_GATE');
-      expect(result.success).toBe(true);
-      expect(result.status).toBe('LEFT_AT_GATE');
-      expect(result.logId).toBe('log-202');
-    });
+  it('reads the text form Android gives a background task', async () => {
+    const response: any = press(GATE_TRIPWIRE_ACTIONS.DENY);
+    response.notification.request.content = { dataString: JSON.stringify({ logId: 'raw-1', orgId: 'org1' }) };
+    await answerFromNotification(response);
+    expect(resolveWalkIn).toHaveBeenCalledWith('raw-1', 'REJECT', 'org1');
+  });
 
-    it('resolves DENY_VISITOR by calling visitorService with REJECT', async () => {
-      const result = await resolveTripwireAction(GATE_TRIPWIRE_ACTIONS.DENY, 'log-303');
+  it('lets nobody in on a request that is too old', async () => {
+    const createdAt = new Date(Date.now() - ANSWER_WITHIN_MS - 1000).toISOString();
+    expect(await answerFromNotification(press(GATE_TRIPWIRE_ACTIONS.APPROVE, { createdAt }))).toBe(true);
+    expect(resolveWalkIn).not.toHaveBeenCalled();
+    expect(shown()[0].title).toBe('This request is too old');
+  });
 
-      expect(visitorService.resolveWalkIn).toHaveBeenCalledWith('log-303', 'REJECT');
-      expect(result.success).toBe(true);
-      expect(result.status).toBe('REJECTED');
-      expect(result.logId).toBe('log-303');
-    });
+  it('says when the answer did not arrive, and lets the button be pressed again', async () => {
+    resolveWalkIn.mockRejectedValueOnce(new Error('Network Error'));
+    const response = press(GATE_TRIPWIRE_ACTIONS.APPROVE);
+    await answerFromNotification(response);
+    expect(shown()[0].title).toBe('Your answer was not sent');
+    await answerFromNotification(response);
+    expect(shown()[1].title).toBe('Ravi is on the way in');
+  });
 
-    it('throws error when logId is missing', async () => {
-      await expect(
-        resolveTripwireAction(GATE_TRIPWIRE_ACTIONS.APPROVE, '')
-      ).rejects.toThrow('Log ID is required for tripwire resolution');
-    });
-
-    it('attaches listener via setupGateTripwireNotificationHandlers and registers categories', async () => {
-      const Notifications = require('expo-notifications');
-      const cleanup = await setupGateTripwireNotificationHandlers();
-
-      expect(Notifications.setNotificationCategoryAsync).toHaveBeenCalledWith(
-        'GATE_APPROVAL',
-        expect.any(Array)
-      );
-      expect(Notifications.addNotificationResponseReceivedListener).toHaveBeenCalled();
-
-      if (typeof cleanup === 'function') {
-        cleanup();
-      }
-    });
+  it('does not claim an answer that somebody else gave', async () => {
+    resolveWalkIn.mockRejectedValueOnce({ response: { data: { message: 'Visitor log with ID x is already resolved or not pending.' } } });
+    await answerFromNotification(press(GATE_TRIPWIRE_ACTIONS.DENY));
+    expect(shown()[0].title).toBe('This request was already answered');
   });
 });

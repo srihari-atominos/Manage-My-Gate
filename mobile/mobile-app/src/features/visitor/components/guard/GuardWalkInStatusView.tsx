@@ -262,8 +262,8 @@ export const GuardWalkInStatusView: React.FC = () => {
                             : t('gate_denied_by', 'Denied by {name}', { name: dest.resolvedByName })}
                         </Text>
                       ) : null}
-                      {isGuard && dest.status === 'APPROVED' && (dest.walkIn?.passType === 'SERVICE' || dest.walkIn?.passType === 'GUEST') && dest.rawLog?.passId ? (
-                        <StaffIdCardButton guest={dest.walkIn.passType === 'GUEST'} passId={String(dest.rawLog.passId._id || dest.rawLog.passId)} />
+                      {isGuard && dest.status === 'APPROVED' && dest.walkIn && ['SERVICE', 'GUEST', 'GROUP'].includes(dest.walkIn.passType) && dest.rawLog?.passId ? (
+                        <StaffIdCardButton guest={dest.walkIn.passType !== 'SERVICE'} passId={String(dest.rawLog.passId._id || dest.rawLog.passId)} />
                       ) : null}
                       {dest.status === 'PENDING' && canOverrideWalkIn && (
                         <View className="flex-row gap-2 pt-1">

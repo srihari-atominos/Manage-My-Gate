@@ -18,7 +18,8 @@ export interface WalkInEntry {
   destinations: SelectedWalkInDestination[];
   vehicleType?: string;
   vehicleNumber?: string;
-  purpose: string;
+  purpose?: string;
+  idProofType?: string;
   idProofNumber?: string;
   photo?: VisitorPhotoFile | null;
   walkIn: WalkInDetails;
@@ -40,6 +41,7 @@ export function walkInPayload(entry: WalkInEntry, orgId: string, gateName: strin
     snapshot: {
       visitorName: entry.visitorName,
       phone: entry.phone,
+      idProofType: entry.idProofType,
       idProofNumber: entry.idProofNumber,
       vehicleType: entry.vehicleType,
       vehicleNumber: entry.vehicleNumber,
@@ -92,7 +94,7 @@ export function useSendWalkIn() {
           cardIds = await uploadCardPhotos(entry.cards);
         } catch {
           if (isGateOfflineNow()) return await save(false);
-          return { ok: false, message: t('gate_card_failed', 'Could not send the Aadhaar card photos. Try again.') };
+          return { ok: false, message: t('gate_card_failed', 'Could not send the ID card photos. Try again.') };
         }
       }
       try {

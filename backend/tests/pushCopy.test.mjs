@@ -44,3 +44,29 @@ test('unknown titles pass through, empty ones fall back to the type, and no ttl 
   assert.equal(buildPushCopy({ title: '', body: '' }, 'POLL').title, 'Community poll');
   assert.equal('ttl' in buildPushCopy({ title: 'x', body: 'y' }, 'NOTICE'), false);
 });
+
+const gate = (data, seed = 'n1') =>
+  buildPushCopy({ title: 'Gate Approval Required', body: 'Visitor', seed, data: { logId: 'l1', villaLabel: 'Villa A-101', ...data } }, 'VISITOR_REQUEST');
+
+test('a gate request says who came, how, and to which home', () => {
+  const guest = gate({ visitorName: 'Ravi', vehicleType: 'By walk', walkIn: { passType: 'GUEST' } });
+  assert.match(guest.title, /Ravi/);
+  assert.equal(guest.body, 'Villa A-101 · Came walking. Let them in? Approve or deny here.');
+  assert.match(gate({ visitorName: 'Ravi', walkIn: { validUntil: '2099-06-28T18:29:59.999Z' } }).body, /Pass until 28 Jun 2099/);
+  assert.doesNotMatch(gate({ visitorName: 'Ravi', walkIn: { validUntil: new Date(Date.now() + 36e5) } }).body, /Pass until/);
+  assert.match(gate({ visitorName: 'Ravi', vehicleNumber: 'KA01AB1234' }).body, /Vehicle KA01AB1234/);
+  assert.match(gate({ visitorName: 'Zepto delivery', walkIn: { passType: 'DELIVERY', provider: 'Zepto' } }).title, /^Zepto is at the gate/);
+  assert.match(gate({ visitorName: 'Ravi', walkIn: { passType: 'GROUP', peopleCount: 5 } }).title, /group of 5/);
+  assert.match(gate({ visitorName: 'Ravi', askedAgain: true, walkIn: { passType: 'CAB' } }).title, /still waiting/);
+});
+
+test('long names still fit, with the question at the end', () => {
+  const long = 'x'.repeat(80);
+  for (const passType of ['GUEST', 'GROUP', 'CAB', 'DELIVERY', 'SERVICE']) {
+    for (const seed of ['a', 'b', 'c']) {
+      const out = gate({ visitorName: long, villaLabel: long, vehicleNumber: long, walkIn: { validUntil: new Date(Date.now() + 200 * 864e5).toISOString(), passType, provider: long, serviceCategory: long, peopleCount: 500 } }, seed);
+      assert.ok(out.title.length <= 44 && !out.title.endsWith('…'), out.title);
+      assert.ok(out.body.length <= 110 && out.body.endsWith('Approve or deny here.'), out.body);
+    }
+  }
+});

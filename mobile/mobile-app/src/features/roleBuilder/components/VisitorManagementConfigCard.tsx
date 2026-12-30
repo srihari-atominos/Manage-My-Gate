@@ -13,10 +13,16 @@ const PASS_OPTIONS = [
   { key: 'serviceStaff', label: 'Service / Staff', perm: 'visitor:service_staff' },
 ] as const;
 
+/** What an admin sees after Create pass, over the ticks that decide it. */
+const COMMUNITY_HEADINGS: Record<string, string> = {
+  guestPass: 'Community pass and Resident pass',
+  cabAuto: 'Outside pass',
+};
+
 // One switch per screen. `perm` is what the app checks to show the tile; `parent` is the broader grant the
 // server enforces on the data behind it, kept in step automatically (see toggleVisitorFeature).
 export const VISITOR_FEATURE_SWITCHES = [
-  { perm: 'visitor:community_passes', parent: 'visitor:admin', label: 'Community Pass' },
+  { perm: 'visitor:community_passes', parent: 'visitor:admin', label: 'Create passes for the community' },
   { perm: 'visitor:admin_console', parent: 'visitor:admin', label: 'Admin Console' },
   { perm: 'visitor:blocklist', parent: 'visitor:admin', label: 'Visitor Blocklist' },
   { perm: 'visitor:security_logs', parent: 'visitor:admin', label: 'Gate Security Logs' },
@@ -266,13 +272,13 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
           accessibilityRole="button"
           className="flex-row items-center justify-between mb-2.5"
         >
-          <View className="flex-row items-center gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-2 pe-2">
             {isEnabled ? (
               <Icon as={CheckCircle2} size={18} className="text-primary" />
             ) : (
               <Circle size={18} color="#9CA3AF" />
             )}
-            <Text className="text-sm font-bold text-foreground">{title}</Text>
+            <Text className="min-w-0 flex-1 text-sm font-bold text-foreground">{title}</Text>
           </View>
           <StatusBadge
             label={isEnabled ? 'Enabled' : 'Disabled'}
@@ -289,10 +295,11 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
             const providerCount = isHasProviders ? optionVal?.providers?.length || 0 : 0;
 
             return (
-              <View
-                key={`${scopeKey}-${option.key}`}
-                className="flex-row items-center justify-between bg-card rounded-xl px-3 py-2 border border-border"
-              >
+              <React.Fragment key={`${scopeKey}-${option.key}`}>
+              {scopeKey === 'communityPass' && COMMUNITY_HEADINGS[option.key] ? (
+                <Text className="px-1 pt-1 text-xs font-semibold text-muted-foreground">{COMMUNITY_HEADINGS[option.key]}</Text>
+              ) : null}
+              <View className="flex-row items-center justify-between bg-card rounded-xl px-3 py-2 border border-border">
                 <TouchableOpacity
                   onPress={() => handleToggleOption(scopeKey, option, !isOptChecked)}
                   disabled={!isEnabled}
@@ -327,6 +334,7 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
                   </TouchableOpacity>
                 )}
               </View>
+              </React.Fragment>
             );
           })}
           {isEnabled && Boolean((scopeData.delivery as any)?.enabled) && isOptionGranted(PASS_OPTIONS[3]) && (
@@ -386,8 +394,8 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
         </TouchableOpacity>
       </View>
 
-      {renderPassScopeSection('residentPass', 'Resident Pass', 'visitor:resident', isResidentEnabled)}
-      {renderPassScopeSection('communityPass', 'Community Pass', 'visitor:community_passes', isCommunityEnabled)}
+      {renderPassScopeSection('residentPass', 'Passes for their own home', 'visitor:resident', isResidentEnabled)}
+      {renderPassScopeSection('communityPass', 'Create passes for the community', 'visitor:community_passes', isCommunityEnabled)}
 
       <View className="gap-2">
         {VISITOR_FEATURE_SWITCHES.slice(1).map((item) => {

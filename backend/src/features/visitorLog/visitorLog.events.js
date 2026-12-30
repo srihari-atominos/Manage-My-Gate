@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { dispatchWalkInPending, dispatchWalkInResolved, dispatchVisitorLogChanged } from './visitorLog.socket.js';
 import notificationService from '../notification/notification.service.js';
+import { maskGovernmentId } from '../../utils/governmentId.utils.js';
 import logger from '../../utils/logger.utils.js';
 
 /** What the resident decides on. The Aadhaar card images are left out on purpose. */
@@ -59,7 +60,10 @@ visitorLogEvents.on('walk_in_pending', (log) => {
         vehicleNumber: log.snapshot?.vehicleNumber || '',
         vehicleType: log.snapshot?.vehicleType || '',
         purpose: log.snapshot?.purpose || '',
-        idProofNumber: log.snapshot?.idProofNumber || '',
+        // This also travels through the push services, so never the whole number.
+        idProofType: log.snapshot?.idProofType || '',
+        idProofMasked: maskGovernmentId(log.snapshot?.idProofNumber),
+        askedAgain: Boolean(log.lastAskedAt),
         photoUrl: log.snapshot?.photoUrl || '',
         ...walkInMetadata(log.walkIn),
         gateName: log.gateName || 'Main gate',

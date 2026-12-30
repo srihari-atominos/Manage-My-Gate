@@ -2,7 +2,6 @@
 export * from './store/visitorPassSlice';
 export { default as visitorService } from './services/visitorService';
 export { default as visitorAdminService } from './services/visitorAdminService';
-export { default as gateTripwireService } from './services/gateTripwireService';
 export * from './services/gateTripwireService';
 export { default as useVisitorPass } from './hooks/useVisitorPass';
 export { default as useVisitorSocket } from './hooks/useVisitorSocket';

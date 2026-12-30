@@ -54,9 +54,14 @@ import { useResidentLook } from '@/src/features/persona/residentLook';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/src/utils/i18n';
-import { InviteForm } from './InviteForm';
+import { ADMIN_TYPE_LABELS, InviteForm, type GovernmentIdValue } from './InviteForm';
+import { PassPlaceField } from '../admin/PassPlaceField';
+import { GOVERNMENT_IDS, normalizeGovernmentId } from '../../utils/governmentId';
+import type { PassPurposeInfo } from '../../utils/passPurpose';
 import { visitorService } from '../../services/visitorService';
 import { MOCK_SERVICE_TYPES } from '../../mocks/visitorMocks';
+import { addDays, fromDateKey } from '../../utils/calendar';
+import { localeFor } from '@/src/utils/i18n/locale';
 
 /**
  * Streamlined 1-page & 2-page step definitions per pass type.
@@ -95,6 +100,11 @@ interface VisitorPassWizardProps {
   /** Admin pass target, when the screen shows it outside the wizard (controlled). */
   adminScope?: AdminPassSetupData;
   onAdminScopeChange?: (scope: AdminPassSetupData) => void;
+  /** An admin's choice of who the pass is for. The pass is then made on one page. */
+  purpose?: PassPurposeInfo;
+  /** Leaves after the pass is made; `onClose` when left out. */
+  onDone?: () => void;
+  onCreateAnother?: () => void;
 }
 
 export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
@@ -105,11 +115,17 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   renderExtraStepHeader,
   adminScope: controlledAdminScope,
   onAdminScopeChange,
+  purpose,
+  onDone,
+  onCreateAnother,
 }) => {
   const { user: sessionUser } = useAuth();
   const user = useLiveVisitorConfig(sessionUser);
   const passScope: VisitorPassScope = roleContext.role === 'ADMIN' ? 'communityPass' : 'residentPass';
-  const allowedPassTypes = useMemo(() => getAllowedVisitorPassTypes(user, passScope), [user, passScope]);
+  const allowedPassTypes = useMemo(() => {
+    const allowed = getAllowedVisitorPassTypes(user, passScope);
+    return purpose ? purpose.types.filter((type) => allowed.includes(type)) : allowed;
+  }, [user, passScope, purpose]);
   const resolvedInitialType = useMemo<PassTypeKey>(() => {
     if (allowedPassTypes.includes(initialType)) return initialType;
     return allowedPassTypes[0] || initialType;
@@ -123,22 +139,23 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   const [faceSheetOpen, setFaceSheetOpen] = useState(false);
   const [generatedPass, setGeneratedPass] = useState<GeneratedPassData | null>(null);
   const isAdmin = roleContext.role === 'ADMIN';
-  const { t } = useTranslation();
+  const { t, translateText, language } = useTranslation();
   // Residents fill in one page; other roles keep the steps.
-  const onePage = useResidentLook() && roleContext.role === 'RESIDENT';
+  const residentPage = useResidentLook() && roleContext.role === 'RESIDENT';
+  const onePage = residentPage || Boolean(purpose);
   const submitting = useRef(false);
   const { keyboardShown } = useKeyboard();
 
   const steps = useMemo(() => {
-    if (onePage) return [{ key: 'invite', title: 'New Invite' }];
+    if (onePage) return [{ key: 'invite', title: purpose?.title ?? 'New Invite' }];
     return STEP_DEFINITIONS[selectedPassType] || STEP_DEFINITIONS.GUEST;
-  }, [selectedPassType, onePage]);
+  }, [selectedPassType, onePage, purpose]);
 
   const isLastStep = currentStepIndex === steps.length - 1;
 
   // Form states
   const [internalAdminScope, setInternalAdminScope] = useState<AdminPassSetupData>({
-    scope: 'COMMUNITY',
+    scope: purpose && purpose.purpose !== 'COMMUNITY' ? 'VILLA' : 'COMMUNITY',
     villaId: roleContext.villaId,
   });
   const adminScope = controlledAdminScope ?? internalAdminScope;
@@ -164,7 +181,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   });
   const [groupGuests, setGroupGuests] = useState<GroupGuestItem[]>([]);
 
-  const [cabProvider, setCabProvider] = useState<string>('uber');
+  const [cabProvider, setCabProvider] = useState<string>(purpose ? '' : 'uber');
   const [customCabProvider, setCustomCabProvider] = useState<string>('');
   const [cabVehicle, setCabVehicle] = useState<CabVehicleData>({ vehicleNo: '', vehicleType: 'CAB', driverPhone: '' });
   const [cabSchedule, setCabSchedule] = useState<CabScheduleData>({
@@ -177,7 +194,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
     timeSlots: [{ startTime: '07:30 AM', endTime: '09:00 AM' }],
   });
 
-  const [deliveryPartner, setDeliveryPartner] = useState<string>('swiggy');
+  const [deliveryPartner, setDeliveryPartner] = useState<string>(purpose ? '' : 'swiggy');
   const [customDeliveryPartner, setCustomDeliveryPartner] = useState<string>('');
   const [deliveryDetails, setDeliveryDetails] = useState<DeliveryDetailsData>({ orderId: '', packageCount: '1', deliveryAction: 'DOORSTEP', instructions: '' });
   const [deliveryValidity, setDeliveryValidity] = useState<DeliveryValidityData>({
@@ -209,8 +226,70 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
     endTime: '08:00 PM',
   });
 
+  const [governmentId, setGovernmentId] = useState<GovernmentIdValue>({ idType: null, idNumber: '', idName: '' });
+  // A group visiting a home has no event: the main guest's name stands for it.
+  const effectiveGroup =
+    purpose?.purpose === 'RESIDENT' ? { ...groupDetails, eventTitle: groupGuests[0]?.name.trim() || '' } : groupDetails;
+
+  /** What an admin's page still needs, on top of the checks every pass gets. */
+  const purposeProblem = (): string | null => {
+    if (!purpose) return null;
+    if (adminScope.scope === 'VILLA' && !adminScope.villaId) return t('pass_need_home', 'Choose a home first.');
+    if (selectedPassType === 'CAB' && !cabProvider) return t('gate_need_company', 'Select the cab company.');
+    if (selectedPassType === 'DELIVERY' && !deliveryPartner) return t('gate_need_partner', 'Select the delivery partner.');
+    if (selectedPassType === 'GROUP') {
+      if (purpose.purpose === 'COMMUNITY' && !groupDetails.eventTitle.trim()) return t('pass_need_event', 'Enter the event name.');
+      if (!groupGuests[0]?.name.trim()) return t('pass_need_main_guest', "Enter the main guest's name.");
+      if (!isValidOptionalPhone(groupGuests[0]?.phone)) return INVALID_PHONE_MESSAGE;
+      if (!(Number(groupDetails.numberOfPasses) > 0)) return t('pass_need_people', 'Enter how many people are coming.');
+    }
+    const { idType, idName } = governmentId;
+    const idNumber = normalizeGovernmentId(governmentId.idNumber);
+    if (idType === 'Other' && idNumber && !idName.trim()) return t('pass_need_id_name', 'Write which ID it is.');
+    if (idType && (idNumber || (idType === 'Other' && idName.trim())) && !GOVERNMENT_IDS[idType].valid(idNumber)) {
+      return t(`gate_id_problem_${idType}`, GOVERNMENT_IDS[idType].problem);
+    }
+    return null;
+  };
+
+  /** The admin's pass in one line: who, where, when. */
+  const summary = (() => {
+    if (!purpose) return '';
+    const names: Partial<Record<PassTypeKey, string | undefined>> = {
+      GUEST: guestDetails.visitorName,
+      GROUP: effectiveGroup.eventTitle,
+      SERVICE: staffDetails.staffName,
+    };
+    const who = names[selectedPassType]?.trim() || translateText(ADMIN_TYPE_LABELS[selectedPassType]);
+    const where = adminScope.scope === 'COMMUNITY'
+      ? translateText('Community area')
+      : adminScope.villaId
+        ? (adminScope.destinations?.length ?? 0) > 1
+          ? t('pass_homes_count', '{count} homes chosen', { count: adminScope.destinations!.length })
+          : adminScope.villaName
+        : translateText('Choose a home');
+    const days: Record<PassTypeKey, string | undefined> = {
+      GUEST: guestSchedule.visitDate,
+      GROUP: groupDetails.visitDate,
+      CAB: cabSchedule.usageType === 'MULTI_USE' ? undefined : cabSchedule.customVisitDate,
+      DELIVERY: deliveryValidity.customVisitDate,
+      SERVICE: undefined,
+    };
+    const day = days[selectedPassType];
+    const when = !day
+      ? undefined
+      : day === toLocalDateKey()
+        ? translateText('Today')
+        : day === toLocalDateKey(addDays(new Date(), 1))
+          ? translateText('Tomorrow')
+          : fromDateKey(day).toLocaleDateString(localeFor(language), { day: 'numeric', month: 'short' });
+    return [who, where, when].filter(Boolean).join(' · ');
+  })();
+
   const handleNext = () => {
-    setSubmitError(null);
+    const problem = purposeProblem();
+    setSubmitError(problem);
+    if (problem) return;
 
     // Step 0 validation per pass type
     if (currentStepIndex === 0) {
@@ -258,7 +337,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           return;
         }
       } else if (selectedPassType === 'GROUP') {
-        if (!groupDetails.eventTitle.trim()) {
+        if (!effectiveGroup.eventTitle.trim()) {
           setSubmitError('Please enter the event / gathering title.');
           return;
         }
@@ -356,7 +435,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
 
       const formData = {
         guestDetails, guestSchedule, guestOptions,
-        groupDetails, groupGuests,
+        groupDetails: effectiveGroup, groupGuests,
         cabProvider, customCabProvider, cabVehicle, cabSchedule,
         deliveryPartner, customDeliveryPartner, deliveryDetails, deliveryValidity,
         staffDetails: effectiveStaffDetails, serviceCategory, serviceDateRange, serviceWeekdays, serviceTimeWindow,
@@ -378,6 +457,12 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       };
 
       const payload = mapFormToApiPayloadStrategy(selectedPassType, formData, enrichedRoleContext);
+      const idNumber = normalizeGovernmentId(governmentId.idNumber);
+      if (purpose && governmentId.idType && idNumber) {
+        const visitorDetails = payload.visitorDetails as { idProofType?: string; idProofNumber?: string };
+        visitorDetails.idProofType = governmentId.idType === 'Other' ? governmentId.idName.trim() : governmentId.idType;
+        visitorDetails.idProofNumber = idNumber;
+      }
       const res = await onSubmitPass(payload);
       
       // Check if it's a Redux rejection
@@ -438,7 +523,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       // Only this pass type's own answers: the one-page form may still hold what was typed for another type.
       const answers: Partial<Record<PassTypeKey, { name?: string; phone?: string; vehicleNo?: string; purpose?: string }>> = {
         GUEST: { name: guestDetails.visitorName, phone: guestDetails.phone, vehicleNo: guestOptions.vehicleNo, purpose: guestDetails.purpose },
-        GROUP: { name: groupDetails.eventTitle },
+        GROUP: { name: effectiveGroup.eventTitle },
         CAB: { vehicleNo: cabVehicle.vehicleNo },
         SERVICE: { name: staffDetails.staffName, phone: staffDetails.phone, purpose: staffDetails.notes },
       };
@@ -519,7 +604,8 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       <View className="flex-1 bg-background">
         <GeneratedPassView
           passData={generatedPass}
-          onDone={onClose}
+          onDone={onDone ?? onClose}
+          onCreateAnother={onCreateAnother}
         />
       </View>
     );
@@ -546,7 +632,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       {renderExtraStepHeader ? renderExtraStepHeader() : null}
 
       {/* Admin Scope Top Selector when no extra step header is attached */}
-      {isAdmin && !renderExtraStepHeader && (
+      {isAdmin && !purpose && !renderExtraStepHeader && (
         <View className="px-4 pt-2">
           <AdminPassSetupStep data={adminScope} onChange={setAdminScope} />
         </View>
@@ -573,6 +659,18 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
               setSubmitError(null);
             }}
             disabled={loading}
+            admin={
+              purpose
+                ? {
+                    purpose: purpose.purpose,
+                    place:
+                      purpose.purpose === 'COMMUNITY' ? undefined : (
+                        <PassPlaceField scope={adminScope} onChange={setAdminScope} askPlace={purpose.purpose === 'OUTSIDE'} disabled={loading} />
+                      ),
+                    governmentId: [governmentId, setGovernmentId],
+                  }
+                : undefined
+            }
             fields={{
               guest: [guestDetails, setGuestDetails],
               guestWhen: [guestSchedule, setGuestSchedule],
@@ -705,6 +803,9 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
               <Icon as={AlertCircle} size={18} className="text-danger" />
               <Text className="min-w-0 flex-1 text-sm font-semibold text-danger">{submitError}</Text>
             </View>
+          ) : null}
+          {summary ? (
+            <Text skipTranslate numberOfLines={2} testID="pass-summary" className="text-center text-sm leading-6 text-muted-foreground">{summary}</Text>
           ) : null}
           <Button size="lg" onPress={handleNext} loading={loading} disabled={loading} testID="invite-create">
             {t('invite_create', 'Create pass')}

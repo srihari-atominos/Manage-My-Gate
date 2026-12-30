@@ -51,6 +51,9 @@ export interface WalkInApprovalItem {
   vehicleType?: string;
   /** Details that depend on the pass type. Missing on walk-ins from older apps. */
   walkIn?: WalkInDetails;
+  idProofType?: string;
+  /** Never the whole number: "•••• 9012". */
+  idProofMasked?: string;
   photoUrl?: string;
   notes?: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';

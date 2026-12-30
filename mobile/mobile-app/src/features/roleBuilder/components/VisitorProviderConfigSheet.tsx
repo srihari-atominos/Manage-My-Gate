@@ -50,7 +50,7 @@ export const VisitorProviderConfigSheet: React.FC<VisitorProviderConfigSheetProp
 
   const isOthers = selectedOption === 'Others';
   const titleLabel = providerType === 'cabAuto' ? 'Cab / Auto' : 'Delivery';
-  const scopeLabel = passScope === 'residentPass' ? 'Resident Pass' : 'Community Pass';
+  const scopeLabel = passScope === 'residentPass' ? 'Passes for their own home' : 'Passes for the community';
 
   const handleSaveProvider = () => {
     const valueToAdd = isOthers ? customProvider.trim() : selectedOption.trim();

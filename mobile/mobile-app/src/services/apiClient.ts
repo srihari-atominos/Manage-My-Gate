@@ -442,7 +442,9 @@ apiClient.interceptors.request.use(
 
       // Extract target orgId from URL if requesting an organization-scoped endpoint (e.g., /organizations/:id/features)
       const urlOrgMatch = config.url ? config.url.match(/\/organizations\/([a-fA-F0-9]{24})/) : null;
-      const targetUrlOrgId = urlOrgMatch ? urlOrgMatch[1] : null;
+      // A request made from a notification names its own community, whichever one is open.
+      const pinnedOrgId: string | undefined = (config as any).pinnedOrgId;
+      const targetUrlOrgId = pinnedOrgId || (urlOrgMatch ? urlOrgMatch[1] : null);
 
       let activeOrgId =
         targetUrlOrgId ||
@@ -483,7 +485,7 @@ apiClient.interceptors.request.use(
         } else {
           config.headers['x-organization-id'] = activeOrgId;
         }
-        if (explicitOrgId === '' || explicitOrgId === null) {
+        if (pinnedOrgId || explicitOrgId === '' || explicitOrgId === null) {
           delete (config as any)._tenantId;
         } else {
           (config as any)._tenantId = activeOrgId;

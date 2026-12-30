@@ -7,7 +7,7 @@ export const FEATURE_GUIDE_TEXT: Record<string, string> = {
   visitor_resident_passes:
     'Create a digital pass for a guest, delivery, cab or service worker. They show the QR code or their face at the gate, and you are told the moment they arrive.',
   visitor_admin_dashboard:
-    'A live overview for admins of who is visiting the community today, which passes are active and how busy each gate is.',
+    'Everything about visitors in one place for admins: create a pass, see who is inside now, and open passes, walk-ins, logs and the blacklist.',
   visitor_community_passes:
     'The full list of visitor passes issued across the community. Search, check the status of any pass, or cancel one that should no longer work.',
   visitor_blacklist:

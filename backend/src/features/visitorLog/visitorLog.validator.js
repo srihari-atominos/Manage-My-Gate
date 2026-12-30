@@ -1,11 +1,11 @@
 import { body } from 'express-validator';
 import { isNormalizablePhone, toE164OrSelf } from '../../utils/phone.utils.js';
-import { isAadhaarType, isValidAadhaar, normalizeAadhaar } from '../../utils/aadhaar.utils.js';
+import { governmentIdProblem, normalizeGovernmentId } from '../../utils/governmentId.utils.js';
 import {
   MAX_WALK_IN_DESTINATIONS_CEILING,
   MULTI_VILLA_APPROVAL_MODES,
 } from './visitorLog.walkInSettings.js';
-import { phoneIsOptional, walkInDetailRules } from './visitorLog.walkInDetails.js';
+import { walkInDetailRules } from './visitorLog.walkInDetails.js';
 
 export const preApprovedEntryRules = [
   body('passId')
@@ -94,14 +94,9 @@ export const walkInRequestRules = [
     .withMessage('Visitor name must be a string')
     .trim(),
 
+  // Many visitors will not give a number, so none is needed; one that is given must be right.
   body('snapshot.phone')
-    .if((_, { req }) => {
-      if (phoneIsOptional(req)) throw new Error('optional');
-      return true;
-    })
-    .notEmpty()
-    .withMessage('Visitor phone number is required')
-    .bail()
+    .optional({ checkFalsy: true })
     .isString()
     .trim()
     .custom(isNormalizablePhone)
@@ -112,27 +107,26 @@ export const walkInRequestRules = [
     .optional({ checkFalsy: true })
     .isString()
     .withMessage('ID proof type must be a string')
-    .trim(),
+    .trim()
+    .isLength({ max: 40 })
+    .withMessage('ID proof type must be at most 40 characters'),
 
   body('snapshot.idProofNumber')
     .optional({ checkFalsy: true })
     .isString()
     .withMessage('ID proof number must be a string')
     .trim()
+    .isLength({ max: 40 })
+    .withMessage('ID proof number must be at most 40 characters')
+    .bail()
     .custom((value, { req }) => {
       const idType = req.body?.snapshot?.idProofType;
-      const shouldValidateAsAadhaar = isAadhaarType(idType) && (Boolean(idType) || /^[\d\s-]+$/.test(String(value).trim()));
-      if (shouldValidateAsAadhaar && !isValidAadhaar(value)) {
-        throw new Error('Aadhaar number must contain exactly 12 digits');
-      }
+      // Older apps send Aadhaar digits without naming the ID.
+      const problem = governmentIdProblem(idType || (/^[\d\s-]+$/.test(String(value)) ? 'Aadhaar' : ''), value);
+      if (problem) throw new Error(problem);
       return true;
     })
-    .customSanitizer((value, { req }) => {
-      const idType = req.body?.snapshot?.idProofType;
-      return isAadhaarType(idType) && isValidAadhaar(value)
-        ? normalizeAadhaar(value)
-        : String(value).trim();
-    }),
+    .customSanitizer(normalizeGovernmentId),
 
   body('snapshot.vehicleNumber')
     .optional()

@@ -383,7 +383,7 @@ export const ta: Record<string, string> = {
   'feature_notices_manage_notices_sub': 'வரைவு மற்றும் வெளியீடு',
   'feature_notices_polls_name': 'சமூக வாக்கெடுப்பு',
   'feature_notices_polls_sub': 'குடியிருப்பாளர் வாக்குப்பதிவு',
-  'feature_visitor_admin_dashboard_name': 'நிர்வாக பணியகம்',
+  'feature_visitor_admin_dashboard_name': 'பார்வையாளர் மேலாண்மை',
   'feature_visitor_admin_dashboard_sub': 'பார்வையாளர் கண்காணிப்பு',
   'feature_visitor_admin_logs_name': 'நிர்வாக நுழைவு பதிவுகள்',
   'feature_visitor_admin_logs_sub': 'பாதுகாப்பு செயல்பாடு',

@@ -3,7 +3,6 @@ import { ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SkeletonSectionHome } from '@/components/ui/Skeleton';
-import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import Animated from 'react-native-reanimated';
 import { Button } from '@/components/ui/button';
 import {
@@ -47,13 +46,19 @@ export default function AdminVisitorDashboardScreen() {
 
   const authUser = useSelector(selectAuthUser);
   const canPasses = isFeatureAllowedForUser({ id: 'visitor_community_passes', permission: 'visitor:community_passes' }, authUser);
+  const canConsole = isFeatureAllowedForUser({ id: 'visitor_admin_dashboard', permission: 'visitor:admin_console' }, authUser);
+  const canGate = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:gate_console' }, authUser);
+  // Their own visitors, for an admin who also lives here.
+  const livesHere =
+    Boolean((authUser as any)?.activeVillaId || (authUser as any)?.villaId) &&
+    isFeatureAllowedForUser({ id: 'visitor_resident_passes', permission: 'visitor:resident' }, authUser);
   const canBlocklist = isFeatureAllowedForUser({ id: 'visitor_blacklist', permission: 'visitor:blocklist' }, authUser);
   const canLogs = isFeatureAllowedForUser({ id: 'visitor_admin_logs', permission: 'visitor:security_logs' }, authUser);
-  const hiddenActions = [!canPasses && 'passes', !canBlocklist && 'blacklist', !canLogs && 'logs'].filter(Boolean);
+  const seesPasses = canPasses || canConsole;
 
   const loadData = useCallback(async () => {
-    await Promise.all([loadCommunityPasses({ page: 1, limit: 10 }), loadAnalytics()]);
-  }, [loadCommunityPasses, loadAnalytics]);
+    await Promise.all([seesPasses && loadCommunityPasses({ page: 1, limit: 10 }), canConsole && loadAnalytics()]);
+  }, [loadCommunityPasses, loadAnalytics, seesPasses, canConsole]);
 
   useEffect(() => {
     loadData();
@@ -83,68 +88,31 @@ export default function AdminVisitorDashboardScreen() {
     onPressIn: () => router.prefetch(route as any),
   });
 
-  const allVisitorActions: VisitorIconAction[] = [
-    {
-      id: 'passes',
-      label: actionLabel('passes', 'All Passes'),
-      iconName: 'Filter',
-      tone: 'info',
-      ...openRoute('/(resident)/visitor/admin/community-passes'),
-    },
-    {
-      id: 'walkins',
-      label: actionLabel('walkins', 'Master Walk-Ins'),
-      iconName: 'ShieldAlert',
-      tone: 'warning',
-      ...openRoute('/(resident)/visitor/admin/walk-in-console'),
-    },
-    {
-      id: 'blacklist',
-      label: actionLabel('blacklist', 'Blacklist'),
-      iconName: 'ShieldX',
-      tone: 'danger',
-      ...openRoute('/(resident)/visitor/admin/blacklist'),
-    },
-    {
-      id: 'logs',
-      label: actionLabel('logs', 'Audit Logs'),
-      iconName: 'History',
-      tone: 'primary',
-      ...openRoute('/(resident)/visitor/admin-logs'),
-    },
-    {
-      id: 'settings',
-      label: actionLabel('walk_in_settings', 'Walk-In Settings'),
-      iconName: 'Settings',
-      tone: 'neutral',
-      ...openRoute('/(resident)/visitor/admin/walk-in-settings'),
-    },
-  ];
-  const canSettings = isFeatureAllowedForUser({ id: 'visitor_admin_dashboard', permission: 'visitor:admin_console' }, authUser);
-  const adminVisitorActions = allVisitorActions.filter(
-    (action) => !hiddenActions.includes(action.id) && (action.id !== 'settings' || canSettings)
-  );
+  const action = (id: string, label: string, iconName: string, route: string): VisitorIconAction => ({
+    id,
+    label: actionLabel(id, label),
+    iconName,
+    ...openRoute(route),
+  });
+  const adminVisitorActions = [
+    canPasses && action('all_passes', 'All Passes', 'TicketCheck', '/(resident)/visitor/admin/community-passes'),
+    (canConsole || canPasses) && action('walkins', 'Walk-ins', 'Footprints', '/(resident)/visitor/admin/walk-in-console'),
+    canLogs && action('logs', 'Logs', 'History', '/(resident)/visitor/admin-logs'),
+    canBlocklist && action('blacklist', 'Blacklist', 'ShieldBan', '/(resident)/visitor/admin/blacklist'),
+    canGate && action('gate_console', 'Gate Console', 'KeyRound', '/(resident)/visitor/gate-console'),
+    livesHere && action('pass_my_home', 'My home', 'Home', '/(resident)/visitor'),
+    canConsole && action('settings', 'Settings', 'Settings', '/(resident)/visitor/admin/walk-in-settings'),
+  ].filter((item): item is VisitorIconAction => Boolean(item));
 
   return (
     <ScreenShell
-      title={t('community_visitor_management', 'Community Visitor Management')}
-      subtitle={t('admin_master_security_console_entry_audi', 'Admin master security console & entry audit')}
+      title={t('visitor_management', 'Visitor Management')}
       iconName="ShieldCheck"
       scrollable={false}
       loading={isLoading}
       skeleton={<SkeletonSectionHome count={2} />}
       error={error}
       onRetry={loadData}
-      headerRight={canPasses ? (
-        <HeaderActionButton
-          onPress={() => router.push('/(resident)/visitor/admin/create-pass' as any)}
-          icon={Plus}
-          label={t('create_pass', 'Create Pass')}
-          accessibilityRole="button"
-          accessibilityLabel={t('create_pass', 'Create Pass')}
-          testID="admin-create-pass-button"
-        />
-      ) : undefined}
     >
       <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
@@ -153,10 +121,17 @@ export default function AdminVisitorDashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         <ResponsiveContainer className="gap-4">
-          {/* Stat tiles: 2 columns on phones, a single row of 4 on tablets */}
-          <EnterView index={0}>
-            <VisitorStatStrip items={adminStats} />
-          </EnterView>
+          {canPasses ? (
+            <Button size="lg" leftIcon={Plus} onPress={() => router.push('/(resident)/visitor/admin/create-pass' as any)} testID="admin-create-pass-button">
+              {t('create_pass', 'Create Pass')}
+            </Button>
+          ) : null}
+
+          {canConsole ? (
+            <EnterView index={0}>
+              <VisitorStatStrip items={adminStats} />
+            </EnterView>
+          ) : null}
 
           <EnterView index={1}>
             <VisitorPanel title={translateText('Quick Actions')}>
@@ -164,6 +139,7 @@ export default function AdminVisitorDashboardScreen() {
             </VisitorPanel>
           </EnterView>
 
+          {seesPasses ? (
           <EnterView index={2}>
             <VisitorPanel
               title={translateText('Recent Activity')}
@@ -190,7 +166,6 @@ export default function AdminVisitorDashboardScreen() {
                       <VisitorPassCard
                         flat
                         pass={pass}
-                        villaBadge={pass.villaName || pass.villaNumber || 'Community'}
                         onPress={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
                         onShowQR={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
                       />
@@ -200,6 +175,7 @@ export default function AdminVisitorDashboardScreen() {
               )}
             </VisitorPanel>
           </EnterView>
+          ) : null}
         </ResponsiveContainer>
       </ScrollView>
 

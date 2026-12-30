@@ -48,6 +48,7 @@ export interface GeneratedPassViewProps {
   passData: GeneratedPassData;
   onDone: () => void;
   onShare?: () => void;
+  onCreateAnother?: () => void;
 }
 
 const PASS_TYPE_NAMES: Record<string, string> = {
@@ -64,6 +65,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
   passData,
   onDone,
   onShare,
+  onCreateAnother,
 }) => {
   const [copied, setCopied] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
@@ -409,6 +411,12 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
             </>
           )}
         </Button>
+
+        {onCreateAnother ? (
+          <Button variant="outline" size="lg" onPress={onCreateAnother} className="w-full" testID="pass-create-another">
+            <Text className="text-base font-semibold text-foreground">Create another</Text>
+          </Button>
+        ) : null}
 
         {/* Secondary Action Row: Copy Code & Back to Dashboard */}
         <View className="flex-row gap-3">

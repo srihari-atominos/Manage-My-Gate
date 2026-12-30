@@ -383,7 +383,7 @@ export const ml: Record<string, string> = {
   'feature_notices_manage_notices_sub': 'ഡ്രാഫ്റ്റും പ്രസിദ്ധീകരണവും',
   'feature_notices_polls_name': 'കമ്മ്യൂണിറ്റി വോട്ടെടുപ്പ്',
   'feature_notices_polls_sub': 'റസിഡന്റ് വോട്ടിംഗ്',
-  'feature_visitor_admin_dashboard_name': 'അഡ്മിൻ കൺസോൾ',
+  'feature_visitor_admin_dashboard_name': 'സന്ദർശക മാനേജ്മെന്റ്',
   'feature_visitor_admin_dashboard_sub': 'സന്ദർശക നിരീക്ഷണം',
   'feature_visitor_admin_logs_name': 'അഡ്മിൻ ഗേറ്റ് ലോഗുകൾ',
   'feature_visitor_admin_logs_sub': 'സുരക്ഷാ പ്രവർത്തനം',

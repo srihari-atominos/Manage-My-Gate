@@ -1,6 +1,7 @@
 import { Redirect, Stack, useSegments } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
+import { managesVisitors } from '@/src/features/dashboard/utils/visitorTiles';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { premiumScreenTransition } from '@/src/utils/screenTransitions';
 
@@ -23,7 +24,8 @@ export default function VisitorAdminLayout() {
     : screen === 'create-pass'
       ? [CONSOLE_FEATURE, SCREEN_FEATURE['community-passes']]
       : [SCREEN_FEATURE[screen] || CONSOLE_FEATURE];
-  const hasAccess = features.some((feature) => isFeatureAllowedForUser(feature, authUser));
+  // The hub shows each role only its own items, so any of the admin switches opens it.
+  const hasAccess = screen === 'index' ? managesVisitors(authUser) : features.some((feature) => isFeatureAllowedForUser(feature, authUser));
   if (authUser && !hasAccess) {
     return <Redirect href={'/(resident)/dashboard' as any} />;
   }

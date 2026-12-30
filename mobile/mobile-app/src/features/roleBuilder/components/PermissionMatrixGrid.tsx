@@ -44,7 +44,7 @@ const formatPermissionLabel = (permissionString: string) => {
     'visitor:guard': 'Security Guard Scanning',
     'visitor:admin': 'Visitor Administration',
     'visitor:admin_console': 'Admin Console',
-    'visitor:community_passes': 'Community Pass',
+    'visitor:community_passes': 'Create passes for the community',
     'visitor:blocklist': 'Visitor Blocklist',
     'visitor:security_logs': 'Gate Security Logs',
     'visitor:gate_console': 'Gate Console',

@@ -383,7 +383,7 @@ export const te: Record<string, string> = {
   'feature_notices_manage_notices_sub': 'డ్రాఫ్ట్ & ప్రచురణ',
   'feature_notices_polls_name': 'కమ్యూనిటీ పోల్స్',
   'feature_notices_polls_sub': 'నివాసితుల ఓటింగ్',
-  'feature_visitor_admin_dashboard_name': 'అడ్మిన్ కన్సోల్',
+  'feature_visitor_admin_dashboard_name': 'సందర్శకుల నిర్వహణ',
   'feature_visitor_admin_dashboard_sub': 'సందర్శకుల పర్యవేక్షణ',
   'feature_visitor_admin_logs_name': 'అడ్మిన్ గేట్ లాగ్‌లు',
   'feature_visitor_admin_logs_sub': 'భద్రతా కార్యాచరణ',

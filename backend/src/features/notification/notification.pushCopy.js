@@ -140,16 +140,51 @@ const buildBody = (body, resolvedType) => {
   return lead ? `${lead} ${cta}` : cta;
 };
 
+const GATE_TITLES = {
+  GUEST: [(v) => `Knock knock! ${v.name} is here 👋`, (v) => `${v.name} is here to see you 👋`],
+  GROUP: [(v) => (v.people ? `${v.name}’s group of ${v.people} is here 🎉` : `${v.name}’s group is here 🎉`)],
+  CAB: [(v) => `${v.provider || 'Your'} cab is at the gate 🚕`],
+  DELIVERY: [(v) => `${v.provider || 'Your delivery'} is at the gate 📦`],
+  SERVICE: [(v) => `${v.name}${v.service ? ` (${v.service})` : ''} is here 🧰`],
+};
+
+/** Says who came, how, and to which home, so the host can answer from the notification itself. */
+const gateCopy = (data, seed) => {
+  const walkIn = data.walkIn || {};
+  const visitor = {
+    name: clamp(data.visitorName, 16),
+    provider: clamp(walkIn.provider, 20),
+    service: clamp(walkIn.serviceCategory, 12),
+    people: walkIn.peopleCount,
+  };
+  const titles = GATE_TITLES[walkIn.passType] || GATE_TITLES.GUEST;
+  const title = data.askedAgain ? `${visitor.name} is still waiting ⏳` : titles[stableIndex(seed, titles.length)](visitor);
+  const came = data.vehicleNumber
+    ? `Vehicle ${clamp(data.vehicleNumber, 12)}`
+    : /^by walk$/i.test(data.vehicleType || '')
+      ? 'Came walking'
+      : '';
+  // Approving can open the gate for months, so the host has to see that here.
+  const ends = new Date(walkIn.validUntil || NaN);
+  const until =
+    ends - Date.now() > 24 * 60 * 60 * 1000
+      ? `Pass until ${ends.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}`
+      : '';
+  const facts = [clamp(data.villaLabel, 22), came, until].filter(Boolean).join(' · ');
+  return { title, body: `${facts ? `${facts}. ` : ''}Let them in? Approve or deny here.` };
+};
+
 /**
- * @param {{ title?: string, body?: string, seed?: string }} input seed keeps the wording variant stable
+ * @param {{ title?: string, body?: string, seed?: string, data?: object }} input seed keeps the wording variant stable
  * @returns {{ title: string, subtitle: string, body: string, ttl?: number }} short, push-ready strings
  */
-export const buildPushCopy = ({ title, body, seed }, resolvedType) => {
+export const buildPushCopy = ({ title, body, seed, data }, resolvedType) => {
   const ttl = TYPE_TTL_SECONDS[resolvedType];
+  const gate = resolvedType === 'VISITOR_REQUEST' && data?.logId && data.visitorName ? gateCopy(data, seed) : null;
   return {
-    title: clamp(friendlyTitle(title, resolvedType, seed ?? title), MAX_TITLE),
+    title: clamp(gate?.title ?? friendlyTitle(title, resolvedType, seed ?? title), MAX_TITLE),
     subtitle: TYPE_SUBTITLE[resolvedType] || 'Community',
-    body: buildBody(body, resolvedType),
+    body: gate ? clamp(gate.body, MAX_BODY) : buildBody(body, resolvedType),
     ...(ttl ? { ttl } : {}),
   };
 };

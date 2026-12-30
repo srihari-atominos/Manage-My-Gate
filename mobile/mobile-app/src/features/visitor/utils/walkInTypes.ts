@@ -1,11 +1,10 @@
-import { isValidAadhaar, normalizeAadhaar } from '@/src/utils/aadhaar';
 import { validatePhone } from '@/src/utils/validation';
 import type { PassTypeKey } from '../mocks/visitorMocks';
-import { addDays, endOfDay, fromDateKey } from './calendar';
+import { endOfDay, fromDateKey } from './calendar';
+import { GOVERNMENT_IDS, normalizeGovernmentId, type GovernmentIdType } from './governmentId';
 import { toLocalDateKey } from './localDate';
 
 // Everything here is stored in English; each reader's app translates the words it knows.
-export const ON_FOOT = 'By walk';
 export const OTHER = 'Other';
 
 export const PASS_TYPE_LABELS: Record<PassTypeKey, string> = {
@@ -19,9 +18,14 @@ export const DROP_OFF_LABELS = { DOORSTEP: 'Doorstep', LEAVE_AT_GATE: 'Leave at 
 export const ENTRY_LABELS = { SINGLE: 'Single Entry', MULTIPLE: 'Multiple Entry' } as const;
 export type DropOff = keyof typeof DROP_OFF_LABELS;
 
-export const VEHICLES = [ON_FOOT, 'Bike', 'Car', 'Auto', OTHER];
-export const CAB_VEHICLES = ['Car', 'Bike', 'Auto', OTHER];
-export const PURPOSES = ['Guest visit', 'Family function', 'Business meeting', 'Repair or service', OTHER];
+/** How a visitor came: what the guard taps, and what is stored. */
+export const TRAVEL = {
+  WALK: { label: 'Walk-in', stored: 'By walk' },
+  VEHICLE: { label: 'Vehicle', stored: 'Vehicle' },
+} as const;
+export type Travel = keyof typeof TRAVEL;
+/** Older requests name the vehicle itself, such as "Bike". */
+export const travelLabel = (stored: string) => (stored === TRAVEL.WALK.stored ? TRAVEL.WALK.label : stored);
 export const CAB_COMPANIES = ['Uber', 'Ola', 'Rapido', 'Red Taxi', OTHER];
 export const DELIVERY_PARTNERS = ['Swiggy Instamart', 'Swiggy Food', 'Blinkit', 'Zepto', 'Amazon', OTHER];
 export const SERVICES = ['Maid', 'Cook', 'Driver', 'Nanny', 'Cleaner', 'Gardener', 'Electrician', 'Plumber', 'Carpenter', OTHER];
@@ -50,13 +54,16 @@ export interface WalkInValues {
   name: string;
   phone: string;
   people: string;
-  vehicle: Choice;
+  travel: Travel | null;
   plate: string;
-  purpose: Choice;
-  aadhaar: string;
-  /** A guest pass: once, today, or in and out for `days`, today included. */
+  idType: GovernmentIdType | null;
+  idNumber: string;
+  /** What the ID is when `idType` is "Other". */
+  idName: string;
+  /** A guest or group comes in once, today, or in and out until `guestLastDay`. */
   entryMode: 'SINGLE' | 'MULTIPLE';
-  days: number;
+  /** Last day of a guest's or group's visit, "2026-12-29". Null is today. */
+  guestLastDay: string | null;
   company: Choice;
   partner: Choice;
   dropOff: DropOff | null;
@@ -75,12 +82,13 @@ export const EMPTY_WALK_IN: WalkInValues = {
   name: '',
   phone: '',
   people: '',
-  vehicle: NOTHING,
+  travel: null,
   plate: '',
-  purpose: NOTHING,
-  aadhaar: '',
+  idType: null,
+  idNumber: '',
+  idName: '',
   entryMode: 'SINGLE',
-  days: 1,
+  guestLastDay: null,
   company: NOTHING,
   partner: NOTHING,
   dropOff: null,
@@ -93,18 +101,11 @@ export const EMPTY_WALK_IN: WalkInValues = {
   cardBack: null,
 };
 
-export const isVisit = (type: PassTypeKey) => type === 'GUEST' || type === 'GROUP';
-export const asksVehicle = (type: PassTypeKey) => type !== 'SERVICE';
-export const hasVehicle = (v: WalkInValues) => asksVehicle(v.type) && Boolean(v.vehicle.pick) && v.vehicle.pick !== ON_FOOT;
-/** A bicycle has no number plate, and a delivery's vehicle is optional altogether. */
-export const plateIsRequired = (v: WalkInValues) => hasVehicle(v) && v.vehicle.pick !== OTHER && v.type !== 'DELIVERY';
-
-/** "By walk" is no answer for a cab. */
-export const withType = (v: WalkInValues, type: PassTypeKey): WalkInValues => ({
-  ...v,
-  type,
-  vehicle: type === 'CAB' && v.vehicle.pick === ON_FOOT ? NOTHING : v.vehicle,
-});
+/** A cab always has a vehicle, and staff are not asked. */
+export const asksTravel = (type: PassTypeKey) => type !== 'CAB' && type !== 'SERVICE';
+export const asksId = (type: PassTypeKey) => type === 'GUEST' || type === 'GROUP' || type === 'SERVICE';
+export const travelOf = (v: WalkInValues): Travel | null =>
+  v.type === 'CAB' ? 'VEHICLE' : asksTravel(v.type) ? v.travel : null;
 
 const MAX_PEOPLE = 500;
 export const MESSAGES = {
@@ -113,11 +114,8 @@ export const MESSAGES = {
   staff: ['gate_need_staff', "Enter the staff member's name."],
   phone: ['gate_need_phone_number', 'Enter a valid phone number.'],
   people: ['gate_need_people', 'Enter how many people, 2 or more.'],
-  vehicle: ['gate_need_vehicle', 'Select how the visitor came.'],
-  cabVehicle: ['gate_need_cab_vehicle', 'Select the vehicle.'],
+  travel: ['gate_need_vehicle', 'Select how the visitor came.'],
   plate: ['gate_need_plate', 'Enter the vehicle number.'],
-  purpose: ['gate_need_purpose', 'Select the purpose of the visit.'],
-  aadhaar: ['gate_aadhaar_12', 'Aadhaar number must contain exactly 12 digits.'],
   company: ['gate_need_company', 'Select the cab company.'],
   partner: ['gate_need_partner', 'Select the delivery partner.'],
   dropOff: ['gate_need_drop_off', 'Select where the parcel goes.'],
@@ -127,32 +125,31 @@ export const MESSAGES = {
 } as const;
 export type MessageKey = keyof typeof MESSAGES;
 export type WalkInField =
-  | 'name' | 'phone' | 'people' | 'vehicle' | 'plate' | 'purpose' | 'aadhaar' | 'company' | 'partner'
+  | 'name' | 'phone' | 'people' | 'travel' | 'plate' | 'idNumber' | 'idName' | 'company' | 'partner'
   | 'dropOff' | 'service' | 'agencyPhone' | 'lastDay';
-export type WalkInErrors = Partial<Record<WalkInField, MessageKey>>;
+export type WalkInErrors = Partial<Record<Exclude<WalkInField, 'idNumber'>, MessageKey>> & { idNumber?: GovernmentIdType };
 
 export function checkWalkIn(v: WalkInValues, today = toLocalDateKey()): WalkInErrors {
   const found: WalkInErrors = {};
   const phoneOk = (phone: string) => validatePhone(phone).isValid;
-  const choose = (field: WalkInField, choice: Choice, message: MessageKey) => {
+  const choose = (field: 'company' | 'partner' | 'service', choice: Choice, message: MessageKey) => {
     if (!choiceText(choice)) found[field] = choice.pick === OTHER ? 'write' : message;
   };
   const delivery = v.type === 'DELIVERY';
 
   if (!delivery && !v.name.trim()) found.name = v.type === 'CAB' ? 'driver' : v.type === 'SERVICE' ? 'staff' : 'name';
-  if (v.phone.trim() ? !phoneOk(v.phone) : !delivery) found.phone = 'phone';
-  if (asksVehicle(v.type) && !(delivery && !v.vehicle.pick)) {
-    choose('vehicle', v.vehicle, v.type === 'CAB' ? 'cabVehicle' : 'vehicle');
-  }
-  if (plateIsRequired(v) && !v.plate.trim()) found.plate = 'plate';
+  if (v.phone.trim() && !phoneOk(v.phone)) found.phone = 'phone';
+  if (asksTravel(v.type) && !v.travel && !delivery) found.travel = 'travel';
+  if (travelOf(v) === 'VEHICLE' && !v.plate.trim()) found.plate = 'plate';
 
   if (v.type === 'GROUP') {
     const people = Number(v.people);
     if (!Number.isInteger(people) || people < 2 || people > MAX_PEOPLE) found.people = 'people';
   }
-  if (isVisit(v.type)) {
-    choose('purpose', v.purpose, 'purpose');
-    if (v.aadhaar.trim() && !isValidAadhaar(v.aadhaar)) found.aadhaar = 'aadhaar';
+  if (asksId(v.type) && v.idType) {
+    const named = v.idType === 'Other' && Boolean(v.idName.trim());
+    if ((v.idNumber || named) && !GOVERNMENT_IDS[v.idType].valid(normalizeGovernmentId(v.idNumber))) found.idNumber = v.idType;
+    if (v.idType === 'Other' && v.idNumber && !named) found.idName = 'write';
   }
   if (v.type === 'CAB') choose('company', v.company, 'company');
   if (delivery) {
@@ -189,16 +186,25 @@ export interface WalkInDetails {
 
 const filled = (text: string) => text.trim() || undefined;
 
+/** A guest or a group may come and go for as long as the guard chooses. */
+export const isVisit = (type: PassTypeKey) => type === 'GUEST' || type === 'GROUP';
+
+/** Today at the earliest: the form may have stayed open past midnight. */
+export const guestLastDay = (v: WalkInValues, today = toLocalDateKey()) =>
+  v.guestLastDay && v.guestLastDay > today ? v.guestLastDay : today;
+
 /** What is sent for checked answers. Leftovers from another pass type stay behind. */
 export function walkInFrom(v: WalkInValues, today = toLocalDateKey()) {
   const { type } = v;
+  const travel = travelOf(v);
+  const idNumber = asksId(type) && v.idType ? normalizeGovernmentId(v.idNumber) : '';
   const provider = type === 'CAB' ? choiceText(v.company) : type === 'DELIVERY' ? choiceText(v.partner) : undefined;
   const service = type === 'SERVICE' ? choiceText(v.service) : undefined;
   const walkIn: WalkInDetails = {
     passType: type,
     visitDate: today,
-    ...(type === 'GUEST' && v.entryMode === 'MULTIPLE'
-      ? { entryMode: v.entryMode, validUntil: endOfDay(addDays(fromDateKey(today), v.days - 1)).toISOString() }
+    ...(isVisit(type) && v.entryMode === 'MULTIPLE'
+      ? { entryMode: v.entryMode, validUntil: endOfDay(fromDateKey(guestLastDay(v, today))).toISOString() }
       : {}),
     ...(type === 'GROUP' ? { peopleCount: Number(v.people) } : {}),
     ...(provider ? { provider } : {}),
@@ -210,10 +216,12 @@ export function walkInFrom(v: WalkInValues, today = toLocalDateKey()) {
   return {
     visitorName: v.name.trim() || `${provider} delivery`,
     phone: filled(v.phone),
-    vehicleType: asksVehicle(type) ? choiceText(v.vehicle) || undefined : undefined,
-    vehicleNumber: hasVehicle(v) ? filled(v.plate) : undefined,
-    purpose: type === 'CAB' ? 'Cab pickup or drop' : type === 'DELIVERY' ? 'Delivery' : service || choiceText(v.purpose),
-    idProofNumber: isVisit(type) && v.aadhaar.trim() ? normalizeAadhaar(v.aadhaar) : undefined,
+    vehicleType: travel ? TRAVEL[travel].stored : undefined,
+    vehicleNumber: travel === 'VEHICLE' ? filled(v.plate) : undefined,
+    // The pass type already says why a guest came; the others keep what the logs have always shown.
+    purpose: type === 'CAB' ? 'Cab pickup or drop' : type === 'DELIVERY' ? 'Delivery' : service,
+    idProofType: idNumber ? (v.idType === 'Other' ? v.idName.trim() : v.idType!) : undefined,
+    idProofNumber: idNumber || undefined,
     walkIn,
     // Optional, and one side alone is still worth keeping.
     cards: type === 'SERVICE' && (v.cardFront || v.cardBack) ? { front: v.cardFront, back: v.cardBack } : undefined,

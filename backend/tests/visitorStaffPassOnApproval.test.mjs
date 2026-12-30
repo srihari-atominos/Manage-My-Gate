@@ -90,10 +90,23 @@ test('approving a guest makes a pass for the days and entries the guard chose', 
   assert.ok(getPassEntryFailure(used, inDays(1)), 'a single entry cannot come back in');
 });
 
+test('a group gets one pass that brings all of them back until the last day', async () => {
+  const { log, seen } = setUp({ passType: 'GROUP', peopleCount: 5, entryMode: 'MULTIPLE', validUntil: inDays(90) });
+  await visitorLogService.resolveWalkInRequest(log._id, 'APPROVE', resident);
+  assert.equal(seen.passes.length, 1);
+  const stored = new VisitorPass(seen.passes[0].pass);
+  assert.equal(stored.validateSync(), undefined);
+  assert.equal(stored.isGroupPass, true);
+  assert.equal(stored.purpose, 'Group of 5');
+  assert.equal(getPassEntryFailure(stored, inDays(89)), null);
+  assert.match(getPassEntryFailure(stored, inDays(91)), /date range/);
+});
+
 test('no pass for a denial, another pass type, or a request without a duration', async () => {
   for (const [walkIn, action] of [
     [staff, 'REJECT'],
     [{ passType: 'GUEST', validUntil: inDays(30) }, 'APPROVE'],
+    [{ passType: 'GROUP', peopleCount: 5 }, 'APPROVE'],
     [{ passType: 'SERVICE', serviceCategory: 'Maid' }, 'APPROVE'],
     [undefined, 'APPROVE'],
   ]) {
@@ -126,7 +139,8 @@ test('the end date must be ahead, within a year, and may be missing', async () =
   assert.deepEqual(await errors('soon'), ['walkIn.validUntil']);
   assert.deepEqual(await errors(undefined, 'GUEST'), []);
   assert.deepEqual(await errors(inDays(29).toISOString(), 'GUEST', 'MULTIPLE'), []);
-  assert.deepEqual(await errors(inDays(40).toISOString(), 'GUEST', 'SINGLE'), ['walkIn.validUntil']);
+  assert.deepEqual(await errors(inDays(180).toISOString(), 'GUEST', 'MULTIPLE'), []);
+  assert.deepEqual(await errors(inDays(400).toISOString(), 'GUEST', 'MULTIPLE'), ['walkIn.validUntil']);
   assert.deepEqual(await errors(undefined, 'GUEST', 'SINGLE'), ['walkIn.entryMode']);
   assert.deepEqual(await errors(inDays(2).toISOString(), 'GUEST', 'OFTEN'), ['walkIn.entryMode']);
 });

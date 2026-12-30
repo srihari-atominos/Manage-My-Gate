@@ -13,17 +13,17 @@ export const WALK_IN_PASS_TYPES = ['GUEST', 'GROUP', 'CAB', 'DELIVERY', 'SERVICE
 export const WALK_IN_DROP_OFFS = ['DOORSTEP', 'LEAVE_AT_GATE'];
 export const MAX_WALK_IN_PEOPLE = 500;
 /** A year, and room for a leap day and the end of the last day. */
-export const MAX_STAFF_PASS_MS = 367 * 24 * 60 * 60 * 1000;
+export const MAX_WALK_IN_PASS_MS = 367 * 24 * 60 * 60 * 1000;
 /** Same limit as a staff pass a resident creates: often enough to be daily. */
-const STAFF_PASS_USES = 999;
+const PASS_USES = 999;
 export const GUEST_ENTRY_MODES = ['SINGLE', 'MULTIPLE'];
-/** Thirty days, counting today, and room for a time zone. */
-export const MAX_GUEST_PASS_MS = 31 * 24 * 60 * 60 * 1000;
-/** Same limits as a guest pass a resident creates. */
-const GUEST_PASS_USES = { SINGLE: 1, MULTIPLE: 99 };
+const GUEST_PASS_USES = { SINGLE: 1, MULTIPLE: PASS_USES };
 
 // The gate sends its own calendar day, which can differ from the server's by a time zone.
 const VISIT_DATE_SLACK_MS = 36 * 60 * 60 * 1000;
+
+/** People who come to see somebody, and may be given more than one day. */
+const isVisit = (passType) => passType === 'GUEST' || passType === 'GROUP';
 
 /** Runs the rest of the chain only for these pass types. */
 const onlyFor = (chain, ...types) =>
@@ -80,25 +80,25 @@ export const walkInDetailRules = [
     .isISO8601()
     .withMessage('Pass end date is not valid')
     .bail()
-    .custom((value) => Date.parse(value) > Date.now() && Date.parse(value) <= Date.now() + MAX_STAFF_PASS_MS)
+    .custom((value) => Date.parse(value) > Date.now() && Date.parse(value) <= Date.now() + MAX_WALK_IN_PASS_MS)
     .withMessage('A staff pass must end between today and one year from now'),
 
   // Also missing on requests from older apps.
-  onlyFor(body('walkIn.entryMode'), 'GUEST')
+  onlyFor(body('walkIn.entryMode'), 'GUEST', 'GROUP')
     .optional({ checkFalsy: true })
     .isIn(GUEST_ENTRY_MODES)
     .withMessage(`Entry must be one of: ${GUEST_ENTRY_MODES.join(', ')}`)
     .bail()
     .custom((_, { req }) => Boolean(req.body.walkIn.validUntil))
-    .withMessage('Choose how many days the guest pass works'),
+    .withMessage('Choose how long the pass works'),
 
-  onlyFor(body('walkIn.validUntil'), 'GUEST')
+  onlyFor(body('walkIn.validUntil'), 'GUEST', 'GROUP')
     .optional({ checkFalsy: true })
     .isISO8601()
     .withMessage('Pass end date is not valid')
     .bail()
-    .custom((value) => Date.parse(value) > Date.now() && Date.parse(value) <= Date.now() + MAX_GUEST_PASS_MS)
-    .withMessage('A guest pass must end between today and 30 days from now'),
+    .custom((value) => Date.parse(value) > Date.now() && Date.parse(value) <= Date.now() + MAX_WALK_IN_PASS_MS)
+    .withMessage('The pass must end between today and one year from now'),
 
   shortText('walkIn.provider', 'Provider', 60),
   shortText('walkIn.orderNumber', 'Order number', 60),
@@ -112,9 +112,6 @@ export const walkInDetailRules = [
     .withMessage('Aadhaar card image is not valid'),
 ];
 
-/** The person who brings a parcel need not give a number; everyone else must. */
-export const phoneIsOptional = (req) => req.body?.walkIn?.passType === 'DELIVERY' && !req.body?.snapshot?.phone;
-
 /** Keeps only what the pass type uses, and refuses card images this guard did not upload. */
 export async function buildWalkInDetails(walkIn, { orgId, guardId }) {
   if (!walkIn?.passType) return undefined;
@@ -122,7 +119,7 @@ export async function buildWalkInDetails(walkIn, { orgId, guardId }) {
   const text = (value) => (value ? String(value).trim() : undefined) || undefined;
   const details = { passType, visitDate };
 
-  if (passType === 'GUEST' && walkIn.entryMode && walkIn.validUntil) {
+  if (isVisit(passType) && walkIn.entryMode && walkIn.validUntil) {
     details.entryMode = walkIn.entryMode;
     details.validUntil = new Date(walkIn.validUntil);
   }
@@ -142,7 +139,7 @@ export async function buildWalkInDetails(walkIn, { orgId, guardId }) {
     const ids = [...new Set([details.aadhaarFrontId, details.aadhaarBackId].filter(Boolean).map(String))];
     if (ids.length > 0) {
       const owned = await WalkInIdCard.countDocuments({ _id: { $in: ids }, orgId, uploadedById: guardId });
-      if (owned !== ids.length) throw new HttpError(400, 'Take the Aadhaar card photos again.');
+      if (owned !== ids.length) throw new HttpError(400, 'Take the ID card photos again.');
     }
   }
   return details;
@@ -151,7 +148,7 @@ export async function buildWalkInDetails(walkIn, { orgId, guardId }) {
 /** Whether approving this request also gives the person a pass for the days that follow. */
 export const earnsPass = (log, now = new Date()) => {
   const { passType, entryMode, validUntil } = log?.walkIn ?? {};
-  const lasts = passType === 'SERVICE' || (passType === 'GUEST' && Boolean(entryMode));
+  const lasts = passType === 'SERVICE' || (isVisit(passType) && Boolean(entryMode));
   return lasts && Boolean(validUntil) && new Date(validUntil) > now;
 };
 
@@ -161,10 +158,13 @@ export function passFrom(log, villa, passId, now = new Date()) {
   const villaId = log.villaId || undefined;
   const block = villa?.blockOrBuilding ? ` (${villa.blockOrBuilding})` : '';
   const forType =
-    walkIn.passType === 'GUEST'
+    isVisit(walkIn.passType)
       ? {
+          // A group shares one pass, as it does when a resident invites it.
           passType: 'GUEST',
-          purpose: snapshot.purpose,
+          ...(walkIn.passType === 'GROUP'
+            ? { isGroupPass: true, purpose: `Group of ${walkIn.peopleCount}` }
+            : { purpose: snapshot.purpose }),
           ...(snapshot.vehicleNumber ? { vehicleDetails: { number: snapshot.vehicleNumber } } : {}),
           usageLimit: { maxUses: GUEST_PASS_USES[walkIn.entryMode] },
         }
@@ -172,7 +172,7 @@ export function passFrom(log, villa, passId, now = new Date()) {
           passType: 'SERVICE',
           purpose: walkIn.serviceCategory,
           serviceDetails: { category: walkIn.serviceCategory, ...(walkIn.agencyName ? { notes: walkIn.agencyName } : {}) },
-          usageLimit: { maxUses: STAFF_PASS_USES },
+          usageLimit: { maxUses: PASS_USES },
         };
   return {
     _id: passId,

@@ -10,6 +10,7 @@ import {
   resolveNotificationRoute,
   isDuplicateNotification,
 } from '../utils/notificationNavigation';
+import { answerFromNotification } from '../../visitor/services/gateTripwireService';
 import {
   setPendingRoute,
   setLastHandledNotificationId,
@@ -96,6 +97,11 @@ export function usePushNotifications() {
       try {
         const lastResponse = await Notifications.getLastNotificationResponseAsync();
         if (!lastResponse) return;
+        // Approve or Deny was pressed while the app was closed: answer, and stay where we are.
+        if (await answerFromNotification(lastResponse)) {
+          await Notifications.clearLastNotificationResponseAsync?.();
+          return;
+        }
 
         const data = lastResponse.notification?.request?.content?.data;
         const notifId = data?.notificationId || lastResponse.notification?.request?.identifier;
@@ -136,6 +142,8 @@ export function usePushNotifications() {
         console.log('[usePushNotifications] Foreground notification received by Android system:', notification?.request?.content?.title);
         const content = notification?.request?.content;
         const data = content?.data || {};
+        // Our own "answer sent" message is not news for the inbox.
+        if (data.gateAnswer) return;
         const notifId = data?.notificationId || notification?.request?.identifier;
         if (notifId && isDuplicateNotification(notifId)) return;
 
@@ -158,7 +166,9 @@ export function usePushNotifications() {
       });
 
       // B. User tapped notification while app was running or in background
-      responseListenerRef.current = Notifications.addNotificationResponseReceivedListener((response: any) => {
+      responseListenerRef.current = Notifications.addNotificationResponseReceivedListener(async (response: any) => {
+        if (await answerFromNotification(response)) return;
+
         const data = response?.notification?.request?.content?.data;
         const notifId = data?.notificationId || response?.notification?.request?.identifier;
 

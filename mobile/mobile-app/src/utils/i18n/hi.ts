@@ -383,7 +383,7 @@ export const hi: Record<string, string> = {
   'feature_notices_manage_notices_sub': 'प्रारूप और प्रकाशन',
   'feature_notices_polls_name': 'सामुदायिक पोल',
   'feature_notices_polls_sub': 'निवासी मतदान',
-  'feature_visitor_admin_dashboard_name': 'व्यवस्थापक कंसोल',
+  'feature_visitor_admin_dashboard_name': 'आगंतुक प्रबंधन',
   'feature_visitor_admin_dashboard_sub': 'आगंतुक निगरानी',
   'feature_visitor_admin_logs_name': 'व्यवस्थापक प्रवेश द्वार लॉग',
   'feature_visitor_admin_logs_sub': 'सुरक्षा गतिविधि',

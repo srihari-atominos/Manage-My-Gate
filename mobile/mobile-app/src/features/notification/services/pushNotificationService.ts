@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import storage from '../../../utils/storage';
-import { setupGateTripwireNotificationHandlers } from '../../visitor/services/gateTripwireService';
+import { registerGateActions } from '../../visitor/services/gateTripwireService';
 
 // Only `executionEnvironment` is reliable. `expoGoConfig` returns the app's own embedded config on every
 // build without OTA updates, so treating it as truthy made every real build think it was Expo Go.
@@ -251,7 +251,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     }
 
     await setupAndroidNotificationChannels();
-    setupGateTripwireNotificationHandlers().catch(() => {});
+    await registerGateActions();
 
     // Release builds hide console.log but keep warnings, so a live build logs this as a warning
     // (visible in `adb logcat` when diagnosing push). In development it is a plain log so it

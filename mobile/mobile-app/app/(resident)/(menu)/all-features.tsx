@@ -24,6 +24,7 @@ import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { isFeatureAllowedForUser, checkIsAdmin } from '@/src/utils/rbac';
+import { foldVisitorTiles, VISITOR_HUB_ID } from '@/src/features/dashboard/utils/visitorTiles';
 import { useTranslation } from '@/src/utils/i18n';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -175,7 +176,11 @@ export default function AllFeaturesScreen() {
           }
           return isFeatureAllowedForUser(item, user);
         });
-        return { ...cat, items: allowedItems };
+        // A search still finds each screen by its own name.
+        const folded = isGuard || searchQuery || cat.categoryKey !== 'visitor_management'
+          ? allowedItems
+          : foldVisitorTiles(allowedItems, user, FEATURES_BY_ID.get(VISITOR_HUB_ID));
+        return { ...cat, items: folded };
       })
       .filter((cat) => cat.items.length > 0);
   }, [featureCatalog, user, isGuard, searchQuery, tFeatureName]);

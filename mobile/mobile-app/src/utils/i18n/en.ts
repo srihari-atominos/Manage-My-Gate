@@ -403,7 +403,7 @@ export const en: Record<string, string> = {
   'feature_notices_manage_notices_sub': 'Draft & Publish',
   'feature_notices_polls_name': 'Community Polls',
   'feature_notices_polls_sub': 'Resident Voting',
-  'feature_visitor_admin_dashboard_name': 'Admin Console',
+  'feature_visitor_admin_dashboard_name': 'Visitor Management',
   'feature_visitor_admin_dashboard_sub': 'Visitor Monitoring',
   'feature_visitor_admin_logs_name': 'Gate Security Logs',
   'feature_visitor_admin_logs_sub': 'Security Activity',

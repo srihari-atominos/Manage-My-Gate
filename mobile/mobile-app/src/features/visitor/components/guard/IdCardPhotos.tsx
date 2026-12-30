@@ -20,7 +20,7 @@ interface IdCardPhotosProps {
   disabled?: boolean;
 }
 
-/** Both sides of an Aadhaar card, each optional. Tap a side to photograph it; tap again to retake. */
+/** Both sides of an ID card, each optional. Tap a side to photograph it; tap again to retake. */
 export function IdCardPhotos({ front, back, onChange, disabled }: IdCardPhotosProps) {
   const { t } = useTranslation();
   const [camera, setCamera] = useState<Side | null>(null);
@@ -79,7 +79,7 @@ export function IdCardPhotos({ front, back, onChange, disabled }: IdCardPhotosPr
   return (
     <View className="gap-2">
       <Text skipTranslate className="text-sm leading-6 font-semibold text-foreground">
-        {t('gate_aadhaar_card_optional', 'Aadhaar card (optional)')}
+        {t('gate_id_card_photo_optional', 'ID card photo (optional)')}
       </Text>
       <View className="flex-row gap-3">
         {tile('front', front, t('gate_card_front', 'Front side'))}

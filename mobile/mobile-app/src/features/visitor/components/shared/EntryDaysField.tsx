@@ -12,7 +12,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { localeFor } from '@/src/utils/i18n/locale';
 
 export type EntryMode = 'SINGLE' | 'MULTIPLE';
-/** The server allows a gate guest pass no longer than this. */
+/** The longest a resident can invite a guest for. */
 export const MAX_GUEST_DAYS = 30;
 const QUICK_DAYS = [1, 3, 7, 15, 30];
 
@@ -26,25 +26,23 @@ export const lastDayOf = (firstDay: Date, days: number) => addDays(firstDay, day
 
 interface Props {
   mode: EntryMode;
-  days: number;
+  /** Left out where the days are chosen elsewhere: only the two entry cards show. */
+  days?: number;
   onChange: (change: { entryMode?: EntryMode; days?: number }) => void;
-  /** First day, "2026-12-29". */
-  firstDay: string;
-  /** At the gate one entry is used up at once, so only a multiple-entry pass has days to choose. */
-  singleIsToday?: boolean;
+  /** First day, "2026-12-29". Goes with `days`. */
+  firstDay?: string;
   /** `brand` marks the choice in orange, `ink` in the text colour. */
   accent?: 'brand' | 'ink';
   disabled?: boolean;
 }
 
 /** How often a guest may come in, and for how many days. */
-export function EntryDaysField({ mode, days, onChange, firstDay, singleIsToday = false, accent = 'brand', disabled = false }: Props) {
+export function EntryDaysField({ mode, days, onChange, firstDay, accent = 'brand', disabled = false }: Props) {
   const { t, language } = useTranslation();
   const chosen = accent === 'brand'
     ? { box: 'border-primary bg-primary/10', icon: 'text-primary-ink', tile: 'bg-primary/15', chip: 'border-primary bg-primary', chipText: 'text-primary-foreground' }
     : { box: 'border-foreground bg-foreground/[0.05]', icon: 'text-foreground', tile: 'bg-foreground/10', chip: 'border-chip bg-chip', chipText: 'text-chip-foreground' };
-  const showDays = !(singleIsToday && mode === 'SINGLE');
-  const until = lastDayOf(fromDateKey(firstDay), days).toLocaleDateString(localeFor(language), {
+  const until = days !== undefined && firstDay && lastDayOf(fromDateKey(firstDay), days).toLocaleDateString(localeFor(language), {
     weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
   });
   const setDays = (next: number) => {
@@ -90,7 +88,7 @@ export function EntryDaysField({ mode, days, onChange, firstDay, singleIsToday =
         </View>
       </View>
 
-      {showDays ? (
+      {days !== undefined ? (
         <View className="gap-3 rounded-2xl border border-input bg-card p-3">
           <View className="flex-row items-center gap-3">
             <Text skipTranslate className="min-w-0 flex-1 text-sm leading-6 font-semibold text-foreground">
@@ -121,7 +119,7 @@ export function EntryDaysField({ mode, days, onChange, firstDay, singleIsToday =
           <View className="flex-row items-center gap-2 rounded-xl bg-muted px-3 py-2">
             <Icon as={CalendarRange} size={18} className="text-muted-foreground" />
             <Text skipTranslate testID="entry-until" className="min-w-0 flex-1 text-sm leading-6 font-semibold text-foreground">
-              {t('gate_until', 'Until {date}', { date: until })}
+              {t('gate_until', 'Until {date}', { date: until || '' })}
             </Text>
           </View>
         </View>

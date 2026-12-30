@@ -218,6 +218,7 @@ export class VisitorPassRepository {
       villaId,
       villaIds,
       scope,
+      purpose,
       createdById,
     } = opts;
 
@@ -239,6 +240,16 @@ export class VisitorPassRepository {
           { 'targetDestinations.residentId': actorObjId },
         ],
       });
+    }
+
+    // The three kinds an admin picks from when making a pass.
+    const forCommunity = { $or: [{ villaId: null }, { passType: 'ADMIN_GUEST' }] };
+    if (purpose === 'OUTSIDE') {
+      andConditions.push({ passType: { $in: ['CAB', 'DELIVERY', 'SERVICE'] } });
+    } else if (purpose === 'COMMUNITY') {
+      andConditions.push({ passType: { $in: ['GUEST', 'ADMIN_GUEST'] } }, forCommunity);
+    } else if (purpose === 'RESIDENT') {
+      andConditions.push({ passType: 'GUEST', villaId: { $ne: null } });
     }
 
     if (scope === 'COMMUNITY') {
